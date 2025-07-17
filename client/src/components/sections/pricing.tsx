@@ -17,7 +17,7 @@ export default function Pricing() {
         "AI-Powered Strategy Creation",
         "Meta Paid Ads Campaign Setup",
         "Monthly Insights Report",
-        "AI content creation"
+        "Basic AI content creation"
       ],
       buttonText: "Get Started",
       buttonVariant: "outline" as const,
@@ -31,7 +31,7 @@ export default function Pricing() {
       features: [
         "Everything in the Launch Plan",
         "Meta & Google Ads Management",
-        "Basic AI content creation",
+        "AI content creation",
         "Brand Guide Development",
         "Priority Customer Support"
       ],
