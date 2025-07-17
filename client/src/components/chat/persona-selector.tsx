@@ -4,6 +4,7 @@ import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
 import sethGodinImg from "@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png";
 import neilPatelImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
 import davidOgilvyImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
+import garyVaynerchukImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
 
 interface PersonaSelectorProps {
   onPersonaSelect: (persona: PersonaKey) => void;
@@ -30,6 +31,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
                 key === 'seth-godin' ? sethGodinImg :
                 key === 'neil-patel' ? neilPatelImg :
                 key === 'david-ogilvy' ? davidOgilvyImg :
+                key === 'gary-vaynerchuk' ? garyVaynerchukImg :
                 persona.imageUrl
               }
               alt={persona.name}
