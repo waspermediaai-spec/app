@@ -10,7 +10,7 @@ export default function Services() {
     {
       icon: Mic,
       title: "Brand Voice",
-      description: "Machine learns your audience. We write like you've always wanted to sound."
+      description: "AI analyzes your audience preferences while our team crafts messaging that truly represents your unique brand personality."
     },
     {
       icon: Map,
