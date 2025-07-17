@@ -40,19 +40,25 @@ export default function Pricing() {
       popular: true
     },
     {
-      name: "Business",
-      description: "AI + Human expertise combined",
+      name: "Impact Plan",
+      description: "Human + AI expertise. Custom strategy, content & scale",
       price: "From €999",
-      period: "",
+      period: "/month",
       features: [
-        "Everything in Professional",
-        "Custom AI Training",
-        "Dedicated Account Manager", 
-        "Onsite Video & Content Filming"
+        "Everything in Growth Plan",
+        "Dedicated Account Manager",
+        "Social Media Management",
+        "Monthly Strategy Calls",
+        "On-site Video & Content Creation",
+        "Full-Funnel Campaign Strategy",
+        "Human-Crafted + AI-Optimised Content"
       ],
       buttonText: "Get Started",
       buttonVariant: "outline" as const,
-      popular: false
+      popular: false,
+      badge: "Bestseller",
+      subtitle: "Pricing may vary based on business size, goals, and scope.",
+      description2: "Our most popular plan — combining AI precision with human creativity to deliver strategy, content, and growth that truly makes an impact."
     }
   ];
 
@@ -87,8 +93,19 @@ export default function Pricing() {
                   </div>
                 )}
                 
+                {plan.badge && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-wasper-gold text-wasper-dark px-4 py-1 rounded-full text-sm font-medium">
+                      {plan.badge}
+                    </span>
+                  </div>
+                )}
+                
                 <h3 className="text-2xl font-bold text-wasper-dark mb-2">{plan.name}</h3>
                 <p className="text-gray-600 mb-6">{plan.description}</p>
+                {plan.subtitle && (
+                  <p className="text-sm text-gray-500 mb-4 italic">{plan.subtitle}</p>
+                )}
                 <div className="mb-6">
                   <span className="text-4xl font-bold text-wasper-dark">{plan.price}</span>
                   <span className="text-gray-600">{plan.period}</span>
@@ -102,6 +119,12 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
+                
+                {plan.description2 && (
+                  <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                    <p className="text-sm text-gray-700">{plan.description2}</p>
+                  </div>
+                )}
                 
                 <Button 
                   variant={plan.buttonVariant}
