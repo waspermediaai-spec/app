@@ -30,7 +30,7 @@ export default function Services() {
     {
       icon: TrendingUp,
       title: "Performance Optimization",
-      description: "AI tracks metrics and identifies patterns, human experts adapt your creative approach for maximum engagement and growth."
+      description: "We review everything to ensure you get the best returns from all marketing efforts. The final piece of the puzzle that brings together data insights and strategic adjustments to maximize your investment and deliver sustainable growth."
     }
   ];
 
