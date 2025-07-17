@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -27,6 +28,7 @@ const contactFormSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   company: z.string().optional(),
   message: z.string().min(10, "Message must be at least 10 characters"),
+  subscribeToMarketing: z.boolean().default(false),
 });
 
 type ContactFormData = z.infer<typeof contactFormSchema>;
@@ -48,6 +50,7 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
       email: "",
       company: "",
       message: "",
+      subscribeToMarketing: false,
     },
   });
 
@@ -180,6 +183,26 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
                     />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="subscribeToMarketing"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel className="text-sm font-normal text-gray-700">
+                      I would like to receive marketing tips, AI insights, and product updates from Wasper.ai via email. You can unsubscribe at any time.
+                    </FormLabel>
+                  </div>
                 </FormItem>
               )}
             />

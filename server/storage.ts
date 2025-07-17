@@ -68,6 +68,7 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       company: insertContact.company || null,
+      subscribeToMarketing: insertContact.subscribeToMarketing || false,
     };
     this.contacts.set(id, contact);
     return contact;

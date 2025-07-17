@@ -17,7 +17,8 @@ export const contactSubmissions = pgTable("contact_submissions", {
   email: text("email").notNull(),
   company: text("company"),
   message: text("message").notNull(),
-  formType: text("form_type").notNull(), // 'contact', 'demo', 'sales'
+  formType: text("form_type").notNull(), // 'contact', 'demo', 'sales', 'strategy'
+  subscribeToMarketing: boolean("subscribe_to_marketing").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
