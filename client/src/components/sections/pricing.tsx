@@ -64,7 +64,7 @@ export default function Pricing() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-wasper-dark mb-4">Simple, Transparent Pricing</h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              AI Marketing with Human touch for Irish Businesses
+              Smart AI. Human Emotion. Designed for Irish businesses.
             </p>
           </div>
           
