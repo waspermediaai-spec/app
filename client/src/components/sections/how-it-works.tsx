@@ -21,9 +21,9 @@ export default function HowItWorks() {
             <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
               <Settings className="text-white w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-wasper-dark mb-4">1. Quick Setup</h3>
+            <h3 className="text-xl font-bold text-wasper-dark mb-4">1. AI Intelligence Briefing</h3>
             <p className="text-gray-600">
-              Connect your business data and tell us about your goals. Our AI learns your brand voice and target audience in minutes.
+              Share your brand voice and content goals. Our AI analyzes your audience and industry trends while our team understands your unique story.
             </p>
           </div>
           
@@ -31,9 +31,9 @@ export default function HowItWorks() {
             <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
               <Zap className="text-white w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-wasper-dark mb-4">2. AI Automation</h3>
+            <h3 className="text-xl font-bold text-wasper-dark mb-4">2. Human-AI Content Creation</h3>
             <p className="text-gray-600">
-              Watch as Wasper AI creates content, manages campaigns, and nurtures leads automatically while you focus on running your business.
+              AI provides data-driven insights and optimization. Our creative team adds emotional depth and authentic storytelling that connects with your audience.
             </p>
           </div>
           
@@ -41,9 +41,9 @@ export default function HowItWorks() {
             <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
               <TrendingUp className="text-white w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-wasper-dark mb-4">3. Track & Optimize</h3>
+            <h3 className="text-xl font-bold text-wasper-dark mb-4">3. Intelligent Optimization</h3>
             <p className="text-gray-600">
-              Get real-time insights and recommendations. Our AI continuously optimizes your marketing for better results.
+              AI tracks performance and identifies opportunities. Human strategists adapt your content strategy based on real audience engagement and emotions.
             </p>
           </div>
         </div>
