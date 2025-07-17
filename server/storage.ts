@@ -12,6 +12,7 @@ export interface IStorage {
   
   // Beta signup methods
   createBetaSignup(betaSignup: InsertBetaSignup): Promise<BetaSignup>;
+  getBetaEmailConsents(): Promise<Array<{ id: number; name: string; email: string; emailConsent: boolean; createdAt: Date }>>;
   
   // Rate limiting methods
   getRateLimit(sessionId: string): Promise<RateLimit | undefined>;
@@ -84,8 +85,13 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       company: insertBetaSignup.company || null,
+      emailConsent: insertBetaSignup.emailConsent || false,
     };
     return betaSignup;
+  }
+
+  async getBetaEmailConsents() {
+    return []; // Empty array for memory storage
   }
 
   async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {
@@ -178,6 +184,19 @@ export class DatabaseStorage implements IStorage {
       .values(insertBetaSignup)
       .returning();
     return betaSignup;
+  }
+
+  async getBetaEmailConsents() {
+    return await db
+      .select({
+        id: betaSignups.id,
+        name: betaSignups.name,
+        email: betaSignups.email,
+        emailConsent: betaSignups.emailConsent,
+        createdAt: betaSignups.createdAt,
+      })
+      .from(betaSignups)
+      .orderBy(desc(betaSignups.createdAt));
   }
 
   async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {

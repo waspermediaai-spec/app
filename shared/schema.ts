@@ -44,6 +44,7 @@ export const betaSignups = pgTable("beta_signups", {
   email: text("email").notNull(),
   company: text("company"),
   marketingGoals: text("marketing_goals").notNull(),
+  emailConsent: boolean("email_consent").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

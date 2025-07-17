@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -19,6 +19,7 @@ interface BetaSignupData {
   email: string;
   company: string;
   marketingGoals: string;
+  emailConsent: boolean;
 }
 
 export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps) {
@@ -27,6 +28,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
     email: "",
     company: "",
     marketingGoals: "",
+    emailConsent: false,
   });
 
   const { toast } = useToast();
@@ -39,7 +41,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
         title: "Welcome to Wasper.ai Beta!",
         description: "Thanks for signing up! We'll be in touch soon with your beta access.",
       });
-      setFormData({ name: "", email: "", company: "", marketingGoals: "" });
+      setFormData({ name: "", email: "", company: "", marketingGoals: "", emailConsent: false });
       onClose();
     },
     onError: (error: any) => {
@@ -66,7 +68,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
     betaSignupMutation.mutate(formData);
   };
 
-  const handleInputChange = (field: keyof BetaSignupData, value: string) => {
+  const handleInputChange = (field: keyof BetaSignupData, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -74,19 +76,9 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-bold text-wasper-dark">
-              Get Started with Wasper.ai Beta
-            </DialogTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="h-6 w-6 rounded-full"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+          <DialogTitle className="text-2xl font-bold text-wasper-dark">
+            Get Started with Wasper.ai Beta
+          </DialogTitle>
         </DialogHeader>
         
         <div className="mt-4">
@@ -151,6 +143,21 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
                 className="mt-1 h-24"
                 required
               />
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <Checkbox
+                id="emailConsent"
+                checked={formData.emailConsent}
+                onCheckedChange={(checked) => handleInputChange("emailConsent", checked as boolean)}
+                className="mt-1"
+              />
+              <Label 
+                htmlFor="emailConsent" 
+                className="text-sm text-gray-700 leading-5 cursor-pointer"
+              >
+                I would like to receive marketing tips, AI insights, and product updates from Wasper.ai via email. You can unsubscribe at any time.
+              </Label>
             </div>
 
             <Button

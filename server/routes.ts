@@ -193,6 +193,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(MARKETING_PERSONAS);
   });
   
+  // Email consent tracking endpoint
+  app.get("/api/beta-signups/email-consent", async (req, res) => {
+    try {
+      const consents = await storage.getBetaEmailConsents();
+      res.json(consents);
+    } catch (error) {
+      console.error("Beta email consent endpoint error:", error);
+      res.status(500).json({ error: "Failed to retrieve email consent data" });
+    }
+  });
+
   // Analytics endpoint
   app.get("/api/analytics", async (req, res) => {
     try {
