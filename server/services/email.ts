@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import type { Contact } from '@shared/schema';
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
+  host: process.env.SMTP_HOST || 'smtp.hostinger.com',
   port: parseInt(process.env.SMTP_PORT || '587'),
   secure: false,
   auth: {
