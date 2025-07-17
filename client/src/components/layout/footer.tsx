@@ -12,7 +12,7 @@ export default function Footer() {
               className="flex items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
               onClick={() => navigate("/")}
             >
-              <div className="w-8 h-8 bg-wasper-dark rounded-lg flex items-center justify-center mr-3">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center mr-3">
                 <Brain className="text-wasper-gold w-4 h-4" />
               </div>
               <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
