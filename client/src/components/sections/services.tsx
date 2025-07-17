@@ -5,7 +5,7 @@ export default function Services() {
     {
       icon: Edit,
       title: "Content That Converts",
-      description: "AI analyzes what works, humans craft stories that connect. From social posts to email campaigns that drive real results."
+      description: "AI scans the trends. We shape the strategy."
     },
     {
       icon: Palette,
@@ -15,7 +15,7 @@ export default function Services() {
     {
       icon: Search,
       title: "Market Research",
-      description: "AI identifies trends and opportunities, human strategists translate insights into actionable content strategies."
+      description: "AI scans the trends. We shape the strategy."
     },
     {
       icon: MessageSquare,
