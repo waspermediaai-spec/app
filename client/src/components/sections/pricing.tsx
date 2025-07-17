@@ -37,7 +37,7 @@ export default function Pricing() {
       ],
       buttonText: "Get Started",
       buttonVariant: "default" as const,
-      popular: true
+      popular: false
     },
     {
       name: "Impact Plan",
