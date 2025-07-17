@@ -35,9 +35,15 @@ export default function ChatInterface() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Only scroll when messages are actually added, not during loading
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    // Add a small delay to ensure DOM has updated
+    const timeoutId = setTimeout(() => {
+      scrollToBottom();
+    }, 100);
+
+    return () => clearTimeout(timeoutId);
+  }, [messages.length]); // Only depend on length, not the entire messages array
 
   const handleSendMessage = async (message?: string) => {
     const messageToSend = message || inputValue.trim();
