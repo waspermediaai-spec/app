@@ -34,7 +34,7 @@ type ContactFormData = z.infer<typeof contactFormSchema>;
 interface ContactFormProps {
   isOpen: boolean;
   onClose: () => void;
-  formType: 'contact' | 'demo' | 'sales';
+  formType: 'contact' | 'demo' | 'sales' | 'strategy';
 }
 
 export default function ContactForm({ isOpen, onClose, formType }: ContactFormProps) {
@@ -57,6 +57,8 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
         return 'Schedule a Demo';
       case 'sales':
         return 'Contact Sales';
+      case 'strategy':
+        return 'Free 20 min Call';
       default:
         return 'Contact Us';
     }
@@ -68,6 +70,8 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
         return 'I would like to schedule a demo of Wasper.ai to see how it can help my business.';
       case 'sales':
         return 'I am interested in the Business plan and would like to discuss custom solutions for my company.';
+      case 'strategy':
+        return 'I would like to book a free 20-minute strategy call to discuss how Wasper.ai can help grow my business.';
       default:
         return '';
     }

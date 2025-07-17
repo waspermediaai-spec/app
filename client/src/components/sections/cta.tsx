@@ -35,7 +35,7 @@ export default function CTA() {
               variant="outline"
               className="border-2 border-wasper-dark text-wasper-dark hover:bg-wasper-dark hover:text-white px-8 py-4 text-lg font-semibold"
             >
-              Get Your Strategy Call
+              Free 20 min Call
             </Button>
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function CTA() {
         <ContactForm 
           isOpen={showContactForm}
           onClose={() => setShowContactForm(false)}
-          formType="demo"
+          formType="strategy"
         />
       )}
     </>
