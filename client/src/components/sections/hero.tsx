@@ -18,35 +18,35 @@ export default function Hero() {
             <span className="text-gray-600 font-medium">Infinite possibilities. One intelligent partner.</span>
           </div>
           
-          <h1 className="text-5xl md:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
-            We're not just another<br />
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
+            We're not just another<br className="hidden sm:block" />
             <span className="gradient-text">AI tool</span>
           </h1>
           
-          <p className="text-xl text-gray-600 mb-4 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-2xl mx-auto px-4 sm:px-0">
             We're the <span className="font-semibold text-wasper-dark">plug-in brain</span> for your business — from content that converts to automation that <span className="font-semibold text-wasper-dark">saves you hours</span>.
           </p>
           
-          <p className="text-lg text-gray-500 mb-8">
-            Let's make your email business future-proof.
+          <p className="text-base sm:text-lg text-gray-500 mb-8 px-4 sm:px-0">
+            Let's make your business future-proof.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 px-4 sm:px-0">
             <Button 
               onClick={scrollToChat}
-              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-4 text-lg font-semibold"
+              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
               Start Free Trial
             </Button>
             <Button 
               variant="outline"
-              className="border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark px-8 py-4 text-lg font-semibold"
+              className="border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
               Watch Demo
             </Button>
           </div>
           
-          <div className="flex items-center justify-center space-x-8 text-sm text-gray-500 flex-wrap gap-4">
+          <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0">
             <div className="flex items-center">
               <Shield className="text-wasper-gold mr-2 w-4 h-4" />
               <span>Enterprise Security</span>

@@ -32,7 +32,7 @@ export default function Testimonials() {
           <h2 className="text-4xl font-bold text-wasper-dark mb-4">Trusted by Growing Businesses</h2>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {testimonials.map((testimonial, index) => (
             <div key={index} className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
               <div className="flex mb-4">

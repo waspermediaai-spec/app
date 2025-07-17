@@ -26,6 +26,7 @@ export default function ChatInterface() {
   const [selectedPersona, setSelectedPersona] = useState<PersonaKey | null>(null);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random()}`);
   const [conversation, setConversation] = useState<Array<{ message: string; response: string }>>([]);
+  const [showPersonaRecommendation, setShowPersonaRecommendation] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -47,6 +48,19 @@ export default function ChatInterface() {
 
     // Add user message
     setMessages(prev => [...prev, { content: messageToSend, isUser: true }]);
+
+    // Check if we should recommend a persona based on the message
+    if (!selectedPersona && !showPersonaRecommendation && conversation.length === 0) {
+      const shouldRecommend = messageToSend.toLowerCase().includes('strategy') || 
+                              messageToSend.toLowerCase().includes('brand') ||
+                              messageToSend.toLowerCase().includes('social media') ||
+                              messageToSend.toLowerCase().includes('advertising') ||
+                              messageToSend.toLowerCase().includes('content');
+      
+      if (shouldRecommend) {
+        setShowPersonaRecommendation(true);
+      }
+    }
 
     try {
       const response = await apiRequest("POST", "/api/chat", {
@@ -93,6 +107,7 @@ export default function ChatInterface() {
 
   const handlePersonaSelect = (persona: PersonaKey) => {
     setSelectedPersona(persona);
+    setShowPersonaRecommendation(false);
     const greeting = `Hi! I'd like to speak with you about my marketing strategy.`;
     handleSendMessage(greeting);
   };
@@ -132,9 +147,11 @@ export default function ChatInterface() {
 
   const suggestions = [
     "How can I improve my social media engagement?",
-    "What's a good email marketing strategy?",
+    "What's a good email marketing strategy?", 
     "Help me create a content calendar",
-    "How do I identify my target audience?"
+    "How do I identify my target audience?",
+    "Create a brand strategy for my business",
+    "Help with Facebook ads campaign"
   ];
 
   return (
@@ -174,7 +191,7 @@ export default function ChatInterface() {
         </div>
         
         {/* Chat Messages */}
-        <div className="h-96 overflow-y-auto p-6 space-y-4">
+        <div className="h-96 md:h-96 sm:h-80 overflow-y-auto p-4 md:p-6 space-y-4">
           {messages.map((message, index) => (
             <div key={index} className={`flex items-start chat-message ${message.isUser ? 'justify-end' : ''}`}>
               {!message.isUser && (
@@ -182,9 +199,9 @@ export default function ChatInterface() {
                   <Brain className="text-white w-3 h-3" />
                 </div>
               )}
-              <div className={`rounded-lg p-4 max-w-3xl ${
+              <div className={`rounded-lg p-3 md:p-4 max-w-xs sm:max-w-sm md:max-w-2xl lg:max-w-3xl ${
                 message.isUser 
-                  ? 'bg-wasper-gold text-wasper-dark ml-12' 
+                  ? 'bg-wasper-gold text-wasper-dark ml-8 md:ml-12' 
                   : 'bg-gray-100 text-gray-800'
               }`}>
                 {message.persona && (
@@ -205,10 +222,19 @@ export default function ChatInterface() {
           {isLoading && (
             <div className="flex items-start chat-message">
               <div className="w-8 h-8 bg-wasper-gold rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                <Brain className="text-white w-3 h-3" />
+                <Brain className="text-white w-3 h-3 animate-pulse" />
               </div>
               <div className="bg-gray-100 rounded-lg p-4">
-                <p className="text-gray-600">Wasper AI is thinking...</p>
+                <div className="flex items-center space-x-2">
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                    <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                  </div>
+                  <p className="text-gray-600">
+                    {selectedPersona ? `${selectedPersona.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} is thinking...` : 'Wasper AI is thinking...'}
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -217,8 +243,8 @@ export default function ChatInterface() {
         </div>
         
         {/* Chat Input */}
-        <div className="border-t border-gray-200 p-4">
-          <div className="flex space-x-3">
+        <div className="border-t border-gray-200 p-3 md:p-4">
+          <div className="flex space-x-2 md:space-x-3">
             <Input
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
@@ -236,14 +262,14 @@ export default function ChatInterface() {
             </Button>
           </div>
           
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-1 md:gap-2 mt-3">
             {suggestions.map((suggestion, index) => (
               <Button
                 key={index}
                 onClick={() => handleSendMessage(suggestion)}
                 variant="ghost"
                 size="sm"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm h-auto py-2 px-3 rounded-full"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full"
                 disabled={isLoading}
               >
                 "{suggestion}"
@@ -254,6 +280,14 @@ export default function ChatInterface() {
       </div>
       
       {/* Persona Selection */}
+      {showPersonaRecommendation && !selectedPersona && (
+        <div className="mt-6 p-4 bg-wasper-light rounded-lg border border-wasper-gold">
+          <h4 className="font-semibold text-wasper-dark mb-2">💡 Get Expert Advice</h4>
+          <p className="text-sm text-gray-600 mb-3">
+            For more specialized insights, choose a marketing expert below who matches your needs:
+          </p>
+        </div>
+      )}
       <PersonaSelector onPersonaSelect={handlePersonaSelect} selectedPersona={selectedPersona} />
     </div>
   );

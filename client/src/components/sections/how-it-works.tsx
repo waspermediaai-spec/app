@@ -12,7 +12,7 @@ export default function HowItWorks() {
           </p>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           <div className="text-center">
             <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
               <Settings className="text-white w-6 h-6" />
