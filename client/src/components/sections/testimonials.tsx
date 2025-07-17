@@ -41,16 +41,9 @@ export default function Testimonials() {
                 ))}
               </div>
               <p className="text-gray-600 mb-6">"{testimonial.content}"</p>
-              <div className="flex items-center">
-                <img 
-                  src={testimonial.avatar} 
-                  alt={testimonial.author}
-                  className="w-12 h-12 rounded-full mr-4 object-cover"
-                />
-                <div>
-                  <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
-                  <p className="text-sm text-gray-600">{testimonial.position}</p>
-                </div>
+              <div>
+                <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
+                <p className="text-sm text-gray-600">{testimonial.position}</p>
               </div>
             </div>
           ))}
