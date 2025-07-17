@@ -1,4 +1,4 @@
-import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic } from "lucide-react";
+import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map } from "lucide-react";
 
 export default function Services() {
   const services = [
@@ -13,9 +13,9 @@ export default function Services() {
       description: "Machine learns your audience. We write like you've always wanted to sound."
     },
     {
-      icon: Edit,
-      title: "Content That Converts",
-      description: "AI analyzes what works, humans craft stories that connect. From social posts to email campaigns that drive real results."
+      icon: Map,
+      title: "Strategy & Planning",
+      description: "Smart content roadmaps made to perform."
     },
     {
       icon: MessageSquare,
