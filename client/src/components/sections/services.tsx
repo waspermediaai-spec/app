@@ -1,36 +1,36 @@
-import { Edit, Bot, TrendingUp, Palette, Search, Users } from "lucide-react";
+import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar } from "lucide-react";
 
 export default function Services() {
   const services = [
     {
       icon: Edit,
       title: "Content That Converts",
-      description: "AI-powered content creation that turns visitors into customers. From social posts to email campaigns that actually work."
-    },
-    {
-      icon: Bot,
-      title: "Smart Automation", 
-      description: "Automate repetitive tasks and save hours every week. From lead nurturing to customer follow-ups, we've got you covered."
-    },
-    {
-      icon: TrendingUp,
-      title: "Future-Proof Strategy",
-      description: "Stay ahead of trends with AI-driven insights. We help small businesses compete with enterprise-level intelligence."
+      description: "AI analyzes what works, humans craft stories that connect. From social posts to email campaigns that drive real results."
     },
     {
       icon: Palette,
       title: "Content Creation",
-      description: "Professional content that matches your brand voice across social media, blogs, and ads."
+      description: "Professional content that matches your brand voice. AI provides data insights, our creative team adds authentic storytelling."
     },
     {
       icon: Search,
       title: "Market Research",
-      description: "Identify opportunities and market trend identification using advanced AI algorithms."
+      description: "AI identifies trends and opportunities, human strategists translate insights into actionable content strategies."
     },
     {
-      icon: Users,
-      title: "Audience Targeting",
-      description: "Precision audience segmentation and personalized messaging for maximum engagement."
+      icon: MessageSquare,
+      title: "Brand Voice Development",
+      description: "AI analyzes your audience preferences while our team crafts messaging that truly represents your unique brand personality."
+    },
+    {
+      icon: Calendar,
+      title: "Content Strategy & Planning",
+      description: "Strategic content roadmaps where AI intelligence meets human creativity to plan campaigns that resonate and convert."
+    },
+    {
+      icon: TrendingUp,
+      title: "Performance Optimization",
+      description: "AI tracks metrics and identifies patterns, human experts adapt your creative approach for maximum engagement and growth."
     }
   ];
 
