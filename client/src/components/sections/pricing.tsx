@@ -37,7 +37,8 @@ export default function Pricing() {
       ],
       buttonText: "Get Started",
       buttonVariant: "default" as const,
-      popular: false
+      popular: false,
+      badge: "Best Value"
     },
     {
       name: "Impact Plan",
