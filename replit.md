@@ -1,0 +1,127 @@
+# Wasper.ai - AI-Powered Marketing Platform
+
+## Overview
+
+Wasper.ai is a full-stack web application that provides AI-powered marketing consultation and assistance for small businesses. The platform features a chat interface with selectable marketing expert personas, contact forms, and automated email responses. It's built as a modern single-page application with a React frontend and Express backend.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized builds
+- **UI Framework**: Shadcn/UI components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom Wasper.ai brand colors
+- **State Management**: React Query (@tanstack/react-query) for server state
+- **Routing**: Wouter for client-side routing
+- **Forms**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Database Provider**: Neon Database (@neondatabase/serverless)
+- **AI Integration**: OpenAI GPT-4o for marketing consultation
+- **Email Service**: Nodemailer for automated responses
+- **Session Management**: In-memory storage with rate limiting
+
+## Key Components
+
+### Chat System
+- Interactive chat interface with AI-powered responses
+- Selectable marketing expert personas (Seth Godin, Neil Patel, David Ogilvy, Gary Vaynerchuk)
+- Session-based conversations with rate limiting (3-minute intervals)
+- PDF generation for strategy documents using jsPDF
+
+### Contact Management
+- Multi-type contact forms (contact, demo, sales)
+- Automated email notifications and responses
+- Form validation with Zod schemas
+- Integration with business email system
+
+### Marketing Personas
+- Four distinct AI personalities with specialized expertise
+- Customized prompt engineering for each persona
+- Persona-specific response styling and methodology
+
+### UI Components
+- Comprehensive shadcn/ui component library
+- Responsive design with mobile-first approach
+- Branded color scheme (Wasper Gold: #F4C430, Wasper Dark: #1F2937)
+- Toast notifications and loading states
+
+## Data Flow
+
+### Chat Flow
+1. User selects optional persona and sends message
+2. Rate limiting check against session ID
+3. OpenAI API call with persona-specific prompts
+4. Response stored in conversation history
+5. Optional PDF strategy document generation
+
+### Contact Form Flow
+1. Form validation with Zod schemas
+2. Contact data stored in database
+3. Automated notification email sent to business
+4. Auto-reply sent to customer
+5. Success confirmation displayed
+
+### Database Operations
+- Conversations table for analytics tracking
+- Contact submissions for lead management
+- Rate limits for session management
+- All operations through Drizzle ORM with TypeScript safety
+
+## External Dependencies
+
+### AI Services
+- **OpenAI API**: GPT-4o model for marketing consultation
+- **Purpose**: Generate persona-specific marketing advice and strategy documents
+- **Configuration**: API key required in environment variables
+
+### Email Service
+- **Nodemailer**: SMTP email delivery
+- **Purpose**: Send notifications and auto-replies
+- **Configuration**: SMTP credentials required (Gmail default)
+
+### Database
+- **Neon Database**: Serverless PostgreSQL
+- **Purpose**: Store conversations, contacts, and rate limiting data
+- **Configuration**: DATABASE_URL environment variable required
+
+### UI Libraries
+- **Radix UI**: Headless component primitives
+- **Tailwind CSS**: Utility-first styling
+- **Lucide React**: Icon library
+
+## Deployment Strategy
+
+### Development
+- Vite dev server for frontend with HMR
+- tsx for TypeScript execution in development
+- Replit-specific plugins for development environment
+
+### Production Build
+- Vite builds optimized frontend bundle
+- esbuild bundles server code for Node.js
+- Static assets served from dist/public directory
+
+### Database Management
+- Drizzle Kit for schema management and migrations
+- Push-based deployment with `db:push` command
+- PostgreSQL dialect with connection pooling
+
+### Environment Configuration
+- NODE_ENV for environment detection
+- DATABASE_URL for database connection
+- OPENAI_API_KEY for AI services
+- SMTP credentials for email services
+
+### Hosting Considerations
+- Designed for serverless deployment
+- Session storage currently in-memory (consider Redis for production scaling)
+- Static asset serving configured for production builds
+- CORS and security headers configured for production

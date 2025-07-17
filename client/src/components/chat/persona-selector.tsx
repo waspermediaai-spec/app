@@ -1,0 +1,37 @@
+import { useQuery } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
+
+interface PersonaSelectorProps {
+  onPersonaSelect: (persona: PersonaKey) => void;
+  selectedPersona: PersonaKey | null;
+}
+
+export default function PersonaSelector({ onPersonaSelect, selectedPersona }: PersonaSelectorProps) {
+  const personas = Object.entries(MARKETING_PERSONAS);
+
+  return (
+    <div className="mt-8">
+      <h3 className="text-xl font-bold text-wasper-dark mb-4 text-center">Or Choose Your Marketing Expert</h3>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {personas.map(([key, persona]) => (
+          <Card
+            key={key}
+            onClick={() => onPersonaSelect(key as PersonaKey)}
+            className={`persona-card cursor-pointer p-4 transition-all hover:border-wasper-gold ${
+              selectedPersona === key ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+            }`}
+          >
+            <img
+              src={persona.imageUrl}
+              alt={persona.name}
+              className="w-12 h-12 rounded-full mx-auto mb-2 object-cover"
+            />
+            <h4 className="font-semibold text-center text-sm">{persona.name}</h4>
+            <p className="text-xs text-gray-600 text-center">{persona.expertise}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

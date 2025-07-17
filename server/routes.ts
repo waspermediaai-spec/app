@@ -1,0 +1,140 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
+import { sendContactNotification, sendAutoReply } from "./services/email";
+import { insertContactSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { z } from "zod";
+
+const RATE_LIMIT_MINUTES = 3;
+
+// Rate limiting middleware
+async function checkRateLimit(sessionId: string): Promise<{ allowed: boolean; remainingTime?: number }> {
+  const rateLimit = await storage.getRateLimit(sessionId);
+  
+  if (!rateLimit) {
+    return { allowed: true };
+  }
+  
+  const now = new Date();
+  const timeSinceLastMessage = (now.getTime() - rateLimit.lastMessageTime.getTime()) / (1000 * 60);
+  
+  if (timeSinceLastMessage < RATE_LIMIT_MINUTES) {
+    const remainingTime = Math.ceil(RATE_LIMIT_MINUTES - timeSinceLastMessage);
+    return { allowed: false, remainingTime };
+  }
+  
+  return { allowed: true };
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Chat endpoint
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { message, persona, sessionId } = req.body;
+      
+      if (!message || !sessionId) {
+        return res.status(400).json({ error: "Message and sessionId are required" });
+      }
+      
+      // Check rate limit
+      const rateLimitCheck = await checkRateLimit(sessionId);
+      if (!rateLimitCheck.allowed) {
+        return res.status(429).json({ 
+          error: `Please wait ${rateLimitCheck.remainingTime} minute(s) before sending another message.`,
+          remainingTime: rateLimitCheck.remainingTime
+        });
+      }
+      
+      // Validate persona if provided
+      if (persona && !MARKETING_PERSONAS[persona as PersonaKey]) {
+        return res.status(400).json({ error: "Invalid persona specified" });
+      }
+      
+      // Generate AI response
+      const response = await generateMarketingResponse(message, persona as PersonaKey);
+      
+      // Update rate limit
+      await storage.updateRateLimit({
+        sessionId,
+        lastMessageTime: new Date()
+      });
+      
+      // Store conversation for analytics (optional)
+      await storage.createConversation({
+        sessionId,
+        persona: persona || null,
+        message,
+        response
+      });
+      
+      res.json({ response, persona: persona || null });
+    } catch (error) {
+      console.error("Chat endpoint error:", error);
+      res.status(500).json({ error: "Failed to generate response. Please try again." });
+    }
+  });
+  
+  // Strategy document generation endpoint
+  app.post("/api/generate-strategy", async (req, res) => {
+    try {
+      const { conversation, persona } = req.body;
+      
+      if (!conversation || !Array.isArray(conversation)) {
+        return res.status(400).json({ error: "Conversation array is required" });
+      }
+      
+      if (persona && !MARKETING_PERSONAS[persona as PersonaKey]) {
+        return res.status(400).json({ error: "Invalid persona specified" });
+      }
+      
+      const strategy = await generateStrategyDocument(conversation, persona as PersonaKey);
+      
+      res.json(strategy);
+    } catch (error) {
+      console.error("Strategy generation error:", error);
+      res.status(500).json({ error: "Failed to generate strategy document. Please try again." });
+    }
+  });
+  
+  // Contact form endpoint
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const validatedData = insertContactSchema.parse(req.body);
+      
+      // Create contact record
+      const contact = await storage.createContact(validatedData);
+      
+      // Send notification email
+      try {
+        await sendContactNotification(contact);
+        await sendAutoReply(contact);
+      } catch (emailError) {
+        console.error("Email sending failed:", emailError);
+        // Continue processing even if email fails
+      }
+      
+      res.json({ success: true, message: "Thank you for your message. We'll get back to you soon!" });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid form data", details: error.errors });
+      }
+      
+      console.error("Contact form error:", error);
+      res.status(500).json({ error: "Failed to submit contact form. Please try again." });
+    }
+  });
+  
+  // Get available personas
+  app.get("/api/personas", (req, res) => {
+    res.json(MARKETING_PERSONAS);
+  });
+  
+  // Health check endpoint
+  app.get("/api/health", (req, res) => {
+    res.json({ status: "healthy", timestamp: new Date().toISOString() });
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
