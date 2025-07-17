@@ -107,7 +107,7 @@ export default function Pricing() {
                       ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark' 
                       : 'border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark'
                   }`}
-                  onClick={plan.name === "Business" ? handleContactSales : undefined}
+                  onClick={handleContactSales}
                 >
                   {plan.buttonText}
                 </Button>
