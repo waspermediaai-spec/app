@@ -1,4 +1,4 @@
-import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map, PenTool, Video } from "lucide-react";
+import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map, PenTool, Video, Target } from "lucide-react";
 
 export default function Services() {
   const services = [
@@ -23,9 +23,9 @@ export default function Services() {
       description: "Your brand's voice, told with data + story. We craft authentic storytelling that connects emotionally with your audience and captures the heart of what makes your brand unique."
     },
     {
-      icon: Calendar,
-      title: "Content Strategy & Planning",
-      description: "Strategic content roadmaps where AI intelligence meets human creativity to plan campaigns that resonate and convert."
+      icon: Target,
+      title: "Paid Advertising",
+      description: "Targeted paid campaigns that reach the right audience while bringing down lead costs and maximizing efficiency. We run Google Ads, Meta, TikTok, and LinkedIn campaigns that deliver measurable results."
     },
     {
       icon: TrendingUp,
