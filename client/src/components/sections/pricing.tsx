@@ -20,7 +20,7 @@ export default function Pricing() {
         "Basic AI content creation"
       ],
       buttonText: "Get Started",
-      buttonVariant: "outline" as const,
+      buttonVariant: "default" as const,
       popular: false
     },
     {
@@ -55,7 +55,7 @@ export default function Pricing() {
         "Human-Crafted + AI-Optimised Content"
       ],
       buttonText: "Get Started",
-      buttonVariant: "outline" as const,
+      buttonVariant: "default" as const,
       popular: false,
       badge: "Bestseller",
       subtitle: "Pricing may vary based on business size, goals, and scope.",
