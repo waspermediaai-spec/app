@@ -47,7 +47,7 @@ export default function Pricing() {
         "Dedicated Account Manager", 
         "Onsite Video & Content Filming"
       ],
-      buttonText: "Contact Sales",
+      buttonText: "Get Started",
       buttonVariant: "outline" as const,
       popular: false
     }
@@ -107,7 +107,7 @@ export default function Pricing() {
                       ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark' 
                       : 'border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark'
                   }`}
-                  onClick={plan.buttonText === "Contact Sales" ? handleContactSales : undefined}
+                  onClick={plan.name === "Business" ? handleContactSales : undefined}
                 >
                   {plan.buttonText}
                 </Button>
