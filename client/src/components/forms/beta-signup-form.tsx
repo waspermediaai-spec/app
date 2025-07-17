@@ -83,7 +83,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
         
         <div className="mt-4">
           <p className="text-gray-600 mb-6">
-            Join our beta program and be among the first to experience AI-powered marketing automation.
+            Join our beta programme and be among the first to experience AI-powered marketing automation.
           </p>
           
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -165,7 +165,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
               className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold py-3"
               disabled={betaSignupMutation.isPending}
             >
-              {betaSignupMutation.isPending ? "Joining Beta Program..." : "Join Beta Program"}
+              {betaSignupMutation.isPending ? "Joining Beta Programme..." : "Join Beta Programme"}
             </Button>
           </form>
         </div>

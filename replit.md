@@ -12,9 +12,9 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Architecture
 - **Framework**: React 18 with TypeScript
-- **Build Tool**: Vite for fast development and optimized builds
+- **Build Tool**: Vite for fast development and optimised builds
 - **UI Framework**: Shadcn/UI components built on Radix UI primitives
-- **Styling**: Tailwind CSS with custom Wasper.ai brand colors
+- **Styling**: Tailwind CSS with custom Wasper.ai brand colours
 - **State Management**: React Query (@tanstack/react-query) for server state
 - **Routing**: Wouter for client-side routing
 - **Forms**: React Hook Form with Zod validation
@@ -44,14 +44,14 @@ Preferred communication style: Simple, everyday language.
 - Integration with business email system
 
 ### Marketing Personas
-- Four distinct AI personalities with specialized expertise
-- Customized prompt engineering for each persona
+- Four distinct AI personalities with specialised expertise
+- Customised prompt engineering for each persona
 - Persona-specific response styling and methodology
 
 ### UI Components
 - Comprehensive shadcn/ui component library
 - Responsive design with mobile-first approach
-- Branded color scheme (Wasper Gold: #F4C430, Wasper Dark: #1F2937)
+- Branded colour scheme (Wasper Gold: #F4C430, Wasper Dark: #1F2937)
 - Toast notifications and loading states
 
 ## Data Flow
@@ -106,7 +106,7 @@ Preferred communication style: Simple, everyday language.
 - Replit-specific plugins for development environment
 
 ### Production Build
-- Vite builds optimized frontend bundle
+- Vite builds optimised frontend bundle
 - esbuild bundles server code for Node.js
 - Static assets served from dist/public directory
 

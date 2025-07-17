@@ -23,7 +23,7 @@ export default function HowItWorks() {
             </div>
             <h3 className="text-xl font-bold text-wasper-dark mb-4">1. AI Intelligence Briefing</h3>
             <p className="text-gray-600">
-              Share your brand voice and content goals. Our AI analyzes your audience and industry trends while our team understands your unique story.
+              Share your brand voice and content goals. Our AI analyses your audience and industry trends whilst our team understands your unique story.
             </p>
           </div>
           
@@ -33,7 +33,7 @@ export default function HowItWorks() {
             </div>
             <h3 className="text-xl font-bold text-wasper-dark mb-4">2. Human-AI Content Creation</h3>
             <p className="text-gray-600">
-              AI provides data-driven insights and optimization. Our creative team adds emotional depth and authentic storytelling that connects with your audience.
+              AI provides data-driven insights and optimisation. Our creative team adds emotional depth and authentic storytelling that connects with your audience.
             </p>
           </div>
           
@@ -41,7 +41,7 @@ export default function HowItWorks() {
             <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
               <TrendingUp className="text-white w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-wasper-dark mb-4">3. Intelligent Optimization</h3>
+            <h3 className="text-xl font-bold text-wasper-dark mb-4">3. Intelligent Optimisation</h3>
             <p className="text-gray-600">
               AI tracks performance and identifies opportunities. Human strategists adapt your content strategy based on real audience engagement and emotions.
             </p>

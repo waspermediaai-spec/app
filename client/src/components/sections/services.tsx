@@ -5,17 +5,17 @@ export default function Services() {
     {
       icon: Search,
       title: "Market Research",
-      description: "AI scans market trends and competitor insights while our strategists transform data into actionable content opportunities that drive real business growth."
+      description: "AI scans market trends and competitor insights whilst our strategists transform data into actionable content opportunities that drive real business growth."
     },
     {
       icon: Mic,
       title: "Brand Voice",
-      description: "AI analyzes your audience preferences while our team crafts messaging that truly represents your unique brand personality."
+      description: "AI analyses your audience preferences whilst our team crafts messaging that truly represents your unique brand personality."
     },
     {
       icon: Map,
       title: "Strategy & Planning",
-      description: "Smart content roadmaps made to perform. AI identifies optimal timing and channels while we design campaigns that align with your business goals and audience behavior."
+      description: "Smart content roadmaps made to perform. AI identifies optimal timing and channels whilst we design campaigns that align with your business goals and audience behaviour."
     },
     {
       icon: Video,
@@ -25,12 +25,12 @@ export default function Services() {
     {
       icon: Target,
       title: "Paid Advertising",
-      description: "Targeted paid campaigns that reach the right audience while bringing down lead costs and maximizing efficiency. We run Google Ads, Meta, TikTok, and LinkedIn campaigns that deliver measurable results."
+      description: "Targeted paid campaigns that reach the right audience whilst bringing down lead costs and maximising efficiency. We run Google Ads, Meta, TikTok, and LinkedIn campaigns that deliver measurable results."
     },
     {
       icon: TrendingUp,
-      title: "Performance Optimization",
-      description: "We review everything to ensure you get the best returns from all marketing efforts. The final piece of the puzzle that brings together data insights and strategic adjustments to maximize your investment and deliver sustainable growth."
+      title: "Performance Optimisation",
+      description: "We review everything to ensure you get the best returns from all marketing efforts. The final piece of the puzzle that brings together data insights and strategic adjustments to maximise your investment and deliver sustainable growth."
     }
   ];
 
