@@ -31,7 +31,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
                 key === 'seth-godin' ? sethGodinImg :
                 key === 'neil-patel' ? neilPatelImg :
                 key === 'david-ogilvy' ? davidOgilvyImg :
-                key === 'gary-vaynerchuk' ? fintanImg :
+                key === 'gary-vaynerchuk' ? garyVaynerchukImg :
                 persona.imageUrl
               }
               alt={persona.name}
