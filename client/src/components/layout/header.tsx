@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Brain, Menu, X } from "lucide-react";
 import { useLocation } from "wouter";
+import BetaSignupForm from "@/components/forms/beta-signup-form";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showBetaForm, setShowBetaForm] = useState(false);
   const [location, navigate] = useLocation();
 
   const scrollToSection = (sectionId: string) => {
@@ -59,7 +61,10 @@ export default function Header() {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Button className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark">
+            <Button 
+              onClick={() => setShowBetaForm(true)}
+              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
+            >
               Get Started
             </Button>
             
@@ -99,6 +104,11 @@ export default function Header() {
           </div>
         )}
       </div>
+      
+      <BetaSignupForm 
+        isOpen={showBetaForm} 
+        onClose={() => setShowBetaForm(false)} 
+      />
     </nav>
   );
 }
