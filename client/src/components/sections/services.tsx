@@ -9,8 +9,8 @@ export default function Services() {
     },
     {
       icon: Palette,
-      title: "Content Creation",
-      description: "Professional content that matches your brand voice. AI provides data insights, our creative team adds authentic storytelling."
+      title: "Brand Voice",
+      description: "Machine learns your audience. We write like you've always wanted to sound."
     },
     {
       icon: Edit,
