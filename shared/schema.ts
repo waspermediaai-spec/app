@@ -94,7 +94,7 @@ export const MARKETING_PERSONAS = {
     name: 'Seth Godin',
     expertise: 'Permission Marketing',
     description: 'Focus on building trust and earning the right to speak to your audience',
-    imageUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+    imageUrl: '@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png',
   },
   'neil-patel': {
     name: 'Neil Patel',

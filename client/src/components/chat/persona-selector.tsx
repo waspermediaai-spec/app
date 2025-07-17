@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
+import sethGodinImg from "@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png";
 
 interface PersonaSelectorProps {
   onPersonaSelect: (persona: PersonaKey) => void;
@@ -23,7 +24,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
             }`}
           >
             <img
-              src={persona.imageUrl}
+              src={key === 'seth-godin' ? sethGodinImg : persona.imageUrl}
               alt={persona.name}
               className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
             />
