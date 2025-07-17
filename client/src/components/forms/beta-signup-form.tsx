@@ -35,7 +35,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
 
   const betaSignupMutation = useMutation({
     mutationFn: (data: BetaSignupData) =>
-      apiRequest("/api/beta-signup", "POST", data),
+      apiRequest("POST", "/api/beta-signup", data),
     onSuccess: () => {
       toast({
         title: "Welcome to Wasper.ai Beta!",
