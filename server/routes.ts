@@ -204,6 +204,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get total AI chat interactions count for social proof
+  app.get("/api/chat/interactions-count", async (req, res) => {
+    try {
+      const count = await storage.getTotalChatInteractions();
+      res.json({ count });
+    } catch (error) {
+      console.error("Error getting chat interactions count:", error);
+      res.status(500).json({ error: "Failed to get chat interactions count" });
+    }
+  });
+
   // Analytics endpoint
   app.get("/api/analytics", async (req, res) => {
     try {

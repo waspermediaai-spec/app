@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
 - Selectable marketing expert personas (Seth Godin, Neil Patel, David Ogilvy, Gary Vaynerchuk)
 - Session-based conversations with rate limiting (3-minute intervals)
 - PDF generation for strategy documents using jsPDF
+- Real-time social proof counter displaying total AI interactions (updates every 5 seconds)
 
 ### Contact Management
 - Multi-type contact forms (contact, demo, sales)

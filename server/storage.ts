@@ -23,6 +23,7 @@ export interface IStorage {
   createChatSession(session: InsertChatSession): Promise<ChatSession>;
   updateChatSession(sessionId: string, updates: Partial<ChatSession>): Promise<ChatSession>;
   getChatSession(sessionId: string): Promise<ChatSession | undefined>;
+  getTotalChatInteractions(): Promise<number>;
   getChatAnalytics(): Promise<{
     totalSessions: number;
     totalMessages: number;
@@ -144,6 +145,10 @@ export class MemStorage implements IStorage {
     return undefined;
   }
 
+  async getTotalChatInteractions(): Promise<number> {
+    return Array.from(this.conversations.values()).length;
+  }
+
   async getChatAnalytics() {
     return {
       totalSessions: 0,
@@ -254,6 +259,13 @@ export class DatabaseStorage implements IStorage {
       .from(chatSessions)
       .where(eq(chatSessions.sessionId, sessionId));
     return session || undefined;
+  }
+
+  async getTotalChatInteractions(): Promise<number> {
+    const [result] = await db
+      .select({ count: count() })
+      .from(conversations);
+    return result?.count || 0;
   }
 
   async getChatAnalytics() {

@@ -7,9 +7,9 @@ import BetaSignupForm from "@/components/forms/beta-signup-form";
 export default function Hero() {
   const [showBetaForm, setShowBetaForm] = useState(false);
   
-  const { data: betaCount } = useQuery({
-    queryKey: ["/api/beta-signups/count"],
-    refetchInterval: 30000, // Refresh every 30 seconds
+  const { data: chatCount } = useQuery({
+    queryKey: ["/api/chat/interactions-count"],
+    refetchInterval: 5000, // Refresh every 5 seconds for real-time updates
   });
 
   const scrollToChat = () => {
@@ -68,7 +68,7 @@ export default function Hero() {
             </div>
             <div className="flex items-center">
               <Users className="text-wasper-gold mr-2 w-4 h-4" />
-              <span>{betaCount?.count || 27} Beta Users</span>
+              <span>{chatCount?.count || 27} AI Interactions</span>
             </div>
           </div>
         </div>
