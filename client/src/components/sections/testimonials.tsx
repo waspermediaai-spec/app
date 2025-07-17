@@ -4,16 +4,9 @@ export default function Testimonials() {
   const testimonials = [
     {
       rating: 5,
-      content: "Wasper.ai transformed our marketing approach. Our conversion rates increased by 93% in just 3 months.",
-      author: "Adil",
-      position: "Managing Director, The Flame",
-      avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
-    },
-    {
-      rating: 5,
       content: "The AI-powered insights helped us understand our customers better than ever before. Highly recommended!",
       author: "Fintan",
-      position: "CEO, The Sittoran Group", 
+      position: "CEO, The Stillorgan Group", 
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     },
     {
@@ -22,6 +15,13 @@ export default function Testimonials() {
       author: "Brian",
       position: "Managing Director, Vinny Byrne Ltd",
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
+    },
+    {
+      rating: 5,
+      content: "Wasper.ai transformed our marketing approach. Our conversion rates increased by 93% in just 3 months.",
+      author: "Adil",
+      position: "Managing Director, The Flame",
+      avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     }
   ];
 
