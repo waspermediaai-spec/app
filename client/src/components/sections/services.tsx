@@ -1,4 +1,4 @@
-import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar } from "lucide-react";
+import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic } from "lucide-react";
 
 export default function Services() {
   const services = [
@@ -8,7 +8,7 @@ export default function Services() {
       description: "AI scans the trends. We shape the strategy."
     },
     {
-      icon: Palette,
+      icon: Mic,
       title: "Brand Voice",
       description: "Machine learns your audience. We write like you've always wanted to sound."
     },
