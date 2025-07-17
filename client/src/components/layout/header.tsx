@@ -10,11 +10,31 @@ export default function Header() {
   const [location, navigate] = useLocation();
 
   const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    // If we're not on the home page, navigate there first
+    if (location !== "/") {
+      navigate("/");
+      // Wait for navigation, then scroll
+      setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
     }
     setIsMenuOpen(false);
+  };
+
+  const handleLogoClick = () => {
+    navigate("/");
+    // Scroll to top after navigation
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
   };
 
   return (
@@ -24,7 +44,7 @@ export default function Header() {
           <div className="flex items-center">
             <div 
               className="flex-shrink-0 flex items-center cursor-pointer hover:opacity-80 transition-opacity"
-              onClick={() => navigate("/")}
+              onClick={handleLogoClick}
             >
               <div className="w-8 h-8 bg-wasper-gold rounded-lg flex items-center justify-center mr-3">
                 <Brain className="text-white w-4 h-4" />
