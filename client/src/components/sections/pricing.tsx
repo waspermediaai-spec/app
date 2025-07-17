@@ -17,7 +17,7 @@ export default function Pricing() {
         "AI-Powered Strategy Creation",
         "Meta Paid Ads Campaign Setup",
         "Monthly Insights Report",
-        "Basic AI content creation"
+        "AI content creation"
       ],
       buttonText: "Get Started",
       buttonVariant: "outline" as const,
