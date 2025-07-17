@@ -61,6 +61,9 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+        'wasper-gold': 'var(--wasper-gold)',
+        'wasper-dark': 'var(--wasper-dark)',
+        'wasper-light': 'var(--wasper-light)',
       },
       keyframes: {
         "accordion-down": {

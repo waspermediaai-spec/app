@@ -13,6 +13,12 @@ const transporter = nodemailer.createTransport({
 
 export async function sendContactNotification(contact: Contact): Promise<void> {
   try {
+    // Check if SMTP credentials are configured
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.log('SMTP credentials not configured. Contact saved to database:', contact);
+      return; // Gracefully handle missing credentials
+    }
+
     const mailOptions = {
       from: process.env.SMTP_USER,
       to: 'ai@waspermedia.ie',
@@ -23,6 +29,7 @@ export async function sendContactNotification(contact: Contact): Promise<void> {
         <p><strong>Name:</strong> ${contact.name}</p>
         <p><strong>Email:</strong> ${contact.email}</p>
         <p><strong>Company:</strong> ${contact.company || 'Not provided'}</p>
+        <p><strong>Marketing Subscription:</strong> ${contact.subscribeToMarketing ? 'Yes' : 'No'}</p>
         <p><strong>Message:</strong></p>
         <p>${contact.message}</p>
         <p><strong>Submitted:</strong> ${contact.createdAt}</p>
@@ -32,12 +39,19 @@ export async function sendContactNotification(contact: Contact): Promise<void> {
     await transporter.sendMail(mailOptions);
   } catch (error) {
     console.error('Email sending error:', error);
-    throw new Error('Failed to send notification email');
+    // Don't throw error to prevent form submission failure
+    console.log('Contact saved to database despite email error:', contact);
   }
 }
 
 export async function sendAutoReply(contact: Contact): Promise<void> {
   try {
+    // Check if SMTP credentials are configured
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.log('SMTP credentials not configured. Auto-reply not sent to:', contact.email);
+      return; // Gracefully handle missing credentials
+    }
+
     const mailOptions = {
       from: 'ai@waspermedia.ie',
       to: contact.email,
