@@ -1,12 +1,17 @@
 import { Brain } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Footer() {
+  const [location, navigate] = useLocation();
   return (
     <footer className="bg-wasper-gold py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
-            <div className="flex items-center mb-4">
+            <div 
+              className="flex items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate("/")}
+            >
               <div className="w-8 h-8 bg-wasper-dark rounded-lg flex items-center justify-center mr-3">
                 <Brain className="text-wasper-gold w-4 h-4" />
               </div>
