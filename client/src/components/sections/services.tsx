@@ -4,7 +4,7 @@ export default function Services() {
   const services = [
     {
       icon: Edit,
-      title: "Content That Converts",
+      title: "Market Research",
       description: "AI scans the trends. We shape the strategy."
     },
     {
