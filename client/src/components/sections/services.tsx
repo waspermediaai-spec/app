@@ -3,7 +3,7 @@ import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar 
 export default function Services() {
   const services = [
     {
-      icon: Edit,
+      icon: Search,
       title: "Market Research",
       description: "AI scans the trends. We shape the strategy."
     },
@@ -13,9 +13,9 @@ export default function Services() {
       description: "Professional content that matches your brand voice. AI provides data insights, our creative team adds authentic storytelling."
     },
     {
-      icon: Search,
-      title: "Market Research",
-      description: "AI scans the trends. We shape the strategy."
+      icon: Edit,
+      title: "Content That Converts",
+      description: "AI analyzes what works, humans craft stories that connect. From social posts to email campaigns that drive real results."
     },
     {
       icon: MessageSquare,
