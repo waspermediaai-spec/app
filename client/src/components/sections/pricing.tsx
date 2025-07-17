@@ -8,14 +8,16 @@ export default function Pricing() {
 
   const plans = [
     {
-      name: "Starter",
-      description: "Perfect for small businesses",
+      name: "Launch Plan",
+      description: "Perfect for small businesses ready to make a smart start",
       price: "€299",
       period: "/month",
       features: [
-        "AI Brand Strategy",
-        "Basic Campaign Management", 
-        "Monthly Reports"
+        "AI Competitor & Market Research",
+        "AI-Powered Strategy Creation",
+        "Meta Paid Ads Campaign Setup",
+        "Monthly Insights Report",
+        "AI content creation included"
       ],
       buttonText: "Get Started",
       buttonVariant: "outline" as const,
