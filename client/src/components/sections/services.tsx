@@ -20,7 +20,7 @@ export default function Services() {
     {
       icon: PenTool,
       title: "Content Creation",
-      description: "Your brand's voice, told with data + story. AI provides performance insights and audience behavior while our creative team crafts authentic content that resonates and converts."
+      description: "Your brand's voice, told with data + story. We combine performance insights with authentic storytelling to create content that captures your unique personality and drives real engagement."
     },
     {
       icon: Calendar,
