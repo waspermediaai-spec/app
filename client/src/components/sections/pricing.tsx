@@ -17,7 +17,7 @@ export default function Pricing() {
         "Basic Campaign Management", 
         "Monthly Reports"
       ],
-      buttonText: "Start Free Trial",
+      buttonText: "Get Started",
       buttonVariant: "outline" as const,
       popular: false
     },
@@ -32,7 +32,7 @@ export default function Pricing() {
         "Content Creation",
         "Priority Support"
       ],
-      buttonText: "Start Free Trial",
+      buttonText: "Get Started",
       buttonVariant: "default" as const,
       popular: true
     },
