@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, type Conversation, type Contact, type RateLimit, type ChatSession, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -9,6 +9,9 @@ export interface IStorage {
   // Contact form methods
   createContact(contact: InsertContact): Promise<Contact>;
   getContactsByEmail(email: string): Promise<Contact[]>;
+  
+  // Beta signup methods
+  createBetaSignup(betaSignup: InsertBetaSignup): Promise<BetaSignup>;
   
   // Rate limiting methods
   getRateLimit(sessionId: string): Promise<RateLimit | undefined>;
@@ -72,6 +75,17 @@ export class MemStorage implements IStorage {
     return Array.from(this.contacts.values()).filter(
       (contact) => contact.email === email
     );
+  }
+
+  async createBetaSignup(insertBetaSignup: InsertBetaSignup): Promise<BetaSignup> {
+    const id = this.contactId++; // Reusing contactId for simplicity in memory storage
+    const betaSignup: BetaSignup = {
+      ...insertBetaSignup,
+      id,
+      createdAt: new Date(),
+      company: insertBetaSignup.company || null,
+    };
+    return betaSignup;
   }
 
   async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {
@@ -156,6 +170,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(contactSubmissions)
       .where(eq(contactSubmissions.email, email));
+  }
+
+  async createBetaSignup(insertBetaSignup: InsertBetaSignup): Promise<BetaSignup> {
+    const [betaSignup] = await db
+      .insert(betaSignups)
+      .values(insertBetaSignup)
+      .returning();
+    return betaSignup;
   }
 
   async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {

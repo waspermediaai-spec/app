@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Settings, Zap, TrendingUp } from "lucide-react";
+import { useState } from "react";
+import BetaSignupForm from "@/components/forms/beta-signup-form";
 
 export default function HowItWorks() {
+  const [showBetaForm, setShowBetaForm] = useState(false);
   return (
     <section id="how-it-works" className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,11 +48,19 @@ export default function HowItWorks() {
         </div>
         
         <div className="text-center mt-12">
-          <Button className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-3 font-semibold">
-            Try It Now - Free Beta Access
+          <Button 
+            onClick={() => setShowBetaForm(true)}
+            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-3 font-semibold"
+          >
+            Get Started - Free Beta Access
           </Button>
         </div>
       </div>
+      
+      <BetaSignupForm 
+        isOpen={showBetaForm} 
+        onClose={() => setShowBetaForm(false)} 
+      />
     </section>
   );
 }

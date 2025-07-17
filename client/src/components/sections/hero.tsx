@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Infinity, Shield, CheckCircle, Users } from "lucide-react";
+import { useState } from "react";
+import BetaSignupForm from "@/components/forms/beta-signup-form";
 
 export default function Hero() {
+  const [showBetaForm, setShowBetaForm] = useState(false);
+
   const scrollToChat = () => {
     const chatSection = document.querySelector('[data-chat-section]');
     if (chatSection) {
@@ -33,16 +37,17 @@ export default function Hero() {
           
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 px-4 sm:px-0">
             <Button 
-              onClick={scrollToChat}
+              onClick={() => setShowBetaForm(true)}
               className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
-              Start Free Trial
+              Get Started
             </Button>
             <Button 
+              onClick={scrollToChat}
               variant="outline"
               className="border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
-              Watch Demo
+              Try AI Chat
             </Button>
           </div>
           
@@ -62,6 +67,11 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      
+      <BetaSignupForm 
+        isOpen={showBetaForm} 
+        onClose={() => setShowBetaForm(false)} 
+      />
     </section>
   );
 }

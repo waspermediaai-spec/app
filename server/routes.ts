@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { insertContactSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
@@ -139,6 +139,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.error("Contact form error:", error);
       res.status(500).json({ error: "Failed to submit contact form. Please try again." });
+    }
+  });
+
+  // Beta signup endpoint
+  app.post("/api/beta-signup", async (req, res) => {
+    try {
+      const validatedData = insertBetaSignupSchema.parse(req.body);
+      
+      // Create beta signup record
+      const betaSignup = await storage.createBetaSignup(validatedData);
+      
+      // Send notification email to business
+      try {
+        await sendContactNotification({
+          id: betaSignup.id,
+          name: betaSignup.name,
+          email: betaSignup.email,
+          company: betaSignup.company,
+          message: `Beta Signup - Marketing Goals: ${betaSignup.marketingGoals}`,
+          formType: "beta-signup",
+          createdAt: betaSignup.createdAt
+        });
+        
+        // Send confirmation email to user
+        await sendAutoReply({
+          id: betaSignup.id,
+          name: betaSignup.name,
+          email: betaSignup.email,
+          company: betaSignup.company,
+          message: `Thank you for joining our beta program! We'll be in touch soon.`,
+          formType: "beta-signup",
+          createdAt: betaSignup.createdAt
+        });
+      } catch (emailError) {
+        console.error("Email sending failed:", emailError);
+        // Continue processing even if email fails
+      }
+      
+      res.json({ success: true, message: "Welcome to the Wasper.ai Beta! We'll be in touch soon." });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid form data", details: error.errors });
+      }
+      
+      console.error("Beta signup error:", error);
+      res.status(500).json({ error: "Failed to submit beta signup. Please try again." });
     }
   });
   
