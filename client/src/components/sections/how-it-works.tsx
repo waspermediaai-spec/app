@@ -11,7 +11,7 @@ export default function HowItWorks() {
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-wasper-dark mb-4">How Wasper.ai Works</h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            AI-powered content creation meets human creativity. Get started in minutes, not months.
+            AI-powered intelligence with human execution for businesses. Get started in minutes, you don't have to wait months to get started.
           </p>
         </div>
         
