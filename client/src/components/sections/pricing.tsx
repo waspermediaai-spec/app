@@ -10,7 +10,7 @@ export default function Pricing() {
     {
       name: "Starter",
       description: "Perfect for small businesses",
-      price: "€99",
+      price: "€299",
       period: "/month",
       features: [
         "AI Brand Strategy",
