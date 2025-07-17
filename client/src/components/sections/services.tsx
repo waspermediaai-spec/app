@@ -1,4 +1,4 @@
-import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map } from "lucide-react";
+import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map, PenTool } from "lucide-react";
 
 export default function Services() {
   const services = [
@@ -18,9 +18,9 @@ export default function Services() {
       description: "Smart content roadmaps made to perform. AI identifies optimal timing and channels while we design campaigns that align with your business goals and audience behavior."
     },
     {
-      icon: MessageSquare,
-      title: "Brand Voice Development",
-      description: "AI analyzes your audience preferences while our team crafts messaging that truly represents your unique brand personality."
+      icon: PenTool,
+      title: "Content Creation",
+      description: "Your brand's voice, told with data + story. AI provides performance insights and audience behavior while our creative team crafts authentic content that resonates and converts."
     },
     {
       icon: Calendar,
