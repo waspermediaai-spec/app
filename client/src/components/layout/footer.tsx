@@ -25,20 +25,20 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-wasper-dark mb-4">Services</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-wasper-dark hover:underline">Brand Strategy</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Campaign Management</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Content Creation</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Analytics</a></li>
+              <li><a href="https://waspermedia.ie/brand-strategy" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Brand Strategy</a></li>
+              <li><a href="https://waspermedia.ie/campaign-management" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Campaign Management</a></li>
+              <li><a href="https://waspermedia.ie/content-creation" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Content Creation</a></li>
+              <li><a href="https://waspermedia.ie/analytics" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Analytics</a></li>
             </ul>
           </div>
           
           <div>
             <h3 className="font-semibold text-wasper-dark mb-4">Company</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-wasper-dark hover:underline">About Us</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Careers</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Privacy Policy</a></li>
-              <li><a href="#" className="text-wasper-dark hover:underline">Terms of Service</a></li>
+              <li><a href="https://waspermedia.ie/about" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">About Us</a></li>
+              <li><a href="https://waspermedia.ie/careers" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Careers</a></li>
+              <li><a href="https://waspermedia.ie/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Privacy Policy</a></li>
+              <li><a href="https://waspermedia.ie/terms-of-service" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Terms of Service</a></li>
             </ul>
           </div>
           
