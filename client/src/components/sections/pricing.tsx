@@ -24,15 +24,16 @@ export default function Pricing() {
       popular: false
     },
     {
-      name: "Professional",
-      description: "For growing businesses",
-      price: "€299", 
+      name: "Growth Plan",
+      description: "For businesses ready to scale up with content + ads",
+      price: "€699", 
       period: "/month",
       features: [
-        "Everything in Starter",
-        "Advanced Analytics",
-        "Content Creation",
-        "Priority Support"
+        "Everything in the Launch Plan",
+        "Meta & Google Ads Management",
+        "2D Graphic Content for Ads",
+        "Brand Guide Development",
+        "Priority Customer Support"
       ],
       buttonText: "Get Started",
       buttonVariant: "default" as const,
