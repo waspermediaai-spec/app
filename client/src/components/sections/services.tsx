@@ -15,7 +15,7 @@ export default function Services() {
     {
       icon: Map,
       title: "Strategy & Planning",
-      description: "Smart content roadmaps made to perform."
+      description: "Smart content roadmaps made to perform. AI identifies optimal timing and channels while we design campaigns that align with your business goals and audience behavior."
     },
     {
       icon: MessageSquare,
