@@ -5,7 +5,7 @@ export default function Services() {
     {
       icon: Search,
       title: "Market Research",
-      description: "AI scans the trends. We shape the strategy."
+      description: "AI scans market trends and competitor insights while our strategists transform data into actionable content opportunities that drive real business growth."
     },
     {
       icon: Mic,
