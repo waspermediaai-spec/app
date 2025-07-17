@@ -46,7 +46,7 @@ export default function Header() {
               className="flex-shrink-0 flex items-center cursor-pointer hover:opacity-80 transition-opacity"
               onClick={handleLogoClick}
             >
-              <div className="w-8 h-8 bg-wasper-dark rounded-lg flex items-center justify-center mr-3">
+              <div className="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center mr-3">
                 <Brain className="text-wasper-gold w-4 h-4" />
               </div>
               <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
