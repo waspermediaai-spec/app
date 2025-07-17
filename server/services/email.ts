@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import type { Contact } from '@shared/schema';
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.hostinger.com',
+  host: process.env.SMTP_HOST || 'smtp.gmail.com',
   port: parseInt(process.env.SMTP_PORT || '587'),
   secure: false,
   auth: {
@@ -21,7 +21,7 @@ export async function sendContactNotification(contact: Contact): Promise<void> {
 
     const mailOptions = {
       from: process.env.SMTP_USER,
-      to: 'ai@waspermedia.ie',
+      to: 'waspermedia.ai@gmail.com',
       subject: `New ${contact.formType} form submission from ${contact.name}`,
       html: `
         <h2>New Contact Form Submission</h2>
@@ -53,7 +53,7 @@ export async function sendAutoReply(contact: Contact): Promise<void> {
     }
 
     const mailOptions = {
-      from: 'ai@waspermedia.ie',
+      from: 'waspermedia.ai@gmail.com',
       to: contact.email,
       subject: 'Thank you for contacting Wasper.ai',
       html: `
@@ -83,7 +83,7 @@ export async function sendAutoReply(contact: Contact): Promise<void> {
               <p>Wasper Media Ltd.<br>
               Ely House, Nutgrove Avenue<br>
               Rathfarnham, D14 YX78<br>
-              Email: ai@waspermedia.ie<br>
+              Email: waspermedia.ai@gmail.com<br>
               Phone: +353-1-9109326</p>
             </div>
           </div>
