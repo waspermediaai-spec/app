@@ -1,4 +1,6 @@
-import { conversations, contactSubmissions, rateLimits, type Conversation, type Contact, type RateLimit, type InsertConversation, type InsertContact, type InsertRateLimit } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, type Conversation, type Contact, type RateLimit, type ChatSession, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, count, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Conversation methods (for analytics only - not storing conversations)
@@ -12,6 +14,17 @@ export interface IStorage {
   getRateLimit(sessionId: string): Promise<RateLimit | undefined>;
   updateRateLimit(rateLimit: InsertRateLimit): Promise<RateLimit>;
   createRateLimit(rateLimit: InsertRateLimit): Promise<RateLimit>;
+  
+  // Chat session analytics methods
+  createChatSession(session: InsertChatSession): Promise<ChatSession>;
+  updateChatSession(sessionId: string, updates: Partial<ChatSession>): Promise<ChatSession>;
+  getChatSession(sessionId: string): Promise<ChatSession | undefined>;
+  getChatAnalytics(): Promise<{
+    totalSessions: number;
+    totalMessages: number;
+    popularPersonas: Array<{ persona: string; count: number }>;
+    sessionsToday: number;
+  }>;
 }
 
 export class MemStorage implements IStorage {
@@ -87,6 +100,158 @@ export class MemStorage implements IStorage {
     this.rateLimits.set(insertRateLimit.sessionId, rateLimit);
     return rateLimit;
   }
+
+  // Analytics methods (stub implementation for memory storage)
+  async createChatSession(session: InsertChatSession): Promise<ChatSession> {
+    const id = this.rateLimitId++;
+    return { 
+      ...session, 
+      id, 
+      startedAt: new Date(), 
+      lastActivity: new Date(),
+      messageCount: session.messageCount || 0,
+      selectedPersona: session.selectedPersona || null,
+      userAgent: session.userAgent || null,
+      ipAddress: session.ipAddress || null,
+    };
+  }
+
+  async updateChatSession(sessionId: string, updates: Partial<ChatSession>): Promise<ChatSession> {
+    return { sessionId, messageCount: 0, startedAt: new Date(), lastActivity: new Date(), id: 1, selectedPersona: null, userAgent: null, ipAddress: null, ...updates };
+  }
+
+  async getChatSession(sessionId: string): Promise<ChatSession | undefined> {
+    return undefined;
+  }
+
+  async getChatAnalytics() {
+    return {
+      totalSessions: 0,
+      totalMessages: 0,
+      popularPersonas: [],
+      sessionsToday: 0,
+    };
+  }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
+    const [conversation] = await db
+      .insert(conversations)
+      .values(insertConversation)
+      .returning();
+    return conversation;
+  }
+
+  async createContact(insertContact: InsertContact): Promise<Contact> {
+    const [contact] = await db
+      .insert(contactSubmissions)
+      .values(insertContact)
+      .returning();
+    return contact;
+  }
+
+  async getContactsByEmail(email: string): Promise<Contact[]> {
+    return await db
+      .select()
+      .from(contactSubmissions)
+      .where(eq(contactSubmissions.email, email));
+  }
+
+  async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {
+    const [rateLimit] = await db
+      .select()
+      .from(rateLimits)
+      .where(eq(rateLimits.sessionId, sessionId));
+    return rateLimit || undefined;
+  }
+
+  async updateRateLimit(insertRateLimit: InsertRateLimit): Promise<RateLimit> {
+    const existing = await this.getRateLimit(insertRateLimit.sessionId);
+    if (existing) {
+      const [updated] = await db
+        .update(rateLimits)
+        .set({ lastMessageTime: insertRateLimit.lastMessageTime })
+        .where(eq(rateLimits.sessionId, insertRateLimit.sessionId))
+        .returning();
+      return updated;
+    }
+    return this.createRateLimit(insertRateLimit);
+  }
+
+  async createRateLimit(insertRateLimit: InsertRateLimit): Promise<RateLimit> {
+    const [rateLimit] = await db
+      .insert(rateLimits)
+      .values(insertRateLimit)
+      .returning();
+    return rateLimit;
+  }
+
+  async createChatSession(session: InsertChatSession): Promise<ChatSession> {
+    const [chatSession] = await db
+      .insert(chatSessions)
+      .values(session)
+      .returning();
+    return chatSession;
+  }
+
+  async updateChatSession(sessionId: string, updates: Partial<ChatSession>): Promise<ChatSession> {
+    const [updated] = await db
+      .update(chatSessions)
+      .set({ 
+        lastActivity: new Date(), 
+        ...updates 
+      })
+      .where(eq(chatSessions.sessionId, sessionId))
+      .returning();
+    return updated;
+  }
+
+  async getChatSession(sessionId: string): Promise<ChatSession | undefined> {
+    const [session] = await db
+      .select()
+      .from(chatSessions)
+      .where(eq(chatSessions.sessionId, sessionId));
+    return session || undefined;
+  }
+
+  async getChatAnalytics() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const [totalSessionsResult] = await db
+      .select({ count: count() })
+      .from(chatSessions);
+
+    const [totalMessagesResult] = await db
+      .select({ total: sql<number>`sum(${chatSessions.messageCount})` })
+      .from(chatSessions);
+
+    const [sessionsTodayResult] = await db
+      .select({ count: count() })
+      .from(chatSessions)
+      .where(sql`${chatSessions.startedAt} >= ${today}`);
+
+    const popularPersonas = await db
+      .select({
+        persona: chatSessions.selectedPersona,
+        count: count(),
+      })
+      .from(chatSessions)
+      .where(sql`${chatSessions.selectedPersona} IS NOT NULL`)
+      .groupBy(chatSessions.selectedPersona)
+      .orderBy(desc(count()));
+
+    return {
+      totalSessions: totalSessionsResult?.count || 0,
+      totalMessages: totalMessagesResult?.total || 0,
+      popularPersonas: popularPersonas.map(p => ({ 
+        persona: p.persona || '', 
+        count: p.count 
+      })),
+      sessionsToday: sessionsTodayResult?.count || 0,
+    };
+  }
+}
+
+export const storage = new DatabaseStorage();

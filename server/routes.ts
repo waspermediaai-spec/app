@@ -67,6 +67,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message,
         response
       });
+
+      // Update or create chat session for analytics
+      let chatSession = await storage.getChatSession(sessionId);
+      if (!chatSession) {
+        chatSession = await storage.createChatSession({
+          sessionId,
+          messageCount: 1,
+          selectedPersona: persona || null,
+          userAgent: req.headers['user-agent'] || null,
+          ipAddress: req.ip || null,
+        });
+      } else {
+        await storage.updateChatSession(sessionId, {
+          messageCount: (chatSession.messageCount || 0) + 1,
+          selectedPersona: persona || chatSession.selectedPersona,
+        });
+      }
       
       res.json({ response, persona: persona || null });
     } catch (error) {
@@ -130,6 +147,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(MARKETING_PERSONAS);
   });
   
+  // Analytics endpoint
+  app.get("/api/analytics", async (req, res) => {
+    try {
+      const analytics = await storage.getChatAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Analytics endpoint error:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
   // Health check endpoint
   app.get("/api/health", (req, res) => {
     res.json({ status: "healthy", timestamp: new Date().toISOString() });
