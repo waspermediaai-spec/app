@@ -25,7 +25,7 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-wasper-dark mb-4">Services</h3>
             <ul className="space-y-2">
-              <li><a href="https://waspermedia.ie/brand-strategy" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Brand Strategy</a></li>
+              <li><a href="https://waspermedia.ie/media" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Media</a></li>
               <li><a href="https://waspermedia.ie/creative" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Creative</a></li>
               <li><a href="https://waspermedia.ie/content-creation" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Content Creation</a></li>
               <li><a href="https://waspermedia.ie/analytics" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Analytics</a></li>
