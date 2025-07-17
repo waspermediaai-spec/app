@@ -40,7 +40,7 @@ export default function Services() {
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-wasper-dark mb-4">Your Plug-in Brain for Business Growth</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            From content that converts to automation that saves hours — we handle it all so you can focus on what matters most.
+            AI-powered intelligence meets human-powered emotion — creating content that converts while you focus on what matters most.
           </p>
         </div>
         
