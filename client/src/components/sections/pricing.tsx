@@ -31,7 +31,7 @@ export default function Pricing() {
       features: [
         "Everything in the Launch Plan",
         "Meta & Google Ads Management",
-        "AI content creation",
+        "AI content creation", 
         "Brand Guide Development",
         "Priority Customer Support"
       ],
