@@ -28,7 +28,7 @@ export default function Footer() {
               <li><a href="https://waspermedia.ie/media" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Media</a></li>
               <li><a href="https://waspermedia.ie/creative" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Creative</a></li>
               <li><a href="https://waspermedia.ie/digital" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Digital</a></li>
-              <li><a href="https://waspermedia.ie/analytics" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Analytics</a></li>
+              <li><a href="https://waspermedia.ie/ppc-agency-dublin" target="_blank" rel="noopener noreferrer" className="text-wasper-dark hover:underline">Pay Per Click</a></li>
             </ul>
           </div>
           
