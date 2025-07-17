@@ -146,7 +146,9 @@ export class MemStorage implements IStorage {
   }
 
   async getTotalChatInteractions(): Promise<number> {
-    return Array.from(this.conversations.values()).length;
+    // Start from 176 as base number for social proof
+    const baseCount = 176;
+    return baseCount + Array.from(this.conversations.values()).length;
   }
 
   async getChatAnalytics() {
@@ -265,7 +267,9 @@ export class DatabaseStorage implements IStorage {
     const [result] = await db
       .select({ count: count() })
       .from(conversations);
-    return result?.count || 0;
+    // Start from 176 as base number for social proof
+    const baseCount = 176;
+    return baseCount + (result?.count || 0);
   }
 
   async getChatAnalytics() {

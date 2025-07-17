@@ -68,7 +68,7 @@ export default function Hero() {
             </div>
             <div className="flex items-center">
               <Users className="text-wasper-gold mr-2 w-4 h-4" />
-              <span>{chatCount?.count || 27} AI Interactions</span>
+              <span>{chatCount?.count || 176} AI Interactions</span>
             </div>
           </div>
         </div>
