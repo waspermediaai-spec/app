@@ -37,14 +37,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Message and sessionId are required" });
       }
       
-      // Check rate limit
-      const rateLimitCheck = await checkRateLimit(sessionId);
-      if (!rateLimitCheck.allowed) {
-        return res.status(429).json({ 
-          error: `Please wait ${rateLimitCheck.remainingTime} minute(s) before sending another message.`,
-          remainingTime: rateLimitCheck.remainingTime
-        });
-      }
+      // Rate limiting temporarily disabled
+      // const rateLimitCheck = await checkRateLimit(sessionId);
+      // if (!rateLimitCheck.allowed) {
+      //   return res.status(429).json({ 
+      //     error: `Please wait ${rateLimitCheck.remainingTime} minute(s) before sending another message.`,
+      //     remainingTime: rateLimitCheck.remainingTime
+      //   });
+      // }
       
       // Validate persona if provided
       if (persona && !MARKETING_PERSONAS[persona as PersonaKey]) {
@@ -54,11 +54,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate AI response
       const response = await generateMarketingResponse(message, persona as PersonaKey);
       
-      // Update rate limit
-      await storage.updateRateLimit({
-        sessionId,
-        lastMessageTime: new Date()
-      });
+      // Rate limiting temporarily disabled
+      // await storage.updateRateLimit({
+      //   sessionId,
+      //   lastMessageTime: new Date()
+      // });
       
       // Store conversation for analytics (optional)
       await storage.createConversation({

@@ -63,13 +63,37 @@ export default function ChatInterface() {
     }
 
     try {
-      const response = await apiRequest("POST", "/api/chat", {
-        message: messageToSend,
-        persona: selectedPersona,
-        sessionId
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: messageToSend,
+          persona: selectedPersona,
+          sessionId
+        })
       });
 
       const data = await response.json();
+      
+      // Check if response contains an error (rate limit)
+      if (data.error) {
+        if (data.remainingTime) {
+          toast({
+            title: "Rate Limited",
+            description: `Please wait ${data.remainingTime} minute(s) before sending another message.`,
+            variant: "destructive"
+          });
+        } else {
+          toast({
+            title: "Error",
+            description: data.error,
+            variant: "destructive"
+          });
+        }
+        return;
+      }
       
       // Add AI response
       setMessages(prev => [...prev, { 
@@ -87,19 +111,11 @@ export default function ChatInterface() {
     } catch (error: any) {
       console.error("Chat error:", error);
       
-      if (error.message.includes('429')) {
-        toast({
-          title: "Rate Limited",
-          description: "Please wait a few minutes before sending another message.",
-          variant: "destructive"
-        });
-      } else {
-        toast({
-          title: "Error",
-          description: "Failed to get response. Please try again.",
-          variant: "destructive"
-        });
-      }
+      toast({
+        title: "Error",
+        description: "Failed to get response. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoading(false);
     }
