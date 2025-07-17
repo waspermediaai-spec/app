@@ -1,10 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { Infinity, Shield, CheckCircle, Users } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import BetaSignupForm from "@/components/forms/beta-signup-form";
 
 export default function Hero() {
   const [showBetaForm, setShowBetaForm] = useState(false);
+  
+  const { data: betaCount } = useQuery({
+    queryKey: ["/api/beta-signups/count"],
+    refetchInterval: 30000, // Refresh every 30 seconds
+  });
 
   const scrollToChat = () => {
     const chatSection = document.querySelector('[data-chat-section]');
@@ -62,7 +68,7 @@ export default function Hero() {
             </div>
             <div className="flex items-center">
               <Users className="text-wasper-gold mr-2 w-4 h-4" />
-              <span>27 Beta Users</span>
+              <span>{betaCount?.count || 27} Beta Users</span>
             </div>
           </div>
         </div>
