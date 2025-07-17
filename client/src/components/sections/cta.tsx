@@ -28,7 +28,7 @@ export default function CTA() {
               onClick={scrollToChat}
               className="bg-wasper-dark hover:bg-gray-800 text-white px-8 py-4 text-lg font-semibold"
             >
-              Try Our AI Consultation
+              Try Our AI Marketing Chat
             </Button>
             <Button 
               onClick={() => setShowContactForm(true)}
