@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { trackEvent } from "@/lib/analytics";
 
 interface BetaSignupFormProps {
   isOpen: boolean;
@@ -65,6 +66,9 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
       return;
     }
 
+    // Track beta signup event
+    trackEvent('beta_signup', 'conversion', 'beta_form');
+    
     betaSignupMutation.mutate(formData);
   };
 

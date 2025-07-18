@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { trackEvent } from "@/lib/analytics";
 
 const contactFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -84,6 +85,9 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
     setIsSubmitting(true);
     
     try {
+      // Track contact form submission
+      trackEvent('contact_form_submit', 'conversion', formType);
+      
       await apiRequest("POST", "/api/contact", {
         ...data,
         formType,

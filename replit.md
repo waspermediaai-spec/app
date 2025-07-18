@@ -93,6 +93,12 @@ Preferred communication style: Simple, everyday language.
 - **Purpose**: Store conversations, contacts, and rate limiting data
 - **Configuration**: DATABASE_URL environment variable required
 
+### Analytics
+- **Google Analytics**: GA4 web analytics
+- **Purpose**: Track website traffic, user behavior, and conversion events
+- **Configuration**: VITE_GA_MEASUREMENT_ID environment variable required
+- **Tracking**: Page views, chat interactions, form submissions, PDF downloads
+
 ### UI Libraries
 - **Radix UI**: Headless component primitives
 - **Tailwind CSS**: Utility-first styling
@@ -120,6 +126,7 @@ Preferred communication style: Simple, everyday language.
 - DATABASE_URL for database connection
 - OPENAI_API_KEY for AI services
 - SMTP credentials for email services
+- VITE_GA_MEASUREMENT_ID for Google Analytics tracking
 
 ### Security & Performance
 - Rate limiting temporarily disabled (can be re-enabled later)
@@ -150,6 +157,10 @@ Preferred communication style: Simple, everyday language.
 - Enhanced pricing cards with consistent heights
 - Fixed strategy PDF generation to remove markdown artifacts
 - Updated general Wasper AI responses to display proper branding
+- ✅ Integrated Google Analytics (G-0KRKX08HBF) for comprehensive website tracking
+- Added page view tracking for single-page application navigation
+- Implemented event tracking for key user interactions (chat, forms, downloads)
+- Created analytics utilities with TypeScript support
 
 #### ✅ Ready for Deployment
 All critical systems tested and verified working on desktop and mobile

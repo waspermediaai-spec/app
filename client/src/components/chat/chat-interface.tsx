@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import PersonaSelector from "./persona-selector";
 import { generatePDF } from "@/lib/pdf-generator";
+import { trackEvent } from "@/lib/analytics";
 import type { PersonaKey } from "@shared/schema";
 
 interface Message {
@@ -70,6 +71,9 @@ export default function ChatInterface() {
     }
 
     try {
+      // Track chat message event
+      trackEvent('chat_message', 'engagement', selectedPersona || 'general');
+      
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
@@ -131,6 +135,8 @@ export default function ChatInterface() {
   const handlePersonaSelect = (persona: PersonaKey) => {
     setSelectedPersona(persona);
     setShowPersonaRecommendation(false);
+    // Track persona selection
+    trackEvent('persona_selected', 'engagement', persona);
     const greeting = `Hi! I'd like to speak with you about my marketing strategy.`;
     handleSendMessage(greeting);
   };
@@ -146,6 +152,9 @@ export default function ChatInterface() {
     }
 
     try {
+      // Track PDF download event
+      trackEvent('pdf_download', 'conversion', selectedPersona || 'general');
+      
       const response = await apiRequest("POST", "/api/generate-strategy", {
         conversation,
         persona: selectedPersona
