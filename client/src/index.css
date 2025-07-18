@@ -103,6 +103,53 @@
   }
   
   .chat-message {
+    animation: fadeIn 0.5s ease-in;
+  }
+  
+  .chat-message h4 {
+    color: #F4C430;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+  
+  .chat-message strong {
+    color: #1F2937;
+    font-weight: 600;
+  }
+  
+  .chat-message ul {
+    margin: 0.75rem 0;
+    padding-left: 1.25rem;
+  }
+  
+  .chat-message li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+  
+  .chat-message p {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+  }
+  
+  .chat-message em {
+    color: #6B7280;
+    font-style: italic;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .old-chat-message {
     animation: fadeInUp 0.5s ease-out;
   }
   

@@ -48,16 +48,29 @@ export async function generateMarketingResponse(
           content: `${systemPrompt}
           
           You are part of Wasper.ai, an AI-powered marketing consultation platform.
-          Keep responses concise but valuable (2-3 paragraphs max).
-          Always end with a question to continue the conversation or offer to create a detailed strategy document.
-          Focus on actionable advice that small businesses can implement.`
+          
+          IMPORTANT: Format your responses using HTML for better readability:
+          - Use <h4> tags for key headings
+          - Use <strong> tags for important points
+          - Use <ul> and <li> tags for actionable lists
+          - Use <p> tags for paragraphs
+          - Use <em> tags for emphasis
+          
+          Structure your response as:
+          1. Brief introduction paragraph
+          2. Key recommendations in bullet points
+          3. Next steps or action items
+          4. Engaging question to continue conversation
+          
+          Keep responses concise but valuable (3-4 key points max).
+          Focus on actionable advice that small businesses can implement immediately.`
         },
         {
           role: "user",
           content: message
         }
       ],
-      max_tokens: 500,
+      max_tokens: 600,
       temperature: 0.7,
     });
 
