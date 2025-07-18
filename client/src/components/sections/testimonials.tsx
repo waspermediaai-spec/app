@@ -12,15 +12,15 @@ export default function Testimonials() {
     {
       rating: 5,
       content: "Professional, reliable, and incredibly effective. Wasper AI feels like having a marketing team in your pocket.",
-      author: "Brian",
-      position: "Managing Director, Vinny Byrne Ltd",
+      author: "Noel",
+      position: "Media Director, The Irish Insider",
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     },
     {
       rating: 5,
       content: "Wasper.ai transformed our marketing approach. Our conversion rates increased by 93% in just 3 months.",
       author: "Adil",
-      position: "Managing Director, The Flame",
+      position: "Managing Director, Agup Restaurants",
       avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     }
   ];
