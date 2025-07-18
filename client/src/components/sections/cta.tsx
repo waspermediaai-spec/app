@@ -28,14 +28,14 @@ export default function CTA() {
               onClick={scrollToChat}
               className="bg-wasper-dark hover:bg-gray-800 text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold w-full sm:w-auto"
             >
-              Try Our AI Marketing Expert
+              Try Our FREE Wasper AI
             </Button>
             <Button 
               onClick={() => setShowContactForm(true)}
               variant="outline"
               className="border-2 border-wasper-dark text-wasper-dark hover:bg-wasper-dark hover:text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold w-full sm:w-auto"
             >
-              Free 20 min Call
+              FREE AI + Human Review
             </Button>
           </div>
         </div>
