@@ -28,7 +28,7 @@ export default function Home() {
                 Experience our FREE AI assistant and get real marketing advice for your business.
               </p>
               <p className="text-sm text-gray-500 max-w-xl mx-auto">
-                🔒 <strong>Privacy First:</strong> Your conversations are not stored or saved. Chat privately and securely.
+                🔒 <strong>Privacy First:</strong> Your conversations with AI assistants are not saved on our servers. The language model is powered by OpenAI, and we are 100% GDPR compliant.
               </p>
             </div>
             <ChatInterface />
