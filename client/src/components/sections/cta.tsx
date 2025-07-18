@@ -16,10 +16,10 @@ export default function CTA() {
     <>
       <section className="py-20 bg-gradient-to-r from-wasper-gold to-yellow-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-wasper-dark mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-wasper-dark mb-6 px-4">
             Ready to Scale Your Business?
           </h2>
-          <p className="text-xl text-wasper-dark mb-8 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-wasper-dark mb-8 max-w-3xl mx-auto px-4">
             Join smart business owners who are already using Smart AI + Human Emotion to drive growth, increase conversions, and build lasting success.
           </p>
           

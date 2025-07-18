@@ -72,17 +72,17 @@ export default function Pricing() {
       <section id="pricing" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-wasper-dark mb-4">Full-Service Marketing, Powered by AI + Humans</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-2">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-wasper-dark mb-4 px-4">Full-Service Marketing, Powered by AI + Humans</h2>
+            <p className="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto mb-2 px-4">
               Let us handle your marketing with the perfect blend of AI and human creativity.
             </p>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-4">
+            <p className="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto mb-4 px-4">
               Choose from tailored service packages that deliver real results.
             </p>
-            <p className="text-sm text-gray-500 max-w-2xl mx-auto mb-4">
+            <p className="text-sm text-gray-500 max-w-2xl mx-auto mb-4 px-4">
               <strong>Note:</strong> The <strong>Wasper AI chat is FREE to use</strong>. These packages are for our full, done-for-you services.
             </p>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
               Smart AI. Human Emotion. Designed for Irish businesses.
             </p>
           </div>

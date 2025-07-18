@@ -18,12 +18,12 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
   return (
     <div className="mt-8">
       <h3 className="text-lg md:text-xl font-bold text-wasper-dark mb-4 text-center">Or Choose Your Marketing Expert</h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
         {personas.map(([key, persona]) => (
           <Card
             key={key}
             onClick={() => onPersonaSelect(key as PersonaKey)}
-            className={`persona-card cursor-pointer p-3 md:p-4 transition-all hover:border-wasper-gold ${
+            className={`persona-card cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
               selectedPersona === key ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
             }`}
           >
@@ -39,8 +39,8 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
               alt={persona.name}
               className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
             />
-            <h4 className="font-semibold text-center text-xs md:text-sm">{persona.name}</h4>
-            <p className="text-xs text-gray-600 text-center hidden sm:block">{persona.expertise}</p>
+            <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">{persona.name}</h4>
+            <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">{persona.expertise}</p>
           </Card>
         ))}
       </div>
