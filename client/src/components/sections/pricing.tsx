@@ -78,13 +78,13 @@ export default function Pricing() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
             {plans.map((plan, index) => (
               <div 
                 key={index} 
-                className={`bg-white rounded-xl p-8 relative ${
+                className={`bg-white rounded-xl p-6 md:p-8 relative ${
                   plan.popular ? 'border-2 border-wasper-gold' : 'border border-gray-200'
-                }`}
+                } h-full flex flex-col`}
               >
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
@@ -112,7 +112,7 @@ export default function Pricing() {
                   <span className="text-gray-600">{plan.period}</span>
                 </div>
                 
-                <ul className="space-y-3 mb-8">
+                <ul className="space-y-3 mb-8 flex-grow">
                   {plan.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-center">
                       <Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
@@ -127,19 +127,21 @@ export default function Pricing() {
                   </div>
                 )}
                 
-                <Button 
-                  variant={plan.buttonVariant}
-                  className={`w-full py-3 font-semibold ${
-                    plan.buttonVariant === 'default' 
-                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark' 
-                      : 'border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark'
-                  }`}
-                  onClick={handleContactSales}
-                >
-                  {plan.buttonText}
-                </Button>
-                
-                <p className="text-xs text-gray-500 mt-3 text-center">T&C apply</p>
+                <div className="mt-auto">
+                  <Button 
+                    variant={plan.buttonVariant}
+                    className={`w-full py-3 font-semibold ${
+                      plan.buttonVariant === 'default' 
+                        ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark' 
+                        : 'border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark'
+                    }`}
+                    onClick={handleContactSales}
+                  >
+                    {plan.buttonText}
+                  </Button>
+                  
+                  <p className="text-xs text-gray-500 mt-3 text-center">T&C apply</p>
+                </div>
               </div>
             ))}
           </div>

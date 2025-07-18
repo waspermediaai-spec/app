@@ -48,12 +48,12 @@ export default function Services() {
           {services.map((service, index) => {
             const Icon = service.icon;
             return (
-              <div key={index} className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+              <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
                 <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mb-6">
                   <Icon className="text-white w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-wasper-dark mb-4">{service.title}</h3>
-                <p className="text-gray-600">{service.description}</p>
+                <p className="text-gray-600 flex-grow">{service.description}</p>
               </div>
             );
           })}

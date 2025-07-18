@@ -23,17 +23,17 @@ export default function CTA() {
             Join smart business owners who are already using Smart AI + Human Emotion to drive growth, increase conversions, and build lasting success.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
               onClick={scrollToChat}
-              className="bg-wasper-dark hover:bg-gray-800 text-white px-8 py-4 text-lg font-semibold"
+              className="bg-wasper-dark hover:bg-gray-800 text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold w-full sm:w-auto"
             >
               Try Our AI Marketing Expert
             </Button>
             <Button 
               onClick={() => setShowContactForm(true)}
               variant="outline"
-              className="border-2 border-wasper-dark text-wasper-dark hover:bg-wasper-dark hover:text-white px-8 py-4 text-lg font-semibold"
+              className="border-2 border-wasper-dark text-wasper-dark hover:bg-wasper-dark hover:text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold w-full sm:w-auto"
             >
               Free 20 min Call
             </Button>

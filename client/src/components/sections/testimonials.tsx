@@ -34,14 +34,14 @@ export default function Testimonials() {
         
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {testimonials.map((testimonial, index) => (
-            <div key={index} className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+            <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
               <div className="flex mb-4">
                 {[...Array(testimonial.rating)].map((_, i) => (
                   <Star key={i} className="w-5 h-5 text-wasper-gold fill-current" />
                 ))}
               </div>
-              <p className="text-gray-600 mb-6">"{testimonial.content}"</p>
-              <div>
+              <p className="text-gray-600 mb-6 flex-grow">"{testimonial.content}"</p>
+              <div className="mt-auto">
                 <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
                 <p className="text-sm text-gray-600">{testimonial.position}</p>
               </div>

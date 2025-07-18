@@ -214,7 +214,7 @@ export default function ChatInterface() {
         </div>
         
         {/* Chat Messages */}
-        <div className="h-96 md:h-96 sm:h-80 overflow-y-auto p-4 md:p-6 space-y-4">
+        <div className="h-80 sm:h-96 md:h-[28rem] overflow-y-auto p-4 md:p-6 space-y-4">
           {messages.map((message, index) => (
             <div key={index} className={`flex items-start chat-message ${message.isUser ? 'justify-end' : ''}`}>
               {!message.isUser && (
@@ -222,9 +222,9 @@ export default function ChatInterface() {
                   <Brain className="text-white w-3 h-3" />
                 </div>
               )}
-              <div className={`rounded-lg p-3 md:p-4 max-w-xs sm:max-w-sm md:max-w-2xl lg:max-w-3xl ${
+              <div className={`rounded-lg p-3 md:p-4 max-w-[85%] sm:max-w-sm md:max-w-2xl lg:max-w-3xl ${
                 message.isUser 
-                  ? 'bg-wasper-gold text-wasper-dark ml-8 md:ml-12' 
+                  ? 'bg-wasper-gold text-wasper-dark ml-2 md:ml-8' 
                   : 'bg-gray-100 text-gray-800'
               }`}>
                 {message.persona && (
@@ -292,7 +292,7 @@ export default function ChatInterface() {
                 onClick={() => handleSendMessage(suggestion)}
                 variant="ghost"
                 size="sm"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full flex-shrink-0"
                 disabled={isLoading}
               >
                 "{suggestion}"

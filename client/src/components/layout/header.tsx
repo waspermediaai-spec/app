@@ -100,23 +100,23 @@ export default function Header() {
         
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4">
+          <div className="md:hidden border-t border-gray-200 py-4 bg-white">
             <div className="flex flex-col space-y-4">
               <button 
                 onClick={() => scrollToSection('services')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left"
+                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
               >
                 Services
               </button>
               <button 
                 onClick={() => scrollToSection('how-it-works')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left"
+                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
               >
                 How It Works
               </button>
               <button 
                 onClick={() => scrollToSection('pricing')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left"
+                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
               >
                 Pricing
               </button>
