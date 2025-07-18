@@ -5,7 +5,7 @@ import sethGodinImg from "@assets/Screenshot 2025-07-17 at 20.32.42_175278076745
 import neilPatelImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
 import davidOgilvyImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
 import garyVaynerchukImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
-import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.39.25_1752853171474.png";
+import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 
 interface PersonaSelectorProps {
   onPersonaSelect: (persona: PersonaKey) => void;
