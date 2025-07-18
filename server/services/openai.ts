@@ -103,8 +103,17 @@ export async function generateStrategyDocument(
           
           Return a JSON object with:
           - title: A compelling title for the strategy document
-          - content: Detailed strategy content (markdown formatted)
+          - content: Detailed strategy content formatted with simple headings and bullet points
           - recommendations: Array of 5-7 specific, actionable recommendations
+          
+          IMPORTANT formatting guidelines for content:
+          - Use # for main headings
+          - Use ## for sub-headings  
+          - Use ### for sub-sub-headings
+          - Use - for bullet points
+          - NO markdown formatting like **bold** or *italic*
+          - Write in clear, professional language
+          - Focus on actionable steps and implementation
           
           Make it professional, detailed, and immediately actionable for a small business owner.`
         },
@@ -115,7 +124,7 @@ export async function generateStrategyDocument(
           Conversation:
           ${conversationText}
           
-          Please provide a comprehensive strategy document that summarizes the advice and provides a clear action plan.`
+          Please provide a comprehensive strategy document that summarizes the advice and provides a clear action plan with clean formatting.`
         }
       ],
       response_format: { type: "json_object" },

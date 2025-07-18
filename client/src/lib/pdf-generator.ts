@@ -60,8 +60,14 @@ export function generatePDF(strategy: StrategyDocument, persona?: PersonaKey | n
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
   
-  // Process markdown-like content
-  const contentLines = strategy.content.split('\n');
+  // Process and clean content
+  const cleanContent = strategy.content
+    .replace(/\*\*(.*?)\*\*/g, '$1') // Remove **bold** formatting
+    .replace(/\*(.*?)\*/g, '$1') // Remove *italic* formatting
+    .replace(/`(.*?)`/g, '$1') // Remove code formatting
+    .replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links, keep text
+  
+  const contentLines = cleanContent.split('\n');
   
   for (const line of contentLines) {
     if (yPosition > pageHeight - 30) {
@@ -83,11 +89,18 @@ export function generatePDF(strategy: StrategyDocument, persona?: PersonaKey | n
       const text = line.replace('## ', '');
       doc.text(text, margin, yPosition);
       yPosition += 8;
-    } else if (line.startsWith('- ')) {
+    } else if (line.startsWith('### ')) {
+      // Sub-sub heading
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      const text = line.replace('### ', '');
+      doc.text(text, margin, yPosition);
+      yPosition += 7;
+    } else if (line.startsWith('- ') || line.startsWith('* ')) {
       // Bullet point
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
-      const text = line.replace('- ', '• ');
+      const text = line.replace(/^[*-] /, '• ');
       const splitText = doc.splitTextToSize(text, contentWidth - 10);
       doc.text(splitText, margin + 5, yPosition);
       yPosition += splitText.length * 5 + 2;
@@ -127,7 +140,14 @@ export function generatePDF(strategy: StrategyDocument, persona?: PersonaKey | n
         yPosition = margin;
       }
       
-      const text = `${index + 1}. ${recommendation}`;
+      // Clean recommendation text of markdown formatting
+      const cleanRecommendation = recommendation
+        .replace(/\*\*(.*?)\*\*/g, '$1') // Remove **bold** formatting
+        .replace(/\*(.*?)\*/g, '$1') // Remove *italic* formatting
+        .replace(/`(.*?)`/g, '$1') // Remove code formatting
+        .replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links, keep text
+      
+      const text = `${index + 1}. ${cleanRecommendation}`;
       const splitText = doc.splitTextToSize(text, contentWidth);
       doc.text(splitText, margin, yPosition);
       yPosition += splitText.length * 5 + 5;
