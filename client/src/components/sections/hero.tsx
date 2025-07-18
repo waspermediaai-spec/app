@@ -58,7 +58,7 @@ export default function Hero() {
               onClick={() => setShowBetaForm(true)}
               className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
-              Free Strategy
+              Free AI Analysis
             </Button>
             <Button 
               onClick={scrollToChat}
