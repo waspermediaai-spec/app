@@ -50,6 +50,9 @@ export async function generateMarketingResponse(
           - Use <p> tags for paragraphs
           - Use <em> tags for emphasis
           
+          CRITICAL: Return ONLY the HTML content without any code blocks, backticks, or code formatting.
+          Start directly with your HTML content.
+          
           Structure your response as:
           1. Brief introduction paragraph
           2. Key recommendations in bullet points
@@ -66,6 +69,9 @@ export async function generateMarketingResponse(
           - Use <ul> and <li> tags for actionable lists
           - Use <p> tags for paragraphs
           - Use <em> tags for emphasis
+          
+          CRITICAL: Return ONLY the HTML content without any code blocks, backticks, or code formatting.
+          Start directly with your HTML content.
           
           Structure your response as:
           1. Brief introduction paragraph
@@ -94,7 +100,12 @@ export async function generateMarketingResponse(
       temperature: 0.7,
     });
 
-    return response.choices[0].message.content || "I apologize, but I couldn't generate a response. Please try again.";
+    let content = response.choices[0].message.content || "I apologize, but I couldn't generate a response. Please try again.";
+    
+    // Remove any code block formatting that might be present
+    content = content.replace(/```html\n?/g, '').replace(/```\n?/g, '');
+    
+    return content;
   } catch (error) {
     console.error("OpenAI API Error:", error);
     throw new Error("Failed to generate AI response. Please try again later.");
