@@ -6,7 +6,7 @@ export default function Testimonials() {
       rating: 5,
       content: "The AI-powered insights helped us understand our customers better than ever before. Highly recommended!",
       author: "Linda",
-      position: "CEO, Aero Services", 
+      position: "CEO, Aero Services Int", 
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     },
     {
