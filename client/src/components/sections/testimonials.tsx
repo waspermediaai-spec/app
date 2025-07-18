@@ -5,8 +5,8 @@ export default function Testimonials() {
     {
       rating: 5,
       content: "The AI-powered insights helped us understand our customers better than ever before. Highly recommended!",
-      author: "Fintan",
-      position: "CEO, The Stillorgan Group", 
+      author: "Linda",
+      position: "CEO, Aero Services", 
       avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
     },
     {
