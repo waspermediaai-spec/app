@@ -28,9 +28,9 @@ export default function Hero() {
             <span className="text-gray-600 font-medium">Infinite possibilities. One intelligent partner.</span>
           </div>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight animate-fade-in-up">
             We're not just another<br className="hidden sm:block" />
-            <span className="gradient-text">AI tool</span>
+            <span className="gradient-text animate-pulse-glow">AI tool</span>
           </h1>
           
           <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-2xl mx-auto px-4 sm:px-0">
