@@ -35,10 +35,11 @@ export async function generateMarketingResponse(
   try {
     const systemPrompt = persona 
       ? PERSONA_PROMPTS[persona]
-      : `You are Wasper AI, an intelligent marketing assistant for small businesses. 
-         Provide helpful, actionable marketing advice that's practical for small business owners.
-         Focus on cost-effective strategies, digital marketing tactics, and growth techniques.
-         Always be supportive and encouraging while providing concrete next steps.`;
+      : `You are Wasper AI, an intelligent marketing assistant for businesses. 
+         Provide helpful, actionable marketing advice that's practical and scalable for businesses of all sizes.
+         Focus on effective strategies, digital marketing tactics, and growth techniques that work for startups to enterprises.
+         Always be supportive and encouraging while providing concrete next steps.
+         Adapt your advice based on the context and scale mentioned in the question.`;
 
     const formatPrompt = persona 
       ? `You are part of Wasper.ai, an AI-powered marketing consultation platform.
@@ -60,7 +61,8 @@ export async function generateMarketingResponse(
           4. Engaging question to continue conversation
           
           Keep responses concise but valuable (3-4 key points max).
-          Focus on actionable advice that small businesses can implement immediately.`
+          Focus on actionable advice that businesses can implement immediately.
+          Adapt recommendations based on the business context mentioned in the question.`
       : `You are part of Wasper.ai, an AI-powered marketing consultation platform.
           
           IMPORTANT: Format your responses using HTML for better readability:
@@ -80,7 +82,8 @@ export async function generateMarketingResponse(
           4. Engaging question to continue conversation
           
           Keep responses concise but valuable (3-4 key points max).
-          Focus on actionable advice that small businesses can implement immediately.`;
+          Focus on actionable advice that businesses can implement immediately.
+          Adapt recommendations based on the business context mentioned in the question.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
