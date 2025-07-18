@@ -18,7 +18,7 @@ export default function Testimonials() {
     },
     {
       rating: 5,
-      content: "Wasper.ai transformed our marketing approach. Our conversion rates increased by 93% in just 3 months.",
+      content: "Wasper.ai transformed our marketing approach. Our conversion rates increased by 34% in just 3 months.",
       author: "Adil",
       position: "Managing Director, Agup Restaurants",
       avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100"
