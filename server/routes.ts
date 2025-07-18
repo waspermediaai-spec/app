@@ -159,6 +159,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           company: betaSignup.company,
           message: `Beta Signup - Marketing Goals: ${betaSignup.marketingGoals}`,
           formType: "beta-signup",
+          subscribeToMarketing: betaSignup.emailConsent,
           createdAt: betaSignup.createdAt
         });
         
@@ -170,6 +171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           company: betaSignup.company,
           message: `Thank you for joining our beta program! We'll be in touch soon.`,
           formType: "beta-signup",
+          subscribeToMarketing: betaSignup.emailConsent,
           createdAt: betaSignup.createdAt
         });
       } catch (emailError) {
