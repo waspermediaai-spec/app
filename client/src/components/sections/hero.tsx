@@ -31,13 +31,18 @@ export default function Hero() {
           
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight animate-fade-in-up">
             We're not just another<br className="hidden sm:block" />
-            <Typewriter 
-              words={["AI tool", "chatbot", "automation", "assistant", "solution"]} 
-              className="gradient-text"
-              speed={150}
-              deleteSpeed={100}
-              delay={3000}
-            />
+            <span className="block sm:inline">
+              <Typewriter 
+                words={["AI tool", "chatbot", "automation", "assistant", "solution"]} 
+                className="gradient-text"
+                speed={150}
+                deleteSpeed={100}
+                delay={3000}
+                mobileSpeed={120}
+                mobileDeleteSpeed={80}
+                mobileDelay={2000}
+              />
+            </span>
           </h1>
           
           <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-2xl mx-auto px-4 sm:px-0">
