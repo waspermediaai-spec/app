@@ -3,6 +3,7 @@ import { Infinity, Shield, CheckCircle, Users } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import BetaSignupForm from "@/components/forms/beta-signup-form";
+import Typewriter from "@/components/ui/typewriter";
 
 export default function Hero() {
   const [showBetaForm, setShowBetaForm] = useState(false);
@@ -30,7 +31,13 @@ export default function Hero() {
           
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight animate-fade-in-up">
             We're not just another<br className="hidden sm:block" />
-            <span className="gradient-text animate-pulse-glow">AI tool</span>
+            <Typewriter 
+              words={["AI tool", "chatbot", "automation", "assistant", "solution"]} 
+              className="gradient-text"
+              speed={150}
+              deleteSpeed={100}
+              delay={3000}
+            />
           </h1>
           
           <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-2xl mx-auto px-4 sm:px-0">
