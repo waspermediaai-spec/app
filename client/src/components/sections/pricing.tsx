@@ -74,7 +74,9 @@ export default function Pricing() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-wasper-dark mb-4">Full-Service Marketing, Powered by AI + Humans</h2>
             <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-4">
-              Let us handle your marketing with the perfect blend of AI smarts and human creativity. 
+              Let us handle your marketing with the perfect blend of AI smarts and human creativity.
+            </p>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-4">
               Choose from tailored service packages that deliver real results.
             </p>
             <p className="text-sm text-gray-500 max-w-2xl mx-auto mb-4">
