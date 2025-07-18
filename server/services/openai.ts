@@ -40,14 +40,8 @@ export async function generateMarketingResponse(
          Focus on cost-effective strategies, digital marketing tactics, and growth techniques.
          Always be supportive and encouraging while providing concrete next steps.`;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "system",
-          content: `${systemPrompt}
-          
-          You are part of Wasper.ai, an AI-powered marketing consultation platform.
+    const formatPrompt = persona 
+      ? `You are part of Wasper.ai, an AI-powered marketing consultation platform.
           
           IMPORTANT: Format your responses using HTML for better readability:
           - Use <h4> tags for key headings
@@ -64,6 +58,32 @@ export async function generateMarketingResponse(
           
           Keep responses concise but valuable (3-4 key points max).
           Focus on actionable advice that small businesses can implement immediately.`
+      : `You are part of Wasper.ai, an AI-powered marketing consultation platform.
+          
+          IMPORTANT: Format your responses using HTML for better readability:
+          - Use <h4> tags for key headings
+          - Use <strong> tags for important points
+          - Use <ul> and <li> tags for actionable lists
+          - Use <p> tags for paragraphs
+          - Use <em> tags for emphasis
+          
+          Structure your response as:
+          1. Brief introduction paragraph
+          2. Key recommendations in bullet points
+          3. Next steps or action items
+          4. Engaging question to continue conversation
+          
+          Keep responses concise but valuable (3-4 key points max).
+          Focus on actionable advice that small businesses can implement immediately.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `${systemPrompt}
+          
+          ${formatPrompt}`
         },
         {
           role: "user",

@@ -227,9 +227,12 @@ export default function ChatInterface() {
                   ? 'bg-wasper-gold text-wasper-dark ml-2 md:ml-8' 
                   : 'bg-gray-100 text-gray-800'
               }`}>
-                {message.persona && (
+                {!message.isUser && (
                   <div className="text-sm font-medium text-wasper-gold mb-2">
-                    {message.persona.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} via Wasper AI
+                    {message.persona 
+                      ? `${message.persona.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} via Wasper AI`
+                      : 'Wasper AI'
+                    }
                   </div>
                 )}
                 <p dangerouslySetInnerHTML={{ __html: message.content }} />
