@@ -16,12 +16,19 @@ export default function Home() {
         <Hero />
         <HowItWorks />
         <Services />
-        <section className="py-20 bg-white">
+        <section className="py-20 bg-white" data-chat-section>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold text-wasper-dark mb-4">Try Wasper.ai Now</h2>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Experience our AI assistant and get real marketing advice for your business.
+              <div className="inline-flex items-center bg-green-100 text-green-800 text-sm font-medium px-4 py-2 rounded-full mb-4">
+                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                100% FREE
+              </div>
+              <h2 className="text-4xl font-bold text-wasper-dark mb-4">Try FREE Wasper AI Now</h2>
+              <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-4">
+                Experience our FREE AI assistant and get real marketing advice for your business.
+              </p>
+              <p className="text-sm text-gray-500 max-w-xl mx-auto">
+                🔒 <strong>Privacy First:</strong> Your conversations are not stored or saved. Chat privately and securely.
               </p>
             </div>
             <ChatInterface />

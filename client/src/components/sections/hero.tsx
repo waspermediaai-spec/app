@@ -63,9 +63,9 @@ export default function Hero() {
             <Button 
               onClick={scrollToChat}
               variant="outline"
-              className="border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
+              className="border-2 border-green-500 hover:border-green-600 text-green-700 hover:text-green-800 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-green-50 hover:bg-green-100"
             >
-              Try AI Chat
+              Try FREE AI Chat
             </Button>
           </div>
           
