@@ -81,13 +81,13 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-wasper-dark">
-            Get Started with Wasper.ai Beta
+            Free AI + Human Review
           </DialogTitle>
         </DialogHeader>
         
         <div className="mt-4">
           <p className="text-gray-600 mb-6">
-            Join our beta programme and be among the first to experience AI-powered marketing automation.
+            Get your free AI-powered marketing analysis with human expert review. We'll provide personalized insights and recommendations for your business.
           </p>
           
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -169,7 +169,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
               className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold py-3"
               disabled={betaSignupMutation.isPending}
             >
-              {betaSignupMutation.isPending ? "Joining Beta Programme..." : "Join Beta Programme"}
+              {betaSignupMutation.isPending ? "Submitting..." : "Get Free AI + Human Review"}
             </Button>
           </form>
         </div>

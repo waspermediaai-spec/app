@@ -19,7 +19,7 @@ export default function Pricing() {
         "Monthly Insights Report",
         "Basic AI content creation"
       ],
-      buttonText: "Get Started",
+      buttonText: "Free AI + Human Review",
       buttonVariant: "default" as const,
       popular: false
     },
@@ -35,7 +35,7 @@ export default function Pricing() {
         "Brand Guide Development",
         "Priority Customer Support"
       ],
-      buttonText: "Get Started",
+      buttonText: "Free AI + Human Review",
       buttonVariant: "default" as const,
       popular: false,
       badge: "Best Value"
@@ -54,7 +54,7 @@ export default function Pricing() {
         "Full-Funnel Campaign Strategy",
         "Human-Crafted + AI-Optimised Content"
       ],
-      buttonText: "Get Started",
+      buttonText: "Free AI + Human Review",
       buttonVariant: "default" as const,
       popular: false,
       badge: "Bestseller",

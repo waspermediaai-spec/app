@@ -53,7 +53,7 @@ export default function HowItWorks() {
             onClick={() => setShowBetaForm(true)}
             className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-3 font-semibold"
           >
-            Get Started - Free Beta Access
+            Free AI + Human Review
           </Button>
         </div>
       </div>

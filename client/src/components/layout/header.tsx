@@ -85,7 +85,7 @@ export default function Header() {
               onClick={() => setShowBetaForm(true)}
               className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
             >
-              Get Started
+              Free AI + Human Review
             </Button>
             
             {/* Mobile menu button */}
