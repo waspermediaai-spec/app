@@ -138,6 +138,8 @@ export default function Pricing() {
                 >
                   {plan.buttonText}
                 </Button>
+                
+                <p className="text-xs text-gray-500 mt-3 text-center">T&C apply**</p>
               </div>
             ))}
           </div>
