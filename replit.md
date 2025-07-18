@@ -32,7 +32,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Chat System
 - Interactive chat interface with AI-powered responses
-- Selectable marketing expert personas (Seth Godin, Neil Patel, David Ogilvy, Gary Vaynerchuk)
+- Selectable marketing expert personas (Seth Godin, Neil Patel, David Ogilvy, Gary Vaynerchuk, Hamza Firdous)
 - Session-based conversations with rate limiting (3-minute intervals)
 - PDF generation for strategy documents using jsPDF
 - Real-time social proof counter displaying total AI interactions (updates every 5 seconds)
@@ -44,9 +44,10 @@ Preferred communication style: Simple, everyday language.
 - Integration with business email system
 
 ### Marketing Personas
-- Four distinct AI personalities with specialised expertise
+- Five distinct AI personalities with specialised expertise
 - Customised prompt engineering for each persona
 - Persona-specific response styling and methodology
+- Hamza Firdous: Leo Burnett-inspired creativity adapted for Irish market context
 
 ### UI Components
 - Comprehensive shadcn/ui component library

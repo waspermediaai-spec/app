@@ -115,6 +115,12 @@ export const MARKETING_PERSONAS = {
     description: 'Authentic engagement and value-first content strategy',
     imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
   },
+  'hamza-firdous': {
+    name: 'Hamza Firdous',
+    expertise: 'Branding & Marketing',
+    description: 'Human-centered creativity with Irish market insights',
+    imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+  },
 } as const;
 
 export type PersonaKey = keyof typeof MARKETING_PERSONAS;

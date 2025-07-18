@@ -5,6 +5,7 @@ import sethGodinImg from "@assets/Screenshot 2025-07-17 at 20.32.42_175278076745
 import neilPatelImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
 import davidOgilvyImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
 import garyVaynerchukImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
+import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.39.25_1752853171474.png";
 
 interface PersonaSelectorProps {
   onPersonaSelect: (persona: PersonaKey) => void;
@@ -17,7 +18,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
   return (
     <div className="mt-8">
       <h3 className="text-lg md:text-xl font-bold text-wasper-dark mb-4 text-center">Or Choose Your Marketing Expert</h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 md:gap-4">
         {personas.map(([key, persona]) => (
           <Card
             key={key}
@@ -32,6 +33,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
                 key === 'neil-patel' ? neilPatelImg :
                 key === 'david-ogilvy' ? davidOgilvyImg :
                 key === 'gary-vaynerchuk' ? garyVaynerchukImg :
+                key === 'hamza-firdous' ? hamzaFirdousImg :
                 persona.imageUrl
               }
               alt={persona.name}
