@@ -83,8 +83,8 @@ export default function HeroChatSection() {
               </div>
             </div>
 
-            <p className="text-[10px] text-gray-400 max-w-2xl mx-auto mb-4 px-4 sm:px-0 text-center">
-              🔒 <strong>Privacy Notice:</strong> Your chats aren't stored, and we take privacy seriously. The language model is powered by OpenAI. Fully GDPR compliant.
+            <p className="text-[10px] text-gray-400 max-w-3xl mx-auto mb-4 px-4 sm:px-0 text-center">
+              🔒 <strong>Privacy Notice:</strong> Chats aren't stored • OpenAI powered • GDPR compliant
             </p>
           </div>
         </div>
