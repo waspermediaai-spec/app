@@ -29,7 +29,7 @@ export default function HeroChatSection() {
               <br />
               <span className="block">
                 <Typewriter 
-                  words={["Marketing Intelligence", "Creative Strategy", "Content Creation", "Growth Optimization", "Brand Building"]} 
+                  words={["Marketing Intelligence", "Creative Strategy", "Growth Optimization", "Brand Building"]} 
                   className="gradient-text"
                   speed={150}
                   deleteSpeed={100}
