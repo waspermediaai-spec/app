@@ -2,6 +2,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import HeroChatSection from "@/components/sections/hero-chat";
 import Services from "@/components/sections/services";
+import Pricing from "@/components/sections/pricing";
 import Testimonials from "@/components/sections/testimonials";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
       <main>
         <HeroChatSection />
         <Services />
+        <Pricing />
         <Testimonials />
       </main>
       <Footer />
