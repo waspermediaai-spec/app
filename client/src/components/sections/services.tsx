@@ -43,7 +43,7 @@ export default function Services() {
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-wasper-dark mb-4">Behind Every Great <span className="text-wasper-gold">AI Conversation</span></h2>
           <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-4">
-            The free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
+            The Free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
           </p>
           <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto mb-6">
             Here's the proven <span className="font-bold text-wasper-dark">AI + Human process</span> that turns marketing strategy into real results.
