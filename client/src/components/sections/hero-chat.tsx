@@ -83,7 +83,7 @@ export default function HeroChatSection() {
               </div>
             </div>
 
-            <p className="text-[10px] text-gray-400 max-w-3xl mx-auto mb-4 px-4 sm:px-0 text-center">
+            <p className="text-[10px] sm:text-xs text-gray-400 max-w-3xl mx-auto mb-4 px-4 sm:px-0 text-center leading-relaxed">
               🔒 <strong>Privacy Notice:</strong> Chats aren't stored • OpenAI powered • GDPR compliant
             </p>
           </div>

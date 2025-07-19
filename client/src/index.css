@@ -151,6 +151,12 @@
     .chat-message h4 {
       font-size: 16px;
     }
+    
+    /* Privacy notice mobile optimization */
+    .text-\[10px\] {
+      font-size: 9px;
+      line-height: 1.4;
+    }
   }
   
   @keyframes fadeIn {
