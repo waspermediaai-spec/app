@@ -191,7 +191,7 @@ export default function ChatInterface() {
       {/* Chat Interface */}
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         {/* Chat Header */}
-        <div className="bg-wasper-light border-b border-gray-200 p-4">
+        <div className="bg-wasper-light border-b border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <div className="w-8 h-8 bg-wasper-gold rounded-full flex items-center justify-center mr-3">

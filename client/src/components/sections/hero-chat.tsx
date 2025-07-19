@@ -78,7 +78,7 @@ export default function HeroChatSection() {
               </div>
             </div>
 
-            <p className="text-xs text-gray-500 max-w-2xl mx-auto mb-8 px-4 sm:px-0 text-center">
+            <p className="text-[10px] text-gray-400 max-w-2xl mx-auto mb-4 px-4 sm:px-0 text-center">
               <strong>Privacy Notice:</strong> Your conversations with AI assistants are not saved on our servers. The language model is powered by OpenAI, and we are 100% GDPR compliant.
             </p>
           </div>
