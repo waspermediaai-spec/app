@@ -117,9 +117,10 @@ export const MARKETING_PERSONAS = {
   },
   'hamza-firdous': {
     name: 'Hamza Firdous',
-    expertise: 'Branding & Marketing',
+    expertise: 'Head of Marketing, Wasper Media',
     description: 'Human-centered creativity with Irish market insights',
     imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+    quote: 'The next revolution in marketing is AI + Human intelligence working together. We\'re not replacing creativity—we\'re amplifying it.',
   },
 } as const;
 
