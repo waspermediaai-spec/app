@@ -40,7 +40,7 @@ export default function Services() {
   return (
     <section id="services" className="py-20 bg-wasper-light">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-wasper-dark mb-4">Behind Every Great <span className="text-wasper-gold">AI Conversation</span></h2>
           <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-4">
             The free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
@@ -51,7 +51,7 @@ export default function Services() {
           
           <button 
             onClick={() => setShowContactForm(true)}
-            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-colors inline-flex items-center gap-2 mb-4"
+            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-colors inline-flex items-center gap-2"
           >
             AI + Human Review
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
