@@ -50,7 +50,7 @@ export default function HeroChatSection() {
               Choose an expert persona below or start chatting directly
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-8 px-4 sm:px-0">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
               <Button 
                 onClick={() => setShowContactForm(true)}
                 className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
@@ -66,6 +66,10 @@ export default function HeroChatSection() {
                 100% FREE AI Chat
               </Button>
             </div>
+            
+            <p className="text-xs text-gray-500 max-w-2xl mx-auto mb-6 px-4 sm:px-0 text-center">
+              <strong>Privacy Notice:</strong> Your conversations with AI assistants are not saved on our servers. The language model is powered by OpenAI, and we are 100% GDPR compliant.
+            </p>
             
             <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0">
               <div className="flex items-center">
