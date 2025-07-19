@@ -18,7 +18,7 @@ interface Message {
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([
     {
-      content: "👋 Hey there! I'm Wasper AI, your intelligent (and totally free) marketing partner.\n\nNeed help with brand strategy, content ideas, campaign planning — or something else entirely?\n\nJust ask. I'm here to help you move faster, think smarter, and grow stronger.\n\n<small>🔒 <strong>Privacy Notice:</strong> Your chats aren't saved. Powered by OpenAI. 100% GDPR compliant.</small>",
+      content: "👋 Hey there! I'm Wasper AI, your intelligent (and totally free) marketing partner.\n\nWhat marketing challenge can I help you solve today?\n\n<small>🔒 <strong>Privacy Notice:</strong> Your chats aren't saved. Powered by OpenAI. 100% GDPR compliant.</small>",
       isUser: false
     }
   ]);
