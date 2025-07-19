@@ -70,9 +70,9 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    -webkit-text-stroke: 0.5px rgba(0, 0, 0, 0.3);
-    text-stroke: 0.5px rgba(0, 0, 0, 0.3);
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    -webkit-text-stroke: 0.8px rgba(0, 0, 0, 0.5);
+    text-stroke: 0.8px rgba(0, 0, 0, 0.5);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
   }
   
   .animate-fade-in-up {
