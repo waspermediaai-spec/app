@@ -41,13 +41,9 @@ export default function HeroChatSection() {
               </span>
             </h1>
             
-            <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-3xl mx-auto px-4 sm:px-0">
+            <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto px-4 sm:px-0">
               Your intelligent marketing partner that combines AI precision with human creativity. 
               <span className="font-semibold text-wasper-dark">Completely free to use</span> — no limits, no catch.
-            </p>
-            
-            <p className="text-base sm:text-lg text-gray-500 mb-8 px-4 sm:px-0">
-              Choose an expert persona below or start chatting directly
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
