@@ -67,11 +67,7 @@ export default function HeroChatSection() {
               </Button>
             </div>
             
-            <p className="text-xs text-gray-500 max-w-2xl mx-auto mb-6 px-4 sm:px-0 text-center">
-              <strong>Privacy Notice:</strong> Your conversations with AI assistants are not saved on our servers. The language model is powered by OpenAI, and we are 100% GDPR compliant.
-            </p>
-            
-            <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0">
+            <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0 mb-4">
               <div className="flex items-center">
                 <CheckCircle className="text-green-500 mr-2 w-4 h-4" />
                 <span>No Registration Required</span>
@@ -85,6 +81,10 @@ export default function HeroChatSection() {
                 <span>{chatCount?.count || 274} AI Conversations</span>
               </div>
             </div>
+
+            <p className="text-xs text-gray-500 max-w-2xl mx-auto mb-8 px-4 sm:px-0 text-center">
+              <strong>Privacy Notice:</strong> Your conversations with AI assistants are not saved on our servers. The language model is powered by OpenAI, and we are 100% GDPR compliant.
+            </p>
           </div>
         </div>
 
