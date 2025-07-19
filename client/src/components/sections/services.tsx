@@ -51,7 +51,7 @@ export default function Services() {
           
           <button 
             onClick={() => setShowContactForm(true)}
-            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-colors"
+            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-all duration-200 hover:shadow-lg hover:scale-105"
           >
             AI + Human Review
           </button>
@@ -61,8 +61,8 @@ export default function Services() {
           {services.map((service, index) => {
             const Icon = service.icon;
             return (
-              <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
-                <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mb-6">
+              <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
+                <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mb-6 transition-all duration-200 group-hover:scale-110">
                   <Icon className="text-white w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-wasper-dark mb-4">{service.title}</h3>

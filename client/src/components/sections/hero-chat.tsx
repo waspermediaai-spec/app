@@ -49,13 +49,19 @@ export default function HeroChatSection() {
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
               <Button 
                 onClick={() => setShowContactForm(true)}
-                className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
+                className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 hover:shadow-lg hover:scale-105"
               >
                 AI + Human Review
               </Button>
               <Button 
                 variant="outline"
-                className="border-2 border-green-500 hover:border-green-600 text-green-700 hover:text-green-800 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-green-50 hover:bg-green-100"
+                className="border-2 border-green-500 hover:border-green-600 text-green-700 hover:text-green-800 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-green-50 hover:bg-green-100 transition-all duration-200 hover:shadow-lg hover:scale-105"
+                onClick={() => {
+                  const chatSection = document.querySelector('[data-chat-section]');
+                  if (chatSection) {
+                    chatSection.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
               >
                 <MessageSquare className="mr-2 w-5 h-5" />
                 100% FREE Wasper AI
@@ -85,7 +91,7 @@ export default function HeroChatSection() {
 
         {/* Chat Interface */}
         <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 -mt-4">
-          <div data-chat-section className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+          <div data-chat-section className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-2xl">
             <ChatInterface />
           </div>
         </div>
