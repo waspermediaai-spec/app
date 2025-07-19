@@ -41,11 +41,6 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
             />
             <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">{persona.name}</h4>
             <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">{persona.expertise}</p>
-            {key === 'hamza-firdous' && 'quote' in persona && (
-              <div className="mt-2 p-2 bg-wasper-light rounded text-xs text-center border-l-2 border-wasper-gold hidden md:block">
-                <p className="italic text-wasper-dark font-medium">"{persona.quote}"</p>
-              </div>
-            )}
           </Card>
         ))}
       </div>
