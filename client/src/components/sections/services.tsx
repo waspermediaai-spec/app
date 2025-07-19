@@ -72,6 +72,18 @@ export default function Services() {
           })}
         </div>
         
+        {/* Quote Section */}
+        <div className="mt-20 mb-8 text-center">
+          <div className="max-w-4xl mx-auto bg-wasper-dark rounded-xl p-8 md:p-12">
+            <div className="text-wasper-gold text-6xl md:text-7xl mb-4 font-serif">"</div>
+            <blockquote className="text-xl md:text-2xl text-white font-light leading-relaxed mb-6">
+              The future of marketing isn't replacing humans with AI — it's humans and AI working together to create something neither could achieve alone.
+            </blockquote>
+            <div className="text-wasper-gold font-semibold text-lg">
+              — The Wasper Media Philosophy
+            </div>
+          </div>
+        </div>
 
       </div>
 
