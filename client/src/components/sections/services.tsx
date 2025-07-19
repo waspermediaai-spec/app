@@ -53,7 +53,7 @@ export default function Services() {
             onClick={() => setShowContactForm(true)}
             className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-colors inline-flex items-center gap-2 mb-4"
           >
-            Get Human Strategy Review
+            AI + Human Review
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>

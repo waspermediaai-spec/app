@@ -51,7 +51,7 @@ export default function HeroChatSection() {
                 onClick={() => setShowContactForm(true)}
                 className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
               >
-                Get Human Strategy Review
+                AI + Human Review
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button 
