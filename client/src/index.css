@@ -70,6 +70,8 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    -webkit-text-stroke: 1px black;
+    text-stroke: 1px black;
   }
   
   .animate-fade-in-up {
