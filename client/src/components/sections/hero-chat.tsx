@@ -85,7 +85,7 @@ export default function HeroChatSection() {
         </div>
 
         {/* Chat Interface */}
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 pt-4">
           <div data-chat-section className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
             <ChatInterface />
           </div>
