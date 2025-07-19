@@ -1,6 +1,9 @@
 import { Edit, Bot, TrendingUp, Palette, Search, Users, MessageSquare, Calendar, Mic, Map, PenTool, Video, Target } from "lucide-react";
+import { useState } from "react";
+import ContactForm from "@/components/forms/contact-form";
 
 export default function Services() {
+  const [showContactForm, setShowContactForm] = useState(false);
   const services = [
     {
       icon: Search,
@@ -38,12 +41,12 @@ export default function Services() {
     <section id="services" className="py-20 bg-wasper-light">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-wasper-dark mb-4">Behind Every Great AI Conversation</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-wasper-dark mb-4">Behind Every Great <span className="text-wasper-gold">AI Conversation</span></h2>
           <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-4">
             The free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
           </p>
           <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto">
-            Here's the proven AI + Human process that turns marketing strategy into real results.
+            Here's the proven <span className="font-bold text-wasper-dark">AI + Human process</span> that turns marketing strategy into real results.
           </p>
         </div>
         
@@ -64,11 +67,25 @@ export default function Services() {
         
         <div className="text-center mt-12">
           <p className="text-gray-600 mb-6">Want to see this process in action for your business?</p>
-          <div className="inline-flex items-center bg-wasper-gold text-wasper-dark px-6 py-3 rounded-lg font-semibold">
-            From free AI insights to full marketing transformation
-          </div>
+          <button 
+            onClick={() => setShowContactForm(true)}
+            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-4 rounded-lg font-semibold text-lg transition-colors inline-flex items-center gap-2"
+          >
+            Get Human Strategy Review
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
       </div>
+
+      {showContactForm && (
+        <ContactForm 
+          isOpen={showContactForm}
+          onClose={() => setShowContactForm(false)}
+          formType="strategy"
+        />
+      )}
     </section>
   );
 }
