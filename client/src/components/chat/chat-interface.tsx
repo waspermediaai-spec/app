@@ -291,7 +291,7 @@ export default function ChatInterface() {
             <Button
               onClick={() => handleSendMessage()}
               disabled={isLoading || !inputValue.trim()}
-              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
+              className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark transition-all duration-200 active:scale-95"
             >
               <Send className="w-4 h-4" />
             </Button>
@@ -304,7 +304,7 @@ export default function ChatInterface() {
                 onClick={() => handleSendMessage(suggestion)}
                 variant="ghost"
                 size="sm"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full flex-shrink-0"
+                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full flex-shrink-0 transition-all duration-200 active:scale-95"
                 disabled={isLoading}
               >
                 "{suggestion}"
