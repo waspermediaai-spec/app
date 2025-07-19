@@ -57,17 +57,7 @@ export default function Header() {
           </div>
           
 
-          
-          <div className="flex items-center space-x-4">
-            <Button 
-              onClick={() => setShowBetaForm(true)}
-              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
-            >
-              Free AI + Human Review
-            </Button>
-            
 
-          </div>
         </div>
         
 
