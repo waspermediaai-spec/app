@@ -56,29 +56,7 @@ export default function Header() {
             </div>
           </div>
           
-          {/* Desktop Navigation */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
-              <button 
-                onClick={() => scrollToSection('services')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors"
-              >
-                Services
-              </button>
-              <button 
-                onClick={() => scrollToSection('how-it-works')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors"
-              >
-                How It Works
-              </button>
-              <button 
-                onClick={() => scrollToSection('pricing')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors"
-              >
-                Pricing
-              </button>
-            </div>
-          </div>
+
           
           <div className="flex items-center space-x-4">
             <Button 
@@ -88,41 +66,11 @@ export default function Header() {
               Free AI + Human Review
             </Button>
             
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 rounded-md text-gray-600 hover:text-wasper-dark"
-            >
-              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+
           </div>
         </div>
         
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 py-4 bg-white">
-            <div className="flex flex-col space-y-4">
-              <button 
-                onClick={() => scrollToSection('services')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
-              >
-                Services
-              </button>
-              <button 
-                onClick={() => scrollToSection('how-it-works')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
-              >
-                How It Works
-              </button>
-              <button 
-                onClick={() => scrollToSection('pricing')}
-                className="text-gray-600 hover:text-wasper-dark transition-colors text-left py-2"
-              >
-                Pricing
-              </button>
-            </div>
-          </div>
-        )}
+
       </div>
       
       <BetaSignupForm 
