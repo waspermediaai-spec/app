@@ -45,9 +45,19 @@ export default function Services() {
           <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-4">
             The free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
           </p>
-          <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto">
+          <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto mb-6">
             Here's the proven <span className="font-bold text-wasper-dark">AI + Human process</span> that turns marketing strategy into real results.
           </p>
+          
+          <button 
+            onClick={() => setShowContactForm(true)}
+            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-colors inline-flex items-center gap-2 mb-4"
+          >
+            Get Human Strategy Review
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
         
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
@@ -65,18 +75,7 @@ export default function Services() {
           })}
         </div>
         
-        <div className="text-center mt-12">
-          <p className="text-gray-600 mb-6">Want to see this process in action for your business?</p>
-          <button 
-            onClick={() => setShowContactForm(true)}
-            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-4 rounded-lg font-semibold text-lg transition-colors inline-flex items-center gap-2"
-          >
-            Get Human Strategy Review
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
+
       </div>
 
       {showContactForm && (
