@@ -101,7 +101,7 @@ export default function HeroChatSection() {
             <cite className="text-wasper-gold font-semibold">
               — Hamza Firdous, Head of Marketing, Wasper Media
             </cite>
-            <p className="text-gray-300 mt-2">Dublin-based Marketing Intelligence Platform</p>
+            <p className="text-gray-400 mt-2 text-sm">Dublin-based Marketing Intelligence Platform</p>
           </div>
         </div>
       </section>
