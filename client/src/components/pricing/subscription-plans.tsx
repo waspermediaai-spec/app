@@ -315,23 +315,24 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                   )}
                 </div>
                 
-                {/* Bottom text information */}
-                {key === 'essentials' && (
-                  <div className="text-xs text-gray-500">
-                    <p>Cancel anytime**</p>
-                    <p>Money-back guarantee</p>
-                  </div>
-                )}
-                {key === 'free' && (
-                  <p className="text-xs text-gray-500">
-                    Forever Free Promise
-                  </p>
-                )}
-                {(key === 'growth' || key === 'impact') && (
-                  <p className="text-xs text-gray-500">
-                    Includes human support
-                  </p>
-                )}
+                {/* Bottom text information - aligned across cards */}
+                <div className="text-xs text-gray-500 min-h-[32px] flex flex-col justify-center">
+                  {key === 'essentials' && (
+                    <>
+                      <p>Cancel anytime</p>
+                      <p>Money-back guarantee**</p>
+                    </>
+                  )}
+                  {key === 'free' && (
+                    <p>Forever Free Promise</p>
+                  )}
+                  {(key === 'growth' || key === 'impact') && (
+                    <>
+                      <p>Cancel anytime</p>
+                      <p>Includes human support</p>
+                    </>
+                  )}
+                </div>
               </div>
             </Card>
           );
