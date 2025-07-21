@@ -140,15 +140,19 @@ Preferred communication style: Simple, everyday language.
 #### v1.0 "Full Service Focus" (July 18, 2025)
 Complete version with extensive pricing section, 5 personas, and full-service marketing emphasis. All features tested and working. Available for reference/restoration if needed.
 
-### Major Redesign (July 19, 2025)
-#### User Feedback & Direction
-- Design is good but messaging is confusing
-- Focus should be on FREE AI chat (ChatGPT-style approach)  
-- Bring chat interface to hero section
-- Remove pricing clutter from main experience
-- Emphasize AI + Human core philosophy
-- Position as marketing intelligence platform
-- Update Hamza persona as "Head of Marketing, Wasper Media" with personal quote
+### Major Model Shift (July 21, 2025)
+#### ✅ New Business Model Implementation - Task-Based Marketing Assistant
+- ✅ Complete architectural pivot from free chat focus to subscription-based task management SaaS
+- ✅ Four-tier pricing model: Free (€0), Essentials (€49/mo), Growth (€399/mo), Impact (€899+/mo)
+- ✅ AI-powered weekly task checklists with progress tracking dashboard
+- ✅ Comprehensive onboarding flow for business goal collection and plan selection
+- ✅ Supabase integration setup for authentication, user profiles, and task storage
+- ✅ Stripe integration for recurring payments and checkout flows
+- ✅ Self-serve, AI-driven experience with mock task management system
+- ✅ Performance dashboard with completion tracking, stats overview, and quick actions
+- ✅ Updated navigation structure to reflect new business model (Plans, Dashboard)
+- ✅ Database schema redesign with users, task_lists, task_progress, and subscription tables
+- ✅ Environment-safe development (graceful fallbacks when APIs not configured)
 
 #### ✅ Recent Improvements (July 18, 2025)
 - Fixed chat interface HTML formatting issues

@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import CookieConsent from "@/components/ui/cookie-consent";
 import Home from "@/pages/home";
 import Analytics from "@/pages/analytics";
+import OnboardingPage from "@/pages/onboarding";
+import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 import { useEffect } from "react";
 import { initGA } from "./lib/analytics";
@@ -18,6 +20,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/onboarding" component={OnboardingPage} />
+      <Route path="/dashboard" component={DashboardPage} />
       <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>

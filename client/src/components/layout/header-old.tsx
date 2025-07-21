@@ -1,0 +1,72 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Brain, Menu, X } from "lucide-react";
+import { useLocation } from "wouter";
+import BetaSignupForm from "@/components/forms/beta-signup-form";
+
+export default function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showBetaForm, setShowBetaForm] = useState(false);
+  const [location, navigate] = useLocation();
+
+  const scrollToSection = (sectionId: string) => {
+    // If we're not on the home page, navigate there first
+    if (location !== "/") {
+      navigate("/");
+      // Wait for navigation, then scroll
+      setTimeout(() => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    } else {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    setIsMenuOpen(false);
+  };
+
+  const handleLogoClick = () => {
+    navigate("/");
+    // Scroll to top after navigation
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  };
+
+  return (
+    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex items-center">
+            <div 
+              className="flex-shrink-0 flex items-center cursor-pointer hover:opacity-80 active:opacity-60 transition-all duration-200 active:scale-95"
+              onClick={handleLogoClick}
+            >
+              <div className="w-8 h-8 bg-wasper-gold rounded-lg flex items-center justify-center mr-3">
+                <Brain className="text-white w-4 h-4" />
+              </div>
+              <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
+              <span className="ml-2 px-2 py-1 bg-wasper-gold text-xs font-medium text-wasper-dark rounded-full">
+                BETA
+              </span>
+            </div>
+          </div>
+          
+
+
+        </div>
+        
+
+      </div>
+      
+      <BetaSignupForm 
+        isOpen={showBetaForm} 
+        onClose={() => setShowBetaForm(false)} 
+      />
+    </nav>
+  );
+}
