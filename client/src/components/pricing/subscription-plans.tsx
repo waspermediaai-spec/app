@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Check, Sparkles, MessageCircle, TrendingUp, Crown } from 'lucide-react';
+import { Check, Sparkles, MessageCircle, TrendingUp, Crown, Rocket, Target, Zap } from 'lucide-react';
 import { PLANS } from '@/lib/stripe';
 import { trackEvent } from '@/lib/analytics';
 
@@ -23,15 +23,15 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
   const getPlanIcon = (planId: string) => {
     switch (planId) {
       case 'free':
-        return <MessageCircle className="w-6 h-6 text-blue-500" />;
+        return <MessageCircle className="w-8 h-8 text-blue-500" />;
       case 'essentials':
-        return <Sparkles className="w-6 h-6 text-wasper-gold" />;
+        return <Zap className="w-8 h-8 text-wasper-gold" />;
       case 'growth':
-        return <TrendingUp className="w-6 h-6 text-green-500" />;
+        return <Rocket className="w-8 h-8 text-green-500" />;
       case 'impact':
-        return <Crown className="w-6 h-6 text-purple-500" />;
+        return <Target className="w-8 h-8 text-purple-500" />;
       default:
-        return <MessageCircle className="w-6 h-6" />;
+        return <MessageCircle className="w-8 h-8" />;
     }
   };
 
