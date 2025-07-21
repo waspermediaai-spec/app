@@ -36,16 +36,7 @@ export default function ChatInterface() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Only scroll on initial load, not after every message
-  useEffect(() => {
-    // Only scroll to bottom on initial load when there's just the welcome message
-    if (messages.length === 1) {
-      const timeoutId = setTimeout(() => {
-        scrollToBottom();
-      }, 100);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [messages.length]); // Only depend on length, not the entire messages array
+  // Removed auto-scroll on initial load to prevent page jumping to chat section
 
   const handleSendMessage = async (message?: string) => {
     const messageToSend = message || inputValue.trim();
