@@ -4,6 +4,7 @@ import HeroChatSection from "@/components/sections/hero-chat";
 import Services from "@/components/sections/services";
 import Pricing from "@/components/sections/pricing";
 import Testimonials from "@/components/sections/testimonials";
+import AnalyticsDebugPanel from "@/components/debug/analytics-panel";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
         <Testimonials />
       </main>
       <Footer />
+      <AnalyticsDebugPanel />
     </div>
   );
 }

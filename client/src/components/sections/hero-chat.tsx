@@ -5,6 +5,7 @@ import ChatInterface from "@/components/chat/chat-interface";
 import ContactForm from "@/components/forms/contact-form";
 import { useQuery } from "@tanstack/react-query";
 import Typewriter from "@/components/ui/typewriter";
+import { trackEvent } from "@/lib/analytics";
 
 export default function HeroChatSection() {
   const [showContactForm, setShowContactForm] = useState(false);
@@ -48,7 +49,10 @@ export default function HeroChatSection() {
             
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
               <Button 
-                onClick={() => setShowContactForm(true)}
+                onClick={() => {
+                  trackEvent('contact_button', 'engagement', 'hero_section');
+                  setShowContactForm(true);
+                }}
                 className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
               >
                 AI + Human Review
@@ -57,6 +61,7 @@ export default function HeroChatSection() {
                 variant="outline"
                 className="border-2 border-green-500 hover:border-green-600 active:border-green-700 text-green-700 hover:text-green-800 active:text-green-900 px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-green-50 hover:bg-green-100 active:bg-green-200 transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
                 onClick={() => {
+                  trackEvent('free_ai_chat_button', 'engagement', 'hero_section');
                   const chatSection = document.querySelector('[data-chat-section]');
                   if (chatSection) {
                     chatSection.scrollIntoView({ behavior: 'smooth' });
