@@ -86,10 +86,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
               onClick={() => !isLoading && handlePlanSelect(key)}
             >
               {/* Badge */}
-              {getPlanBadge(key) && (
+              {(key === 'essentials' || key === 'growth') && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
                   <span className="bg-wasper-gold text-wasper-dark px-6 py-2 rounded-full text-sm font-bold shadow-lg">
-                    {key === 'essentials' ? 'Best Value' : key === 'growth' ? 'Best Seller' : ''}
+                    {key === 'essentials' ? 'Best Value' : 'Best Seller'}
                   </span>
                 </div>
               )}
