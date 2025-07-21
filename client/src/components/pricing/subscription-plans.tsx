@@ -150,20 +150,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         })}
       </div>
 
-      {/* Wasper AI Philosophy Strip */}
-      <div className="mt-20 mb-16 -mx-4 sm:-mx-6 lg:-mx-8">
-        <div className="bg-wasper-dark py-12 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center">
-            <blockquote className="text-xl sm:text-2xl font-medium text-white italic mb-6 leading-relaxed">
-              "The next revolution in marketing is AI + Human intelligence working together. We're not replacing creativity—we're amplifying it."
-            </blockquote>
-            <div className="text-wasper-gold">
-              <p className="font-semibold text-lg">—Hamza Firdous, Head of Marketing, Wasper Media</p>
-              <p className="text-sm opacity-90 mt-1">Dublin-based Marketing Intelligence Platform</p>
-            </div>
-          </div>
-        </div>
-      </div>
+
 
       {/* FAQ */}
       <div className="mt-16 max-w-3xl mx-auto">
