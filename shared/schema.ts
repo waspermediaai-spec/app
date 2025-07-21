@@ -166,7 +166,7 @@ export const MARKETING_PERSONAS = {
     name: 'Human-Centric Strategy',
     expertise: 'Permission Marketing',
     description: 'Focus on building trust and earning the right to speak to your audience',
-    imageUrl: '@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png',
+    imageUrl: '@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png',
   },
   'growth-marketing': {
     name: 'Growth Marketing',

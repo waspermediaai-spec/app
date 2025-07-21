@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
-import humanCentricImg from "@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png";
+import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
 import growthMarketingImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
 import creativeThatSellsImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
 import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
