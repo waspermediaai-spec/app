@@ -18,9 +18,9 @@ export default function HeroChatSection() {
 
   return (
     <>
-      <section className="bg-gradient-to-br from-wasper-light to-white min-h-screen flex flex-col">
+      <section className="bg-gradient-to-br from-wasper-light to-white min-h-screen flex flex-col justify-center">
         {/* Header */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
               <Sparkles className="text-wasper-gold mr-3 w-6 h-6" />
@@ -97,37 +97,45 @@ export default function HeroChatSection() {
             </p>
           </div>
         </div>
+      </section>
 
-        {/* Chat Interface */}
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 -mt-4">
+      {/* Separate Chat Section */}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-wasper-dark mb-4">
+              Try Wasper AI — Free Forever
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Get instant marketing insights and strategic advice powered by AI
+            </p>
+          </div>
           <div data-chat-section className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 sm:hover:shadow-2xl">
             <ChatInterface />
           </div>
         </div>
-
-        {/* Video Explainer Section */}
-        <div className="bg-gray-50 py-12">
-          <VideoExplainer 
-            onWatch={() => navigate('/how-it-works')} 
-          />
-        </div>
-
-        {/* Hamza's Quote Section */}
-        <div className="bg-wasper-dark text-white py-12">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <blockquote className="text-xl sm:text-2xl font-medium mb-6 italic">
-              "The next revolution in marketing is AI + Human intelligence working together. 
-              We're not replacing creativity—we're amplifying it."
-            </blockquote>
-            <cite className="text-wasper-gold font-semibold">
-              — Hamza Firdous, Head of Marketing, Wasper Media
-            </cite>
-            <p className="text-gray-400 mt-2 text-sm">Dublin-based Marketing Intelligence Platform</p>
-          </div>
-        </div>
       </section>
 
+      {/* Video Explainer Section */}
+      <section className="bg-white py-12">
+        <VideoExplainer 
+          onWatch={() => navigate('/how-it-works')} 
+        />
+      </section>
 
+      {/* Hamza's Quote Section */}
+      <section className="bg-wasper-dark text-white py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <blockquote className="text-xl sm:text-2xl font-medium mb-6 italic">
+            "The next revolution in marketing is AI + Human intelligence working together. 
+            We're not replacing creativity—we're amplifying it."
+          </blockquote>
+          <cite className="text-wasper-gold font-semibold">
+            — Hamza Firdous, Head of Marketing, Wasper Media
+          </cite>
+          <p className="text-gray-400 mt-2 text-sm">Dublin-based Marketing Intelligence Platform</p>
+        </div>
+      </section>
     </>
   );
 }
