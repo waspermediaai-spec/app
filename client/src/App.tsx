@@ -8,6 +8,9 @@ import Home from "@/pages/home";
 import Analytics from "@/pages/analytics";
 import OnboardingPage from "@/pages/onboarding";
 import DashboardPage from "@/pages/dashboard";
+import AboutPage from "@/pages/about";
+import HowItWorksPage from "@/pages/how-it-works";
+import ContactPage from "@/pages/contact";
 import NotFound from "@/pages/not-found";
 import { useEffect } from "react";
 import { initGA } from "./lib/analytics";
@@ -22,6 +25,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/dashboard" component={DashboardPage} />
+      <Route path="/about" component={AboutPage} />
+      <Route path="/how-it-works" component={HowItWorksPage} />
+      <Route path="/contact" component={ContactPage} />
       <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>

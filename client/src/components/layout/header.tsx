@@ -51,9 +51,6 @@ export default function Header() {
                 <Brain className="text-white w-4 h-4" />
               </div>
               <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
-              <span className="ml-2 px-2 py-1 bg-wasper-gold text-xs font-medium text-wasper-dark rounded-full">
-                BETA
-              </span>
             </div>
           </div>
           
@@ -62,21 +59,33 @@ export default function Header() {
             <nav className="flex space-x-8">
               <button
                 onClick={() => scrollToSection('pricing')}
-                className="text-gray-700 hover:text-wasper-gold transition-colors"
+                className="text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
                 Pricing
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
-                className="text-gray-700 hover:text-wasper-gold transition-colors"
+                className="text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
-                Dashboard
+                Launch Wasper
               </button>
               <button
-                onClick={() => scrollToSection('contact')}
-                className="text-gray-700 hover:text-wasper-gold transition-colors"
+                onClick={() => navigate('/about')}
+                className="text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
-                Contact
+                About Us
+              </button>
+              <button
+                onClick={() => navigate('/how-it-works')}
+                className="text-gray-700 hover:text-wasper-gold transition-colors font-bold"
+              >
+                How Wasper Works
+              </button>
+              <button
+                onClick={() => navigate('/contact')}
+                className="text-gray-700 hover:text-wasper-gold transition-colors font-bold"
+              >
+                Get in Touch
               </button>
             </nav>
           </div>
@@ -100,21 +109,33 @@ export default function Header() {
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
               <button
                 onClick={() => scrollToSection('pricing')}
-                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors"
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
                 Pricing
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
-                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors"
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
-                Dashboard
+                Launch Wasper
               </button>
               <button
-                onClick={() => scrollToSection('contact')}
-                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors"
+                onClick={() => navigate('/about')}
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
-                Contact
+                About Us
+              </button>
+              <button
+                onClick={() => navigate('/how-it-works')}
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
+              >
+                How Wasper Works
+              </button>
+              <button
+                onClick={() => navigate('/contact')}
+                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
+              >
+                Get in Touch
               </button>
             </div>
           </div>
