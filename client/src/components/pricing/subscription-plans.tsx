@@ -58,70 +58,65 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           return (
             <Card
               key={key}
-              className={`relative p-8 bg-white rounded-3xl border-2 ${
+              className={`relative p-8 bg-white rounded-2xl border ${
                 isSelected
-                  ? 'ring-2 ring-wasper-gold shadow-2xl scale-105'
+                  ? 'ring-2 ring-wasper-gold shadow-xl scale-105'
                   : isPopular
-                  ? 'border-wasper-gold shadow-2xl scale-110'
-                  : 'border-gray-200 shadow-lg hover:shadow-2xl hover:scale-105'
-              } transition-all duration-500 cursor-pointer min-h-[600px] flex flex-col hover:-translate-y-3`}
+                  ? 'border-2 border-wasper-gold shadow-xl scale-105'
+                  : 'border-gray-200 shadow-lg hover:shadow-xl hover:scale-105'
+              } transition-all duration-300 cursor-pointer min-h-[550px] flex flex-col hover:-translate-y-2`}
               onClick={() => !isLoading && handlePlanSelect(key)}
             >
               {/* Badge */}
               {getPlanBadge(key) && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                  <span className="bg-gradient-to-r from-wasper-gold via-yellow-400 to-yellow-500 text-wasper-dark px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-yellow-300">
-                    ⭐ {key === 'essentials' ? 'Most Popular' : key === 'growth' ? 'Best Value' : 'Premium'}
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                  <span className="bg-wasper-gold text-wasper-dark px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                    {key === 'essentials' ? '⭐ Most Popular' : key === 'growth' ? 'Best Value' : 'Premium'}
                   </span>
                 </div>
               )}
 
               {/* Header */}
-              <div className="text-center mb-8">
-                <div className={`w-20 h-20 bg-gradient-to-br ${
-                  key === 'free' ? 'from-wasper-gold to-yellow-500' :
-                  key === 'essentials' ? 'from-yellow-400 to-orange-500' :
-                  key === 'growth' ? 'from-orange-500 to-red-500' :
-                  'from-yellow-600 to-amber-600'
-                } rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl transform rotate-3 hover:rotate-0 transition-transform duration-300`}>
+              <div className="text-center mb-6">
+                <div className="flex justify-center mb-4">
                   {getPlanIcon(key)}
                 </div>
-                <h3 className="text-3xl font-black text-wasper-dark mb-4">{plan.name}</h3>
-                <div className="mb-6">
+                <h3 className="text-2xl font-bold text-wasper-dark mb-3">{plan.name}</h3>
+                <div className="mb-4">
                   {plan.price === 0 ? (
-                    <span className="text-5xl font-black text-wasper-dark">Free</span>
+                    <span className="text-3xl font-bold text-green-600">Free</span>
                   ) : (
                     <div>
-                      <span className="text-5xl font-black text-wasper-dark">€{plan.price}</span>
-                      <span className="text-xl text-gray-500 font-semibold">/{plan.interval}</span>
+                      <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
+                      <span className="text-lg text-gray-500">/{plan.interval}</span>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Features */}
-              <div className="bg-gray-50 rounded-2xl p-6 mb-8 flex-grow">
-                <ul className="space-y-4">
-                  {plan.features.map((feature, index) => (
-                    <li key={index} className="flex items-start">
-                      <div className="w-6 h-6 bg-wasper-gold rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
-                        <Check className="w-4 h-4 text-wasper-dark font-bold" />
-                      </div>
-                      <span className="text-gray-800 font-medium leading-relaxed">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul className="space-y-3 mb-8 flex-grow">
+                {plan.features.map((feature, index) => (
+                  <li key={index} className="flex items-start text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">{feature}</span>
+                  </li>
+                ))}
+              </ul>
 
               {/* CTA Button */}
               <div className="mt-auto">
                 <Button
-                  className={`w-full py-6 font-black text-xl rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 border-2 ${
-                    key === 'free' ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark border-yellow-400' :
-                    key === 'essentials' ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white border-orange-400' :
-                    key === 'growth' ? 'bg-gradient-to-r from-wasper-gold to-yellow-400 hover:from-yellow-500 hover:to-orange-400 text-wasper-dark border-yellow-500' :
-                    'bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white border-amber-500'
+                  className={`w-full py-4 font-semibold text-lg rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 ${
+                    isSelected
+                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark'
+                      : key === 'free'
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                      : isPopular
+                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark'
+                      : 'border-2 border-wasper-gold text-wasper-dark hover:bg-wasper-gold hover:text-wasper-dark'
                   }`}
+                  variant={isSelected || key === 'free' || isPopular ? 'default' : 'outline'}
                   disabled={isLoading}
                 >
                   {isLoading && selectedPlan === key
