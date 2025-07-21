@@ -85,7 +85,8 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 <div className="mb-6 h-24 flex flex-col justify-center">
                   {plan.price === 0 ? (
                     <div className="text-center">
-                      <span className="text-3xl font-bold text-green-600">Free</span>
+                      <span className="text-4xl font-bold text-wasper-dark">€0</span>
+                      <div className="text-sm text-gray-500 mt-1">month</div>
                     </div>
                   ) : (
                     <div className="text-center">
@@ -93,7 +94,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                         <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
                         <span className="text-xs text-gray-400 font-normal mt-1">+ VAT</span>
                       </div>
-                      <div className="text-lg text-gray-500">/{plan.interval}</div>
+                      <div className="text-sm text-gray-500 mt-1">month</div>
                     </div>
                   )}
                 </div>

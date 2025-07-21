@@ -9,7 +9,7 @@ export const stripe = stripePublishableKey ? loadStripe(stripePublishableKey) : 
 export const PLANS = {
   FREE: {
     id: 'free',
-    name: 'Free',
+    name: 'Wasper AI',
     price: 0,
     currency: 'EUR',
     features: [
