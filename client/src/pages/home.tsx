@@ -81,8 +81,8 @@ export default function Home() {
             </div>
           </div>
           
-          {/* Wasper AI Philosophy Strip - Moved to create break before FAQ */}
-          <div className="bg-wasper-dark py-12 mt-12 mb-12">
+          {/* Wasper AI Philosophy Strip */}
+          <div className="bg-wasper-dark py-12 mt-12">
             <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
               <p className="text-lg sm:text-xl text-white/95 italic leading-relaxed mb-4">
                 "We're not just marketers — we're storytellers with a purpose. At WasperMedia, we use strategy and tech to help real businesses tell better stories and reach the people that matter."
@@ -91,9 +91,6 @@ export default function Home() {
                 <p className="font-semibold text-base">Wasper AI Philosophy</p>
               </div>
             </div>
-          </div>
-          
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           </div>
         </section>
         <Testimonials />
