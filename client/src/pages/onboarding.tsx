@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { auth, db } from '@/lib/supabase';
 import { subscriptions } from '@/lib/stripe';
 import { trackEvent } from '@/lib/analytics';
+import Footer from '@/components/layout/footer';
 
 type OnboardingStep = 'goals' | 'plans' | 'checkout';
 
@@ -204,6 +205,7 @@ export default function OnboardingPage() {
           />
         )}
       </div>
+      <Footer />
     </div>
   );
 }

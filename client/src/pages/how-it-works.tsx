@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart } from "lucide-react";
 import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
 
 export default function HowItWorksPage() {
   const steps = [
@@ -151,6 +152,7 @@ export default function HowItWorksPage() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

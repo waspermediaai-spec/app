@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
 
 export default function AboutPage() {
   return (
@@ -72,6 +73,7 @@ export default function AboutPage() {
           </a>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

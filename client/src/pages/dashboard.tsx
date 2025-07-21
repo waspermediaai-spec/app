@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import { auth, db } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
+import Footer from '@/components/layout/footer';
 import { 
   Calendar, 
   Target, 
@@ -275,6 +276,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }
