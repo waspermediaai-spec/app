@@ -60,16 +60,10 @@ export default function Header() {
           <div className="hidden md:flex items-center space-x-8">
             <nav className="flex space-x-8">
               <button
-                onClick={handleLogoClick}
-                className="text-gray-700 hover:text-wasper-gold transition-colors"
-              >
-                Home
-              </button>
-              <button
                 onClick={() => scrollToSection('pricing')}
                 className="text-gray-700 hover:text-wasper-gold transition-colors"
               >
-                Plans
+                Pricing
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
@@ -84,13 +78,6 @@ export default function Header() {
                 Contact
               </button>
             </nav>
-
-            <Button 
-              onClick={() => setShowBetaForm(true)}
-              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-4 py-2 text-sm font-semibold transition-colors"
-            >
-              Get Started
-            </Button>
           </div>
 
           {/* Mobile menu button */}
@@ -111,16 +98,10 @@ export default function Header() {
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
               <button
-                onClick={handleLogoClick}
-                className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors"
-              >
-                Home
-              </button>
-              <button
                 onClick={() => scrollToSection('pricing')}
                 className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors"
               >
-                Plans
+                Pricing
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
@@ -134,14 +115,6 @@ export default function Header() {
               >
                 Contact
               </button>
-              <div className="px-3 py-2">
-                <Button 
-                  onClick={() => setShowBetaForm(true)}
-                  className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
-                >
-                  Get Started
-                </Button>
-              </div>
             </div>
           </div>
         )}
