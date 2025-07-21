@@ -1,5 +1,6 @@
 import { Brain } from "lucide-react";
 import { useLocation } from "wouter";
+import { FaInstagram, FaLinkedin, FaFacebook } from "react-icons/fa";
 
 export default function Footer() {
   const [location, navigate] = useLocation();
@@ -17,9 +18,40 @@ export default function Footer() {
               </div>
               <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
             </div>
-            <p className="text-wasper-dark">
+            <p className="text-wasper-dark mb-6">
               AI-powered marketing solutions for modern businesses.
             </p>
+            
+            {/* Social Media Icons */}
+            <div className="flex space-x-4">
+              <a
+                href="https://instagram.com/waspermedia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                aria-label="Follow us on Instagram"
+              >
+                <FaInstagram className="text-wasper-gold w-5 h-5" />
+              </a>
+              <a
+                href="https://linkedin.com/company/waspermedia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                aria-label="Follow us on LinkedIn"
+              >
+                <FaLinkedin className="text-wasper-gold w-5 h-5" />
+              </a>
+              <a
+                href="https://facebook.com/waspermedia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                aria-label="Follow us on Facebook"
+              >
+                <FaFacebook className="text-wasper-gold w-5 h-5" />
+              </a>
+            </div>
           </div>
           
           <div>
