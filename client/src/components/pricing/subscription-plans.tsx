@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Check, Sparkles, MessageCircle, TrendingUp, Crown, Rocket, Target, Zap } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Check, Sparkles, MessageCircle, TrendingUp, Crown, Rocket, Target, Zap, Info } from 'lucide-react';
 import { PLANS } from '@/lib/stripe';
 import { trackEvent } from '@/lib/analytics';
 
@@ -13,11 +14,103 @@ interface SubscriptionPlansProps {
 
 export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading }: SubscriptionPlansProps) {
   const [selectedPlan, setSelectedPlan] = useState<string>(currentPlan || 'free');
+  const [openModal, setOpenModal] = useState<string | null>(null);
 
   const handlePlanSelect = (planId: string) => {
     setSelectedPlan(planId);
     trackEvent('subscription_plan_selected', 'pricing', planId);
     onPlanSelect(planId);
+  };
+
+  const getPlanDetails = (planId: string) => {
+    switch (planId) {
+      case 'free':
+        return {
+          description: "Perfect for exploring our AI marketing capabilities.",
+          details: [
+            "Access to all marketing personas (Ethical Marketing, Digital Marketing, Advertising, Social Media)",
+            "Unlimited AI conversations with 3-minute rate limiting",
+            "Generate marketing strategies and PDF downloads",
+            "No signup required - try immediately",
+            "Real-time social proof counter",
+            "Basic marketing consultation and advice"
+          ],
+          terms: [
+            "✓ Forever free promise - no hidden costs",
+            "✓ No credit card required",
+            "✓ No data storage - conversations not saved",
+            "✓ GDPR compliant"
+          ]
+        };
+      case 'essentials':
+        return {
+          description: "Systematic marketing with AI-generated weekly task lists and progress tracking.",
+          details: [
+            "AI-powered personalized marketing plan builder based on your business goals",
+            "Weekly task checklists with specific, actionable marketing activities", 
+            "Progress tracking dashboard to monitor completion rates",
+            "Email support for technical questions and guidance",
+            "Task completion analytics with performance insights",
+            "Automated email reminders for incomplete tasks",
+            "Integration with popular marketing tools and platforms"
+          ],
+          terms: [
+            "✓ 8-week money-back guarantee if you complete all tasks without seeing results",
+            "✓ Cancel anytime via your dashboard - no cancellation fees",
+            "✓ Monthly billing with immediate access to all features",
+            "✓ All AI features from Free plan included",
+            "⚠️ Cancellation requires 30-day notice to avoid next billing cycle"
+          ]
+        };
+      case 'growth':
+        return {
+          description: "Advanced AI strategy plus human expertise with monthly consultation calls.",
+          details: [
+            "Everything included in Essentials plan",
+            "30-minute monthly strategy call with marketing expert",
+            "2 professionally designed social media posts per week",
+            "Priority email and phone support with faster response times",
+            "Custom strategy adjustments based on performance data",
+            "Advanced analytics and ROI tracking",
+            "Industry-specific marketing templates and frameworks",
+            "Competitor analysis and market positioning insights",
+            "Content calendar planning with optimal posting schedules"
+          ],
+          terms: [
+            "✓ Custom pricing available for larger businesses or specific needs",
+            "✓ Strategy calls can be scheduled flexibly within business hours",
+            "✓ Social media posts designed for your brand and industry",
+            "✓ Includes dedicated account manager for consistent support",
+            "⚠️ Minimum 3-month commitment for custom onboarding"
+          ]
+        };
+      case 'impact':
+        return {
+          description: "Full-service marketing with dedicated human team, content creation, and custom campaigns.",
+          details: [
+            "Everything included in Growth plan",
+            "Full human + AI hybrid marketing service",
+            "Professional content creation (blog posts, social media, email campaigns)",
+            "Dedicated account manager as your primary point of contact",
+            "Monthly video shoots and professional photography",
+            "Custom marketing campaigns tailored to your business objectives",
+            "Advanced reporting with detailed ROI analysis and recommendations",
+            "Website optimization and conversion rate improvement",
+            "Email marketing automation and nurture sequences",
+            "Pay-per-click advertising management and optimization"
+          ],
+          terms: [
+            "✓ Pricing starts at €899/month and scales based on scope of work",
+            "✓ Custom packages available - speak to our team for quote",
+            "✓ Includes monthly video content and professional photography",
+            "✓ Direct line to dedicated marketing team",
+            "✓ White-label services available for agencies",
+            "⚠️ Requires initial strategy consultation to determine exact pricing"
+          ]
+        };
+      default:
+        return null;
+    }
   };
 
   const getPlanIcon = (planId: string) => {
@@ -165,6 +258,76 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 <p className="text-xs text-gray-500 mt-2 text-center">
                   Includes human support
                 </p>
+              )}
+
+              {/* Learn More Button */}
+              {(key === 'essentials' || key === 'growth' || key === 'impact') && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full text-xs text-gray-600 hover:text-wasper-dark hover:border-wasper-gold"
+                      >
+                        <Info className="w-3 h-3 mr-1" />
+                        Learn More
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="text-2xl font-bold text-wasper-dark mb-2">
+                          {plan.name} Plan Details
+                        </DialogTitle>
+                      </DialogHeader>
+                      
+                      {(() => {
+                        const details = getPlanDetails(key);
+                        if (!details) return null;
+                        
+                        return (
+                          <div className="space-y-6">
+                            <p className="text-gray-700 text-lg leading-relaxed">
+                              {details.description}
+                            </p>
+                            
+                            <div>
+                              <h3 className="font-semibold text-wasper-dark mb-3 text-lg">What's Included:</h3>
+                              <ul className="space-y-2">
+                                {details.details.map((detail, index) => (
+                                  <li key={index} className="flex items-start">
+                                    <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                                    <span className="text-gray-700">{detail}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                            
+                            <div>
+                              <h3 className="font-semibold text-wasper-dark mb-3 text-lg">Terms & Conditions:</h3>
+                              <ul className="space-y-2">
+                                {details.terms.map((term, index) => (
+                                  <li key={index} className="text-gray-700 text-sm">
+                                    {term}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                            
+                            <div className="pt-4 border-t">
+                              <Button
+                                onClick={() => handlePlanSelect(key)}
+                                className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
+                              >
+                                {key === 'essentials' ? 'Start My Plan' : 'Get Started'}
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </DialogContent>
+                  </Dialog>
+                </div>
               )}
             </Card>
           );
