@@ -92,6 +92,44 @@ export default function HowItWorksPage() {
           </CardContent>
         </Card>
 
+        {/* FAQ Section */}
+        <Card className="mb-12">
+          <CardHeader>
+            <CardTitle className="text-center text-wasper-dark">Frequently Asked Questions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              <div>
+                <h4 className="font-semibold text-wasper-dark mb-2">
+                  What happens if I don't see results with the Essentials plan?
+                </h4>
+                <p className="text-gray-600">
+                  We track your task completion internally. If you complete all assigned tasks for 8 weeks 
+                  and don't see measurable improvements, we'll offer a full refund.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-wasper-dark mb-2">
+                  How are weekly tasks generated?
+                </h4>
+                <p className="text-gray-600">
+                  Our AI analyzes your business goals, industry, and current challenges to create 
+                  personalized weekly action plans focused on high-impact marketing activities.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-wasper-dark mb-2">
+                  Can I upgrade or downgrade my plan?
+                </h4>
+                <p className="text-gray-600">
+                  Yes, you can change your plan at any time. Upgrades take effect immediately, 
+                  and downgrades take effect at the next billing cycle.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="text-center">
           <h2 className="text-2xl font-bold text-wasper-dark mb-4">Ready to Get Started?</h2>
           <p className="text-gray-600 mb-6">

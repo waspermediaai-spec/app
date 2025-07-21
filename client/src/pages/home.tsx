@@ -94,41 +94,6 @@ export default function Home() {
           </div>
           
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* FAQ - Moved to after philosophy strip */}
-            <div className="mt-8 max-w-3xl mx-auto">
-              <h3 className="text-xl font-bold text-center text-wasper-dark mb-8">
-                Frequently Asked Questions
-              </h3>
-              <div className="space-y-6 text-sm">
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    What happens if I don't see results with the Essentials plan?
-                  </h4>
-                  <p className="text-gray-600">
-                    We track your task completion internally. If you complete all assigned tasks for 8 weeks 
-                    and don't see measurable improvements, we'll offer a full refund.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    How are weekly tasks generated?
-                  </h4>
-                  <p className="text-gray-600">
-                    Our AI analyzes your business goals, industry, and current challenges to create 
-                    personalized weekly action plans focused on high-impact marketing activities.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    Can I upgrade or downgrade my plan?
-                  </h4>
-                  <p className="text-gray-600">
-                    Yes, you can change your plan at any time. Upgrades take effect immediately, 
-                    and downgrades take effect at the next billing cycle.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
         <Testimonials />
