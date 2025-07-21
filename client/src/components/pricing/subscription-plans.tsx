@@ -82,45 +82,41 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                   {getPlanIcon(key)}
                 </div>
                 <h3 className="text-2xl font-bold text-wasper-dark mb-3">{plan.name}</h3>
-                <div className="mb-6">
+                <div className="mb-6 h-24 flex flex-col justify-center">
                   {plan.price === 0 ? (
-                    <span className="text-3xl font-bold text-green-600">Free</span>
+                    <div className="text-center">
+                      <span className="text-3xl font-bold text-green-600">Free</span>
+                    </div>
                   ) : (
-                    <div>
-                      <div className="flex items-center justify-center gap-1">
+                    <div className="text-center">
+                      <div className="flex items-start justify-center gap-1 mb-1">
                         <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
-                        <span className="text-sm text-gray-400 font-normal">+ VAT</span>
+                        <span className="text-xs text-gray-400 font-normal mt-1">+ VAT</span>
                       </div>
-                      <span className="text-lg text-gray-500">/{plan.interval}</span>
+                      <div className="text-lg text-gray-500">/{plan.interval}</div>
                     </div>
                   )}
                 </div>
                 
                 {/* Button moved here - directly under pricing */}
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!isLoading) handlePlanSelect(key);
-                  }}
-                  disabled={isLoading}
-                  className={`w-full mb-6 ${
-                    key === 'free'
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : key === 'essentials'
-                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold'
-                      : key === 'growth'
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-purple-600 hover:bg-purple-700 text-white'
-                  } transition-colors duration-200`}
-                >
-                  {isLoading
-                    ? 'Loading...'
-                    : currentPlan === key
-                    ? 'Current Plan'
-                    : key === 'free'
-                    ? 'Choose Free'
-                    : `Choose ${plan.name}`}
-                </Button>
+                <div className="mb-6">
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isLoading) handlePlanSelect(key);
+                    }}
+                    disabled={isLoading}
+                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold transition-colors duration-200"
+                  >
+                    {isLoading
+                      ? 'Loading...'
+                      : currentPlan === key
+                      ? 'Current Plan'
+                      : key === 'free'
+                      ? 'Choose Free'
+                      : `Choose ${plan.name}`}
+                  </Button>
+                </div>
               </div>
 
               {/* Features */}
