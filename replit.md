@@ -32,7 +32,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Chat System
 - Interactive chat interface with AI-powered responses
-- Selectable marketing expert personas (Human-Centric Strategy, Growth Marketing, Creative That Sells, Hustle & Brand Voice, Hamza Firdous)
+- Selectable marketing expert personas (Ethical Marketing, Digital Marketing, Advertising, Social Media, Hamza Firdous)
 - Session-based conversations with rate limiting (3-minute intervals)
 - PDF generation for strategy documents using jsPDF
 - Real-time social proof counter displaying total AI interactions (updates every 5 seconds)
@@ -47,10 +47,10 @@ Preferred communication style: Simple, everyday language.
 - Five distinct AI personalities with specialised expertise and philosophy-based responses
 - Customised prompt engineering for each persona based on proven marketing methodologies
 - Persona-specific response styling and methodology without referencing original experts
-- Human-Centric Strategy: Permission marketing, ethical practices, trust-building (based on modern marketing ethics)
-- Growth Marketing: Data-driven digital strategies, conversion optimization, measurable growth tactics
-- Creative That Sells: Classic advertising principles, research-based copywriting, brand-building wisdom
-- Hustle & Brand Voice: Authentic social engagement, community building, execution-focused strategies
+- Ethical Marketing: Permission marketing, ethical practices, trust-building (based on modern marketing ethics)
+- Digital Marketing: Data-driven digital strategies, conversion optimization, measurable growth tactics
+- Advertising: Classic advertising principles, research-based copywriting, brand-building wisdom
+- Social Media: Authentic social engagement, community building, execution-focused strategies
 - Hamza Firdous: Leo Burnett-inspired creativity adapted for Irish market context
 
 ### UI Components
@@ -160,9 +160,10 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 
 #### ✅ Recent Improvements (July 21, 2025)
 - ✅ Updated marketing personas for legal compliance and enhanced value delivery
-- Renamed personas: Human-Centric Strategy, Growth Marketing, Creative That Sells, Hustle & Brand Voice
+- Renamed personas to be clearer: Ethical Marketing, Digital Marketing, Advertising, Social Media
 - Implemented philosophy-based AI responses without referencing original marketing experts by name
 - Enhanced prompts with proven methodologies from permission marketing, growth hacking, classic advertising, and social media expertise
+- Added strategic disclaimer: "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
 - Updated hero section buttons: "Explore Plans" (links to pricing) and "Try the AI Chat — Free Forever"
 - Removed contact form functionality from hero section to streamline user experience
 - Updated benefit messaging: "Use Free Chat — No Signup" for clearer value proposition

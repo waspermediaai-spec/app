@@ -163,26 +163,26 @@ export type BetaSignup = typeof betaSignups.$inferSelect;
 // Marketing personas available in the system
 export const MARKETING_PERSONAS = {
   'human-centric-strategy': {
-    name: 'Human-Centric Strategy',
-    expertise: 'Permission Marketing',
+    name: 'Ethical Marketing',
+    expertise: 'Trust Building',
     description: 'Focus on building trust and earning the right to speak to your audience',
     imageUrl: '@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png',
   },
   'growth-marketing': {
-    name: 'Growth Marketing',
-    expertise: 'Digital Marketing',
+    name: 'Digital Marketing',
+    expertise: 'Growth & Conversion',
     description: 'Data-driven marketing strategies and conversion optimization',
     imageUrl: '@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png',
   },
   'creative-that-sells': {
-    name: 'Creative That Sells',
-    expertise: 'Advertising',
+    name: 'Advertising',
+    expertise: 'Creative & Copy',
     description: 'Classic advertising principles with timeless copywriting',
     imageUrl: '@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png',
   },
   'hustle-brand-voice': {
-    name: 'Hustle & Brand Voice',
-    expertise: 'Social Media',
+    name: 'Social Media',
+    expertise: 'Community & Content',
     description: 'Authentic engagement and value-first content strategy',
     imageUrl: '@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png',
   },

@@ -44,6 +44,13 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
           </Card>
         ))}
       </div>
+      
+      {/* Disclaimer */}
+      <div className="mt-6 text-center">
+        <p className="text-sm text-gray-500 italic max-w-md mx-auto">
+          "Use Wasper AI as your strategic partner — but apply it with your brand in mind."
+        </p>
+      </div>
     </div>
   );
 }
