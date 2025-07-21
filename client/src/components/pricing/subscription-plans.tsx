@@ -119,7 +119,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                       if (!isLoading) handlePlanSelect(key);
                     }}
                     disabled={isLoading}
-                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold transition-colors duration-200"
+                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold transition-colors duration-200 px-4 py-2"
                   >
                     {isLoading
                       ? 'Loading...'
