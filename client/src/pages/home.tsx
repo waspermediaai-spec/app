@@ -59,7 +59,7 @@ export default function Home() {
             />
             
             {/* Trust Badges - Moved directly under pricing plans */}
-            <div className="mt-16 text-center">
+            <div className="mt-8 text-center">
               <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-gray-500">
                 <div className="flex items-center">
                   <Check className="w-4 h-4 text-green-500 mr-2" />
@@ -82,7 +82,7 @@ export default function Home() {
           </div>
           
           {/* Wasper AI Philosophy Strip - Moved to create break before FAQ */}
-          <div className="bg-wasper-dark py-12 mt-20 mb-16">
+          <div className="bg-wasper-dark py-12 mt-12 mb-12">
             <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
               <blockquote className="text-xl sm:text-2xl font-medium text-white italic mb-6 leading-relaxed">
                 "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
@@ -96,7 +96,7 @@ export default function Home() {
           
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* FAQ - Moved to after philosophy strip */}
-            <div className="mt-16 max-w-3xl mx-auto">
+            <div className="mt-8 max-w-3xl mx-auto">
               <h3 className="text-xl font-bold text-center text-wasper-dark mb-8">
                 Frequently Asked Questions
               </h3>
