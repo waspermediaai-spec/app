@@ -28,11 +28,24 @@ export default function HeroChatSection() {
             </div>
             
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
-              Your AI Marketing Assistant
+              Meet Wasper AI
+              <br />
+              <span className="block">
+                <Typewriter 
+                  words={["Marketing Intelligence", "Creative Strategy", "Growth Optimization", "Brand Building"]} 
+                  className="gradient-text"
+                  speed={150}
+                  deleteSpeed={100}
+                  delay={3000}
+                  mobileSpeed={120}
+                  mobileDeleteSpeed={80}
+                  mobileDelay={2000}
+                />
+              </span>
             </h1>
             
             <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto px-4 sm:px-0">
-              Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
+              Your intelligent marketing partner, combining AI precision with human creativity — proudly built for Irish businesses.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
