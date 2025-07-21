@@ -150,8 +150,6 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         })}
       </div>
 
-
-
       {/* FAQ */}
       <div className="mt-16 max-w-3xl mx-auto">
         <h3 className="text-xl font-bold text-center text-wasper-dark mb-8">

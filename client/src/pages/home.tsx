@@ -57,23 +57,8 @@ export default function Home() {
             <SubscriptionPlans
               onPlanSelect={handlePlanSelect}
             />
-          </div>
-          
-          {/* Wasper AI Philosophy Strip - Full Width */}
-          <div className="bg-wasper-dark py-12 mt-20 mb-16">
-            <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-              <blockquote className="text-xl sm:text-2xl font-medium text-white italic mb-6 leading-relaxed">
-                "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
-              </blockquote>
-              <div className="text-wasper-gold">
-                <p className="font-semibold text-lg">Wasper AI Philosophy</p>
-                <p className="text-sm opacity-90 mt-1">Dublin-based Marketing Intelligence Platform</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Trust Badges - Keep original website styling */}
+            
+            {/* Trust Badges - Moved directly under pricing plans */}
             <div className="mt-16 text-center">
               <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-gray-500">
                 <div className="flex items-center">
@@ -94,6 +79,22 @@ export default function Home() {
                 </div>
               </div>
             </div>
+          </div>
+          
+          {/* Wasper AI Philosophy Strip - Moved to create break before FAQ */}
+          <div className="bg-wasper-dark py-12 mt-20 mb-16">
+            <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+              <blockquote className="text-xl sm:text-2xl font-medium text-white italic mb-6 leading-relaxed">
+                "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
+              </blockquote>
+              <div className="text-wasper-gold">
+                <p className="font-semibold text-lg">Wasper AI Philosophy</p>
+                <p className="text-sm opacity-90 mt-1">Dublin-based Marketing Intelligence Platform</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           </div>
         </section>
         <Testimonials />
