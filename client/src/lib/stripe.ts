@@ -7,7 +7,7 @@ export const stripe = stripePublishableKey ? loadStripe(stripePublishableKey) : 
 
 // Subscription plans matching the new pricing model
 export const PLANS = {
-  FREE: {
+  free: {
     id: 'free',
     name: 'Wasper AI',
     price: 0,
@@ -19,7 +19,7 @@ export const PLANS = {
     ],
     stripePriceId: null,
   },
-  ESSENTIALS: {
+  essentials: {
     id: 'essentials',
     name: 'Essentials',
     price: 49,
@@ -35,7 +35,7 @@ export const PLANS = {
     ],
     stripePriceId: import.meta.env.VITE_STRIPE_ESSENTIALS_PRICE_ID,
   },
-  GROWTH: {
+  growth: {
     id: 'growth',
     name: 'Growth',
     price: 399,
@@ -50,7 +50,7 @@ export const PLANS = {
     ],
     stripePriceId: import.meta.env.VITE_STRIPE_GROWTH_PRICE_ID,
   },
-  IMPACT: {
+  impact: {
     id: 'impact',
     name: 'Impact',
     price: 899,
