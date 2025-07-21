@@ -58,11 +58,9 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
   const getPlanBadge = (planId: string) => {
     switch (planId) {
       case 'essentials':
-        return <span className="bg-wasper-gold text-wasper-dark text-xs px-2 py-1 rounded-full font-semibold">Most Popular</span>;
+        return <span className="bg-wasper-gold text-wasper-dark text-xs px-2 py-1 rounded-full font-semibold">Best Value</span>;
       case 'growth':
-        return <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-semibold">Best Value</span>;
-      case 'impact':
-        return <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-semibold">Premium</span>;
+        return <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-semibold">Best Seller</span>;
       default:
         return null;
     }
@@ -91,7 +89,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
               {getPlanBadge(key) && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
                   <span className="bg-wasper-gold text-wasper-dark px-6 py-2 rounded-full text-sm font-bold shadow-lg">
-                    {key === 'essentials' ? '⭐ Most Popular' : key === 'growth' ? 'Best Value' : 'Premium'}
+                    {key === 'essentials' ? 'Best Value' : key === 'growth' ? 'Best Seller' : ''}
                   </span>
                 </div>
               )}
