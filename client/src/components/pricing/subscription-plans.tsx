@@ -150,19 +150,17 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         })}
       </div>
 
-      {/* Wasper AI Ethos Strip */}
-      <div className="mt-20 mb-16">
-        <div className="bg-gradient-to-r from-wasper-gold to-yellow-400 rounded-2xl p-8 text-center shadow-2xl border border-yellow-300">
-          <div className="max-w-4xl mx-auto">
-            <h3 className="text-2xl font-bold text-wasper-dark mb-4">
-              Wasper AI - Your Strategic Marketing Partner
-            </h3>
-            <p className="text-lg text-wasper-dark font-semibold mb-2">
-              "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
-            </p>
-            <p className="text-base text-wasper-dark opacity-90">
-              Powered by advanced AI technology to deliver personalized marketing strategies for Irish businesses
-            </p>
+      {/* Wasper AI Philosophy Strip */}
+      <div className="mt-20 mb-16 -mx-4 sm:-mx-6 lg:-mx-8">
+        <div className="bg-wasper-dark py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            <blockquote className="text-xl sm:text-2xl font-medium text-white italic mb-6 leading-relaxed">
+              "The next revolution in marketing is AI + Human intelligence working together. We're not replacing creativity—we're amplifying it."
+            </blockquote>
+            <div className="text-wasper-gold">
+              <p className="font-semibold text-lg">—Hamza Firdous, Head of Marketing, Wasper Media</p>
+              <p className="text-sm opacity-90 mt-1">Dublin-based Marketing Intelligence Platform</p>
+            </div>
           </div>
         </div>
       </div>
