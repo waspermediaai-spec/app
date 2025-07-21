@@ -3,12 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight, Users, CheckCircle, MessageSquare } from "lucide-react";
 import ChatInterface from "@/components/chat/chat-interface";
 import ContactForm from "@/components/forms/contact-form";
+import VideoExplainer from "@/components/ui/video-explainer";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Typewriter from "@/components/ui/typewriter";
 import { trackEvent } from "@/lib/analytics";
 
 export default function HeroChatSection() {
   const [showContactForm, setShowContactForm] = useState(false);
+  const [, navigate] = useLocation();
   
   const { data: chatCount } = useQuery<{ count: number }>({
     queryKey: ['/api/chat/interactions-count'],
@@ -95,10 +98,17 @@ export default function HeroChatSection() {
         </div>
 
         {/* Chat Interface */}
-        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 -mt-4">
+        <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 -mt-4">
           <div data-chat-section className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 sm:hover:shadow-2xl">
             <ChatInterface />
           </div>
+        </div>
+
+        {/* Video Explainer Section */}
+        <div className="bg-gray-50 py-12">
+          <VideoExplainer 
+            onWatch={() => navigate('/how-it-works')} 
+          />
         </div>
 
         {/* Hamza's Quote Section */}
