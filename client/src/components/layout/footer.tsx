@@ -52,7 +52,7 @@ export default function Footer() {
         </div>
         
         <div className="border-t border-wasper-dark mt-12 pt-8 text-center">
-          <p className="text-wasper-dark">© 2025 Wasper.ai. All rights reserved. A product of Wasper Media Ltd.</p>
+          <p className="text-wasper-dark">© 2025 Wasper.ai. All rights reserved. A Wasper Media Company</p>
         </div>
       </div>
     </footer>
