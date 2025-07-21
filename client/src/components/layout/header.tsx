@@ -62,19 +62,19 @@ export default function Header() {
             <nav className="flex space-x-2">
               <button
                 onClick={() => scrollToSection('pricing')}
-                className="text-gray-700 hover:text-gray-900 hover:bg-wasper-gold/30 transition-all font-bold px-4 py-2 rounded-lg"
+                className="text-gray-700 hover:text-gray-900 hover:bg-yellow-200 transition-all font-bold px-4 py-2 rounded-lg"
               >
                 Pricing
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
-                className="text-gray-700 hover:text-gray-900 hover:bg-wasper-gold/30 transition-all font-bold px-4 py-2 rounded-lg"
+                className="text-gray-700 hover:text-gray-900 hover:bg-yellow-200 transition-all font-bold px-4 py-2 rounded-lg"
               >
                 Launch Wasper
               </button>
               <button
                 onClick={() => navigate('/about')}
-                className="text-gray-700 hover:text-gray-900 hover:bg-wasper-gold/30 transition-all font-bold px-4 py-2 rounded-lg"
+                className="text-gray-700 hover:text-gray-900 hover:bg-yellow-200 transition-all font-bold px-4 py-2 rounded-lg"
               >
                 About Us
               </button>
@@ -92,13 +92,13 @@ export default function Header() {
                     navigate('/how-it-works');
                   }
                 }}
-                className="text-gray-700 hover:text-gray-900 hover:bg-wasper-gold/30 transition-all font-bold px-4 py-2 rounded-lg"
+                className="text-gray-700 hover:text-gray-900 hover:bg-yellow-200 transition-all font-bold px-4 py-2 rounded-lg"
               >
                 How Wasper Works
               </button>
               <button
                 onClick={() => navigate('/contact')}
-                className="text-gray-700 hover:text-gray-900 hover:bg-wasper-gold/30 transition-all font-bold px-4 py-2 rounded-lg"
+                className="text-gray-700 hover:text-gray-900 hover:bg-yellow-200 transition-all font-bold px-4 py-2 rounded-lg"
               >
                 Get in Touch
               </button>
