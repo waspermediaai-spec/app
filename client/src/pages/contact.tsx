@@ -22,8 +22,24 @@ export default function ContactPage() {
     setLoading(true);
 
     try {
-      // Simulate API call - replace with actual contact form submission
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          formType: 'contact',
+          name: formData.name,
+          email: formData.email,
+          company: formData.company,
+          message: formData.message,
+          subscribeToMarketing: false
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
       
       toast({
         title: "Message Sent!",
@@ -74,15 +90,18 @@ export default function ContactPage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center space-x-3">
                   <Mail className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-gray-600">hello@wasper.ai</span>
+                  <span className="text-gray-600">ai@waspermedia.ie</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <Phone className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-gray-600">+353 (0) XX XXX XXXX</span>
+                  <span className="text-gray-600">+353-1-9109326</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <MapPin className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-gray-600">Dublin, Ireland</span>
+                  <div className="text-gray-600">
+                    <div>Ely House, Nutgrove Avenue</div>
+                    <div>Rathfarnham, D14 YX78</div>
+                  </div>
                 </div>
                 <div className="flex items-center space-x-3">
                   <MessageCircle className="w-5 h-5 text-wasper-gold" />
