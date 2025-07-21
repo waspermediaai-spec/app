@@ -126,8 +126,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                       : currentPlan === key
                       ? 'Current Plan'
                       : key === 'free'
-                      ? 'Choose Free'
-                      : `Choose ${plan.name}`}
+                      ? 'Try for Free'
+                      : key === 'essentials'
+                      ? 'Start My Plan'
+                      : 'Get Started'}
                   </Button>
                 </div>
               </div>
