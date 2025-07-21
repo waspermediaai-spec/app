@@ -150,6 +150,23 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         })}
       </div>
 
+      {/* Wasper AI Ethos Strip */}
+      <div className="mt-20 mb-16">
+        <div className="bg-gradient-to-r from-wasper-gold to-yellow-400 rounded-2xl p-8 text-center shadow-2xl border border-yellow-300">
+          <div className="max-w-4xl mx-auto">
+            <h3 className="text-2xl font-bold text-wasper-dark mb-4">
+              Wasper AI - Your Strategic Marketing Partner
+            </h3>
+            <p className="text-lg text-wasper-dark font-semibold mb-2">
+              "Use Wasper AI as your strategic partner — but apply it with your brand in mind"
+            </p>
+            <p className="text-base text-wasper-dark opacity-90">
+              Powered by advanced AI technology to deliver personalized marketing strategies for Irish businesses
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* FAQ */}
       <div className="mt-16 max-w-3xl mx-auto">
         <h3 className="text-xl font-bold text-center text-wasper-dark mb-8">
