@@ -23,15 +23,35 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
   const getPlanIcon = (planId: string) => {
     switch (planId) {
       case 'free':
-        return <MessageCircle className="w-8 h-8 text-blue-500" />;
+        return (
+          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+            <MessageCircle className="w-6 h-6 text-blue-600" />
+          </div>
+        );
       case 'essentials':
-        return <Zap className="w-8 h-8 text-wasper-gold" />;
+        return (
+          <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+            <Zap className="w-6 h-6 text-yellow-600" />
+          </div>
+        );
       case 'growth':
-        return <Rocket className="w-8 h-8 text-green-500" />;
+        return (
+          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <Rocket className="w-6 h-6 text-green-600" />
+          </div>
+        );
       case 'impact':
-        return <Target className="w-8 h-8 text-purple-500" />;
+        return (
+          <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+            <Target className="w-6 h-6 text-purple-600" />
+          </div>
+        );
       default:
-        return <MessageCircle className="w-8 h-8" />;
+        return (
+          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+            <MessageCircle className="w-6 h-6 text-gray-600" />
+          </div>
+        );
     }
   };
 
