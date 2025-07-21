@@ -109,7 +109,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                         <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
                         <span className="text-xs text-gray-400 font-normal mt-1">+ VAT</span>
                       </div>
-                      <div className="text-sm text-gray-500 mt-1">month{key === 'impact' ? '+' : ''}</div>
+                      <div className="text-sm text-gray-500 mt-1">month</div>
                     </div>
                   )}
                 </div>

@@ -60,7 +60,7 @@ export default function Pricing() {
     {
       name: "Impact",
       price: "€899",
-      period: "/month+",
+      period: "/month",
       icon: Crown,
       color: "from-yellow-600 to-amber-600",
       borderColor: "border-amber-400 hover:border-amber-500",
