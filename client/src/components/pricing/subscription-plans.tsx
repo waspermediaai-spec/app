@@ -186,77 +186,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 <div className="flex justify-center mb-4">
                   {getPlanIcon(key)}
                 </div>
-                <h3 className="text-2xl font-bold text-wasper-dark mb-1">{plan.name}</h3>
-                
-                {/* Learn More Button - moved to top */}
-                {(key === 'essentials' || key === 'growth' || key === 'impact') && (
-                  <div className="mb-2">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-xs text-gray-500 hover:text-wasper-dark hover:bg-wasper-gold/10 h-6 px-2"
-                        >
-                          <Info className="w-3 h-3 mr-1" />
-                          Learn More
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle className="text-2xl font-bold text-wasper-dark mb-2">
-                            {plan.name} Plan Details
-                          </DialogTitle>
-                        </DialogHeader>
-                        
-                        {(() => {
-                          const details = getPlanDetails(key);
-                          if (!details) return null;
-                          
-                          return (
-                            <div className="space-y-6">
-                              <p className="text-gray-700 text-lg leading-relaxed">
-                                {details.description}
-                              </p>
-                              
-                              <div>
-                                <h3 className="font-semibold text-wasper-dark mb-3 text-lg">What's Included:</h3>
-                                <ul className="space-y-2">
-                                  {details.details.map((detail, index) => (
-                                    <li key={index} className="flex items-start">
-                                      <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
-                                      <span className="text-gray-700">{detail}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                              
-                              <div>
-                                <h3 className="font-semibold text-wasper-dark mb-3 text-lg">Terms & Conditions:</h3>
-                                <ul className="space-y-2">
-                                  {details.terms.map((term, index) => (
-                                    <li key={index} className="text-gray-700 text-sm">
-                                      {term}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                              
-                              <div className="pt-4 border-t">
-                                <Button
-                                  onClick={() => handlePlanSelect(key)}
-                                  className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
-                                >
-                                  {key === 'essentials' ? 'Start My Plan' : 'Get Started'}
-                                </Button>
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </DialogContent>
-                    </Dialog>
-                  </div>
-                )}
+                <h3 className="text-2xl font-bold text-wasper-dark mb-3">{plan.name}</h3>
                 <div className="mb-6 h-24 flex flex-col justify-center">
                   {plan.price === 0 ? (
                     <div className="text-center">
@@ -312,22 +242,23 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
 
 
 
-              {/* Additional Info - back to consistent inline layout */}
-              <div className="text-xs text-gray-500 mt-2 text-center flex justify-center items-center space-x-4">
-                {key === 'essentials' && (
-                  <>
-                    <span>Cancel anytime**</span>
-                    <span>•</span>
-                    <span>Money-back guarantee</span>
-                  </>
-                )}
-                {key === 'free' && (
-                  <span>Forever Free Promise</span>
-                )}
-                {(key === 'growth' || key === 'impact') && (
-                  <span>Includes human support</span>
-                )}
-              </div>
+              {/* Additional Info */}
+              {key === 'essentials' && (
+                <div className="text-xs text-gray-500 mt-2 text-center">
+                  <p>Cancel anytime**</p>
+                  <p>Money-back guarantee</p>
+                </div>
+              )}
+              {key === 'free' && (
+                <p className="text-xs text-gray-500 mt-2 text-center">
+                  Forever Free Promise
+                </p>
+              )}
+              {(key === 'growth' || key === 'impact') && (
+                <p className="text-xs text-gray-500 mt-2 text-center">
+                  Includes human support
+                </p>
+              )}
             </Card>
           );
         })}
