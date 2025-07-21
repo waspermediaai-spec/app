@@ -152,7 +152,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
               )}
               {key === 'free' && (
                 <p className="text-xs text-gray-500 mt-2 text-center">
-                  No credit card required
+                  Forever Free Promise
                 </p>
               )}
               {(key === 'growth' || key === 'impact') && (
