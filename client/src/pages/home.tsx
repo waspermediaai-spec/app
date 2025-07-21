@@ -36,10 +36,10 @@ export default function Home() {
                 <TrendingUp className="w-12 h-12 text-wasper-dark" />
               </div>
               <h2 className="text-4xl sm:text-5xl font-bold text-wasper-dark mb-6">
-                Your AI Marketing Assistant
+                The Smartest Way to Build Your Brand
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12">
-                Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
+                Strategic marketing plans powered by AI — guided by real experts, for Irish businesses.
               </p>
               
               {/* Promotional Quote Banner - Acting as separator */}
