@@ -76,17 +76,10 @@ export default function Testimonials() {
                 "{testimonial.content}"
               </blockquote>
               
-              {/* Author section with avatar */}
-              <div className="flex items-center mt-auto">
-                <img 
-                  src={testimonial.avatar} 
-                  alt={testimonial.author}
-                  className="w-12 h-12 rounded-full object-cover shadow-md"
-                />
-                <div className="ml-4">
-                  <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
-                  <p className="text-sm text-gray-600">{testimonial.position}</p>
-                </div>
+              {/* Author section */}
+              <div className="mt-auto">
+                <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
+                <p className="text-sm text-gray-600">{testimonial.position}</p>
               </div>
             </div>
           ))}
