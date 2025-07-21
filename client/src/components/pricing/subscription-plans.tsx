@@ -169,7 +169,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           return (
             <Card
               key={key}
-              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[550px] flex flex-col hover:-translate-y-2"
+              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[600px] flex flex-col hover:-translate-y-2"
               onClick={() => !isLoading && handlePlanSelect(key)}
             >
               {/* Badge */}
@@ -230,8 +230,8 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 </div>
               </div>
 
-              {/* Features */}
-              <ul className="space-y-3 mb-4 flex-grow">
+              {/* Features - flexible content */}
+              <ul className="space-y-3 flex-grow">
                 {plan.features.map((feature, index) => (
                   <li key={index} className="flex items-start text-sm">
                     <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
@@ -240,9 +240,9 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 ))}
               </ul>
 
-              {/* Bottom section with consistent Learn More positioning */}
-              <div className="text-center">
-                {/* Learn More Button positioned consistently above bottom text */}
+              {/* Fixed bottom section - positioned at card bottom */}
+              <div className="mt-auto pt-4 text-center">
+                {/* Learn More Button - consistent position across all cards */}
                 <div className="mb-3">
                   {(key === 'essentials' || key === 'growth' || key === 'impact') ? (
                     <Dialog>
