@@ -88,7 +88,7 @@ export default function Home() {
                 "We're not just marketers — we're storytellers with a purpose. At WasperMedia, we use strategy and tech to help real businesses tell better stories and reach the people that matter."
               </p>
               <div className="text-wasper-gold">
-                <p className="font-semibold text-base">Wasper<span className="text-sm">.ai</span> Philosophy</p>
+                <p className="font-semibold text-base">Wasper AI Philosophy</p>
               </div>
             </div>
           </div>
