@@ -172,7 +172,7 @@ export const MARKETING_PERSONAS = {
     name: 'Growth Marketing',
     expertise: 'Digital Marketing',
     description: 'Data-driven marketing strategies and conversion optimization',
-    imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+    imageUrl: '@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png',
   },
   'creative-that-sells': {
     name: 'Creative That Sells',
