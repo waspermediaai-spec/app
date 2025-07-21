@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Sparkles, ArrowRight, Users, CheckCircle, MessageSquare } from "lucide-react";
 import ChatInterface from "@/components/chat/chat-interface";
-import ContactForm from "@/components/forms/contact-form";
+
 import VideoExplainer from "@/components/ui/video-explainer";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -10,7 +10,6 @@ import Typewriter from "@/components/ui/typewriter";
 import { trackEvent } from "@/lib/analytics";
 
 export default function HeroChatSection() {
-  const [showContactForm, setShowContactForm] = useState(false);
   const [, navigate] = useLocation();
   
   const { data: chatCount } = useQuery<{ count: number }>({
@@ -52,12 +51,15 @@ export default function HeroChatSection() {
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6 px-4 sm:px-0">
               <Button 
                 onClick={() => {
-                  trackEvent('contact_button', 'engagement', 'hero_section');
-                  setShowContactForm(true);
+                  trackEvent('explore_plans_button', 'engagement', 'hero_section');
+                  const pricingSection = document.getElementById('pricing');
+                  if (pricingSection) {
+                    pricingSection.scrollIntoView({ behavior: 'smooth' });
+                  }
                 }}
                 className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
               >
-                AI + Human Review
+                Explore Plans
               </Button>
               <Button 
                 variant="outline"
@@ -71,7 +73,7 @@ export default function HeroChatSection() {
                 }}
               >
                 <MessageSquare className="mr-2 w-5 h-5" />
-                100% FREE Wasper AI
+                Try the AI Chat — Free Forever
               </Button>
             </div>
             
@@ -125,13 +127,7 @@ export default function HeroChatSection() {
         </div>
       </section>
 
-      {showContactForm && (
-        <ContactForm 
-          isOpen={showContactForm}
-          onClose={() => setShowContactForm(false)}
-          formType="strategy"
-        />
-      )}
+
     </>
   );
 }
