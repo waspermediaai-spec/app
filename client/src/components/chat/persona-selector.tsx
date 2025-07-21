@@ -4,7 +4,7 @@ import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
 import growthMarketingImg from "@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png";
 import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png";
-import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
+import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png";
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 
 interface PersonaSelectorProps {

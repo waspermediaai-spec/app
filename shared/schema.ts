@@ -184,7 +184,7 @@ export const MARKETING_PERSONAS = {
     name: 'Hustle & Brand Voice',
     expertise: 'Social Media',
     description: 'Authentic engagement and value-first content strategy',
-    imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+    imageUrl: '@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png',
   },
   'hamza-firdous': {
     name: 'Hamza Firdous',
