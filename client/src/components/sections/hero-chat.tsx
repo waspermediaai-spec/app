@@ -28,7 +28,7 @@ export default function HeroChatSection() {
             </div>
             
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
-              Meet Wasper AI
+              Meet Wasper<span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">.ai</span>
               <br />
               <span className="block">
                 <Typewriter 
