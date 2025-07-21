@@ -130,15 +130,15 @@ export default function ContactPage() {
 
           {/* Contact Form */}
           <div className="lg:col-span-2">
-            <Card className="h-full">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-wasper-dark">Send us a Message</CardTitle>
                 <CardDescription>
                   Fill out the form below and we'll get back to you within 24 hours
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col h-full">
-                <form onSubmit={handleSubmit} className="space-y-6 flex-grow flex flex-col">
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
@@ -187,7 +187,7 @@ export default function ContactPage() {
                     />
                   </div>
 
-                  <div className="flex-grow">
+                  <div>
                     <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
                       Message *
                     </label>
@@ -197,21 +197,19 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={handleChange}
                       required
-                      rows={8}
-                      className="w-full resize-none h-full min-h-[120px]"
+                      rows={4}
+                      className="w-full resize-none"
                       placeholder="Tell us how we can help you with your marketing goals..."
                     />
                   </div>
 
-                  <div className="mt-auto pt-4">
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
-                    >
-                      {loading ? "Sending..." : "Send Message"}
-                    </Button>
-                  </div>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
+                  >
+                    {loading ? "Sending..." : "Send Message"}
+                  </Button>
                 </form>
               </CardContent>
             </Card>
