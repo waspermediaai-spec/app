@@ -80,7 +80,7 @@ export default function HeroChatSection() {
             <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0 mb-4">
               <div className="flex items-center">
                 <CheckCircle className="text-green-500 mr-2 w-4 h-4" />
-                <span>No Registration Required</span>
+                <span>Use Free Chat — No Signup</span>
               </div>
               <div className="flex items-center">
                 <CheckCircle className="text-green-500 mr-2 w-4 h-4" />
