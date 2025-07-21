@@ -67,7 +67,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-center">
                   <Check className="w-4 h-4 text-green-500 mr-2" />
-                  <span>Cancel anytime</span>
+                  <span>Cancel anytime**</span>
                 </div>
                 <div className="flex items-center">
                   <Check className="w-4 h-4 text-green-500 mr-2" />
