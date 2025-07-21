@@ -84,11 +84,8 @@ export default function Home() {
           {/* Wasper AI Philosophy Strip - Moved to create break before FAQ */}
           <div className="bg-wasper-dark py-12 mt-12 mb-12">
             <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-relaxed">
-                The Smartest Way to Build Your Brand
-              </h2>
-              <p className="text-white/90 text-base sm:text-lg">
-                Strategic marketing plans powered by AI — guided by real experts, for Irish businesses
+              <p className="text-lg sm:text-xl text-white/95 italic leading-relaxed">
+                "We're not just marketers — we're storytellers with a purpose. At WasperMedia, we use strategy and tech to help real businesses tell better stories and reach the people that matter."
               </p>
             </div>
           </div>
