@@ -47,8 +47,8 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
       
       {/* Disclaimer */}
       <div className="mt-6 text-center">
-        <p className="text-sm text-gray-500 italic max-w-md mx-auto">
-          "Use Wasper AI as your strategic partner — but apply it with your brand in mind."
+        <p className="text-sm text-gray-500 italic max-w-none mx-auto">
+          Use Wasper AI as your strategic partner — but apply it with your brand in mind.
         </p>
       </div>
     </div>
