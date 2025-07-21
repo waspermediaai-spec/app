@@ -146,9 +146,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
 
               {/* Additional Info */}
               {key === 'essentials' && (
-                <p className="text-xs text-gray-500 mt-2 text-center">
-                  Cancel anytime • Money-back guarantee
-                </p>
+                <div className="text-xs text-gray-500 mt-2 text-center">
+                  <p>Cancel anytime**</p>
+                  <p>Money-back guarantee</p>
+                </div>
               )}
               {key === 'free' && (
                 <p className="text-xs text-gray-500 mt-2 text-center">
