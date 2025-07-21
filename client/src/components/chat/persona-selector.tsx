@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { MARKETING_PERSONAS, type PersonaKey } from "@shared/schema";
-import sethGodinImg from "@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png";
-import neilPatelImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
-import davidOgilvyImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
-import garyVaynerchukImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
+import humanCentricImg from "@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png";
+import growthMarketingImg from "@assets/Screenshot 2025-07-17 at 20.35.37_1752780941594.png";
+import creativeThatSellsImg from "@assets/Screenshot 2025-07-17 at 20.36.19_1752780984650.png";
+import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-17 at 20.37.02_1752781027652.png";
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 
 interface PersonaSelectorProps {
@@ -29,10 +29,10 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
           >
             <img
               src={
-                key === 'seth-godin' ? sethGodinImg :
-                key === 'neil-patel' ? neilPatelImg :
-                key === 'david-ogilvy' ? davidOgilvyImg :
-                key === 'gary-vaynerchuk' ? garyVaynerchukImg :
+                key === 'human-centric-strategy' ? humanCentricImg :
+                key === 'growth-marketing' ? growthMarketingImg :
+                key === 'creative-that-sells' ? creativeThatSellsImg :
+                key === 'hustle-brand-voice' ? hustleBrandVoiceImg :
                 key === 'hamza-firdous' ? hamzaFirdousImg :
                 persona.imageUrl
               }

@@ -162,26 +162,26 @@ export type BetaSignup = typeof betaSignups.$inferSelect;
 
 // Marketing personas available in the system
 export const MARKETING_PERSONAS = {
-  'seth-godin': {
-    name: 'Seth Godin',
+  'human-centric-strategy': {
+    name: 'Human-Centric Strategy',
     expertise: 'Permission Marketing',
     description: 'Focus on building trust and earning the right to speak to your audience',
     imageUrl: '@assets/Screenshot 2025-07-17 at 20.32.42_1752780767450.png',
   },
-  'neil-patel': {
-    name: 'Neil Patel',
+  'growth-marketing': {
+    name: 'Growth Marketing',
     expertise: 'Digital Marketing',
     description: 'Data-driven marketing strategies and conversion optimization',
     imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
   },
-  'david-ogilvy': {
-    name: 'David Ogilvy',
+  'creative-that-sells': {
+    name: 'Creative That Sells',
     expertise: 'Advertising',
-    description: 'The father of advertising with timeless principles',
+    description: 'Classic advertising principles with timeless copywriting',
     imageUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
   },
-  'gary-vaynerchuk': {
-    name: 'Gary Vaynerchuk',
+  'hustle-brand-voice': {
+    name: 'Hustle & Brand Voice',
     expertise: 'Social Media',
     description: 'Authentic engagement and value-first content strategy',
     imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
