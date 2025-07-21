@@ -50,7 +50,10 @@ export default function Header() {
               <div className="w-8 h-8 bg-wasper-gold rounded-lg flex items-center justify-center mr-3">
                 <Brain className="text-white w-4 h-4" />
               </div>
-              <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
+              <div className="flex flex-col">
+                <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
+                <span className="text-xs text-gray-500 font-light -mt-1">A Wasper Media Company</span>
+              </div>
             </div>
           </div>
           
