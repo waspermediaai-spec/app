@@ -76,13 +76,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           return (
             <Card
               key={key}
-              className={`relative p-8 bg-white rounded-2xl border ${
-                isSelected
-                  ? 'ring-2 ring-wasper-gold shadow-xl scale-105'
-                  : isPopular
-                  ? 'border-2 border-wasper-gold shadow-xl scale-105'
-                  : 'border-gray-200 shadow-lg hover:shadow-xl hover:scale-105'
-              } transition-all duration-300 cursor-pointer min-h-[550px] flex flex-col hover:-translate-y-2`}
+              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[550px] flex flex-col hover:-translate-y-2"
               onClick={() => !isLoading && handlePlanSelect(key)}
             >
               {/* Badge */}
