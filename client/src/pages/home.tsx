@@ -85,7 +85,7 @@ export default function Home() {
           <div className="bg-wasper-dark py-12 mt-12">
             <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
               <p className="text-lg sm:text-xl text-white/95 italic leading-relaxed mb-4">
-                "We're not just marketers — we're storytellers with a purpose. At WasperMedia, we use strategy and tech to help real businesses tell better stories and reach the people that matter."
+                "We're not just marketers — we're storytellers with a purpose. At Wasper Media, we use strategy and tech to help real businesses tell better stories and reach the people that matter."
               </p>
               <div className="text-wasper-gold">
                 <p className="font-semibold text-base">Wasper AI Philosophy</p>
