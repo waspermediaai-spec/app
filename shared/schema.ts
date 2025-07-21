@@ -178,7 +178,7 @@ export const MARKETING_PERSONAS = {
     name: 'Creative That Sells',
     expertise: 'Advertising',
     description: 'Classic advertising principles with timeless copywriting',
-    imageUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200',
+    imageUrl: '@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png',
   },
   'hustle-brand-voice': {
     name: 'Hustle & Brand Voice',
