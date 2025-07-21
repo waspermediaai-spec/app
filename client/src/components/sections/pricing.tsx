@@ -1,169 +1,189 @@
 import { Button } from "@/components/ui/button";
-import { Check } from "lucide-react";
-import ContactForm from "@/components/forms/contact-form";
-import { useState } from "react";
+import { Check, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
 
 export default function Pricing() {
-  const [showContactForm, setShowContactForm] = useState(false);
-
   const plans = [
     {
-      name: "Launch Plan",
-      description: "Perfect for small businesses ready to make a smart start",
-      price: "€299",
-      period: "/month",
+      name: "Free",
+      price: "Free",
+      period: "",
+      icon: MessageSquare,
+      color: "from-green-400 to-emerald-500",
+      bgColor: "bg-gradient-to-br from-green-50 to-emerald-50",
+      borderColor: "border-green-200 hover:border-green-300",
       features: [
-        "AI Competitor & Market Research",
-        "AI-Powered Strategy Creation",
-        "Meta Paid Ads Campaign Setup",
-        "Monthly Insights Report",
-        "Basic AI content creation"
+        "Chatbot access only",
+        "Basic AI conversations",
+        "Marketing persona selection"
       ],
-      buttonText: "Free AI + Human Review",
-      buttonVariant: "default" as const,
+      buttonText: "Choose Free",
+      buttonColor: "bg-green-500 hover:bg-green-600 text-white",
       popular: false
     },
     {
-      name: "Growth Plan",
-      description: "For businesses ready to scale up with content + ads",
-      price: "€699", 
+      name: "Essentials",
+      price: "€49",
       period: "/month",
+      icon: Sparkles,
+      color: "from-blue-400 to-indigo-500",
+      bgColor: "bg-gradient-to-br from-blue-50 to-indigo-50",
+      borderColor: "border-blue-200 hover:border-blue-300",
       features: [
-        "Everything in the Launch Plan",
-        "Meta & Google Ads Management",
-        "AI content creation", 
-        "Brand Guide Development",
-        "Priority Customer Support"
+        "Full AI plan builder",
+        "Weekly task checklists",
+        "Progress tracking dashboard",
+        "Email support",
+        "Task completion analytics",
+        "Automated reminders"
       ],
-      buttonText: "Free AI + Human Review",
-      buttonVariant: "default" as const,
-      popular: false,
-      badge: "Best Value"
+      buttonText: "Choose Essentials",
+      buttonColor: "bg-blue-500 hover:bg-blue-600 text-white",
+      popular: false
     },
     {
-      name: "Impact Plan",
-      description: "Human + AI expertise. Custom strategy, content & scale",
-      price: "From €999",
+      name: "Growth",
+      price: "€399",
       period: "/month",
+      icon: TrendingUp,
+      color: "from-wasper-gold to-yellow-500",
+      bgColor: "bg-gradient-to-br from-yellow-50 to-orange-50",
+      borderColor: "border-wasper-gold hover:border-yellow-400",
+      badge: "Most Popular",
       features: [
-        "Everything in Growth Plan",
-        "Dedicated Account Manager",
-        "Social Media Management",
-        "Monthly Strategy Calls",
-        "On-site Video & Content Creation",
-        "Full-Funnel Campaign Strategy",
-        "Human-Crafted + AI-Optimised Content"
+        "Everything in Essentials",
+        "30-min strategy call/month",
+        "2 social posts/week",
+        "Priority support",
+        "Custom strategy adjustments"
       ],
-      buttonText: "Free AI + Human Review",
-      buttonVariant: "default" as const,
-      popular: false,
-      badge: "Bestseller",
-      subtitle: "Pricing may vary based on business size, goals, and scope.",
-      description2: "Our most popular plan — combining AI precision with human creativity to deliver strategy, content, and growth that truly makes an impact."
+      buttonText: "Choose Growth",
+      buttonColor: "bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-bold",
+      popular: true
+    },
+    {
+      name: "Impact",
+      price: "€899",
+      period: "/month+",
+      icon: Crown,
+      color: "from-purple-400 to-violet-500",
+      bgColor: "bg-gradient-to-br from-purple-50 to-violet-50",
+      borderColor: "border-purple-200 hover:border-purple-300",
+      features: [
+        "Everything in Growth",
+        "Full human + AI service",
+        "Content creation",
+        "Dedicated account manager",
+        "Video shoots",
+        "Custom campaigns"
+      ],
+      buttonText: "Choose Impact",
+      buttonColor: "bg-purple-500 hover:bg-purple-600 text-white",
+      popular: false
     }
   ];
 
-  const handleContactSales = () => {
-    setShowContactForm(true);
-  };
-
   return (
-    <>
-      <section id="pricing" className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-wasper-dark mb-4 px-4">Full-Service Marketing, Powered by AI + Humans</h2>
-            <p className="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto mb-2 px-4">
-              Let us handle your marketing with the perfect blend of AI and human creativity.
-            </p>
-            <p className="text-base sm:text-lg text-gray-600 max-w-3xl mx-auto mb-4 px-4">
-              Choose from tailored service packages that deliver real results.
-            </p>
-            <p className="text-sm text-gray-500 max-w-2xl mx-auto mb-4 px-4">
-              <strong>Note:</strong> The <strong>Wasper AI chat is FREE to use</strong>. These packages are for our full, done-for-you services.
-            </p>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              Smart AI. Human Emotion. Designed for Irish businesses.
+    <section id="pricing" className="py-24 bg-gradient-to-b from-gray-50 to-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header Section */}
+        <div className="text-center mb-20">
+          <div className="inline-block p-2 bg-wasper-gold/10 rounded-full mb-6">
+            <TrendingUp className="w-8 h-8 text-wasper-gold" />
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-wasper-dark mb-6">
+            Your AI Marketing Assistant
+          </h2>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+            Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
+          </p>
+          
+          {/* New Subtitle */}
+          <div className="bg-white rounded-2xl p-6 max-w-4xl mx-auto shadow-sm border border-gray-100">
+            <h3 className="text-2xl font-semibold text-wasper-dark mb-4">
+              Choose Your Marketing Assistant Plan
+            </h3>
+            <p className="text-lg text-gray-600">
+              Start with free AI chat, then upgrade for weekly task management and human support
             </p>
           </div>
-          
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
-            {plans.map((plan, index) => (
+        </div>
+        
+        {/* Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 max-w-7xl mx-auto">
+          {plans.map((plan, index) => {
+            const IconComponent = plan.icon;
+            return (
               <div 
                 key={index} 
-                className={`bg-white rounded-xl p-6 md:p-8 relative ${
-                  plan.popular ? 'border-2 border-wasper-gold' : 'border border-gray-200'
+                className={`${plan.bgColor} rounded-2xl p-8 relative border-2 ${plan.borderColor} hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 ${
+                  plan.popular ? 'scale-105 lg:scale-110 shadow-lg' : ''
                 } h-full flex flex-col`}
               >
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-wasper-gold text-wasper-dark px-4 py-1 rounded-full text-sm font-medium">
-                      Most Popular
-                    </span>
-                  </div>
-                )}
-                
                 {plan.badge && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-wasper-gold text-wasper-dark px-4 py-1 rounded-full text-sm font-medium">
-                      {plan.badge}
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                    <span className="bg-gradient-to-r from-wasper-gold to-yellow-400 text-wasper-dark px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                      ⭐ {plan.badge}
                     </span>
                   </div>
                 )}
                 
-                <h3 className="text-2xl font-bold text-wasper-dark mb-2">{plan.name}</h3>
-                <p className="text-gray-600 mb-6">{plan.description}</p>
-                {plan.subtitle && (
-                  <p className="text-sm text-gray-500 mb-4 italic">{plan.subtitle}</p>
-                )}
-                <div className="mb-6">
-                  <span className="text-4xl font-bold text-wasper-dark">{plan.price}</span>
-                  <span className="text-gray-600">{plan.period}</span>
+                {/* Icon & Header */}
+                <div className="text-center mb-6">
+                  <div className={`w-16 h-16 bg-gradient-to-r ${plan.color} rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg`}>
+                    <IconComponent className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-wasper-dark mb-2">{plan.name}</h3>
+                  <div className="mb-4">
+                    <span className="text-4xl font-bold text-wasper-dark">{plan.price}</span>
+                    <span className="text-lg text-gray-600">{plan.period}</span>
+                  </div>
                 </div>
                 
-                <ul className="space-y-3 mb-8 flex-grow">
+                {/* Features */}
+                <ul className="space-y-4 mb-8 flex-grow">
                   {plan.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-center">
-                      <Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
-                      <span>{feature}</span>
+                    <li key={featureIndex} className="flex items-start">
+                      <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">
+                        <Check className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-gray-700 text-sm leading-relaxed">{feature}</span>
                     </li>
                   ))}
                 </ul>
                 
-                {plan.description2 && (
-                  <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <p className="text-sm text-gray-700">{plan.description2}</p>
-                  </div>
-                )}
-                
+                {/* CTA Button */}
                 <div className="mt-auto">
                   <Button 
-                    variant={plan.buttonVariant}
-                    className={`w-full py-3 font-semibold ${
-                      plan.buttonVariant === 'default' 
-                        ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark' 
-                        : 'border-2 border-gray-300 hover:border-wasper-gold text-gray-700 hover:text-wasper-dark'
-                    }`}
-                    onClick={handleContactSales}
+                    className={`w-full py-4 font-bold text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 ${plan.buttonColor}`}
                   >
                     {plan.buttonText}
                   </Button>
-                  
-                  <p className="text-xs text-gray-500 mt-3 text-center">T&C apply</p>
                 </div>
               </div>
-            ))}
+            );
+          })}
+        </div>
+
+        {/* Trust Badges */}
+        <div className="flex flex-wrap justify-center items-center gap-8 mt-16 pt-12 border-t border-gray-200">
+          <div className="flex items-center text-gray-600">
+            <Check className="w-5 h-5 text-green-500 mr-2" />
+            <span>No setup fees</span>
+          </div>
+          <div className="flex items-center text-gray-600">
+            <Check className="w-5 h-5 text-green-500 mr-2" />
+            <span>Cancel anytime</span>
+          </div>
+          <div className="flex items-center text-gray-600">
+            <Check className="w-5 h-5 text-green-500 mr-2" />
+            <span>GDPR compliant</span>
+          </div>
+          <div className="flex items-center text-gray-600">
+            <Check className="w-5 h-5 text-green-500 mr-2" />
+            <span>Irish business focused</span>
           </div>
         </div>
-      </section>
-
-      {showContactForm && (
-        <ContactForm 
-          isOpen={showContactForm}
-          onClose={() => setShowContactForm(false)}
-          formType="sales"
-        />
-      )}
-    </>
+      </div>
+    </section>
   );
 }
