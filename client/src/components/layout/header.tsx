@@ -52,7 +52,7 @@ export default function Header() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xl font-bold text-wasper-dark">Wasper.ai</span>
-                <span className="text-xs text-gray-500 font-light -mt-1">A Wasper Media Company</span>
+                <span className="text-[10px] text-gray-500 font-light -mt-1">A Wasper Media Company</span>
               </div>
             </div>
           </div>
