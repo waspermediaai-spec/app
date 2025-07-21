@@ -82,16 +82,45 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                   {getPlanIcon(key)}
                 </div>
                 <h3 className="text-2xl font-bold text-wasper-dark mb-3">{plan.name}</h3>
-                <div className="mb-4">
+                <div className="mb-6">
                   {plan.price === 0 ? (
                     <span className="text-3xl font-bold text-green-600">Free</span>
                   ) : (
                     <div>
-                      <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
+                      <div className="flex items-center justify-center gap-1">
+                        <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
+                        <span className="text-sm text-gray-400 font-normal">+ VAT</span>
+                      </div>
                       <span className="text-lg text-gray-500">/{plan.interval}</span>
                     </div>
                   )}
                 </div>
+                
+                {/* Button moved here - directly under pricing */}
+                <Button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!isLoading) handlePlanSelect(key);
+                  }}
+                  disabled={isLoading}
+                  className={`w-full mb-6 ${
+                    key === 'free'
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : key === 'essentials'
+                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold'
+                      : key === 'growth'
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-purple-600 hover:bg-purple-700 text-white'
+                  } transition-colors duration-200`}
+                >
+                  {isLoading
+                    ? 'Loading...'
+                    : currentPlan === key
+                    ? 'Current Plan'
+                    : key === 'free'
+                    ? 'Choose Free'
+                    : `Choose ${plan.name}`}
+                </Button>
               </div>
 
               {/* Features */}
@@ -104,30 +133,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 ))}
               </ul>
 
-              {/* CTA Button */}
-              <div className="mt-auto">
-                <Button
-                  className={`w-full py-4 font-semibold text-lg rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 ${
-                    isSelected
-                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark'
-                      : key === 'free'
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : isPopular
-                      ? 'bg-wasper-gold hover:bg-yellow-500 text-wasper-dark'
-                      : 'border-2 border-wasper-gold text-wasper-dark hover:bg-wasper-gold hover:text-wasper-dark'
-                  }`}
-                  variant={isSelected || key === 'free' || isPopular ? 'default' : 'outline'}
-                  disabled={isLoading}
-                >
-                  {isLoading && selectedPlan === key
-                    ? 'Processing...'
-                    : currentPlan === key
-                    ? 'Current Plan'
-                    : key === 'free'
-                    ? 'Choose Free'
-                    : `Choose ${plan.name}`}
-                </Button>
-              </div>
+
 
               {/* Additional Info */}
               {key === 'essentials' && (
