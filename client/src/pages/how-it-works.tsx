@@ -142,6 +142,68 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
+        {/* Video Demonstrations Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-8">See Wasper.ai in Action</h2>
+          <p className="text-center text-gray-600 mb-12 max-w-3xl mx-auto">
+            Watch these quick demos to understand how each plan works and find the perfect fit for your business
+          </p>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Platform Overview Video */}
+            <Card className="border-2 border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                  {/* YouTube embed placeholder - replace with actual video */}
+                  <div className="text-center">
+                    <Video className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                    <p className="text-gray-500 text-sm">Platform Overview</p>
+                    <p className="text-xs text-gray-400">Coming Soon</p>
+                  </div>
+                </div>
+                <h3 className="font-bold text-wasper-dark mb-2">How Wasper.ai Works</h3>
+                <p className="text-gray-600 text-sm">
+                  Complete walkthrough of the platform, from AI chat to task management
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Essentials Plan Demo */}
+            <Card className="border-2 border-wasper-gold hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <div className="aspect-video bg-wasper-gold/10 rounded-lg flex items-center justify-center mb-4">
+                  <div className="text-center">
+                    <Video className="w-12 h-12 text-wasper-gold mx-auto mb-2" />
+                    <p className="text-wasper-dark text-sm font-semibold">Essentials Plan</p>
+                    <p className="text-xs text-wasper-dark">Coming Soon</p>
+                  </div>
+                </div>
+                <h3 className="font-bold text-wasper-dark mb-2">Essentials Plan Demo</h3>
+                <p className="text-gray-600 text-sm">
+                  See weekly task lists, AI strategy documents, and dashboard features
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Growth & Impact Plans */}
+            <Card className="border-2 border-purple-200 hover:border-purple-300 transition-colors">
+              <CardContent className="p-6">
+                <div className="aspect-video bg-purple-50 rounded-lg flex items-center justify-center mb-4">
+                  <div className="text-center">
+                    <Video className="w-12 h-12 text-purple-600 mx-auto mb-2" />
+                    <p className="text-purple-800 text-sm font-semibold">Full-Service Plans</p>
+                    <p className="text-xs text-purple-700">Coming Soon</p>
+                  </div>
+                </div>
+                <h3 className="font-bold text-wasper-dark mb-2">Growth & Impact Plans</h3>
+                <p className="text-gray-600 text-sm">
+                  Human team collaboration, video production, and campaign management
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
         {/* Call to Action for Pricing */}
         <div className="mb-16 text-center">
           <div className="bg-wasper-gold/10 p-8 rounded-xl border border-wasper-gold/30">
