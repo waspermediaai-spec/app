@@ -1,7 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { Check, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Pricing() {
+  const [, navigate] = useLocation();
+
+  const handlePlanSelection = (planName: string) => {
+    const planKey = planName.toLowerCase();
+    
+    if (planName === 'Free') {
+      // Scroll to chat section
+      const chatSection = document.getElementById('chat');
+      if (chatSection) {
+        chatSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      // Navigate to login/signup with plan parameter
+      navigate(`/login?plan=${planKey}`);
+    }
+  };
+
   const plans = [
     {
       name: "Free",
@@ -152,6 +170,7 @@ export default function Pricing() {
                 {/* CTA Button */}
                 <div className="mt-auto">
                   <Button 
+                    onClick={() => handlePlanSelection(plan.name)}
                     className={`w-full py-6 font-black text-xl rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 ${plan.buttonColor} border-2`}
                   >
                     {plan.buttonText}
