@@ -322,35 +322,91 @@ export default function HowItWorksPage() {
           </CardContent>
         </Card>
 
-        {/* Growth & Impact Plans Note */}
-        <Card className="mb-12 bg-wasper-gold/10 border-wasper-gold">
-          <CardHeader>
-            <CardTitle className="text-wasper-dark">A Note on Our Growth & Impact Plans</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-gray-700 mb-4">
-              Wasper.ai's Growth and Impact plans are powered by the team behind Wasper Media, one of Ireland's leading creative marketing agencies. These plans go beyond automation — they include real human involvement, hands-on strategy, and bespoke support tailored to your business needs.
+        {/* Growth & Impact Plans Note - Redesigned */}
+        <div className="mb-12">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-wasper-dark mb-4">Beyond AI: Meet Our Human Team</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+              Growth and Impact plans include real human experts from Wasper Media, one of Ireland's leading creative marketing agencies.
             </p>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">The Growth Plan includes:</h4>
-                <p className="text-gray-700 text-sm mb-2">Everything in Essentials plus hands-on ad management by our team starts at €399 + vat/month</p>
-                <p className="text-gray-700 text-sm">We'll manage your paid ad campaigns — but since every business has different needs, platforms, and budgets, final pricing is discussed after we understand your business goals and scale.</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">The Impact Plan includes:</h4>
-                <p className="text-gray-700 text-sm mb-2">Pricing starts at €899+ vat/month, but may vary based on your business size, content volume, and paid ad spend.</p>
-                <ul className="text-gray-700 text-sm space-y-1">
-                  <li>• Full access to Wasper Media's creative and strategy team</li>
-                  <li>• Paid ad management across Meta, Google, TikTok, and LinkedIn</li>
-                  <li>• Done-for-you social media: we plan, post, and manage your content</li>
-                  <li>• Professional video production and editing (min. 2 videos/month)</li>
-                  <li>• Competitor analysis, campaign strategy, email marketing — all handled by us</li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Growth Plan */}
+            <Card className="border-2 border-blue-200 hover:border-blue-300 transition-colors">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100 text-center">
+                <CardTitle className="text-2xl text-blue-800 flex items-center justify-center gap-2">
+                  <span className="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">G</span>
+                  Growth Plan
+                </CardTitle>
+                <p className="text-blue-700 font-medium">Starting at €399 + VAT/month</p>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-gray-700 mb-4 font-medium">Everything in Essentials plus:</p>
+                <div className="space-y-3">
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Hands-on ad management by our team</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Custom pricing based on your business needs</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Platform-specific campaign optimization</span>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-700">
+                    Final pricing discussed after we understand your business goals and scale.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Impact Plan */}
+            <Card className="border-2 border-purple-200 hover:border-purple-300 transition-colors">
+              <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100 text-center">
+                <CardTitle className="text-2xl text-purple-800 flex items-center justify-center gap-2">
+                  <span className="bg-purple-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">I</span>
+                  Impact Plan
+                </CardTitle>
+                <p className="text-purple-700 font-medium">Starting at €899+ VAT/month</p>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-gray-700 mb-4 font-medium">Full-service marketing team:</p>
+                <div className="space-y-3">
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Full access to Wasper Media's creative team</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Multi-platform ad management (Meta, Google, TikTok, LinkedIn)</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Done-for-you social media management</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Professional video production (2+ videos/month)</span>
+                  </div>
+                  <div className="flex items-start">
+                    <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">Complete campaign strategy & execution</span>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-purple-50 rounded-lg">
+                  <p className="text-sm text-purple-700">
+                    Pricing varies based on business size, content volume, and ad spend.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
         {/* FAQ Section - Accordion Style */}
         <div className="mb-12">
