@@ -298,10 +298,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                               
                               <div className="pt-4 border-t">
                                 <Button
-                                  onClick={() => handlePlanSelect(key)}
-                                  className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
+                                  onClick={() => setOpenModal(null)}
+                                  className="w-full bg-gray-100 hover:bg-gray-200 text-wasper-dark font-semibold"
                                 >
-                                  {key === 'essentials' ? 'Start My Plan' : 'Get Started'}
+                                  Close
                                 </Button>
                               </div>
                             </div>
