@@ -6,9 +6,23 @@ import Testimonials from "@/components/sections/testimonials";
 import AnalyticsDebugPanel from "@/components/debug/analytics-panel";
 import { useLocation } from "wouter";
 import { TrendingUp, Check } from "lucide-react";
+import { useEffect } from "react";
 
 export default function Home() {
   const [, navigate] = useLocation();
+
+  // Handle hash navigation when component mounts
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash === '#pricing') {
+      setTimeout(() => {
+        const pricingSection = document.getElementById('pricing');
+        if (pricingSection) {
+          pricingSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    }
+  }, []);
 
   const handlePlanSelect = (planId: string) => {
     if (planId === 'free') {
