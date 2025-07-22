@@ -112,15 +112,8 @@ export default function AboutPage() {
           </p>
           <button 
             onClick={() => {
-              // Navigate to homepage first
-              window.location.href = '/';
-              // Wait for navigation and then scroll to pricing
-              setTimeout(() => {
-                const pricingSection = document.getElementById('pricing');
-                if (pricingSection) {
-                  pricingSection.scrollIntoView({ behavior: 'smooth' });
-                }
-              }, 100);
+              // Navigate to homepage with pricing anchor
+              window.location.href = '/#pricing';
             }}
             className="inline-flex items-center gap-2 bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-8 py-4 rounded-lg font-semibold text-lg transition-colors"
           >
