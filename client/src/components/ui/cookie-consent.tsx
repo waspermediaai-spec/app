@@ -86,12 +86,12 @@ export default function CookieConsent() {
               </div>
 
               <div className="space-y-4">
-                <p className="text-sm text-gray-700">
+                <p className="text-sm text-white">
                   We use cookies to help you navigate efficiently and perform certain functions. 
                   You will find detailed information about all cookies under each consent category below.
                 </p>
 
-                <p className="text-sm text-gray-700">
+                <p className="text-sm text-white">
                   The cookies that are categorized as "Necessary" are stored on your browser as they are 
                   essential for enabling the basic functionalities of the site.
                 </p>
@@ -123,7 +123,7 @@ export default function CookieConsent() {
                           </span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-white">
                         Necessary cookies are required to enable the basic features of this site, 
                         such as providing secure log-in or adjusting your consent preferences. 
                         These cookies do not store any personally identifiable data.
@@ -140,7 +140,7 @@ export default function CookieConsent() {
                           <span className="font-medium text-sm">Functional</span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-white">
                         Functional cookies help perform certain functionalities like sharing the content 
                         of the website on social media platforms, collecting feedback, and other third-party features.
                       </p>
@@ -156,7 +156,7 @@ export default function CookieConsent() {
                           <span className="font-medium text-sm">Analytics</span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-white">
                         Analytical cookies are used to understand how visitors interact with the website. 
                         These cookies help provide information on metrics such as the number of visitors, 
                         bounce rate, traffic source, etc.
@@ -173,7 +173,7 @@ export default function CookieConsent() {
                           <span className="font-medium text-sm">Marketing</span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-white">
                         Marketing cookies are used to provide visitors with relevant ads and marketing campaigns. 
                         These cookies track visitors across websites and collect information to provide customized ads.
                       </p>
@@ -208,7 +208,7 @@ export default function CookieConsent() {
                   </Button>
                 </div>
 
-                <p className="text-xs text-gray-500 text-center">
+                <p className="text-xs text-white text-center">
                   For more information about our privacy practices, please visit our{" "}
                   <a 
                     href="https://waspermedia.ie/privacy-policy" 

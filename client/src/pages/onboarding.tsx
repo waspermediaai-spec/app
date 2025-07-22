@@ -173,18 +173,18 @@ export default function OnboardingPage() {
             }`}>
               1
             </div>
-            <div className={`h-1 w-16 ${currentStep === 'plans' ? 'bg-wasper-gold' : 'bg-gray-300'}`} />
+            <div className={`h-1 w-16 ${currentStep === 'plans' ? 'bg-wasper-gold' : 'bg-wasper-dark'}`} />
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
-              currentStep === 'plans' ? 'bg-wasper-gold text-wasper-dark' : 'bg-gray-300 text-gray-600'
+              currentStep === 'plans' ? 'bg-wasper-gold text-wasper-dark' : 'bg-wasper-dark text-white'
             }`}>
               2
             </div>
           </div>
           <div className="flex items-center justify-center space-x-12 mt-2">
-            <span className={`text-sm ${currentStep === 'goals' ? 'font-semibold' : 'text-gray-500'}`}>
+            <span className={`text-sm ${currentStep === 'goals' ? 'font-semibold' : 'text-white'}`}>
               Business Goals
             </span>
-            <span className={`text-sm ${currentStep === 'plans' ? 'font-semibold' : 'text-gray-500'}`}>
+            <span className={`text-sm ${currentStep === 'plans' ? 'font-semibold' : 'text-white'}`}>
               Choose Plan
             </span>
           </div>

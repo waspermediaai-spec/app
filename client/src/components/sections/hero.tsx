@@ -26,7 +26,7 @@ export default function Hero() {
         <div className="text-center">
           <div className="flex items-center justify-center mb-6">
             <Infinity className="text-wasper-gold mr-3 w-6 h-6" />
-            <span className="text-gray-600 font-medium">Infinite possibilities. One intelligent partner.</span>
+            <span className="text-white font-medium">Infinite possibilities. One intelligent partner.</span>
           </div>
           
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight animate-fade-in-up">
@@ -45,11 +45,11 @@ export default function Hero() {
             </span>
           </h1>
           
-          <p className="text-lg sm:text-xl text-gray-600 mb-4 max-w-2xl mx-auto px-4 sm:px-0">
+          <p className="text-lg sm:text-xl text-white mb-4 max-w-2xl mx-auto px-4 sm:px-0">
             We're the <span className="font-semibold text-wasper-dark">plug-in brain</span> for your business — from content that converts to automation that <span className="font-semibold text-wasper-dark">saves you hours</span>.
           </p>
           
-          <p className="text-base sm:text-lg text-gray-500 mb-8 px-4 sm:px-0">
+          <p className="text-base sm:text-lg text-white mb-8 px-4 sm:px-0">
             Let's make your business future-proof.
           </p>
           
@@ -69,7 +69,7 @@ export default function Hero() {
             </Button>
           </div>
           
-          <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0">
+          <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-white flex-wrap gap-2 sm:gap-4 px-4 sm:px-0">
             <div className="flex items-center">
               <Shield className="text-wasper-gold mr-2 w-4 h-4" />
               <span>Enterprise Security</span>

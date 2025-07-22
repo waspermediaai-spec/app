@@ -28,7 +28,7 @@ export default function Home() {
       <Header />
       <main>
         <HeroChatSection />
-        <section id="pricing" className="py-20 bg-gray-50">
+        <section id="pricing" className="py-20 bg-wasper-dark">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Header Section */}
             <div className="text-center mb-16">
@@ -38,7 +38,7 @@ export default function Home() {
               <h2 className="text-4xl sm:text-5xl font-bold text-wasper-dark mb-6">
                 The Smartest Way to Build Your Brand
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12">
+              <p className="text-xl text-white max-w-3xl mx-auto mb-12">
                 Strategic marketing plans powered by AI — guided by real experts, for Irish businesses.
               </p>
               
@@ -60,7 +60,7 @@ export default function Home() {
             
             {/* Trust Badges - Moved directly under pricing plans */}
             <div className="mt-8 text-center">
-              <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-gray-500">
+              <div className="flex flex-wrap justify-center items-center gap-8 text-sm text-white">
                 <div className="flex items-center">
                   <Check className="w-4 h-4 text-green-500 mr-2" />
                   <span>No setup fees</span>

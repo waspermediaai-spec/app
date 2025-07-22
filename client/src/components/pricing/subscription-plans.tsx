@@ -141,8 +141,8 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         );
       default:
         return (
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-            <MessageCircle className="w-6 h-6 text-gray-600" />
+          <div className="w-12 h-12 bg-wasper-dark rounded-full flex items-center justify-center">
+            <MessageCircle className="w-6 h-6 text-white" />
           </div>
         );
     }
@@ -169,7 +169,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           return (
             <Card
               key={key}
-              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[600px] flex flex-col hover:-translate-y-2"
+              className="relative p-8 bg-white rounded-2xl border-2 border-wasper-dark shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[600px] flex flex-col hover:-translate-y-2"
               onClick={() => !isLoading && handlePlanSelect(key)}
             >
               {/* Badge */}
@@ -191,18 +191,18 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                   {plan.price === 0 ? (
                     <div className="text-center">
                       <span className="text-4xl font-bold text-wasper-dark">€0</span>
-                      <div className="text-sm text-gray-500 mt-1">month</div>
+                      <div className="text-sm text-white mt-1">month</div>
                     </div>
                   ) : (
                     <div className="text-center">
                       {(key === 'growth' || key === 'impact') && (
-                        <div className="text-xs text-gray-500 mb-1">from</div>
+                        <div className="text-xs text-white mb-1">from</div>
                       )}
                       <div className="flex items-start justify-center gap-1 mb-1">
                         <span className="text-4xl font-bold text-wasper-dark">€{plan.price}</span>
-                        <span className="text-xs text-gray-400 font-normal mt-1">+ VAT</span>
+                        <span className="text-xs text-white font-normal mt-1">+ VAT</span>
                       </div>
-                      <div className="text-sm text-gray-500 mt-1">month</div>
+                      <div className="text-sm text-white mt-1">month</div>
                     </div>
                   )}
                 </div>
@@ -235,7 +235,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 {plan.features.map((feature, index) => (
                   <li key={index} className="flex items-start text-sm">
                     <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-700">{feature}</span>
+                    <span className="text-white">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -250,7 +250,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-xs text-gray-500 hover:text-wasper-dark hover:bg-wasper-gold/10 h-8 px-3"
+                          className="text-xs text-white hover:text-wasper-dark hover:bg-wasper-gold/10 h-8 px-3"
                         >
                           <Info className="w-3 h-3 mr-1" />
                           Learn More
@@ -269,7 +269,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                           
                           return (
                             <div className="space-y-6">
-                              <p className="text-gray-700 text-lg leading-relaxed">
+                              <p className="text-white text-lg leading-relaxed">
                                 {details.description}
                               </p>
                               
@@ -279,7 +279,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                                   {details.details.map((detail, index) => (
                                     <li key={index} className="flex items-start">
                                       <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
-                                      <span className="text-gray-700">{detail}</span>
+                                      <span className="text-white">{detail}</span>
                                     </li>
                                   ))}
                                 </ul>
@@ -289,7 +289,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                                 <h3 className="font-semibold text-wasper-dark mb-3 text-lg">Terms & Conditions:</h3>
                                 <ul className="space-y-2">
                                   {details.terms.map((term, index) => (
-                                    <li key={index} className="text-gray-700 text-sm">
+                                    <li key={index} className="text-white text-sm">
                                       {term}
                                     </li>
                                   ))}
@@ -316,7 +316,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 </div>
                 
                 {/* Bottom text information - aligned across cards */}
-                <div className="text-xs text-gray-500 min-h-[32px] flex flex-col justify-center">
+                <div className="text-xs text-white min-h-[32px] flex flex-col justify-center">
                   {key === 'essentials' && (
                     <>
                       <p>Cancel anytime</p>

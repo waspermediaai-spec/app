@@ -79,7 +79,7 @@ export default function Pricing() {
   ];
 
   return (
-    <section id="pricing" className="py-24 bg-gradient-to-b from-wasper-dark to-gray-800">
+    <section id="pricing" className="py-24 bg-wasper-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="text-center mb-20">
@@ -89,7 +89,7 @@ export default function Pricing() {
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6">
             Your AI Marketing Assistant
           </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
+          <p className="text-xl text-white max-w-3xl mx-auto mb-8">
             Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
           </p>
           
@@ -112,7 +112,7 @@ export default function Pricing() {
               <div 
                 key={index} 
                 className={`bg-white rounded-3xl p-8 relative border-2 ${plan.borderColor} hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 ${
-                  plan.popular ? 'scale-110 shadow-2xl border-wasper-gold' : 'border-gray-200'
+                  plan.popular ? 'scale-110 shadow-2xl border-wasper-gold' : 'border-wasper-dark'
                 } h-full flex flex-col min-h-[600px]`}
               >
                 {plan.badge && (
@@ -131,19 +131,19 @@ export default function Pricing() {
                   <h3 className="text-3xl font-black text-wasper-dark mb-4">{plan.name}</h3>
                   <div className="mb-6">
                     <span className="text-5xl font-black text-wasper-dark">{plan.price}</span>
-                    <span className="text-xl text-gray-500 font-semibold">{plan.period}</span>
+                    <span className="text-xl text-white font-semibold">{plan.period}</span>
                   </div>
                 </div>
                 
                 {/* Features */}
-                <div className="bg-gray-50 rounded-2xl p-6 mb-8 flex-grow">
+                <div className="bg-wasper-dark rounded-2xl p-6 mb-8 flex-grow">
                   <ul className="space-y-4">
                     {plan.features.map((feature, featureIndex) => (
                       <li key={featureIndex} className="flex items-start">
                         <div className="w-6 h-6 bg-wasper-gold rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
                           <Check className="w-4 h-4 text-wasper-dark font-bold" />
                         </div>
-                        <span className="text-gray-800 font-medium leading-relaxed">{feature}</span>
+                        <span className="text-white font-medium leading-relaxed">{feature}</span>
                       </li>
                     ))}
                   </ul>

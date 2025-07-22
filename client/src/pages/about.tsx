@@ -6,7 +6,7 @@ import { Target, Lightbulb, Users, TrendingUp, Sparkles, MapPin } from "lucide-r
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-wasper-gold/10">
+    <div className="min-h-screen bg-white">
       <Header />
       
       {/* Hero Section with Background Pattern */}
@@ -23,7 +23,7 @@ export default function AboutPage() {
             <h1 className="text-5xl sm:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
               Who We <span className="text-transparent bg-clip-text bg-gradient-to-r from-wasper-gold to-wasper-gold">Are</span>
             </h1>
-            <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl sm:text-2xl text-white max-w-3xl mx-auto leading-relaxed">
               The marketing intelligence platform transforming how Irish businesses grow through 
               <span className="text-wasper-dark font-semibold"> AI-powered strategies</span> and actionable insights
             </p>
@@ -44,7 +44,7 @@ export default function AboutPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-white text-lg leading-relaxed">
                 To equip Irish businesses with smart, AI-powered strategies and weekly marketing guidance — helping them stay competitive in a fast-changing world.
               </p>
             </CardContent>
@@ -60,7 +60,7 @@ export default function AboutPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-white text-lg leading-relaxed">
                 A future where every Irish business — no matter the size — has access to world-class marketing support, driven by AI and backed by real people.
               </p>
             </CardContent>
@@ -70,7 +70,7 @@ export default function AboutPage() {
 
       {/* Our Story Section */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <Card className="group hover:shadow-2xl transition-all duration-500 bg-gradient-to-br from-white to-gray-50 border-t-4 border-t-wasper-gold">
+        <Card className="group hover:shadow-2xl transition-all duration-500 bg-white border-t-4 border-t-wasper-gold">
           <CardHeader className="text-center pb-6">
             <div className="flex items-center justify-center space-x-3 mb-4">
               <div className="p-3 rounded-full bg-wasper-gold/20 group-hover:bg-wasper-gold/30 transition-colors">
@@ -78,28 +78,28 @@ export default function AboutPage() {
               </div>
               <CardTitle className="text-wasper-dark text-3xl">Our Story</CardTitle>
             </div>
-            <CardDescription className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <CardDescription className="text-lg text-white max-w-2xl mx-auto">
               Born from the belief that every business deserves access to enterprise-level marketing intelligence
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="bg-white p-6 rounded-lg border border-gray-100 hover:border-wasper-gold/30 transition-colors">
-              <p className="text-gray-700 text-lg leading-relaxed">
+            <div className="bg-white p-6 rounded-lg border border-wasper-dark hover:border-wasper-gold/30 transition-colors">
+              <p className="text-white text-lg leading-relaxed">
                 <span className="font-semibold text-wasper-dark">Wasper.ai emerged from a simple observation:</span> while large corporations have teams of marketing strategists, 
                 data analysts, and AI specialists, smaller Irish businesses often struggle with limited resources and fragmented marketing efforts.
               </p>
             </div>
             
             <div className="bg-gradient-to-r from-wasper-gold/5 to-wasper-gold/10 p-6 rounded-lg border border-wasper-gold/20">
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-white text-lg leading-relaxed">
                 We've built <span className="font-semibold text-wasper-dark">Ireland's first AI-powered marketing intelligence platform</span> that combines proven marketing methodologies 
                 with cutting-edge artificial intelligence. Our system analyzes your business context, generates personalized strategies, 
                 and delivers weekly actionable tasks that drive measurable growth.
               </p>
             </div>
             
-            <div className="bg-white p-6 rounded-lg border border-gray-100 hover:border-wasper-gold/30 transition-colors">
-              <p className="text-gray-700 text-lg leading-relaxed">
+            <div className="bg-white p-6 rounded-lg border border-wasper-dark hover:border-wasper-gold/30 transition-colors">
+              <p className="text-white text-lg leading-relaxed">
                 From our <span className="font-semibold text-wasper-dark">Dublin headquarters</span>, we're democratizing marketing intelligence for Irish businesses, 
                 ensuring that innovation, strategy, and growth are accessible to every entrepreneur and business owner 
                 who's ready to transform their marketing approach.
@@ -110,7 +110,7 @@ export default function AboutPage() {
       </div>
 
       {/* Stats & CTA Section */}
-      <div className="bg-gradient-to-r from-wasper-dark to-gray-800 text-white">
+      <div className="bg-gradient-to-r from-wasper-dark to-wasper-dark text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">

@@ -10,7 +10,7 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-wasper-dark mb-4">How Wasper.ai Works</h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-white max-w-2xl mx-auto">
             AI-powered intelligence. Human-powered emotion.<br />
             Start in minutes — not months.
           </p>
@@ -22,7 +22,7 @@ export default function HowItWorks() {
               <Settings className="text-white w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-wasper-dark mb-4">1. AI Intelligence Briefing</h3>
-            <p className="text-gray-600">
+            <p className="text-white">
               Share your brand voice and content goals. Our AI analyses your audience and industry trends whilst our team understands your unique story.
             </p>
           </div>
@@ -32,7 +32,7 @@ export default function HowItWorks() {
               <Zap className="text-white w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-wasper-dark mb-4">2. Human-AI Content Creation</h3>
-            <p className="text-gray-600">
+            <p className="text-white">
               AI provides data-driven insights and optimisation. Our creative team adds emotional depth and authentic storytelling that connects with your audience.
             </p>
           </div>
@@ -42,7 +42,7 @@ export default function HowItWorks() {
               <TrendingUp className="text-white w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-wasper-dark mb-4">3. Intelligent Optimisation</h3>
-            <p className="text-gray-600">
+            <p className="text-white">
               AI tracks performance and identifies opportunities. Human strategists adapt your content strategy based on real audience engagement and emotions.
             </p>
           </div>

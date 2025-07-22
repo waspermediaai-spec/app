@@ -22,14 +22,14 @@ export default function VideoExplainer({ onWatch }: VideoExplainerProps) {
         <h3 className="text-2xl font-bold text-wasper-dark mb-2">
           Watch this 1-min explainer video
         </h3>
-        <p className="text-gray-600">
+        <p className="text-white">
           See how Wasper AI transforms your marketing strategy with intelligent task-based assistance
         </p>
       </div>
 
       <Card className="relative overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300" onClick={handleWatchClick}>
         {/* Video Thumbnail Background */}
-        <div className="relative aspect-video bg-gradient-to-br from-wasper-dark via-gray-800 to-wasper-gold/20 flex items-center justify-center">
+        <div className="relative aspect-video bg-wasper-dark flex items-center justify-center">
           {/* Overlay Pattern */}
           <div className="absolute inset-0 bg-black/20"></div>
           
@@ -70,7 +70,7 @@ export default function VideoExplainer({ onWatch }: VideoExplainerProps) {
           <h4 className="font-semibold text-wasper-dark text-lg mb-1">
             How Wasper AI Works: Complete Platform Overview
           </h4>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-white">
             From AI chat to weekly task lists - see the full journey of AI-powered marketing assistance
           </p>
         </div>
@@ -84,7 +84,7 @@ export default function VideoExplainer({ onWatch }: VideoExplainerProps) {
           <Play className="w-4 h-4 mr-2" />
           Watch Explainer Video
         </Button>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-white mt-2">
           Learn about our AI marketing assistant in just 90 seconds
         </p>
       </div>

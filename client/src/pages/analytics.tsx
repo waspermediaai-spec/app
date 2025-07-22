@@ -27,8 +27,8 @@ export default function Analytics() {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[...Array(4)].map((_, i) => (
                 <Card key={i} className="p-6 animate-pulse">
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-8 bg-gray-200 rounded"></div>
+                  <div className="h-4 bg-wasper-dark rounded mb-2"></div>
+                  <div className="h-8 bg-wasper-dark rounded"></div>
                 </Card>
               ))}
             </div>
@@ -54,7 +54,7 @@ export default function Analytics() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Total Sessions</p>
+              <p className="text-sm text-white mb-1">Total Sessions</p>
               <p className="text-2xl font-bold text-wasper-dark">{analytics?.totalSessions || 0}</p>
             </div>
             <Users className="text-wasper-gold w-8 h-8" />
@@ -64,7 +64,7 @@ export default function Analytics() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Total Messages</p>
+              <p className="text-sm text-white mb-1">Total Messages</p>
               <p className="text-2xl font-bold text-wasper-dark">{analytics?.totalMessages || 0}</p>
             </div>
             <MessageSquare className="text-wasper-gold w-8 h-8" />
@@ -74,7 +74,7 @@ export default function Analytics() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Sessions Today</p>
+              <p className="text-sm text-white mb-1">Sessions Today</p>
               <p className="text-2xl font-bold text-wasper-dark">{analytics?.sessionsToday || 0}</p>
             </div>
             <Clock className="text-wasper-gold w-8 h-8" />
@@ -84,7 +84,7 @@ export default function Analytics() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Avg Messages/Session</p>
+              <p className="text-sm text-white mb-1">Avg Messages/Session</p>
               <p className="text-2xl font-bold text-wasper-dark">
                 {analytics?.totalSessions 
                   ? Math.round((analytics.totalMessages / analytics.totalSessions) * 10) / 10
@@ -110,7 +110,7 @@ export default function Analytics() {
                   <span className="font-medium">{formatPersonaName(persona.persona)}</span>
                 </div>
                 <div className="flex items-center">
-                  <div className="w-32 bg-gray-200 rounded-full h-2 mr-3">
+                  <div className="w-32 bg-wasper-dark rounded-full h-2 mr-3">
                     <div 
                       className="bg-wasper-gold h-2 rounded-full" 
                       style={{ 
@@ -118,18 +118,18 @@ export default function Analytics() {
                       }}
                     ></div>
                   </div>
-                  <span className="text-sm text-gray-600 w-8">{persona.count}</span>
+                  <span className="text-sm text-white w-8">{persona.count}</span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 text-center py-8">No persona usage data yet. Start chatting to see insights!</p>
+          <p className="text-white text-center py-8">No persona usage data yet. Start chatting to see insights!</p>
         )}
       </Card>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-white">
               Data updates automatically every 30 seconds • Privacy-friendly analytics
             </p>
           </div>

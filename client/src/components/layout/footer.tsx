@@ -28,7 +28,7 @@ export default function Footer() {
                 href="https://instagram.com/waspermedia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-wasper-dark transition-colors"
                 aria-label="Follow us on Instagram"
               >
                 <FaInstagram className="text-wasper-gold w-5 h-5" />
@@ -37,7 +37,7 @@ export default function Footer() {
                 href="https://linkedin.com/company/waspermedia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-wasper-dark transition-colors"
                 aria-label="Follow us on LinkedIn"
               >
                 <FaLinkedin className="text-wasper-gold w-5 h-5" />
@@ -46,7 +46,7 @@ export default function Footer() {
                 href="https://facebook.com/waspermedia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors"
+                className="w-10 h-10 bg-white rounded-lg flex items-center justify-center hover:bg-wasper-dark transition-colors"
                 aria-label="Follow us on Facebook"
               >
                 <FaFacebook className="text-wasper-gold w-5 h-5" />

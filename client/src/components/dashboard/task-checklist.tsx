@@ -31,10 +31,10 @@ const getCategoryColor = (category: string) => {
     content: 'bg-green-100 text-green-800',
     seo: 'bg-purple-100 text-purple-800',
     email: 'bg-orange-100 text-orange-800',
-    analytics: 'bg-gray-100 text-gray-800',
+    analytics: 'bg-wasper-dark text-white',
     strategy: 'bg-pink-100 text-pink-800',
   };
-  return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+  return colors[category as keyof typeof colors] || 'bg-wasper-dark text-white';
 };
 
 const getPriorityColor = (priority: string) => {
@@ -43,7 +43,7 @@ const getPriorityColor = (priority: string) => {
     medium: 'text-wasper-gold',
     low: 'text-green-600',
   };
-  return colors[priority as keyof typeof colors] || 'text-gray-600';
+  return colors[priority as keyof typeof colors] || 'text-white';
 };
 
 export default function TaskChecklist({ 
@@ -87,12 +87,12 @@ export default function TaskChecklist({
             <h1 className="text-2xl font-bold text-wasper-dark mb-2">
               {weekTitle}
             </h1>
-            <p className="text-gray-600 mb-4">
+            <p className="text-white mb-4">
               {weekDescription}
             </p>
           </div>
           <div className="text-right">
-            <div className="text-sm text-gray-500 mb-1">Progress</div>
+            <div className="text-sm text-white mb-1">Progress</div>
             <div className="text-2xl font-bold text-wasper-dark">
               {completedTasks}/{totalTasks}
             </div>
@@ -107,7 +107,7 @@ export default function TaskChecklist({
           <Progress value={completionRate} className="h-2" />
         </div>
 
-        <div className="flex items-center mt-4 text-sm text-gray-600">
+        <div className="flex items-center mt-4 text-sm text-white">
           <CalendarDays className="w-4 h-4 mr-1" />
           <span>Week of {new Date().toLocaleDateString()}</span>
           <Clock className="w-4 h-4 ml-4 mr-1" />
@@ -126,7 +126,7 @@ export default function TaskChecklist({
               className={`p-4 transition-all duration-200 ${
                 task.completed 
                   ? 'bg-green-50 border-green-200' 
-                  : 'hover:shadow-md border-gray-200'
+                  : 'hover:shadow-md border-wasper-dark'
               }`}
             >
               <div className="flex items-start space-x-3">
@@ -141,7 +141,7 @@ export default function TaskChecklist({
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
-                        <h3 className={`font-semibold ${task.completed ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+                        <h3 className={`font-semibold ${task.completed ? 'line-through text-white' : 'text-white'}`}>
                           {task.title}
                         </h3>
                         {task.completed && (
@@ -156,7 +156,7 @@ export default function TaskChecklist({
                         <span className={`text-xs font-medium ${getPriorityColor(task.priority)}`}>
                           {task.priority.toUpperCase()} PRIORITY
                         </span>
-                        <span className="text-xs text-gray-500 flex items-center">
+                        <span className="text-xs text-white flex items-center">
                           <Clock className="w-3 h-3 mr-1" />
                           {task.estimatedTime} min
                         </span>
@@ -175,13 +175,13 @@ export default function TaskChecklist({
 
                   {isExpanded && (
                     <div className="mt-3 pl-0 border-t pt-3">
-                      <p className="text-sm text-gray-700 mb-3">
+                      <p className="text-sm text-white mb-3">
                         {task.description}
                       </p>
                       
                       {!task.completed && (
                         <div className="space-y-2">
-                          <label className="text-xs font-medium text-gray-700">
+                          <label className="text-xs font-medium text-white">
                             Add notes (optional):
                           </label>
                           <textarea

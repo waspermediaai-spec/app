@@ -24,7 +24,7 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
             key={key}
             onClick={() => onPersonaSelect(key as PersonaKey)}
             className={`persona-card cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
-              selectedPersona === key ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+              selectedPersona === key ? 'border-wasper-gold bg-wasper-light' : 'border-wasper-dark'
             }`}
           >
             <img
@@ -40,14 +40,14 @@ export default function PersonaSelector({ onPersonaSelect, selectedPersona }: Pe
               className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
             />
             <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">{persona.name}</h4>
-            <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">{persona.expertise}</p>
+            <p className="text-xs text-white text-center hidden sm:block mt-1">{persona.expertise}</p>
           </Card>
         ))}
       </div>
       
       {/* Disclaimer */}
       <div className="mt-4 mb-2 text-center">
-        <p className="text-xs text-gray-500 italic max-w-none mx-auto">
+        <p className="text-xs text-white italic max-w-none mx-auto">
           Use Wasper AI as your strategic partner — but apply it with your brand in mind.
         </p>
       </div>

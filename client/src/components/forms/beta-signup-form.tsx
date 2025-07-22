@@ -86,13 +86,13 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
         </DialogHeader>
         
         <div className="mt-4">
-          <p className="text-gray-600 mb-6">
+          <p className="text-white mb-6">
             Get your free AI-powered marketing analysis with human expert review. We'll provide personalized insights and recommendations for your business.
           </p>
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="name" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="name" className="text-sm font-medium text-white">
                 Name *
               </Label>
               <Input
@@ -107,7 +107,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
             </div>
 
             <div>
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="email" className="text-sm font-medium text-white">
                 Email *
               </Label>
               <Input
@@ -122,7 +122,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
             </div>
 
             <div>
-              <Label htmlFor="company" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="company" className="text-sm font-medium text-white">
                 Company
               </Label>
               <Input
@@ -136,7 +136,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
             </div>
 
             <div>
-              <Label htmlFor="marketingGoals" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="marketingGoals" className="text-sm font-medium text-white">
                 Tell us about your marketing goals *
               </Label>
               <Textarea
@@ -158,7 +158,7 @@ export default function BetaSignupForm({ isOpen, onClose }: BetaSignupFormProps)
               />
               <Label 
                 htmlFor="emailConsent" 
-                className="text-sm text-gray-700 leading-5 cursor-pointer"
+                className="text-sm text-white leading-5 cursor-pointer"
               >
                 I would like to receive marketing tips, AI insights, and product updates from Wasper.ai via email. You can unsubscribe at any time.
               </Label>

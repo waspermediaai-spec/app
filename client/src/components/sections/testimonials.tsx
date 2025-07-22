@@ -40,13 +40,13 @@ export default function Testimonials() {
   }, [testimonials.length]);
 
   return (
-    <section className="pt-4 pb-16 bg-gray-50">
+    <section className="pt-4 pb-16 bg-wasper-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-wasper-dark mb-4">
             What Our Clients Say
           </h2>
-          <p className="text-xl text-gray-600">
+          <p className="text-xl text-white">
             Real results from Irish businesses transforming their marketing with AI
           </p>
         </div>
@@ -72,14 +72,14 @@ export default function Testimonials() {
               </div>
               
               {/* Quote content */}
-              <blockquote className="text-gray-700 mb-8 flex-grow text-base leading-relaxed italic">
+              <blockquote className="text-white mb-8 flex-grow text-base leading-relaxed italic">
                 "{testimonial.content}"
               </blockquote>
               
               {/* Author section */}
               <div className="mt-auto">
                 <h4 className="font-semibold text-wasper-dark">{testimonial.author}</h4>
-                <p className="text-sm text-gray-600">{testimonial.position}</p>
+                <p className="text-sm text-white">{testimonial.position}</p>
               </div>
             </div>
           ))}
@@ -94,7 +94,7 @@ export default function Testimonials() {
               className={`w-3 h-3 rounded-full transition-all duration-300 ${
                 activeIndex === index 
                   ? 'bg-wasper-gold' 
-                  : 'bg-gray-300 hover:bg-wasper-gold'
+                  : 'bg-wasper-dark hover:bg-wasper-gold'
               }`}
             />
           ))}

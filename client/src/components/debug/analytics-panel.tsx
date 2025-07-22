@@ -58,7 +58,7 @@ export default function AnalyticsDebugPanel() {
                 ))}
               </div>
               
-              <div className="text-xs text-gray-600 space-y-1">
+              <div className="text-xs text-white space-y-1">
                 <p><strong>GA ID:</strong> {import.meta.env.VITE_GA_MEASUREMENT_ID}</p>
                 <p><strong>DataLayer:</strong> {typeof window !== 'undefined' && window.dataLayer ? window.dataLayer.length : 'N/A'} events</p>
                 <p><strong>gtag:</strong> {typeof window !== 'undefined' && window.gtag ? '✅' : '❌'}</p>
