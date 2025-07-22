@@ -59,15 +59,27 @@ export default function AboutPage() {
           
           <div className="prose prose-lg mx-auto text-gray-700">
             <p className="text-lg leading-relaxed mb-8">
-              <strong className="text-wasper-dark">Wasper.ai emerged from a simple observation:</strong> while large corporations have teams of marketing strategists, data analysts, and AI specialists, smaller Irish businesses often struggle with limited resources and fragmented marketing efforts.
+              <strong className="text-wasper-dark">Wasper.ai is built by the team behind WasperMedia.ie</strong> — a Dublin-based marketing agency trusted by Irish businesses for over six years.
             </p>
             
             <p className="text-lg leading-relaxed mb-8">
-              We've built <strong className="text-wasper-dark">Ireland's first AI-powered marketing intelligence platform</strong> that combines proven marketing methodologies with cutting-edge artificial intelligence. Our system analyzes your business context, generates personalized strategies, and delivers weekly actionable tasks that drive measurable growth.
+              At Wasper Media, we've spent years helping brands across Ireland tell their stories, grow their customer base, and navigate the evolving digital landscape. From running full-scale marketing campaigns and brand launches to scaling local businesses with strategic insights, our work has always been guided by one principle: real growth comes from real understanding.
+            </p>
+            
+            <p className="text-lg leading-relaxed mb-8">
+              <strong className="text-wasper-dark">But as the industry evolved, so did we.</strong>
+            </p>
+            
+            <p className="text-lg leading-relaxed mb-8">
+              Recognising that many SMEs struggled to access the same level of marketing expertise due to time, cost, or complexity — we built Wasper.ai: an AI-powered platform designed to make expert marketing support simple, actionable, and affordable for Irish businesses.
+            </p>
+            
+            <p className="text-lg leading-relaxed mb-8">
+              Backed by our deep agency knowledge and powered by advanced AI, Wasper.ai combines the best of both worlds — automated intelligence and human-led strategy. Whether you're just starting or ready to scale, we give you the tools, guidance, and accountability you need to grow your brand with confidence.
             </p>
             
             <p className="text-lg leading-relaxed">
-              From our <strong className="text-wasper-dark">Dublin headquarters</strong>, we're democratizing marketing intelligence for Irish businesses, ensuring that innovation, strategy, and growth are accessible to every entrepreneur ready to transform their marketing approach.
+              <strong className="text-wasper-dark">This isn't just software. It's years of hands-on experience, distilled into a platform made for your business.</strong>
             </p>
           </div>
         </div>
