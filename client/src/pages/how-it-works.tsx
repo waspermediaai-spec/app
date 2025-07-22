@@ -1,31 +1,13 @@
-import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart, Video, Edit3, BarChart3, Phone, X, Check, Info } from "lucide-react";
+import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart, Video, Edit3, BarChart3, Phone, X, Check } from "lucide-react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import SubscriptionPlans from "@/components/pricing/subscription-plans";
 import { useLocation } from "wouter";
 
 export default function HowItWorksPage() {
   const [, navigate] = useLocation();
-  const [isEssentialsModalOpen, setIsEssentialsModalOpen] = useState(false);
-
-  const essentialsFeatures = [
-    { name: "AI Chat Messages", value: "Unlimited" },
-    { name: "AI Strategy Documents Download", value: "Unlimited" },
-    { name: "Weekly Task Lists", value: "4/month" },
-    { name: "AI Content Video Credits (Image to Video)", value: "10/month" },
-    { name: "Social Media Management", value: false },
-    { name: "Wasper Video Production & Post-Production", value: false },
-    { name: "Brand Strategy Calls", value: false },
-    { name: "Email Campaign Management", value: false },
-    { name: "Competitor Analysis Reports", value: "1/month" },
-    { name: "Paid Ads Management", value: false },
-    { name: "Priority Support", value: "4 working days" },
-    { name: "Brand Asset Storage", value: false },
-    { name: "Wasper Graphic Design", value: false }
-  ];
 
   const workflowSteps = [
     {
@@ -161,217 +143,16 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Feature Comparison - Cards Layout */}
+        {/* Feature Comparison - Using SubscriptionPlans Component */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-wasper-dark text-center mb-8">What's Included in Each Plan</h2>
           <p className="text-center text-gray-600 mb-12">Choose the plan that fits your business needs</p>
           
-          <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-6">
-            {/* Free Plan */}
-            <Card className="border-2 border-gray-200">
-              <CardHeader className="bg-gray-50 text-center">
-                <CardTitle className="text-gray-800">Free</CardTitle>
-                <p className="text-2xl font-bold text-gray-800">€0</p>
-              </CardHeader>
-              <CardContent className="p-6">
-                <ul className="space-y-3">
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Unlimited AI Chat</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
-                    <span className="text-gray-400">Strategy Documents</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
-                    <span className="text-gray-400">Weekly Task Lists</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
-                    <span className="text-gray-400">Video Generation</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            {/* Essentials Plan */}
-            <Card className="border-2 border-wasper-gold shadow-lg">
-              <CardHeader className="bg-wasper-gold text-center">
-                <CardTitle className="text-wasper-dark">Essentials</CardTitle>
-                <p className="text-2xl font-bold text-wasper-dark">€49</p>
-                <span className="text-xs text-wasper-dark font-medium">Most Popular</span>
-              </CardHeader>
-              <CardContent className="p-6">
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Full AI plan builder</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Weekly task checklists</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Progress tracking dashboard</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Email support</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Task completion analytics</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Automated reminders</span>
-                  </li>
-                </ul>
-                
-                <Button 
-                  variant="ghost" 
-                  className="w-full text-gray-600 hover:text-wasper-dark text-sm flex items-center justify-center gap-2"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsEssentialsModalOpen(true);
-                  }}
-                >
-                  <Info className="w-4 h-4" />
-                  Learn More
-                </Button>
-                
-                <Dialog open={isEssentialsModalOpen} onOpenChange={setIsEssentialsModalOpen}>
-                  <DialogContent className="max-w-lg border-2 border-wasper-gold">
-                    <DialogHeader>
-                      <DialogTitle className="text-center">
-                        <div className="flex items-center justify-center gap-3 mb-2">
-                          <div className="w-8 h-8 bg-wasper-gold rounded-full flex items-center justify-center">
-                            <span className="text-wasper-dark font-bold text-sm">E</span>
-                          </div>
-                          <span className="text-wasper-dark">Essentials Plan</span>
-                        </div>
-                        <div className="text-center">
-                          <span className="text-3xl font-bold text-wasper-dark">€49</span>
-                          <span className="text-sm text-gray-600 ml-1">+ VAT/month</span>
-                        </div>
-                      </DialogTitle>
-                    </DialogHeader>
-                    
-                    <div className="mt-6">
-                      <h4 className="font-semibold text-wasper-dark mb-4">Complete Feature List</h4>
-                      <div className="space-y-3 max-h-80 overflow-y-auto">
-                        {essentialsFeatures.map((feature, index) => (
-                          <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                            <span className="text-sm text-gray-700 flex-1">{feature.name}</span>
-                            <div className="flex items-center ml-4">
-                              {feature.value === false ? (
-                                <X className="w-4 h-4 text-red-500" />
-                              ) : (
-                                <span className="text-sm font-medium text-green-600">{feature.value}</span>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      <div className="mt-6 p-4 bg-wasper-gold/10 rounded-lg border border-wasper-gold/30">
-                        <p className="text-sm text-wasper-dark text-center font-medium">
-                          Cancel anytime<br/>
-                          <span className="text-xs">Money-back guarantee**</span>
-                        </p>
-                      </div>
-                      
-                      <Button 
-                        onClick={() => {
-                          setIsEssentialsModalOpen(false);
-                          navigate('/onboarding');
-                        }}
-                        className="w-full mt-4 bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark font-semibold"
-                      >
-                        Start My Plan
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              </CardContent>
-            </Card>
-
-            {/* Growth Plan */}
-            <Card className="border-2 border-blue-200">
-              <CardHeader className="bg-blue-50 text-center">
-                <CardTitle className="text-blue-800">Growth</CardTitle>
-                <p className="text-2xl font-bold text-blue-800">€399</p>
-              </CardHeader>
-              <CardContent className="p-6">
-                <ul className="space-y-3">
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Everything in Essentials</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>50 Video Credits/month</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>20min Strategy Calls</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Paid Ads Management</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Priority Support</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-
-            {/* Impact Plan */}
-            <Card className="border-2 border-purple-200">
-              <CardHeader className="bg-purple-50 text-center">
-                <CardTitle className="text-purple-800">Impact</CardTitle>
-                <p className="text-2xl font-bold text-purple-800">€899+</p>
-              </CardHeader>
-              <CardContent className="p-6">
-                <ul className="space-y-3">
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Everything in Growth</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>100 Video Credits/month</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Full Human + AI Service</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Video Production</span>
-                  </li>
-                  <li className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                    <span>Dedicated Manager</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <div className="text-center mt-8">
-            <Button 
-              onClick={() => navigate('/#pricing')}
-              className="bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-6 py-2"
-            >
-              See Full Comparison →
-            </Button>
-          </div>
+          <SubscriptionPlans 
+            onPlanSelect={(planId) => navigate('/onboarding')} 
+            currentPlan="free" 
+            isLoading={false} 
+          />
         </div>
 
 
