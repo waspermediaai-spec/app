@@ -22,8 +22,7 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                To democratize marketing intelligence by empowering every Irish business with AI-powered strategies, 
-                weekly actionable tasks, and data-driven insights that transform potential into measurable growth.
+                To equip Irish businesses with smart, AI-powered strategies and weekly marketing guidance — helping them stay competitive in a fast-changing world.
               </p>
             </CardContent>
           </Card>
