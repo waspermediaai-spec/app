@@ -107,7 +107,7 @@ export default function AboutPage() {
             Ready to Transform Your Marketing?
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Join hundreds of Irish businesses already using Wasper.ai to scale their marketing efforts.
+            Marketing doesn't have to be guesswork. Start your journey with Ireland's first AI-powered marketing platform — built for businesses like yours.
           </p>
           <a 
             href="/#pricing"
