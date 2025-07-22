@@ -20,26 +20,30 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Mission Section - Minimal Cards */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 md:grid-cols-2">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
-                <Target className="w-8 h-8 text-wasper-dark" />
+      {/* Mission Section - Compact Cards */}
+      <section className="py-8 bg-gray-50">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 md:grid-cols-2">
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="flex items-center mb-4">
+                <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mr-4">
+                  <Target className="w-6 h-6 text-wasper-dark" />
+                </div>
+                <h2 className="text-xl font-bold text-wasper-dark">Our Mission</h2>
               </div>
-              <h2 className="text-2xl font-bold text-wasper-dark mb-4">Our Mission</h2>
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-gray-700 leading-relaxed">
                 To equip Irish businesses with smart, AI-powered marketing strategies and weekly guidance that keeps them competitive in a fast-changing world.
               </p>
             </div>
 
-            <div className="text-center">
-              <div className="w-16 h-16 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-6">
-                <Users className="w-8 h-8 text-wasper-dark" />
+            <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="flex items-center mb-4">
+                <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mr-4">
+                  <Users className="w-6 h-6 text-wasper-dark" />
+                </div>
+                <h2 className="text-xl font-bold text-wasper-dark">Our Vision</h2>
               </div>
-              <h2 className="text-2xl font-bold text-wasper-dark mb-4">Our Vision</h2>
-              <p className="text-gray-700 text-lg leading-relaxed">
+              <p className="text-gray-700 leading-relaxed">
                 A future where every Irish business has access to world-class marketing intelligence, powered by AI and backed by real expertise.
               </p>
             </div>
