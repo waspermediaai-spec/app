@@ -87,14 +87,11 @@ export default function HowItWorksPage() {
         </div>
 
         {/* What You'll Get Section */}
-        <div className="mb-20">
-          <div className="text-center mb-12">
-            <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30 mb-4">
-              <span className="text-wasper-dark font-semibold text-sm">WHAT YOU GET</span>
-            </div>
-            <h2 className="text-3xl font-bold text-wasper-dark mb-4">What You'll Get with Wasper.ai</h2>
-            <h3 className="text-xl font-semibold text-gray-700">Weekly Workflow</h3>
+        <div className="mb-16">
+          <div className="bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30 inline-block mb-6">
+            <h2 className="text-3xl font-bold text-wasper-dark">What You'll Get with Wasper.ai</h2>
           </div>
+          <h3 className="text-xl font-semibold text-gray-700 text-center mb-8">Weekly Workflow</h3>
           
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-12">
             {workflowSteps.map((step, index) => (
@@ -113,20 +110,12 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Visual Break */}
-        <div className="flex justify-center mb-16">
-          <div className="w-24 h-1 bg-wasper-gold/30 rounded-full"></div>
-        </div>
-
         {/* Tools Section */}
-        <div className="mb-20">
-          <div className="text-center mb-12">
-            <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30 mb-4">
-              <span className="text-wasper-dark font-semibold text-sm">POWERFUL TOOLS</span>
-            </div>
-            <h3 className="text-2xl font-bold text-wasper-dark mb-4">⚡ Tools to Power Your Progress</h3>
-            <p className="text-gray-600">Depending on your plan, you'll unlock access to the tools below.</p>
+        <div className="mb-16">
+          <div className="bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30 inline-block mb-4">
+            <h3 className="text-2xl font-bold text-wasper-dark">⚡ Tools to Power Your Progress</h3>
           </div>
+          <p className="text-center text-gray-600 mb-8">Depending on your plan, you'll unlock access to the tools below.</p>
           
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-8">
             {tools.map((tool, index) => (
@@ -157,22 +146,14 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Visual Break */}
-        <div className="flex justify-center mb-16">
-          <div className="w-24 h-1 bg-wasper-gold/30 rounded-full"></div>
-        </div>
-
         {/* Video Demonstrations Section */}
-        <div className="mb-20">
-          <div className="text-center mb-12">
-            <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30 mb-4">
-              <span className="text-wasper-dark font-semibold text-sm">VIDEO DEMOS</span>
-            </div>
-            <h2 className="text-3xl font-bold text-wasper-dark mb-4">See Wasper.ai in Action</h2>
-            <p className="text-gray-600 max-w-3xl mx-auto">
-              Watch these quick demos to understand how each plan works and find the perfect fit for your business
-            </p>
+        <div className="mb-16">
+          <div className="bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30 inline-block mb-4">
+            <h2 className="text-3xl font-bold text-wasper-dark">See Wasper.ai in Action</h2>
           </div>
+          <p className="text-center text-gray-600 mb-12 max-w-3xl mx-auto">
+            Watch these quick demos to understand how each plan works and find the perfect fit for your business
+          </p>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Platform Overview Video */}
@@ -229,13 +210,8 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Visual Break */}
-        <div className="flex justify-center mb-16">
-          <div className="w-24 h-1 bg-wasper-gold/30 rounded-full"></div>
-        </div>
-
         {/* Call to Action for Pricing */}
-        <div className="mb-20 text-center">
+        <div className="mb-16 text-center">
           <div className="bg-wasper-gold/10 p-8 rounded-xl border border-wasper-gold/30">
             <h2 className="text-2xl font-bold text-wasper-dark mb-4">Ready to Get Started?</h2>
             <p className="text-gray-600 mb-6">
@@ -255,16 +231,13 @@ export default function HowItWorksPage() {
 
 
         {/* Growth & Impact Plans Note - Redesigned */}
-        <div className="mb-16">
-          <div className="text-center mb-12">
-            <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30 mb-4">
-              <span className="text-wasper-dark font-semibold text-sm">HUMAN EXPERTISE</span>
-            </div>
-            <h2 className="text-3xl font-bold text-wasper-dark mb-4">Beyond AI: Meet Our Human Team</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              Growth and Impact plans include real human experts from Wasper Media, one of Ireland's leading creative marketing agencies.
-            </p>
+        <div className="mb-12">
+          <div className="bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30 inline-block mb-4">
+            <h2 className="text-3xl font-bold text-wasper-dark">Beyond AI: Meet Our Human Team</h2>
           </div>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto mb-8">
+            Growth and Impact plans include real human experts from Wasper Media, one of Ireland's leading creative marketing agencies.
+          </p>
           
           <div className="grid md:grid-cols-2 gap-8">
             {/* Growth Plan */}
