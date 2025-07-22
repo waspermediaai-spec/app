@@ -79,7 +79,7 @@ export default function Pricing() {
   ];
 
   return (
-    <section id="pricing" className="py-24 bg-wasper-dark">
+    <section id="pricing" className="py-24 bg-gradient-to-b from-wasper-dark to-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="text-center mb-20">
@@ -89,7 +89,7 @@ export default function Pricing() {
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6">
             Your AI Marketing Assistant
           </h2>
-          <p className="text-xl text-white max-w-3xl mx-auto mb-8">
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
             Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
           </p>
           
