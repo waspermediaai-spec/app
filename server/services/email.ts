@@ -59,7 +59,7 @@ export async function sendAutoReply(contact: Contact): Promise<void> {
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: #F5C72E; padding: 20px; text-align: center;">
-            <h1 style="color: #5c5a5b; margin: 0;">Wasper.ai</h1>
+            <h1 style="color: #333132; margin: 0;">Wasper.ai</h1>
           </div>
           
           <div style="padding: 30px; background: white;">
@@ -70,7 +70,7 @@ export async function sendAutoReply(contact: Contact): Promise<void> {
             <p>Our team will review your message and get back to you within 24 hours. In the meantime, feel free to explore our AI assistant on the website for immediate marketing insights.</p>
             
             <div style="background: #F9FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="color: #5c5a5b; margin-top: 0;">Your Submission Details:</h3>
+              <h3 style="color: #333132; margin-top: 0;">Your Submission Details:</h3>
               <p><strong>Name:</strong> ${contact.name}</p>
               <p><strong>Email:</strong> ${contact.email}</p>
               ${contact.company ? `<p><strong>Company:</strong> ${contact.company}</p>` : ''}
