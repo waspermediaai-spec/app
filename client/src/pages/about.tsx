@@ -104,10 +104,10 @@ export default function AboutPage() {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl font-bold text-wasper-dark mb-6">
-            Ready to Transform Your Marketing?
+            Marketing doesn't have to be guesswork.
           </h2>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Marketing doesn't have to be guesswork. Start your journey with Ireland's first AI-powered marketing platform — built for businesses like yours.
+            Start your journey with Ireland's first AI-powered marketing platform — built for businesses like yours.
           </p>
           <a 
             href="/#pricing"
