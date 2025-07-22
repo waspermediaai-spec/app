@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart, Video, Edit3, BarChart3, Phone, X, Check } from "lucide-react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
-import SubscriptionPlans from "@/components/pricing/subscription-plans";
 import { useLocation } from "wouter";
 
 export default function HowItWorksPage() {
@@ -143,16 +142,20 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Feature Comparison - Using SubscriptionPlans Component */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-8">What's Included in Each Plan</h2>
-          <p className="text-center text-gray-600 mb-12">Choose the plan that fits your business needs</p>
-          
-          <SubscriptionPlans 
-            onPlanSelect={(planId) => navigate('/onboarding')} 
-            currentPlan="free" 
-            isLoading={false} 
-          />
+        {/* Call to Action for Pricing */}
+        <div className="mb-16 text-center">
+          <div className="bg-wasper-gold/10 p-8 rounded-xl border border-wasper-gold/30">
+            <h2 className="text-2xl font-bold text-wasper-dark mb-4">Ready to Get Started?</h2>
+            <p className="text-gray-600 mb-6">
+              Choose from our Free AI chat, Essentials plan, or full-service Growth & Impact options
+            </p>
+            <Button 
+              onClick={() => navigate('/#pricing')}
+              className="bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-8 py-3 text-lg font-semibold"
+            >
+              View Plans & Pricing →
+            </Button>
+          </div>
         </div>
 
 
