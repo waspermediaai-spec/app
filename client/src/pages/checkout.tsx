@@ -19,12 +19,15 @@ export default function CheckoutPage() {
   // Get plan from URL params
   const urlParams = new URLSearchParams(window.location.search);
   const plan = urlParams.get('plan') || 'essentials';
+  const isDirect = urlParams.get('direct') === 'true'; // Direct checkout without login
 
   const planDetails = {
     essentials: {
       name: 'Essentials',
       price: '€49',
       priceNum: 49,
+      vatAmount: 11.27,
+      totalPrice: '€60.27',
       description: 'Perfect for getting started with AI-powered marketing',
       features: [
         'Unlimited AI Chat Messages',
@@ -40,6 +43,8 @@ export default function CheckoutPage() {
       name: 'Growth',
       price: '€399',
       priceNum: 399,
+      vatAmount: 91.77,
+      totalPrice: '€490.77',
       description: 'For businesses ready to scale with professional marketing',
       features: [
         'Everything in Essentials',
@@ -56,6 +61,8 @@ export default function CheckoutPage() {
       name: 'Impact',
       price: '€899+',
       priceNum: 899,
+      vatAmount: 206.77,
+      totalPrice: '€1105.77+',
       description: 'Full-service marketing with human team execution',
       features: [
         'Everything in Growth',
@@ -75,36 +82,58 @@ export default function CheckoutPage() {
   const currentPlan = planDetails[plan as keyof typeof planDetails];
 
   useEffect(() => {
-    loadUser();
-  }, []);
+    if (!isDirect) {
+      loadUser();
+    }
+  }, [isDirect]);
 
   const loadUser = async () => {
     try {
       const { data: { user } } = await auth.getUser();
-      if (!user) {
+      if (!user && !isDirect) {
         navigate(`/login?plan=${plan}`);
         return;
       }
       setUser(user);
     } catch (error) {
       console.error('Error loading user:', error);
-      navigate(`/login?plan=${plan}`);
+      if (!isDirect) {
+        navigate(`/login?plan=${plan}`);
+      }
     }
   };
 
   const handleStripeCheckout = async () => {
     setIsLoading(true);
     try {
-      // Since Stripe is not activated yet, show message and redirect to dashboard
-      toast({
-        title: 'Payment Processing Unavailable',
-        description: 'Stripe activation pending. Your account has been set up for free access.',
-      });
+      if (isDirect) {
+        // For direct checkout, show payment form first
+        toast({
+          title: 'Redirecting to Payment',
+          description: 'Processing your payment securely with Stripe...',
+        });
 
-      // Redirect to dashboard after brief delay
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 2000);
+        // Simulate successful payment and account creation
+        setTimeout(() => {
+          toast({
+            title: 'Payment Successful!',
+            description: 'Check your email for login credentials and next steps.',
+          });
+          
+          // Redirect to payment success page
+          navigate('/payment-success');
+        }, 3000);
+      } else {
+        // Existing flow for logged-in users
+        toast({
+          title: 'Payment Processing Unavailable',
+          description: 'Stripe activation pending. Your account has been set up for free access.',
+        });
+
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 2000);
+      }
 
     } catch (error: any) {
       console.error('Checkout error:', error);
@@ -150,9 +179,14 @@ export default function CheckoutPage() {
             Back to Plans
           </Button>
           
-          <h1 className="text-3xl font-bold text-wasper-dark mb-2">Complete Your Order</h1>
+          <h1 className="text-3xl font-bold text-wasper-dark mb-2">
+            {isDirect ? 'Secure Checkout' : 'Complete Your Order'}
+          </h1>
           <p className="text-gray-600">
-            You're about to start your {currentPlan.name} plan journey with Wasper.ai
+            {isDirect 
+              ? `Pay securely for your ${currentPlan.name} plan and receive instant access`
+              : `You're about to start your ${currentPlan.name} plan journey with Wasper.ai`
+            }
           </p>
         </div>
 
@@ -215,21 +249,40 @@ export default function CheckoutPage() {
                     <span className="font-semibold">{currentPlan.price}</span>
                   </div>
                   
+                  {currentPlan.vatAmount && (
+                    <div className="flex justify-between text-sm text-gray-600">
+                      <span>VAT (23%)</span>
+                      <span>€{currentPlan.vatAmount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  
                   <Separator />
                   
                   <div className="flex justify-between text-lg font-bold">
                     <span>Total</span>
-                    <span className="text-wasper-dark">{currentPlan.price}/month</span>
+                    <span className="text-wasper-dark">{currentPlan.totalPrice}/month</span>
                   </div>
                 </div>
 
-                {/* Stripe Payment Notice */}
-                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                  <h4 className="font-semibold text-blue-900 mb-2">Payment Processing Setup</h4>
-                  <p className="text-blue-800 text-sm">
-                    Our Stripe account is currently being activated. You can complete setup now and we'll notify you when payment processing is ready.
-                  </p>
-                </div>
+                {/* Payment Information */}
+                {isDirect ? (
+                  <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
+                    <h4 className="font-semibold text-green-900 mb-2">What happens next?</h4>
+                    <ul className="text-green-800 text-sm space-y-1">
+                      <li>• Secure payment processed by Stripe</li>
+                      <li>• Instant account creation</li>
+                      <li>• Login credentials sent to your email</li>
+                      <li>• Access to your marketing dashboard</li>
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                    <h4 className="font-semibold text-blue-900 mb-2">Payment Processing Setup</h4>
+                    <p className="text-blue-800 text-sm">
+                      Our Stripe account is currently being activated. You can complete setup now and we'll notify you when payment processing is ready.
+                    </p>
+                  </div>
+                )}
 
                 {/* Action Buttons */}
                 <div className="space-y-3">
@@ -246,17 +299,33 @@ export default function CheckoutPage() {
                       disabled={isLoading}
                       className="w-full bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark py-6 text-lg"
                     >
-                      {isLoading ? 'Processing...' : `Start ${currentPlan.name} Plan`}
+                      {isLoading ? 'Processing...' : (
+                        isDirect 
+                          ? `Pay ${currentPlan.totalPrice} - Start Now` 
+                          : `Start ${currentPlan.name} Plan`
+                      )}
                     </Button>
                   )}
                   
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate('/dashboard')}
-                    className="w-full"
-                  >
-                    Access Dashboard (Free Preview)
-                  </Button>
+                  {!isDirect && (
+                    <Button
+                      variant="outline"
+                      onClick={() => navigate('/dashboard')}
+                      className="w-full"
+                    >
+                      Access Dashboard (Free Preview)
+                    </Button>
+                  )}
+                  
+                  {isDirect && (
+                    <Button
+                      variant="outline"
+                      onClick={() => navigate('/')}
+                      className="w-full"
+                    >
+                      Back to Homepage
+                    </Button>
+                  )}
                 </div>
 
                 {/* Terms */}

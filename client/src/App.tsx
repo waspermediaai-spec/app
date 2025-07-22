@@ -9,6 +9,7 @@ import Analytics from "@/pages/analytics";
 import LoginPage from "@/pages/login";
 import OnboardingPage from "@/pages/onboarding";
 import CheckoutPage from "@/pages/checkout";
+import PaymentSuccessPage from "@/pages/payment-success";
 import DashboardPage from "@/pages/dashboard";
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/login" component={LoginPage} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/checkout" component={CheckoutPage} />
+      <Route path="/payment-success" component={PaymentSuccessPage} />
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />

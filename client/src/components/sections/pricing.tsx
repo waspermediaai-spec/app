@@ -14,8 +14,11 @@ export default function Pricing() {
       if (chatSection) {
         chatSection.scrollIntoView({ behavior: 'smooth' });
       }
+    } else if (planName === 'Essentials') {
+      // Direct to checkout for immediate payment
+      navigate(`/checkout?plan=${planKey}&direct=true`);
     } else {
-      // Navigate to login/signup with plan parameter
+      // Other plans go through login/signup first
       navigate(`/login?plan=${planKey}`);
     }
   };
@@ -52,7 +55,7 @@ export default function Pricing() {
         "Task completion analytics",
         "Automated reminders"
       ],
-      buttonText: "Choose Essentials",
+      buttonText: "Start My Plan",
       buttonColor: "bg-gradient-to-r from-wasper-gold to-orange-500 hover:from-wasper-gold hover:to-orange-600 text-white border-orange-400",
       popular: false
     },
