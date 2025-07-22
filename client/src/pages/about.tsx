@@ -21,7 +21,7 @@ export default function AboutPage() {
       </section>
 
       {/* Mission Section - Minimal Cards */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-12 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 md:grid-cols-2">
             <div className="text-center">
