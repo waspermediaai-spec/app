@@ -9,9 +9,9 @@ export default function AboutPage() {
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-wasper-dark mb-4">About Wasper.ai</h1>
+          <h1 className="text-4xl font-bold text-wasper-dark mb-4">Who We Are</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Empowering Irish businesses with AI-driven marketing intelligence and task-based strategies
+            The marketing intelligence platform transforming how Irish businesses grow through AI-powered strategies and actionable insights
           </p>
         </div>
 
@@ -22,8 +22,8 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                To democratize marketing intelligence by providing Irish businesses with AI-powered strategies, 
-                weekly actionable tasks, and data-driven insights that drive real growth and success.
+                To democratize marketing intelligence by empowering every Irish business with AI-powered strategies, 
+                weekly actionable tasks, and data-driven insights that transform potential into measurable growth.
               </p>
             </CardContent>
           </Card>
@@ -34,8 +34,9 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                Creating a future where every business, regardless of size, has access to world-class 
-                marketing intelligence and personalized growth strategies powered by artificial intelligence.
+                Building Ireland's most trusted marketing intelligence platform where every business, 
+                from startups to enterprises, gains access to world-class AI-driven strategies, 
+                personalized growth plans, and the tools needed to compete at the highest level.
               </p>
             </CardContent>
           </Card>
@@ -43,19 +44,25 @@ export default function AboutPage() {
 
         <Card className="mb-12">
           <CardHeader>
-            <CardTitle className="text-wasper-dark">Who We Are</CardTitle>
+            <CardTitle className="text-wasper-dark">Our Story</CardTitle>
             <CardDescription>
-              Details about our company and team will be added here
+              Born from the belief that every business deserves access to enterprise-level marketing intelligence
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-gray-600 mb-4">
-              [Company details and team information to be provided by the client]
+              Wasper.ai emerged from a simple observation: while large corporations have teams of marketing strategists, 
+              data analysts, and AI specialists, smaller Irish businesses often struggle with limited resources and fragmented marketing efforts.
+            </p>
+            <p className="text-gray-600 mb-4">
+              We've built Ireland's first AI-powered marketing intelligence platform that combines proven marketing methodologies 
+              with cutting-edge artificial intelligence. Our system analyzes your business context, generates personalized strategies, 
+              and delivers weekly actionable tasks that drive measurable growth.
             </p>
             <p className="text-gray-600">
-              We combine deep marketing expertise with cutting-edge AI technology to deliver 
-              personalized, actionable marketing strategies that help businesses grow systematically 
-              and measurably.
+              From our Dublin headquarters, we're democratizing marketing intelligence for Irish businesses, 
+              ensuring that innovation, strategy, and growth are accessible to every entrepreneur and business owner 
+              who's ready to transform their marketing approach.
             </p>
           </CardContent>
         </Card>

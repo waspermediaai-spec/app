@@ -76,7 +76,7 @@ export default function Header() {
                 onClick={() => navigate('/about')}
                 className="text-gray-700 hover:text-wasper-dark hover:bg-wasper-gold transition-all font-bold px-4 py-2 rounded-lg"
               >
-                About Us
+                Who We Are
               </button>
               <button
                 onClick={() => {
@@ -138,7 +138,7 @@ export default function Header() {
                 onClick={() => navigate('/about')}
                 className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
-                About Us
+                Who We Are
               </button>
               <button
                 onClick={() => {
