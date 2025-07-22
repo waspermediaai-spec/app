@@ -51,7 +51,9 @@ export default function AboutPage() {
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-wasper-dark mb-4">Our Story</h2>
+            <div className="inline-block bg-wasper-gold px-8 py-3 rounded-lg">
+              <h2 className="text-4xl font-bold text-wasper-dark mb-0">Our Story</h2>
+            </div>
           </div>
           
           <div className="prose prose-lg mx-auto text-gray-700">
