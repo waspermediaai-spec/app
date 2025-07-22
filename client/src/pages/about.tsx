@@ -84,22 +84,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Stats - Simple and Clean */}
-      <section className="py-16 bg-wasper-dark">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-            <div>
-              <div className="text-4xl font-bold text-wasper-gold mb-2">500+</div>
-              <p className="text-gray-300">Irish Businesses Served</p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-wasper-gold mb-2">95%</div>
-              <p className="text-gray-300">Average Marketing ROI Improvement</p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-wasper-gold mb-2">10K+</div>
-              <p className="text-gray-300">AI Strategies Generated</p>
-            </div>
+      {/* Philosophy Quote */}
+      <section className="py-20 bg-wasper-dark">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <blockquote className="text-2xl md:text-3xl font-medium text-white leading-relaxed mb-8">
+            "The best marketing doesn't feel like marketing. It feels like a conversation between friends who understand each other's needs."
+          </blockquote>
+          <div className="text-wasper-gold text-lg font-semibold">
+            — Wasper Media Philosophy
           </div>
         </div>
       </section>
