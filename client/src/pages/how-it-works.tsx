@@ -142,53 +142,145 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* Feature Comparison Table */}
+        {/* Feature Comparison - Cards Layout */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-12">Complete Feature Breakdown</h2>
+          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-8">What's Included in Each Plan</h2>
+          <p className="text-center text-gray-600 mb-12">Choose the plan that fits your business needs</p>
           
-          <div className="overflow-x-auto">
-            <table className="w-full bg-white rounded-lg shadow-lg overflow-hidden">
-              <thead>
-                <tr className="bg-wasper-dark text-white">
-                  <th className="px-6 py-4 text-left font-semibold">Feature</th>
-                  <th className="px-6 py-4 text-center font-semibold">Free (€0)</th>
-                  <th className="px-6 py-4 text-center font-semibold">Essentials (€49)</th>
-                  <th className="px-6 py-4 text-center font-semibold">Growth (€399)</th>
-                  <th className="px-6 py-4 text-center font-semibold">Impact (€899+)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {features.map((feature, index) => (
-                  <tr key={index} className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}>
-                    <td className="px-6 py-4 font-medium text-gray-900">{feature.name}</td>
-                    <td className="px-6 py-4 text-center">
-                      {feature.free === false ? (
-                        <X className="w-5 h-5 text-red-500 mx-auto" />
-                      ) : (
-                        <span className="text-gray-700">{feature.free}</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {feature.essentials === false ? (
-                        <X className="w-5 h-5 text-red-500 mx-auto" />
-                      ) : (
-                        <span className="text-gray-700">{feature.essentials}</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {feature.growth === false ? (
-                        <X className="w-5 h-5 text-red-500 mx-auto" />
-                      ) : (
-                        <span className="text-gray-700">{feature.growth}</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="text-gray-700">{feature.impact}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-6">
+            {/* Free Plan */}
+            <Card className="border-2 border-gray-200">
+              <CardHeader className="bg-gray-50 text-center">
+                <CardTitle className="text-gray-800">Free</CardTitle>
+                <p className="text-2xl font-bold text-gray-800">€0</p>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Unlimited AI Chat</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
+                    <span className="text-gray-400">Strategy Documents</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
+                    <span className="text-gray-400">Weekly Task Lists</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <X className="w-4 h-4 text-red-500 mr-2 flex-shrink-0" />
+                    <span className="text-gray-400">Video Generation</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Essentials Plan */}
+            <Card className="border-2 border-wasper-gold shadow-lg">
+              <CardHeader className="bg-wasper-gold text-center">
+                <CardTitle className="text-wasper-dark">Essentials</CardTitle>
+                <p className="text-2xl font-bold text-wasper-dark">€49</p>
+                <span className="text-xs text-wasper-dark font-medium">Most Popular</span>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Everything in Free</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Unlimited Strategy Docs</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>4 Weekly Task Lists</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>10 Video Credits/month</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Email Support</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Growth Plan */}
+            <Card className="border-2 border-blue-200">
+              <CardHeader className="bg-blue-50 text-center">
+                <CardTitle className="text-blue-800">Growth</CardTitle>
+                <p className="text-2xl font-bold text-blue-800">€399</p>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Everything in Essentials</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>50 Video Credits/month</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>20min Strategy Calls</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Paid Ads Management</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Priority Support</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Impact Plan */}
+            <Card className="border-2 border-purple-200">
+              <CardHeader className="bg-purple-50 text-center">
+                <CardTitle className="text-purple-800">Impact</CardTitle>
+                <p className="text-2xl font-bold text-purple-800">€899+</p>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Everything in Growth</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>100 Video Credits/month</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Full Human + AI Service</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Video Production</span>
+                  </li>
+                  <li className="flex items-center text-sm">
+                    <Check className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                    <span>Dedicated Manager</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div className="text-center mt-8">
+            <Button 
+              onClick={() => navigate('/#pricing')}
+              className="bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-6 py-2"
+            >
+              See Full Comparison →
+            </Button>
           </div>
         </div>
 
@@ -260,86 +352,59 @@ export default function HowItWorksPage() {
           </CardContent>
         </Card>
 
-        {/* FAQ Section */}
-        <Card className="mb-12">
-          <CardHeader>
-            <CardTitle className="text-center text-wasper-dark">Frequently Asked Questions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    What if I don't see results with the Essentials Plan?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    If you complete all weekly tasks in your first month and feel no measurable progress has been made, you're eligible for a full refund — no questions asked. After the first month, you may cancel anytime, but refunds will not be issued for past billing cycles.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    When can I cancel my plan?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    <strong>Essentials:</strong> Cancel anytime with no penalties.<br/>
-                    <strong>Growth & Impact:</strong> No penalties but we would require a 7-day notice to ensure a smooth transition.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    Can I upgrade or downgrade my plan?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Yes! Upgrades are activated instantly. Downgrades take effect at the start of your next billing cycle.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    How are weekly tasks created?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Tasks are generated by AI based on your business category, goals, and activity. They're designed to give you momentum with minimal input — and evolve as your business grows.
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-6">
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    How do credits work?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Each plan includes monthly credits for tools like AI chats, image-to-video, and more. Credits reset when your billing cycle renews and don't carry over.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    Can I invite others to join my account?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Yes — you can share access with team members to collaborate more efficiently. Growth and Impact plans support multiple users.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    What happens if I run out of credits?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    You'll be notified when you're close to your monthly limit. If you need more, you can either upgrade to a higher plan or purchase extra credits at pay-per-use rates.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-wasper-dark mb-2">
-                    Is the content fully tailored to my brand?
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    <strong>Essentials:</strong> AI provides smart recommendations but you'll need to adapt them to your brand.<br/>
-                    <strong>Growth & Impact:</strong> Include human involvement from our strategy team for full brand curation.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* FAQ Section - Accordion Style */}
+        <div className="mb-12">
+          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-8">Quick Answers</h2>
+          <div className="max-w-4xl mx-auto space-y-4">
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  What if I don't see results?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  Complete all weekly tasks in your first month and feel no progress? Get a full refund — no questions asked.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  Can I cancel anytime?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  <strong>Essentials:</strong> Cancel anytime, no penalties. <strong>Growth & Impact:</strong> 7-day notice for smooth transition.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  How do credits work?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  Monthly credits reset on your billing date. Unused credits don't carry over. Need more? Upgrade or buy extra.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  Is content tailored to my brand?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  <strong>Essentials:</strong> AI recommendations you adapt. <strong>Growth & Impact:</strong> Human team creates custom content.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
         {/* Final CTA */}
         <Card className="text-center bg-gradient-to-r from-wasper-gold/20 to-wasper-gold/10 border-wasper-gold">
