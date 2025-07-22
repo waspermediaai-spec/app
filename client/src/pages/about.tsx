@@ -33,9 +33,7 @@ export default function AboutPage() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600">
-                Building Ireland's most trusted marketing intelligence platform where every business, 
-                from startups to enterprises, gains access to world-class AI-driven strategies, 
-                personalized growth plans, and the tools needed to compete at the highest level.
+                A future where every Irish business — no matter the size — has access to world-class marketing support, driven by AI and backed by real people.
               </p>
             </CardContent>
           </Card>
