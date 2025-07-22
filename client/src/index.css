@@ -13,8 +13,8 @@
   --card-foreground: hsl(20, 14.3%, 4.1%);
   --border: hsl(20, 5.9%, 90%);
   --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(45, 93%, 58%);
-  --primary-foreground: hsl(217, 33%, 17%);
+  --primary: hsl(51, 78%, 61%);
+  --primary-foreground: hsl(350, 2%, 36%);
   --secondary: hsl(60, 4.8%, 95.9%);
   --secondary-foreground: hsl(24, 9.8%, 10%);
   --accent: hsl(60, 4.8%, 95.9%);
@@ -25,8 +25,8 @@
   --radius: 0.5rem;
   
   /* Wasper.ai Brand Colors */
-  --wasper-gold: hsl(45, 93%, 58%);
-  --wasper-dark: hsl(217, 33%, 17%);
+  --wasper-gold: hsl(51, 78%, 61%);
+  --wasper-dark: hsl(350, 2%, 36%);
   --wasper-light: hsl(219, 27%, 97%);
 }
 
@@ -41,8 +41,8 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(240, 3.7%, 15.9%);
   --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(45, 93%, 58%);
-  --primary-foreground: hsl(217, 33%, 17%);
+  --primary: hsl(51, 78%, 61%);
+  --primary-foreground: hsl(350, 2%, 36%);
   --secondary: hsl(240, 3.7%, 15.9%);
   --secondary-foreground: hsl(0, 0%, 98%);
   --accent: hsl(240, 3.7%, 15.9%);
@@ -66,7 +66,7 @@
 
 @layer utilities {
   .gradient-text {
-    background: linear-gradient(135deg, hsl(45, 93%, 58%) 0%, hsl(43, 96%, 56%) 100%);
+    background: linear-gradient(135deg, hsl(51, 78%, 61%) 0%, hsl(50, 82%, 58%) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -109,14 +109,14 @@
   }
   
   .chat-message h4 {
-    color: #F4C430;
+    color: #eec951;
     font-weight: 600;
     margin-bottom: 0.5rem;
     font-size: 1rem;
   }
   
   .chat-message strong {
-    color: #1F2937;
+    color: #5c5a5b;
     font-weight: 600;
   }
   
