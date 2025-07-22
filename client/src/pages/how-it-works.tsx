@@ -230,21 +230,20 @@ export default function HowItWorksPage() {
                   </li>
                 </ul>
                 
+                <Button 
+                  variant="ghost" 
+                  className="w-full text-gray-600 hover:text-wasper-dark text-sm flex items-center justify-center gap-2"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsEssentialsModalOpen(true);
+                  }}
+                >
+                  <Info className="w-4 h-4" />
+                  Learn More
+                </Button>
+                
                 <Dialog open={isEssentialsModalOpen} onOpenChange={setIsEssentialsModalOpen}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      variant="ghost" 
-                      className="w-full text-gray-600 hover:text-wasper-dark text-sm flex items-center justify-center gap-2"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setIsEssentialsModalOpen(true);
-                      }}
-                    >
-                      <Info className="w-4 h-4" />
-                      Learn More
-                    </Button>
-                  </DialogTrigger>
                   <DialogContent className="max-w-lg border-2 border-wasper-gold">
                     <DialogHeader>
                       <DialogTitle className="text-center">
