@@ -98,8 +98,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           return (
             <Card
               key={key}
-              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 cursor-pointer min-h-[600px] flex flex-col hover:-translate-y-2"
-              onClick={() => !isLoading && handlePlanSelect(key)}
+              className="relative p-8 bg-white rounded-2xl border-2 border-gray-200 shadow-lg hover:border-wasper-gold hover:shadow-xl transition-all duration-300 min-h-[600px] flex flex-col hover:-translate-y-2"
             >
               {/* Badge */}
               {(key === 'essentials' || key === 'growth') && (
@@ -180,6 +179,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                           variant="ghost"
                           size="sm"
                           className="text-xs text-gray-500 hover:text-wasper-dark hover:bg-wasper-gold/10 h-8 px-3"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
                         >
                           <Info className="w-3 h-3 mr-1" />
                           Learn More
