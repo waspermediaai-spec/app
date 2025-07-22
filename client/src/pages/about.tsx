@@ -10,11 +10,6 @@ export default function AboutPage() {
       {/* Hero Section - Clean and Simple */}
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 text-sm text-gray-600 mb-6">
-            <MapPin className="w-4 h-4" />
-            Dublin, Ireland
-          </div>
-          
           <h1 className="text-5xl sm:text-6xl font-bold text-wasper-dark mb-8">
             Who We Are
           </h1>
