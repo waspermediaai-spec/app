@@ -1,93 +1,260 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckCircle, Brain, Target, TrendingUp, Calendar, BarChart, Video, Edit3, BarChart3, Phone, X, Check } from "lucide-react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import { useLocation } from "wouter";
 
 export default function HowItWorksPage() {
-  const steps = [
+  const [, navigate] = useLocation();
+
+  const workflowSteps = [
     {
       icon: <Target className="w-8 h-8 text-wasper-gold" />,
-      title: "1. Define Your Goals",
-      description: "Tell us about your business, target audience, and marketing objectives through our comprehensive onboarding process."
+      title: "Set Weekly Goals",
+      description: "Define your focus areas with simple prompts tailored to your business needs."
     },
     {
       icon: <Brain className="w-8 h-8 text-wasper-gold" />,
-      title: "2. AI Strategy Generation",
-      description: "Our AI analyzes your business data and creates a personalized marketing strategy with weekly actionable tasks."
+      title: "Access Your Personalised Strategy Plan",
+      description: "Get a downloadable roadmap that guides your marketing for the week."
     },
     {
       icon: <Calendar className="w-8 h-8 text-wasper-gold" />,
-      title: "3. Weekly Task Lists",
-      description: "Receive curated weekly checklists with specific, measurable tasks designed to advance your marketing goals."
-    },
-    {
-      icon: <CheckCircle className="w-8 h-8 text-wasper-gold" />,
-      title: "4. Track Progress",
-      description: "Complete tasks, add notes, and track your progress through our intuitive dashboard interface."
+      title: "Follow Your Weekly Action List",
+      description: "Receive ready-to-go tasks designed to help you move faster and smarter."
     },
     {
       icon: <BarChart className="w-8 h-8 text-wasper-gold" />,
-      title: "5. Measure Results",
-      description: "Monitor your marketing performance with detailed analytics and AI-powered insights."
+      title: "Track Progress in Your Dashboard",
+      description: "See your wins, add notes, and monitor what's working over time."
+    }
+  ];
+
+  const tools = [
+    {
+      icon: <Video className="w-8 h-8 text-blue-600" />,
+      title: "Turn Images into Videos",
+      description: "Upload photos or write prompts to create short-form videos for your campaigns."
     },
     {
-      icon: <TrendingUp className="w-8 h-8 text-wasper-gold" />,
-      title: "6. Continuous Optimization",
-      description: "Our AI continuously refines your strategy based on performance data and market trends."
+      icon: <Edit3 className="w-8 h-8 text-green-600" />,
+      title: "Smart Caption & Hashtag Help",
+      description: "Get help drafting captions and hashtags that align with your goals."
+    },
+    {
+      icon: <BarChart3 className="w-8 h-8 text-purple-600" />,
+      title: "Competitor Snapshots",
+      description: "Get a quick view of how you're performing against others in your space."
+    },
+    {
+      icon: <Phone className="w-8 h-8 text-orange-600" />,
+      title: "Monthly Strategy Support",
+      description: "Schedule time with a strategist to go deeper into your business challenges."
     }
+  ];
+
+  const features = [
+    { name: "AI Chat Messages", free: "Unlimited", essentials: "Unlimited", growth: "Unlimited", impact: "Unlimited" },
+    { name: "AI Strategy Documents Download", free: false, essentials: "Unlimited", growth: "Unlimited", impact: "Unlimited" },
+    { name: "Weekly Task Lists", free: false, essentials: "4/month", growth: "4/month", impact: "Custom-created weekly plans with human-led execution" },
+    { name: "AI Content Video Credits (Image to Video)", free: false, essentials: "10/month", growth: "50/month", impact: "100/month" },
+    { name: "Social Media Management", free: false, essentials: false, growth: "Available - scope tailored to your needs", impact: "Fully managed by our expert team" },
+    { name: "Wasper Video Production & Post-Production", free: false, essentials: false, growth: false, impact: "2 videos/month (more produced as needed)" },
+    { name: "Brand Strategy Calls", free: false, essentials: false, growth: "20 min/month", impact: "120 min/month" },
+    { name: "Email Campaign Management", free: false, essentials: false, growth: false, impact: "4/month" },
+    { name: "Competitor Analysis Reports", free: false, essentials: "1/month", growth: "1/month", impact: "Handled by our team" },
+    { name: "Paid Ads Management", free: false, essentials: false, growth: "Included (campaigns vary by business needs)", impact: "Managed by our paid ads specialists" },
+    { name: "Priority Support", free: false, essentials: "4 working days", growth: "2 working days", impact: "Same day" },
+    { name: "Brand Asset Storage", free: false, essentials: false, growth: "1GB", impact: "10GB" },
+    { name: "Wasper Graphic Design", free: false, essentials: false, growth: false, impact: "Included" }
   ];
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
       
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-wasper-dark mb-4">How Wasper Works</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            A systematic approach to AI-powered marketing that delivers measurable results through structured, weekly action plans
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-5xl font-bold text-wasper-dark mb-6">How Wasper.ai Works</h1>
+          <p className="text-xl text-gray-600 max-w-4xl mx-auto">
+            Smart, guided marketing built to deliver results — fast.
+          </p>
+          <p className="text-lg text-gray-600 max-w-4xl mx-auto mt-4">
+            We've simplified marketing growth into one smart, guided workflow — powered by AI, backed by strategy, and designed to fit the way modern businesses work. Here's how it all comes together.
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 mb-12">
-          {steps.map((step, index) => (
-            <Card key={index} className="text-center hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex justify-center mb-4">
-                  {step.icon}
-                </div>
-                <CardTitle className="text-wasper-dark">{step.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600">{step.description}</p>
-              </CardContent>
-            </Card>
-          ))}
+        {/* What You'll Get Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-12">What You'll Get with Wasper.ai</h2>
+          <h3 className="text-xl font-semibold text-gray-700 text-center mb-8">Weekly Workflow</h3>
+          
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-12">
+            {workflowSteps.map((step, index) => (
+              <Card key={index} className="text-center hover:shadow-lg transition-shadow border-2 hover:border-wasper-gold">
+                <CardHeader>
+                  <div className="flex justify-center mb-4">
+                    {step.icon}
+                  </div>
+                  <CardTitle className="text-wasper-dark text-lg">{step.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600">{step.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
 
-        <Card className="mb-12 bg-wasper-gold/10 border-wasper-gold">
+        {/* Tools Section */}
+        <div className="mb-16">
+          <h3 className="text-2xl font-bold text-wasper-dark text-center mb-4">⚡ Tools to Power Your Progress</h3>
+          <p className="text-center text-gray-600 mb-8">Depending on your plan, you'll unlock access to the tools below.</p>
+          
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 mb-8">
+            {tools.map((tool, index) => (
+              <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+                <CardHeader>
+                  <div className="flex justify-center mb-4">
+                    {tool.icon}
+                  </div>
+                  <CardTitle className="text-gray-800 text-lg">{tool.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 text-sm">{tool.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          
+          <div className="bg-wasper-gold/20 p-4 rounded-lg text-center">
+            <p className="text-wasper-dark font-medium">
+              🟡 Note: Tools unlock based on your plan. 
+              <button 
+                onClick={() => navigate('/#pricing')}
+                className="text-wasper-dark font-bold hover:underline ml-2"
+              >
+                See full plan comparison →
+              </button>
+            </p>
+          </div>
+        </div>
+
+        {/* Feature Comparison Table */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold text-wasper-dark text-center mb-12">Complete Feature Breakdown</h2>
+          
+          <div className="overflow-x-auto">
+            <table className="w-full bg-white rounded-lg shadow-lg overflow-hidden">
+              <thead>
+                <tr className="bg-wasper-dark text-white">
+                  <th className="px-6 py-4 text-left font-semibold">Feature</th>
+                  <th className="px-6 py-4 text-center font-semibold">Free (€0)</th>
+                  <th className="px-6 py-4 text-center font-semibold">Essentials (€49)</th>
+                  <th className="px-6 py-4 text-center font-semibold">Growth (€399)</th>
+                  <th className="px-6 py-4 text-center font-semibold">Impact (€899+)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {features.map((feature, index) => (
+                  <tr key={index} className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}>
+                    <td className="px-6 py-4 font-medium text-gray-900">{feature.name}</td>
+                    <td className="px-6 py-4 text-center">
+                      {feature.free === false ? (
+                        <X className="w-5 h-5 text-red-500 mx-auto" />
+                      ) : (
+                        <span className="text-gray-700">{feature.free}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      {feature.essentials === false ? (
+                        <X className="w-5 h-5 text-red-500 mx-auto" />
+                      ) : (
+                        <span className="text-gray-700">{feature.essentials}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      {feature.growth === false ? (
+                        <X className="w-5 h-5 text-red-500 mx-auto" />
+                      ) : (
+                        <span className="text-gray-700">{feature.growth}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className="text-gray-700">{feature.impact}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* AI Adjustment Note */}
+        <Card className="mb-16 bg-wasper-gold/10 border-wasper-gold">
+          <CardContent className="p-8 text-center">
+            <p className="text-lg text-wasper-dark font-medium">
+              🧠 Our AI keeps adjusting your strategy based on what's working and what's trending.
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Usage Policy */}
+        <Card className="mb-12 bg-blue-50 border-blue-200">
           <CardHeader>
-            <CardTitle className="text-wasper-dark text-center">Why This Approach Works</CardTitle>
+            <CardTitle className="text-center text-wasper-dark">Usage Policy</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-3 gap-6 text-center">
               <div>
-                <h3 className="font-semibold text-wasper-dark mb-2">Systematic</h3>
+                <h4 className="font-semibold text-wasper-dark mb-2">Monthly Reset</h4>
                 <p className="text-gray-600 text-sm">
-                  Break down complex marketing strategies into manageable weekly tasks
+                  All credits reset every month on your billing renewal date
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-wasper-dark mb-2">Personalized</h3>
+                <h4 className="font-semibold text-wasper-dark mb-2">No Rollover</h4>
                 <p className="text-gray-600 text-sm">
-                  AI tailors every recommendation to your specific business and industry
+                  Unused credits expire at the end of each billing cycle
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-wasper-dark mb-2">Measurable</h3>
+                <h4 className="font-semibold text-wasper-dark mb-2">Extra Usage</h4>
                 <p className="text-gray-600 text-sm">
-                  Track progress and results with clear metrics and performance indicators
+                  Need more? Extra credits are available at flexible pay-per-use rates
                 </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Growth & Impact Plans Note */}
+        <Card className="mb-12 bg-wasper-gold/10 border-wasper-gold">
+          <CardHeader>
+            <CardTitle className="text-wasper-dark">A Note on Our Growth & Impact Plans</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-700 mb-4">
+              Wasper.ai's Growth and Impact plans are powered by the team behind Wasper Media, one of Ireland's leading creative marketing agencies. These plans go beyond automation — they include real human involvement, hands-on strategy, and bespoke support tailored to your business needs.
+            </p>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-semibold text-wasper-dark mb-2">The Growth Plan includes:</h4>
+                <p className="text-gray-700 text-sm mb-2">Everything in Essentials plus hands-on ad management by our team starts at €399 + vat/month</p>
+                <p className="text-gray-700 text-sm">We'll manage your paid ad campaigns — but since every business has different needs, platforms, and budgets, final pricing is discussed after we understand your business goals and scale.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-wasper-dark mb-2">The Impact Plan includes:</h4>
+                <p className="text-gray-700 text-sm mb-2">Pricing starts at €899+ vat/month, but may vary based on your business size, content volume, and paid ad spend.</p>
+                <ul className="text-gray-700 text-sm space-y-1">
+                  <li>• Full access to Wasper Media's creative and strategy team</li>
+                  <li>• Paid ad management across Meta, Google, TikTok, and LinkedIn</li>
+                  <li>• Done-for-you social media: we plan, post, and manage your content</li>
+                  <li>• Professional video production and editing (min. 2 videos/month)</li>
+                  <li>• Competitor analysis, campaign strategy, email marketing — all handled by us</li>
+                </ul>
               </div>
             </div>
           </CardContent>
@@ -99,59 +266,107 @@ export default function HowItWorksPage() {
             <CardTitle className="text-center text-wasper-dark">Frequently Asked Questions</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-6">
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">
-                  What happens if I don't see results with the Essentials plan?
-                </h4>
-                <p className="text-gray-600">
-                  We track your task completion internally. If you complete all assigned tasks for 8 weeks 
-                  and don't see measurable improvements, we'll offer a full refund.
-                </p>
+            <div className="grid md:grid-cols-2 gap-8">
+              <div className="space-y-6">
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    What if I don't see results with the Essentials Plan?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    If you complete all weekly tasks in your first month and feel no measurable progress has been made, you're eligible for a full refund — no questions asked. After the first month, you may cancel anytime, but refunds will not be issued for past billing cycles.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    When can I cancel my plan?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Essentials:</strong> Cancel anytime with no penalties.<br/>
+                    <strong>Growth & Impact:</strong> No penalties but we would require a 7-day notice to ensure a smooth transition.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    Can I upgrade or downgrade my plan?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    Yes! Upgrades are activated instantly. Downgrades take effect at the start of your next billing cycle.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    How are weekly tasks created?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    Tasks are generated by AI based on your business category, goals, and activity. They're designed to give you momentum with minimal input — and evolve as your business grows.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">
-                  How are weekly tasks generated?
-                </h4>
-                <p className="text-gray-600">
-                  Our AI analyzes your business goals, industry, and current challenges to create 
-                  personalized weekly action plans focused on high-impact marketing activities.
-                </p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">
-                  Can I upgrade or downgrade my plan?
-                </h4>
-                <p className="text-gray-600">
-                  Yes, you can change your plan at any time. Upgrades take effect immediately, 
-                  and downgrades take effect at the next billing cycle.
-                </p>
+              <div className="space-y-6">
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    How do credits work?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    Each plan includes monthly credits for tools like AI chats, image-to-video, and more. Credits reset when your billing cycle renews and don't carry over.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    Can I invite others to join my account?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    Yes — you can share access with team members to collaborate more efficiently. Growth and Impact plans support multiple users.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    What happens if I run out of credits?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    You'll be notified when you're close to your monthly limit. If you need more, you can either upgrade to a higher plan or purchase extra credits at pay-per-use rates.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-semibold text-wasper-dark mb-2">
+                    Is the content fully tailored to my brand?
+                  </h4>
+                  <p className="text-gray-600 text-sm">
+                    <strong>Essentials:</strong> AI provides smart recommendations but you'll need to adapt them to your brand.<br/>
+                    <strong>Growth & Impact:</strong> Include human involvement from our strategy team for full brand curation.
+                  </p>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-wasper-dark mb-4">Ready to Get Started?</h2>
-          <p className="text-gray-600 mb-6">
-            Join the systematic approach to marketing that's helping businesses across Ireland achieve consistent growth.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a 
-              href="/#pricing"
-              className="inline-block bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark px-8 py-3 rounded-lg font-semibold transition-colors"
-            >
-              View Pricing Plans
-            </a>
-            <a 
-              href="/contact"
-              className="inline-block border-2 border-wasper-gold text-wasper-dark hover:bg-wasper-gold hover:text-white px-8 py-3 rounded-lg font-semibold transition-colors"
-            >
-              Get in Touch
-            </a>
-          </div>
-        </div>
+        {/* Final CTA */}
+        <Card className="text-center bg-gradient-to-r from-wasper-gold/20 to-wasper-gold/10 border-wasper-gold">
+          <CardContent className="p-12">
+            <h2 className="text-3xl font-bold text-wasper-dark mb-4">Let's Make Marketing Easier</h2>
+            <p className="text-xl text-gray-700 mb-8">
+              No fluff. No chaos. Just clarity, consistency, and creative tools that help you move forward.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button 
+                onClick={() => navigate('/#pricing')}
+                className="bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-8 py-3 text-lg font-semibold"
+              >
+                View Plans
+              </Button>
+              <Button 
+                onClick={() => navigate('/contact')}
+                variant="outline"
+                className="border-2 border-wasper-dark text-wasper-dark hover:bg-wasper-dark hover:text-white px-8 py-3 text-lg font-semibold"
+              >
+                Get in Touch
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
+      
       <Footer />
     </div>
   );
