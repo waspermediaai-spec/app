@@ -121,7 +121,7 @@ export default function ContactPage() {
                 </p>
                 <a 
                   href="/"
-                  className="inline-block bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-2 rounded-lg font-semibold transition-colors text-sm"
+                  className="inline-block bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark px-6 py-2 rounded-lg font-semibold transition-colors text-sm"
                 >
                   Try Free AI Chat
                 </a>
@@ -207,7 +207,7 @@ export default function ContactPage() {
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
+                    className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
                   >
                     {loading ? "Sending..." : "Send Message"}
                   </Button>

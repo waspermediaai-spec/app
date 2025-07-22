@@ -123,8 +123,8 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         );
       case 'essentials':
         return (
-          <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-            <Zap className="w-6 h-6 text-yellow-600" />
+          <div className="w-12 h-12 bg-wasper-gold/20 rounded-full flex items-center justify-center">
+            <Zap className="w-6 h-6 text-wasper-gold" />
           </div>
         );
       case 'growth':
@@ -215,7 +215,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                       if (!isLoading) handlePlanSelect(key);
                     }}
                     disabled={isLoading}
-                    className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold transition-colors duration-200 px-4 py-2"
+                    className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold transition-colors duration-200 px-4 py-2"
                   >
                     {isLoading
                       ? 'Loading...'
@@ -299,7 +299,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                               <div className="pt-4 border-t">
                                 <Button
                                   onClick={() => handlePlanSelect(key)}
-                                  className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold"
+                                  className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
                                 >
                                   {key === 'essentials' ? 'Start My Plan' : 'Get Started'}
                                 </Button>

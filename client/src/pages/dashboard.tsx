@@ -224,7 +224,7 @@ export default function DashboardPage() {
             <Card className="p-4">
               <h3 className="font-semibold text-gray-900 mb-4">Quick Actions</h3>
               <div className="space-y-3">
-                <Button className="w-full justify-start bg-wasper-gold hover:bg-yellow-500 text-wasper-dark">
+                <Button className="w-full justify-start bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark">
                   <Calendar className="w-4 h-4 mr-2" />
                   Schedule Strategy Call
                 </Button>

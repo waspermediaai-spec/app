@@ -6,7 +6,7 @@ import { Target, Lightbulb, Users, TrendingUp, Sparkles, MapPin } from "lucide-r
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-yellow-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-wasper-gold/10">
       <Header />
       
       {/* Hero Section with Background Pattern */}
@@ -21,7 +21,7 @@ export default function AboutPage() {
               Dublin, Ireland
             </Badge>
             <h1 className="text-5xl sm:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
-              Who We <span className="text-transparent bg-clip-text bg-gradient-to-r from-wasper-gold to-yellow-600">Are</span>
+              Who We <span className="text-transparent bg-clip-text bg-gradient-to-r from-wasper-gold to-wasper-gold">Are</span>
             </h1>
             <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               The marketing intelligence platform transforming how Irish businesses grow through 
@@ -50,11 +50,11 @@ export default function AboutPage() {
             </CardContent>
           </Card>
 
-          <Card className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-l-4 border-l-yellow-500">
+          <Card className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-l-4 border-l-wasper-gold">
             <CardHeader className="pb-4">
               <div className="flex items-center space-x-3 mb-2">
-                <div className="p-2 rounded-lg bg-yellow-100 group-hover:bg-yellow-200 transition-colors">
-                  <Lightbulb className="w-5 h-5 text-yellow-600" />
+                <div className="p-2 rounded-lg bg-wasper-gold/20 group-hover:bg-wasper-gold/30 transition-colors">
+                  <Lightbulb className="w-5 h-5 text-wasper-gold" />
                 </div>
                 <CardTitle className="text-wasper-dark text-xl">Our Vision</CardTitle>
               </div>
@@ -90,7 +90,7 @@ export default function AboutPage() {
               </p>
             </div>
             
-            <div className="bg-gradient-to-r from-wasper-gold/5 to-yellow-50 p-6 rounded-lg border border-wasper-gold/20">
+            <div className="bg-gradient-to-r from-wasper-gold/5 to-wasper-gold/10 p-6 rounded-lg border border-wasper-gold/20">
               <p className="text-gray-700 text-lg leading-relaxed">
                 We've built <span className="font-semibold text-wasper-dark">Ireland's first AI-powered marketing intelligence platform</span> that combines proven marketing methodologies 
                 with cutting-edge artificial intelligence. Our system analyzes your business context, generates personalized strategies, 
@@ -147,7 +147,7 @@ export default function AboutPage() {
             </p>
             <a 
               href="/#pricing"
-              className="inline-flex items-center bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-10 py-4 rounded-lg font-bold text-lg transition-all duration-300 hover:shadow-lg hover:scale-105"
+              className="inline-flex items-center bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark px-10 py-4 rounded-lg font-bold text-lg transition-all duration-300 hover:shadow-lg hover:scale-105"
             >
               <TrendingUp className="w-5 h-5 mr-2" />
               View Our Plans

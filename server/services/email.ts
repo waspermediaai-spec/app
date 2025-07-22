@@ -58,7 +58,7 @@ export async function sendAutoReply(contact: Contact): Promise<void> {
       subject: 'Thank you for contacting Wasper.ai',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: #eec951; padding: 20px; text-align: center;">
+          <div style="background: #F5C72E; padding: 20px; text-align: center;">
             <h1 style="color: #5c5a5b; margin: 0;">Wasper.ai</h1>
           </div>
           

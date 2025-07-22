@@ -139,7 +139,7 @@ export default function HowItWorksPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a 
               href="/#pricing"
-              className="inline-block bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-3 rounded-lg font-semibold transition-colors"
+              className="inline-block bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark px-8 py-3 rounded-lg font-semibold transition-colors"
             >
               View Pricing Plans
             </a>

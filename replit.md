@@ -56,7 +56,7 @@ Preferred communication style: Simple, everyday language.
 ### UI Components
 - Comprehensive shadcn/ui component library
 - Responsive design with mobile-first approach
-- Branded colour scheme (Wasper Gold: #eec951, Wasper Dark: #5c5a5b)
+- Branded colour scheme (Wasper Gold: #F5C72E, Wasper Dark: #5c5a5b)
 - Toast notifications and loading states
 
 ## Data Flow
