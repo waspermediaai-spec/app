@@ -237,25 +237,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                                 </table>
                               </div>
                               
-                              <div className="pt-4 border-t flex gap-3">
-                                <Button
-                                  onClick={() => setOpenModal(null)}
-                                  variant="outline"
-                                  className="flex-1 border-gray-300 hover:bg-gray-50"
-                                >
-                                  Close
-                                </Button>
-                                {key !== 'free' && (
-                                  <Button
-                                    onClick={() => {
-                                      setOpenModal(null);
-                                      handlePlanSelect(key);
-                                    }}
-                                    className="flex-1 bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
-                                  >
-                                    Get Started
-                                  </Button>
-                                )}
+                              <div className="pt-4 border-t text-center">
+                                <p className="text-sm text-gray-600 mb-4">
+                                  Ready to get started? Use the main "Start My Plan" button on the pricing card.
+                                </p>
                               </div>
                             </div>
                           );
