@@ -293,34 +293,7 @@ export default function HowItWorksPage() {
           </CardContent>
         </Card>
 
-        {/* Usage Policy */}
-        <Card className="mb-12 bg-blue-50 border-blue-200">
-          <CardHeader>
-            <CardTitle className="text-center text-wasper-dark">Usage Policy</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-3 gap-6 text-center">
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">Monthly Reset</h4>
-                <p className="text-gray-600 text-sm">
-                  All credits reset every month on your billing renewal date
-                </p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">No Rollover</h4>
-                <p className="text-gray-600 text-sm">
-                  Unused credits expire at the end of each billing cycle
-                </p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-wasper-dark mb-2">Extra Usage</h4>
-                <p className="text-gray-600 text-sm">
-                  Need more? Extra credits are available at flexible pay-per-use rates
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
 
         {/* Growth & Impact Plans Note - Redesigned */}
         <div className="mb-12">
@@ -469,6 +442,30 @@ export default function HowItWorksPage() {
                 </h4>
                 <p className="text-gray-600 text-sm ml-9">
                   Each plan includes monthly credits for tools like AI chats, image-to-video, and more. Credits reset when your billing cycle renews.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  Do credits reset every month?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  Yes — all credits reset every month on your billing renewal date. This keeps usage clean and ensures fair value for everyone.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200 hover:border-wasper-gold transition-colors">
+              <CardContent className="p-6">
+                <h4 className="font-semibold text-wasper-dark mb-3 flex items-center">
+                  <span className="bg-wasper-gold text-wasper-dark w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold mr-3">?</span>
+                  Can I get extra credits if needed?
+                </h4>
+                <p className="text-gray-600 text-sm ml-9">
+                  Need more? Extra credits are available at flexible pay-per-use rates listed in your dashboard.
                 </p>
               </CardContent>
             </Card>
