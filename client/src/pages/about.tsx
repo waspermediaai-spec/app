@@ -8,7 +8,7 @@ export default function AboutPage() {
       <Header />
       
       {/* Hero Section - Clean and Simple */}
-      <section className="py-20 bg-white">
+      <section className="py-12 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-5xl sm:text-6xl font-bold text-wasper-dark mb-8">
             Who We Are
