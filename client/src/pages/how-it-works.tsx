@@ -89,11 +89,15 @@ export default function HowItWorksPage() {
         {/* What You'll Get Section */}
         <div className="mb-12">
           <div className="text-center mb-12">
-            <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30 mb-4">
-              <span className="text-wasper-dark font-semibold text-sm">WHAT YOU GET</span>
+            <div className="mb-4">
+              <div className="inline-block bg-wasper-gold/10 px-6 py-2 rounded-full border border-wasper-gold/30">
+                <span className="text-wasper-dark font-semibold text-sm">WHAT YOU GET</span>
+              </div>
             </div>
-            <div className="inline-block bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30 mb-4">
-              <h2 className="text-3xl font-bold text-wasper-dark">What You'll Get with Wasper.ai</h2>
+            <div className="mb-4">
+              <div className="inline-block bg-wasper-gold/10 px-6 py-3 rounded-lg border border-wasper-gold/30">
+                <h2 className="text-3xl font-bold text-wasper-dark">What You'll Get with Wasper.ai</h2>
+              </div>
             </div>
             <h3 className="text-xl font-semibold text-gray-700">Weekly Workflow</h3>
           </div>
