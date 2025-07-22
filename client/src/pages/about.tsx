@@ -110,13 +110,23 @@ export default function AboutPage() {
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             Start your journey with Ireland's first AI-powered marketing platform — built for businesses like yours.
           </p>
-          <Link 
-            href="/#pricing"
+          <button 
+            onClick={() => {
+              // Navigate to homepage first
+              window.location.href = '/';
+              // Wait for navigation and then scroll to pricing
+              setTimeout(() => {
+                const pricingSection = document.getElementById('pricing');
+                if (pricingSection) {
+                  pricingSection.scrollIntoView({ behavior: 'smooth' });
+                }
+              }, 100);
+            }}
             className="inline-flex items-center gap-2 bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-8 py-4 rounded-lg font-semibold text-lg transition-colors"
           >
             <TrendingUp className="w-5 h-5" />
             View Our Plans
-          </Link>
+          </button>
         </div>
       </section>
       
