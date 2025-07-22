@@ -284,14 +284,7 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        {/* AI Adjustment Note */}
-        <Card className="mb-16 bg-wasper-gold/10 border-wasper-gold">
-          <CardContent className="p-8 text-center">
-            <p className="text-lg text-wasper-dark font-medium">
-              🧠 Our AI keeps adjusting your strategy based on what's working and what's trending.
-            </p>
-          </CardContent>
-        </Card>
+
 
 
 
