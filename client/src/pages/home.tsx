@@ -25,14 +25,20 @@ export default function Home() {
   }, []);
 
   const handlePlanSelect = (planId: string) => {
+    console.log('Home page - Plan selected:', planId);
+    
     if (planId === 'free') {
       // For free plan, user can start using chat immediately
       const chatSection = document.querySelector('[data-chat-section]');
       if (chatSection) {
         chatSection.scrollIntoView({ behavior: 'smooth' });
       }
+    } else if (planId === 'essentials') {
+      // Direct checkout for Essentials plan
+      console.log('Redirecting to checkout for essentials with direct=true');
+      navigate('/checkout?plan=essentials&direct=true');
     } else {
-      // For paid plans, redirect to onboarding
+      // For other paid plans, redirect to onboarding
       navigate('/onboarding');
     }
   };
