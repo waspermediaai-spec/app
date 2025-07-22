@@ -173,80 +173,19 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                 {/* Learn More Button - consistent position across all cards */}
                 <div className="mb-3">
                   {(key === 'essentials' || key === 'growth' || key === 'impact') ? (
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-xs text-gray-500 hover:text-wasper-dark hover:bg-wasper-gold/10 h-8 px-3"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                        >
-                          <Info className="w-3 h-3 mr-1" />
-                          Learn More
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle className="text-2xl font-bold text-wasper-dark mb-2">
-                            {plan.name} Plan Details
-                          </DialogTitle>
-                        </DialogHeader>
-                        
-                        {(() => {
-                          const features = getPlanComparison(key);
-                          
-                          return (
-                            <div className="space-y-6">
-                              <div className="bg-wasper-gold/10 p-4 rounded-lg border border-wasper-gold/30">
-                                <h3 className="font-bold text-wasper-dark text-lg mb-2">
-                                  {plan.name} Plan — Complete Feature Breakdown
-                                </h3>
-                                <p className="text-sm text-wasper-dark">
-                                  See exactly what's included in your {plan.name} plan compared to our other offerings
-                                </p>
-                              </div>
-                              
-                              <div className="overflow-x-auto">
-                                <table className="w-full text-sm border-collapse border border-gray-300">
-                                  <thead>
-                                    <tr className="bg-gray-50">
-                                      <th className="border border-gray-300 px-3 py-2 text-left font-semibold text-wasper-dark">Feature</th>
-                                      <th className="border border-gray-300 px-3 py-2 text-center font-semibold text-wasper-dark">{plan.name} (€{plan.price === 0 ? '0' : plan.price})</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {features.map((feature, index) => {
-                                      const currentPlanValue = feature[key as keyof typeof feature];
-                                      return (
-                                        <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                                          <td className="border border-gray-300 px-3 py-2 text-gray-700">{feature.name}</td>
-                                          <td className="border border-gray-300 px-3 py-2 text-center">
-                                            {currentPlanValue === false ? (
-                                              <span className="text-red-500 font-bold">✕</span>
-                                            ) : (
-                                              <span className="text-green-600 font-medium">{currentPlanValue}</span>
-                                            )}
-                                          </td>
-                                        </tr>
-                                      );
-                                    })}
-                                  </tbody>
-                                </table>
-                              </div>
-                              
-                              <div className="pt-4 border-t text-center">
-                                <p className="text-sm text-gray-600 mb-4">
-                                  Ready to get started? Use the main "Start My Plan" button on the pricing card.
-                                </p>
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </DialogContent>
-                    </Dialog>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs text-gray-500 hover:text-wasper-dark hover:bg-wasper-gold/10 h-8 px-3"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setOpenModal(key);
+                      }}
+                    >
+                      <Info className="w-3 h-3 mr-1" />
+                      Learn More
+                    </Button>
                   ) : (
                     // Consistent spacing for Free plan
                     <div className="h-8"></div>
@@ -277,6 +216,70 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         })}
       </div>
 
+      {/* Modal for Learn More */}
+      {openModal && (
+        <Dialog open={!!openModal} onOpenChange={() => setOpenModal(null)}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-wasper-dark mb-2">
+                {PLANS[openModal]?.name} Plan Details
+              </DialogTitle>
+            </DialogHeader>
+            
+            {(() => {
+              const features = getPlanComparison(openModal);
+              const plan = PLANS[openModal];
+              
+              return (
+                <div className="space-y-6">
+                  <div className="bg-wasper-gold/10 p-4 rounded-lg border border-wasper-gold/30">
+                    <h3 className="font-bold text-wasper-dark text-lg mb-2">
+                      {plan?.name} Plan — Complete Feature Breakdown
+                    </h3>
+                    <p className="text-sm text-wasper-dark">
+                      See exactly what's included in your {plan?.name} plan
+                    </p>
+                  </div>
+                  
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm border-collapse border border-gray-300">
+                      <thead>
+                        <tr className="bg-gray-50">
+                          <th className="border border-gray-300 px-3 py-2 text-left font-semibold text-wasper-dark">Feature</th>
+                          <th className="border border-gray-300 px-3 py-2 text-center font-semibold text-wasper-dark">{plan?.name} (€{plan?.price === 0 ? '0' : plan?.price})</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {features.map((feature, index) => {
+                          const currentPlanValue = feature[openModal as keyof typeof feature];
+                          return (
+                            <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                              <td className="border border-gray-300 px-3 py-2 text-gray-700">{feature.name}</td>
+                              <td className="border border-gray-300 px-3 py-2 text-center">
+                                {currentPlanValue === false ? (
+                                  <span className="text-red-500 font-bold">✕</span>
+                                ) : (
+                                  <span className="text-green-600 font-medium">{currentPlanValue}</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <div className="pt-4 border-t text-center">
+                    <p className="text-sm text-gray-600 mb-4">
+                      Ready to get started? Use the main "{openModal === 'essentials' ? 'Start My Plan' : 'Get Started'}" button on the pricing card.
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
+          </DialogContent>
+        </Dialog>
+      )}
 
     </div>
   );
