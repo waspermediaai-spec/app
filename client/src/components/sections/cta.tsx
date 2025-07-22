@@ -14,7 +14,7 @@ export default function CTA() {
 
   return (
     <>
-      <section className="py-20 bg-gradient-to-r from-wasper-gold to-yellow-500">
+      <section className="py-20 bg-gradient-to-r from-wasper-gold to-wasper-gold">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-wasper-dark mb-6 px-4">
             Ready to Scale Your Business?

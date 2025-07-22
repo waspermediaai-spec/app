@@ -51,7 +51,7 @@ export default function Services() {
           
           <button 
             onClick={() => setShowContactForm(true)}
-            className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
+            className="bg-wasper-gold hover:bg-wasper-gold active:bg-wasper-gold text-wasper-dark px-6 py-3 rounded-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
           >
             AI + Human Review
           </button>

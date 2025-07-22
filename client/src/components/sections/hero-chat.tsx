@@ -57,7 +57,7 @@ export default function HeroChatSection() {
                     pricingSection.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
+                className="bg-wasper-gold hover:bg-wasper-gold active:bg-wasper-gold text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 hover:shadow-lg sm:hover:scale-105 active:scale-95"
               >
                 Explore Plans
               </Button>

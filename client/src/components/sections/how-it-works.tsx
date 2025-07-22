@@ -51,7 +51,7 @@ export default function HowItWorks() {
         <div className="text-center mt-12">
           <Button 
             onClick={() => setShowBetaForm(true)}
-            className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-8 py-3 font-semibold"
+            className="bg-wasper-gold hover:bg-wasper-gold text-wasper-dark px-8 py-3 font-semibold"
           >
             Free AI + Human Review
           </Button>

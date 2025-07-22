@@ -282,7 +282,7 @@ export default function ChatInterface() {
             <Button
               onClick={() => handleSendMessage()}
               disabled={isLoading || !inputValue.trim()}
-              className="bg-wasper-gold hover:bg-yellow-500 active:bg-yellow-600 text-wasper-dark transition-all duration-200 active:scale-95"
+              className="bg-wasper-gold hover:bg-wasper-gold active:bg-wasper-gold text-wasper-dark transition-all duration-200 active:scale-95"
             >
               <Send className="w-4 h-4" />
             </Button>

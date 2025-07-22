@@ -40,7 +40,7 @@ const getCategoryColor = (category: string) => {
 const getPriorityColor = (priority: string) => {
   const colors = {
     high: 'text-red-600',
-    medium: 'text-yellow-600',
+    medium: 'text-wasper-gold',
     low: 'text-green-600',
   };
   return colors[priority as keyof typeof colors] || 'text-gray-600';
@@ -81,7 +81,7 @@ export default function TaskChecklist({
   return (
     <div className="max-w-4xl mx-auto p-6">
       {/* Week Header */}
-      <Card className="p-6 mb-6 bg-gradient-to-r from-wasper-gold/10 to-yellow-50 border-wasper-gold/20">
+      <Card className="p-6 mb-6 bg-gradient-to-r from-wasper-gold/10 to-wasper-gold border-wasper-gold/20">
         <div className="flex items-start justify-between mb-4">
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-wasper-dark mb-2">

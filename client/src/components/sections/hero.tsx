@@ -56,7 +56,7 @@ export default function Hero() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 px-4 sm:px-0">
             <Button 
               onClick={() => setShowBetaForm(true)}
-              className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
+              className="bg-wasper-gold hover:bg-wasper-gold text-wasper-dark px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold"
             >
               Free AI + Human Review
             </Button>

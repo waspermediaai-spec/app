@@ -79,7 +79,7 @@ export default function VideoExplainer({ onWatch }: VideoExplainerProps) {
       <div className="text-center mt-6">
         <Button 
           onClick={handleWatchClick}
-          className="bg-wasper-gold hover:bg-yellow-500 text-wasper-dark px-6 py-3 font-semibold"
+          className="bg-wasper-gold hover:bg-wasper-gold text-wasper-dark px-6 py-3 font-semibold"
         >
           <Play className="w-4 h-4 mr-2" />
           Watch Explainer Video

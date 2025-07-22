@@ -202,7 +202,7 @@ export default function CookieConsent() {
                   
                   <Button
                     onClick={acceptAll}
-                    className="flex-1 bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
+                    className="flex-1 bg-wasper-gold hover:bg-wasper-gold text-wasper-dark"
                   >
                     Accept All
                   </Button>
@@ -229,7 +229,7 @@ export default function CookieConsent() {
       {showCookieIcon && (
         <button
           onClick={() => setIsVisible(true)}
-          className="fixed bottom-4 left-4 z-40 bg-wasper-gold text-wasper-dark p-3 rounded-full shadow-lg hover:bg-yellow-500 transition-colors"
+          className="fixed bottom-4 left-4 z-40 bg-wasper-gold text-wasper-dark p-3 rounded-full shadow-lg hover:bg-wasper-gold transition-colors"
           title="Cookie preferences"
         >
           <Cookie className="w-5 h-5" />

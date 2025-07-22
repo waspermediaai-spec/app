@@ -323,7 +323,7 @@ export default function BusinessGoalsForm({ onSubmit, isLoading }: BusinessGoals
 
           <Button
             type="submit"
-            className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark font-semibold py-3"
+            className="w-full bg-wasper-gold hover:bg-wasper-gold text-wasper-dark font-semibold py-3"
             disabled={isLoading}
           >
             {isLoading ? 'Creating Your Strategy...' : 'Generate My Marketing Plan'}

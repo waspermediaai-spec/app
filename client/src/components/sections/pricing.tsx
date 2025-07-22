@@ -8,15 +8,15 @@ export default function Pricing() {
       price: "Free",
       period: "",
       icon: MessageSquare,
-      color: "from-wasper-gold to-yellow-500",
-      borderColor: "border-wasper-gold hover:border-yellow-500",
+      color: "from-wasper-gold to-wasper-gold",
+      borderColor: "border-wasper-gold hover:border-wasper-gold",
       features: [
         "Chatbot access only",
         "Basic AI conversations",
         "Marketing persona selection"
       ],
       buttonText: "Choose Free",
-      buttonColor: "bg-wasper-gold hover:bg-yellow-500 text-wasper-dark border-yellow-400",
+      buttonColor: "bg-wasper-gold hover:bg-wasper-gold text-wasper-dark border-wasper-gold",
       popular: false
     },
     {
@@ -24,7 +24,7 @@ export default function Pricing() {
       price: "€49",
       period: "/month",
       icon: Sparkles,
-      color: "from-yellow-400 to-orange-500",
+      color: "from-wasper-gold to-orange-500",
       borderColor: "border-orange-300 hover:border-orange-400",
       features: [
         "Full AI plan builder",
@@ -35,7 +35,7 @@ export default function Pricing() {
         "Automated reminders"
       ],
       buttonText: "Choose Essentials",
-      buttonColor: "bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white border-orange-400",
+      buttonColor: "bg-gradient-to-r from-wasper-gold to-orange-500 hover:from-wasper-gold hover:to-orange-600 text-white border-orange-400",
       popular: false
     },
     {
@@ -44,7 +44,7 @@ export default function Pricing() {
       period: "/month",
       icon: TrendingUp,
       color: "from-orange-500 to-red-500",
-      borderColor: "border-wasper-gold hover:border-yellow-400",
+      borderColor: "border-wasper-gold hover:border-wasper-gold",
       badge: "Most Popular",
       features: [
         "Everything in Essentials",
@@ -54,7 +54,7 @@ export default function Pricing() {
         "Custom strategy adjustments"
       ],
       buttonText: "Choose Growth",
-      buttonColor: "bg-gradient-to-r from-wasper-gold to-yellow-400 hover:from-yellow-500 hover:to-orange-400 text-wasper-dark border-yellow-500",
+      buttonColor: "bg-gradient-to-r from-wasper-gold to-wasper-gold hover:from-wasper-gold hover:to-orange-400 text-wasper-dark border-wasper-gold",
       popular: true
     },
     {
@@ -62,8 +62,8 @@ export default function Pricing() {
       price: "€899",
       period: "/month",
       icon: Crown,
-      color: "from-yellow-600 to-amber-600",
-      borderColor: "border-amber-400 hover:border-amber-500",
+      color: "from-wasper-gold to-wasper-gold",
+      borderColor: "border-wasper-gold hover:border-wasper-gold",
       features: [
         "Everything in Growth",
         "Full human + AI service",
@@ -73,7 +73,7 @@ export default function Pricing() {
         "Custom campaigns"
       ],
       buttonText: "Choose Impact",
-      buttonColor: "bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white border-amber-500",
+      buttonColor: "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark border-wasper-gold",
       popular: false
     }
   ];
@@ -94,7 +94,7 @@ export default function Pricing() {
           </p>
           
           {/* Promotional Banner */}
-          <div className="bg-gradient-to-r from-wasper-gold to-yellow-400 rounded-2xl p-6 max-w-4xl mx-auto shadow-xl border-2 border-yellow-300">
+          <div className="bg-gradient-to-r from-wasper-gold to-wasper-gold rounded-2xl p-6 max-w-4xl mx-auto shadow-xl border-2 border-wasper-gold">
             <h3 className="text-2xl font-bold text-wasper-dark mb-4">
               Choose Your Marketing Assistant Plan
             </h3>
@@ -117,7 +117,7 @@ export default function Pricing() {
               >
                 {plan.badge && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                    <span className="bg-gradient-to-r from-wasper-gold via-yellow-400 to-yellow-500 text-wasper-dark px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-yellow-300">
+                    <span className="bg-gradient-to-r from-wasper-gold via-yellow-400 to-wasper-gold text-wasper-dark px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-wasper-gold">
                       ⭐ {plan.badge}
                     </span>
                   </div>

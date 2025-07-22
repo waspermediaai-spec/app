@@ -43,7 +43,7 @@ export default function Home() {
               </p>
               
               {/* Promotional Quote Banner - Acting as separator */}
-              <div className="bg-gradient-to-r from-wasper-gold to-yellow-400 rounded-xl p-4 max-w-3xl mx-auto shadow-lg border border-yellow-300 mb-12">
+              <div className="bg-gradient-to-r from-wasper-gold to-wasper-gold rounded-xl p-4 max-w-3xl mx-auto shadow-lg border border-wasper-gold mb-12">
                 <h3 className="text-xl font-bold text-wasper-dark mb-2">
                   "Pick Your Plan, Power Your Brand"
                 </h3>

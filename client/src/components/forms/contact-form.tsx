@@ -223,7 +223,7 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-wasper-gold hover:bg-yellow-500 text-wasper-dark"
+                className="flex-1 bg-wasper-gold hover:bg-wasper-gold text-wasper-dark"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? "Sending..." : "Send Message"}
