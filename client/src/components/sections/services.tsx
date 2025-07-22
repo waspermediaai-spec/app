@@ -42,10 +42,10 @@ export default function Services() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-wasper-dark mb-4">Behind Every Great <span className="text-wasper-gold">AI Conversation</span></h2>
-          <p className="text-lg md:text-xl text-white max-w-3xl mx-auto mb-4">
+          <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-4">
             The Free Wasper AI you just experienced? It's powered by the same methodology we use to help Irish businesses grow. 
           </p>
-          <p className="text-base md:text-lg text-white max-w-2xl mx-auto mb-6">
+          <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto mb-6">
             Here's the proven <span className="font-bold text-wasper-dark">AI + Human process</span> that turns marketing strategy into real results.
           </p>
           
@@ -61,12 +61,12 @@ export default function Services() {
           {services.map((service, index) => {
             const Icon = service.icon;
             return (
-              <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-wasper-dark h-full flex flex-col transition-all duration-200 sm:hover:shadow-lg sm:hover:-translate-y-1 active:shadow-md">
+              <div key={index} className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col transition-all duration-200 sm:hover:shadow-lg sm:hover:-translate-y-1 active:shadow-md">
                 <div className="w-12 h-12 bg-wasper-gold rounded-lg flex items-center justify-center mb-6 transition-all duration-200">
                   <Icon className="text-white w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-wasper-dark mb-4">{service.title}</h3>
-                <p className="text-white flex-grow">{service.description}</p>
+                <p className="text-gray-600 flex-grow">{service.description}</p>
               </div>
             );
           })}

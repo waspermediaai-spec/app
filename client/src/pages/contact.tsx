@@ -67,13 +67,13 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-wasper-dark">
+    <div className="min-h-screen bg-gray-50">
       <Header />
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-wasper-dark mb-4">Get in Touch</h1>
-          <p className="text-xl text-white max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Have questions about Wasper.ai? We're here to help you transform your marketing strategy.
           </p>
         </div>
@@ -91,22 +91,22 @@ export default function ContactPage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center space-x-3">
                   <Mail className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-white">ai@waspermedia.ie</span>
+                  <span className="text-gray-600">ai@waspermedia.ie</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <Phone className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-white">+353-1-9109326</span>
+                  <span className="text-gray-600">+353-1-9109326</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <MapPin className="w-5 h-5 text-wasper-gold" />
-                  <div className="text-white">
+                  <div className="text-gray-600">
                     <div>Ely House, Nutgrove Avenue</div>
                     <div>Rathfarnham, D14 YX78</div>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3">
                   <MessageCircle className="w-5 h-5 text-wasper-gold" />
-                  <span className="text-white">Live Chat Available</span>
+                  <span className="text-gray-600">Live Chat Available</span>
                 </div>
               </CardContent>
             </Card>
@@ -116,7 +116,7 @@ export default function ContactPage() {
                 <CardTitle className="text-wasper-dark">Quick Questions?</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-white mb-4">
+                <p className="text-gray-600 mb-4">
                   Try our free AI chat on the homepage for instant marketing insights and answers.
                 </p>
                 <a 
@@ -142,7 +142,7 @@ export default function ContactPage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-white mb-2">
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
                         Full Name *
                       </label>
                       <Input
@@ -157,7 +157,7 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-white mb-2">
+                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
                         Email Address *
                       </label>
                       <Input
@@ -174,7 +174,7 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-white mb-2">
+                    <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">
                       Company Name
                     </label>
                     <Input
@@ -189,7 +189,7 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-white mb-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
                       Message *
                     </label>
                     <Textarea

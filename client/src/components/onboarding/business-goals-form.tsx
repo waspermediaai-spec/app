@@ -135,7 +135,7 @@ export default function BusinessGoalsForm({ onSubmit, isLoading }: BusinessGoals
         <h2 className="text-2xl font-bold text-wasper-dark mb-2">
           Let's Build Your Marketing Strategy
         </h2>
-        <p className="text-white">
+        <p className="text-gray-600">
           Tell us about your business so we can create a personalized weekly action plan
         </p>
       </div>
@@ -216,7 +216,7 @@ export default function BusinessGoalsForm({ onSubmit, isLoading }: BusinessGoals
           {/* Current Challenges */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-wasper-dark">Current Marketing Challenges</h3>
-            <p className="text-sm text-white">Select all that apply to your business</p>
+            <p className="text-sm text-gray-600">Select all that apply to your business</p>
             
             <div className="grid md:grid-cols-2 gap-3">
               {CHALLENGES.map((challenge) => (
@@ -238,7 +238,7 @@ export default function BusinessGoalsForm({ onSubmit, isLoading }: BusinessGoals
           {/* Primary Goals */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-wasper-dark">Primary Marketing Goals</h3>
-            <p className="text-sm text-white">What do you want to achieve?</p>
+            <p className="text-sm text-gray-600">What do you want to achieve?</p>
             
             <div className="grid md:grid-cols-2 gap-3">
               {GOALS.map((goal) => (

@@ -141,7 +141,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-wasper-dark">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -150,7 +150,7 @@ export default function DashboardPage() {
               <h1 className="text-2xl font-bold text-wasper-dark">
                 Marketing Dashboard
               </h1>
-              <p className="text-white">
+              <p className="text-gray-600">
                 {userProfile?.business_name || 'Your Business'} • Essentials Plan
               </p>
             </div>
@@ -168,8 +168,8 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <CheckCircle2 className="w-8 h-8 text-green-600 mr-3" />
               <div>
-                <div className="text-2xl font-bold text-white">{completedCount}</div>
-                <div className="text-sm text-white">Tasks Completed</div>
+                <div className="text-2xl font-bold text-gray-900">{completedCount}</div>
+                <div className="text-sm text-gray-600">Tasks Completed</div>
               </div>
             </div>
           </Card>
@@ -178,8 +178,8 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <Target className="w-8 h-8 text-blue-600 mr-3" />
               <div>
-                <div className="text-2xl font-bold text-white">{Math.round(completionRate)}%</div>
-                <div className="text-sm text-white">Week Progress</div>
+                <div className="text-2xl font-bold text-gray-900">{Math.round(completionRate)}%</div>
+                <div className="text-sm text-gray-600">Week Progress</div>
               </div>
             </div>
           </Card>
@@ -188,8 +188,8 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <TrendingUp className="w-8 h-8 text-wasper-gold mr-3" />
               <div>
-                <div className="text-2xl font-bold text-white">+12%</div>
-                <div className="text-sm text-white">Growth This Month</div>
+                <div className="text-2xl font-bold text-gray-900">+12%</div>
+                <div className="text-sm text-gray-600">Growth This Month</div>
               </div>
             </div>
           </Card>
@@ -198,8 +198,8 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <Zap className="w-8 h-8 text-purple-600 mr-3" />
               <div>
-                <div className="text-2xl font-bold text-white">3.2h</div>
-                <div className="text-sm text-white">Time This Week</div>
+                <div className="text-2xl font-bold text-gray-900">3.2h</div>
+                <div className="text-sm text-gray-600">Time This Week</div>
               </div>
             </div>
           </Card>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
           <div className="space-y-6">
             {/* Quick Actions */}
             <Card className="p-4">
-              <h3 className="font-semibold text-white mb-4">Quick Actions</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">Quick Actions</h3>
               <div className="space-y-3">
                 <Button className="w-full justify-start bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark">
                   <Calendar className="w-4 h-4 mr-2" />
@@ -241,7 +241,7 @@ export default function DashboardPage() {
 
             {/* Weekly Progress */}
             <Card className="p-4">
-              <h3 className="font-semibold text-white mb-4">This Week's Progress</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">This Week's Progress</h3>
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between text-sm mb-1">
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                   <Progress value={completionRate} className="h-2" />
                 </div>
                 
-                <div className="text-xs text-white">
+                <div className="text-xs text-gray-600">
                   <div className="flex items-center mb-1">
                     <Clock className="w-3 h-3 mr-1" />
                     <span>Est. {mockTasks.reduce((acc, task) => acc + parseInt(task.estimatedTime), 0)} min total</span>
@@ -265,8 +265,8 @@ export default function DashboardPage() {
 
             {/* Tips & Insights */}
             <Card className="p-4">
-              <h3 className="font-semibold text-white mb-3">💡 This Week's Tip</h3>
-              <p className="text-sm text-white mb-3">
+              <h3 className="font-semibold text-gray-900 mb-3">💡 This Week's Tip</h3>
+              <p className="text-sm text-gray-600 mb-3">
                 Consistency beats perfection in marketing. It's better to post regularly with good content than to post perfect content sporadically.
               </p>
               <Button size="sm" variant="outline" className="w-full">

@@ -203,7 +203,7 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
                     />
                   </FormControl>
                   <div className="space-y-1 leading-none">
-                    <FormLabel className="text-sm font-normal text-white">
+                    <FormLabel className="text-sm font-normal text-gray-700">
                       I would like to receive marketing tips, AI insights, and product updates from Wasper.ai via email. You can unsubscribe at any time.
                     </FormLabel>
                   </div>
@@ -232,7 +232,7 @@ export default function ContactForm({ isOpen, onClose, formType }: ContactFormPr
           </form>
         </Form>
         
-        <div className="text-center text-sm text-white border-t pt-4">
+        <div className="text-center text-sm text-gray-600 border-t pt-4">
           <p>We'll respond within 24 hours to <strong>ai@waspermedia.ie</strong></p>
         </div>
       </DialogContent>

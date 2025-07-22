@@ -13,8 +13,8 @@
   --card-foreground: hsl(20, 14.3%, 4.1%);
   --border: hsl(20, 5.9%, 90%);
   --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(47, 91%, 57%);
-  --primary-foreground: hsl(240, 10%, 3.9%);
+  --primary: #F5C72E;
+  --primary-foreground: #333132;
   --secondary: hsl(60, 4.8%, 95.9%);
   --secondary-foreground: hsl(24, 9.8%, 10%);
   --accent: hsl(60, 4.8%, 95.9%);
@@ -25,8 +25,8 @@
   --radius: 0.5rem;
   
   /* Wasper.ai Brand Colors */
-  --wasper-gold: hsl(47, 91%, 57%);
-  --wasper-dark: hsl(240, 10%, 3.9%);
+  --wasper-gold: #F5C72E;
+  --wasper-dark: #333132;
   --wasper-light: hsl(219, 27%, 97%);
 }
 
@@ -41,8 +41,8 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(240, 3.7%, 15.9%);
   --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(47, 91%, 57%);
-  --primary-foreground: hsl(240, 10%, 3.9%);
+  --primary: #F5C72E;
+  --primary-foreground: #333132;
   --secondary: hsl(240, 3.7%, 15.9%);
   --secondary-foreground: hsl(0, 0%, 98%);
   --accent: hsl(240, 3.7%, 15.9%);
@@ -66,7 +66,7 @@
 
 @layer utilities {
   .gradient-text {
-    background: linear-gradient(135deg, hsl(47, 91%, 57%) 0%, hsl(47, 91%, 57%) 100%);
+    background: linear-gradient(135deg, #F5C72E 0%, #F5C72E 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;

@@ -24,7 +24,7 @@ export default function HeroChatSection() {
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
               <Sparkles className="text-wasper-gold mr-3 w-6 h-6" />
-              <span className="text-white font-medium">AI + Human Marketing Intelligence</span>
+              <span className="text-gray-600 font-medium">AI + Human Marketing Intelligence</span>
             </div>
             
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-wasper-dark mb-6 leading-tight">
@@ -44,7 +44,7 @@ export default function HeroChatSection() {
               </span>
             </h1>
             
-            <p className="text-lg sm:text-xl text-white mb-8 max-w-3xl mx-auto px-4 sm:px-0">
+            <p className="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto px-4 sm:px-0">
               Your intelligent marketing partner, combining AI precision with human creativity — proudly built for Irish businesses.
             </p>
             
@@ -77,7 +77,7 @@ export default function HeroChatSection() {
               </Button>
             </div>
             
-            <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-white flex-wrap gap-2 sm:gap-4 px-4 sm:px-0 mb-4">
+            <div className="flex items-center justify-center space-x-4 sm:space-x-8 text-xs sm:text-sm text-gray-500 flex-wrap gap-2 sm:gap-4 px-4 sm:px-0 mb-4">
               <div className="flex items-center">
                 <CheckCircle className="text-green-500 mr-2 w-4 h-4" />
                 <span>Use Free Chat — No Signup</span>
@@ -92,7 +92,7 @@ export default function HeroChatSection() {
               </div>
             </div>
 
-            <p className="text-[10px] sm:text-xs text-white max-w-3xl mx-auto mb-4 px-4 sm:px-0 text-center leading-relaxed">
+            <p className="text-[10px] sm:text-xs text-gray-400 max-w-3xl mx-auto mb-4 px-4 sm:px-0 text-center leading-relaxed">
               🔒 <strong>Privacy Notice:</strong> Chats aren't stored • OpenAI powered • GDPR compliant
             </p>
           </div>
@@ -100,13 +100,13 @@ export default function HeroChatSection() {
 
         {/* Chat Interface */}
         <div className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 -mt-4">
-          <div data-chat-section className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl border border-wasper-dark overflow-hidden transition-all duration-300 sm:hover:shadow-2xl">
+          <div data-chat-section className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 sm:hover:shadow-2xl">
             <ChatInterface />
           </div>
         </div>
 
         {/* Video Explainer Section */}
-        <div className="bg-wasper-dark py-12">
+        <div className="bg-gray-50 py-12">
           <VideoExplainer 
             onWatch={() => navigate('/how-it-works')} 
           />
@@ -122,7 +122,7 @@ export default function HeroChatSection() {
             <cite className="text-wasper-gold font-semibold">
               — Hamza Firdous, Head of Marketing, Wasper Media
             </cite>
-            <p className="text-white mt-2 text-sm">Dublin-based Marketing Intelligence Platform</p>
+            <p className="text-gray-400 mt-2 text-sm">Dublin-based Marketing Intelligence Platform</p>
           </div>
         </div>
       </section>

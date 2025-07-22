@@ -38,13 +38,13 @@ export default function HowItWorksPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-wasper-dark">
+    <div className="min-h-screen bg-gray-50">
       <Header />
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-wasper-dark mb-4">How Wasper Works</h1>
-          <p className="text-xl text-white max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             A systematic approach to AI-powered marketing that delivers measurable results through structured, weekly action plans
           </p>
         </div>
@@ -59,7 +59,7 @@ export default function HowItWorksPage() {
                 <CardTitle className="text-wasper-dark">{step.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-white">{step.description}</p>
+                <p className="text-gray-600">{step.description}</p>
               </CardContent>
             </Card>
           ))}
@@ -73,19 +73,19 @@ export default function HowItWorksPage() {
             <div className="grid md:grid-cols-3 gap-6 text-center">
               <div>
                 <h3 className="font-semibold text-wasper-dark mb-2">Systematic</h3>
-                <p className="text-white text-sm">
+                <p className="text-gray-600 text-sm">
                   Break down complex marketing strategies into manageable weekly tasks
                 </p>
               </div>
               <div>
                 <h3 className="font-semibold text-wasper-dark mb-2">Personalized</h3>
-                <p className="text-white text-sm">
+                <p className="text-gray-600 text-sm">
                   AI tailors every recommendation to your specific business and industry
                 </p>
               </div>
               <div>
                 <h3 className="font-semibold text-wasper-dark mb-2">Measurable</h3>
-                <p className="text-white text-sm">
+                <p className="text-gray-600 text-sm">
                   Track progress and results with clear metrics and performance indicators
                 </p>
               </div>
@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
                 <h4 className="font-semibold text-wasper-dark mb-2">
                   What happens if I don't see results with the Essentials plan?
                 </h4>
-                <p className="text-white">
+                <p className="text-gray-600">
                   We track your task completion internally. If you complete all assigned tasks for 8 weeks 
                   and don't see measurable improvements, we'll offer a full refund.
                 </p>
@@ -113,7 +113,7 @@ export default function HowItWorksPage() {
                 <h4 className="font-semibold text-wasper-dark mb-2">
                   How are weekly tasks generated?
                 </h4>
-                <p className="text-white">
+                <p className="text-gray-600">
                   Our AI analyzes your business goals, industry, and current challenges to create 
                   personalized weekly action plans focused on high-impact marketing activities.
                 </p>
@@ -122,7 +122,7 @@ export default function HowItWorksPage() {
                 <h4 className="font-semibold text-wasper-dark mb-2">
                   Can I upgrade or downgrade my plan?
                 </h4>
-                <p className="text-white">
+                <p className="text-gray-600">
                   Yes, you can change your plan at any time. Upgrades take effect immediately, 
                   and downgrades take effect at the next billing cycle.
                 </p>
@@ -133,7 +133,7 @@ export default function HowItWorksPage() {
 
         <div className="text-center">
           <h2 className="text-2xl font-bold text-wasper-dark mb-4">Ready to Get Started?</h2>
-          <p className="text-white mb-6">
+          <p className="text-gray-600 mb-6">
             Join the systematic approach to marketing that's helping businesses across Ireland achieve consistent growth.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

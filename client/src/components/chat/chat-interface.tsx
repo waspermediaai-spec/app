@@ -180,9 +180,9 @@ export default function ChatInterface() {
   return (
     <div className="max-w-4xl mx-auto" data-chat-section>
       {/* Chat Interface */}
-      <div className="bg-white rounded-xl shadow-lg border border-wasper-dark overflow-hidden">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
         {/* Chat Header */}
-        <div className="bg-wasper-light border-b border-wasper-dark p-3">
+        <div className="bg-wasper-light border-b border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <div className="w-8 h-8 bg-wasper-gold rounded-full flex items-center justify-center mr-3">
@@ -225,7 +225,7 @@ export default function ChatInterface() {
               <div className={`rounded-lg p-3 md:p-4 max-w-[85%] sm:max-w-sm md:max-w-2xl lg:max-w-3xl ${
                 message.isUser 
                   ? 'bg-wasper-gold text-wasper-dark ml-2 md:ml-8' 
-                  : 'bg-wasper-dark text-white'
+                  : 'bg-gray-100 text-gray-800'
               }`}>
                 {!message.isUser && (
                   <div className="text-sm font-medium text-wasper-gold mb-2">
@@ -238,8 +238,8 @@ export default function ChatInterface() {
                 <p dangerouslySetInnerHTML={{ __html: message.content }} />
               </div>
               {message.isUser && (
-                <div className="w-8 h-8 bg-wasper-dark rounded-full flex items-center justify-center ml-3 flex-shrink-0">
-                  <span className="text-white text-xs font-medium">U</span>
+                <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center ml-3 flex-shrink-0">
+                  <span className="text-gray-600 text-xs font-medium">U</span>
                 </div>
               )}
             </div>
@@ -250,14 +250,14 @@ export default function ChatInterface() {
               <div className="w-8 h-8 bg-wasper-gold rounded-full flex items-center justify-center mr-3 flex-shrink-0">
                 <Brain className="text-white w-3 h-3 animate-pulse" />
               </div>
-              <div className="bg-wasper-dark rounded-lg p-4">
+              <div className="bg-gray-100 rounded-lg p-4">
                 <div className="flex items-center space-x-2">
                   <div className="flex space-x-1">
                     <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce"></div>
                     <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
                     <div className="w-2 h-2 bg-wasper-gold rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
                   </div>
-                  <p className="text-white">
+                  <p className="text-gray-600">
                     {selectedPersona ? `${selectedPersona.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')} is thinking...` : 'Wasper AI is thinking...'}
                   </p>
                 </div>
@@ -269,7 +269,7 @@ export default function ChatInterface() {
         </div>
         
         {/* Chat Input */}
-        <div className="border-t border-wasper-dark p-3 md:p-4">
+        <div className="border-t border-gray-200 p-3 md:p-4">
           <div className="flex space-x-2 md:space-x-3">
             <Input
               value={inputValue}
@@ -295,7 +295,7 @@ export default function ChatInterface() {
                 onClick={() => handleSendMessage(suggestion)}
                 variant="ghost"
                 size="sm"
-                className="bg-wasper-dark hover:bg-wasper-dark active:bg-wasper-dark text-white text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full flex-shrink-0 transition-all duration-200 active:scale-95"
+                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 text-xs md:text-sm h-auto py-1.5 md:py-2 px-2 md:px-3 rounded-full flex-shrink-0 transition-all duration-200 active:scale-95"
                 disabled={isLoading}
               >
                 "{suggestion}"
@@ -309,7 +309,7 @@ export default function ChatInterface() {
       {showPersonaRecommendation && !selectedPersona && (
         <div className="mt-6 p-4 bg-wasper-light rounded-lg border border-wasper-gold">
           <h4 className="font-semibold text-wasper-dark mb-2">💡 Get Expert Advice</h4>
-          <p className="text-sm text-white mb-3">
+          <p className="text-sm text-gray-600 mb-3">
             For more specialized insights, choose a marketing expert below who matches your needs:
           </p>
         </div>
