@@ -79,19 +79,7 @@ export default function Header() {
                 Who We Are
               </button>
               <button
-                onClick={() => {
-                  // Scroll to video section if on home page, otherwise navigate
-                  if (location === "/") {
-                    const videoSection = document.querySelector('[data-video-section]');
-                    if (videoSection) {
-                      videoSection.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      navigate('/how-it-works');
-                    }
-                  } else {
-                    navigate('/how-it-works');
-                  }
-                }}
+                onClick={() => navigate('/how-it-works')}
                 className="text-gray-700 hover:text-wasper-dark hover:bg-wasper-gold transition-all font-bold px-4 py-2 rounded-lg"
               >
                 How Wasper Works
@@ -143,17 +131,7 @@ export default function Header() {
               <button
                 onClick={() => {
                   setIsMenuOpen(false);
-                  // Scroll to video section if on home page, otherwise navigate
-                  if (location === "/") {
-                    const videoSection = document.querySelector('[data-video-section]');
-                    if (videoSection) {
-                      videoSection.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      navigate('/how-it-works');
-                    }
-                  } else {
-                    navigate('/how-it-works');
-                  }
+                  navigate('/how-it-works');
                 }}
                 className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
