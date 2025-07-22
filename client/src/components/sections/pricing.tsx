@@ -8,6 +8,8 @@ export default function Pricing() {
   const handlePlanSelection = (planName: string) => {
     const planKey = planName.toLowerCase();
     
+    console.log('Plan selected:', planName, 'Navigating to:', planKey);
+    
     if (planName === 'Free') {
       // Scroll to chat section
       const chatSection = document.getElementById('chat');
@@ -15,7 +17,8 @@ export default function Pricing() {
         chatSection.scrollIntoView({ behavior: 'smooth' });
       }
     } else if (planName === 'Essentials') {
-      // Direct to checkout for immediate payment
+      // Direct to checkout for immediate payment - UPDATED FLOW
+      console.log('Redirecting to checkout with direct=true');
       navigate(`/checkout?plan=${planKey}&direct=true`);
     } else {
       // Other plans go through login/signup first
