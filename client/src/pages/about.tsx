@@ -1,6 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { MapPin, Target, Users, TrendingUp } from "lucide-react";
+import { Link } from "wouter";
 
 export default function AboutPage() {
   return (
@@ -109,13 +110,13 @@ export default function AboutPage() {
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
             Start your journey with Ireland's first AI-powered marketing platform — built for businesses like yours.
           </p>
-          <a 
+          <Link 
             href="/#pricing"
             className="inline-flex items-center gap-2 bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark px-8 py-4 rounded-lg font-semibold text-lg transition-colors"
           >
             <TrendingUp className="w-5 h-5" />
             View Our Plans
-          </a>
+          </Link>
         </div>
       </section>
       
