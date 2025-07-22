@@ -52,9 +52,6 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-wasper-dark mb-6">Our Story</h2>
-            <p className="text-lg text-gray-600">
-              Born from the belief that every business deserves access to enterprise-level marketing intelligence
-            </p>
           </div>
           
           <div className="prose prose-lg mx-auto text-gray-700">
