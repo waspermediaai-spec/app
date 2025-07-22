@@ -235,6 +235,11 @@ export default function HowItWorksPage() {
                     <Button 
                       variant="ghost" 
                       className="w-full text-gray-600 hover:text-wasper-dark text-sm flex items-center justify-center gap-2"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setIsEssentialsModalOpen(true);
+                      }}
                     >
                       <Info className="w-4 h-4" />
                       Learn More
@@ -281,7 +286,10 @@ export default function HowItWorksPage() {
                       </div>
                       
                       <Button 
-                        onClick={() => navigate('/onboarding')}
+                        onClick={() => {
+                          setIsEssentialsModalOpen(false);
+                          navigate('/onboarding');
+                        }}
                         className="w-full mt-4 bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark font-semibold"
                       >
                         Start My Plan
