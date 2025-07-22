@@ -22,95 +22,24 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
     onPlanSelect(planId);
   };
 
-  const getPlanDetails = (planId: string) => {
-    switch (planId) {
-      case 'free':
-        return {
-          description: "Perfect for exploring our AI marketing capabilities.",
-          details: [
-            "Access to all marketing personas (Ethical Marketing, Digital Marketing, Advertising, Social Media)",
-            "Unlimited AI conversations with 3-minute rate limiting",
-            "Generate marketing strategies and PDF downloads",
-            "No signup required - try immediately",
-            "Real-time social proof counter",
-            "Basic marketing consultation and advice"
-          ],
-          terms: [
-            "✓ Forever free promise - no hidden costs",
-            "✓ No credit card required",
-            "✓ No data storage - conversations not saved",
-            "✓ GDPR compliant"
-          ]
-        };
-      case 'essentials':
-        return {
-          description: "Systematic marketing with AI-generated weekly task lists and progress tracking.",
-          details: [
-            "AI-powered personalized marketing plan builder based on your business goals",
-            "Weekly task checklists with specific, actionable marketing activities", 
-            "Progress tracking dashboard to monitor completion rates",
-            "Email support for technical questions and guidance",
-            "Task completion analytics with performance insights",
-            "Automated email reminders for incomplete tasks",
-            "Integration with popular marketing tools and platforms"
-          ],
-          terms: [
-            "✓ 8-week money-back guarantee if you complete all tasks without seeing results",
-            "✓ Cancel anytime via your dashboard - no cancellation fees",
-            "✓ Monthly billing with immediate access to all features",
-            "✓ All AI features from Free plan included",
-            "⚠️ Cancellation requires 30-day notice to avoid next billing cycle"
-          ]
-        };
-      case 'growth':
-        return {
-          description: "Advanced AI strategy plus human expertise with monthly consultation calls.",
-          details: [
-            "Everything included in Essentials plan",
-            "30-minute monthly strategy call with marketing expert",
-            "2 professionally designed social media posts per week",
-            "Priority email and phone support with faster response times",
-            "Custom strategy adjustments based on performance data",
-            "Advanced analytics and ROI tracking",
-            "Industry-specific marketing templates and frameworks",
-            "Competitor analysis and market positioning insights",
-            "Content calendar planning with optimal posting schedules"
-          ],
-          terms: [
-            "✓ Custom pricing available for larger businesses or specific needs",
-            "✓ Strategy calls can be scheduled flexibly within business hours",
-            "✓ Social media posts designed for your brand and industry",
-            "✓ Includes dedicated account manager for consistent support",
-            "⚠️ Minimum 3-month commitment for custom onboarding"
-          ]
-        };
-      case 'impact':
-        return {
-          description: "Full-service marketing with dedicated human team, content creation, and custom campaigns.",
-          details: [
-            "Everything included in Growth plan",
-            "Full human + AI hybrid marketing service",
-            "Professional content creation (blog posts, social media, email campaigns)",
-            "Dedicated account manager as your primary point of contact",
-            "Monthly video shoots and professional photography",
-            "Custom marketing campaigns tailored to your business objectives",
-            "Advanced reporting with detailed ROI analysis and recommendations",
-            "Website optimization and conversion rate improvement",
-            "Email marketing automation and nurture sequences",
-            "Pay-per-click advertising management and optimization"
-          ],
-          terms: [
-            "✓ Pricing starts at €899/month and scales based on scope of work",
-            "✓ Custom packages available - speak to our team for quote",
-            "✓ Includes monthly video content and professional photography",
-            "✓ Direct line to dedicated marketing team",
-            "✓ White-label services available for agencies",
-            "⚠️ Requires initial strategy consultation to determine exact pricing"
-          ]
-        };
-      default:
-        return null;
-    }
+  const getPlanComparison = (planId: string) => {
+    const allFeatures = [
+      { name: "AI Chat Messages", free: "Unlimited", essentials: "Unlimited", growth: "Unlimited", impact: "Unlimited" },
+      { name: "AI Strategy Documents Download", free: false, essentials: "Unlimited", growth: "Unlimited", impact: "Unlimited" },
+      { name: "Weekly Task Lists", free: false, essentials: "4/month", growth: "4/month", impact: "Custom-created weekly plans with human-led execution" },
+      { name: "AI Content Video Credits (Image to Video)", free: false, essentials: "10/month", growth: "50/month", impact: "100/month" },
+      { name: "Social Media Management", free: false, essentials: false, growth: "Available — scope tailored to your needs", impact: "Fully managed by our expert team" },
+      { name: "Wasper Video Production & Post-Production", free: false, essentials: false, growth: false, impact: "2 videos/month (more produced as needed)" },
+      { name: "Brand Strategy Calls", free: false, essentials: false, growth: "20 min/month", impact: "120 min/month" },
+      { name: "Email Campaign Management", free: false, essentials: false, growth: false, impact: "4/month" },
+      { name: "Competitor Analysis Reports", free: false, essentials: "1/month", growth: "1/month", impact: "Handled by our team" },
+      { name: "Paid Ads Management", free: false, essentials: false, growth: "Included (campaigns vary by business needs)", impact: "Managed by our paid ads specialists" },
+      { name: "Priority Support", free: false, essentials: "4 working days", growth: "2 working days", impact: "Same day" },
+      { name: "Brand Asset Storage", free: false, essentials: false, growth: "1GB", impact: "10GB" },
+      { name: "Wasper Graphic Design", free: false, essentials: false, growth: false, impact: "Included" }
+    ];
+
+    return allFeatures;
   };
 
   const getPlanIcon = (planId: string) => {
@@ -264,45 +193,66 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                         </DialogHeader>
                         
                         {(() => {
-                          const details = getPlanDetails(key);
-                          if (!details) return null;
+                          const features = getPlanComparison(key);
                           
                           return (
                             <div className="space-y-6">
-                              <p className="text-gray-700 text-lg leading-relaxed">
-                                {details.description}
-                              </p>
-                              
-                              <div>
-                                <h3 className="font-semibold text-wasper-dark mb-3 text-lg">What's Included:</h3>
-                                <ul className="space-y-2">
-                                  {details.details.map((detail, index) => (
-                                    <li key={index} className="flex items-start">
-                                      <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
-                                      <span className="text-gray-700">{detail}</span>
-                                    </li>
-                                  ))}
-                                </ul>
+                              <div className="bg-wasper-gold/10 p-4 rounded-lg border border-wasper-gold/30">
+                                <h3 className="font-bold text-wasper-dark text-lg mb-2">
+                                  {plan.name} Plan — Complete Feature Breakdown
+                                </h3>
+                                <p className="text-sm text-wasper-dark">
+                                  See exactly what's included in your {plan.name} plan compared to our other offerings
+                                </p>
                               </div>
                               
-                              <div>
-                                <h3 className="font-semibold text-wasper-dark mb-3 text-lg">Terms & Conditions:</h3>
-                                <ul className="space-y-2">
-                                  {details.terms.map((term, index) => (
-                                    <li key={index} className="text-gray-700 text-sm">
-                                      {term}
-                                    </li>
-                                  ))}
-                                </ul>
+                              <div className="overflow-x-auto">
+                                <table className="w-full text-sm border-collapse border border-gray-300">
+                                  <thead>
+                                    <tr className="bg-gray-50">
+                                      <th className="border border-gray-300 px-3 py-2 text-left font-semibold text-wasper-dark">Feature</th>
+                                      <th className="border border-gray-300 px-3 py-2 text-center font-semibold text-wasper-dark">{plan.name} (€{plan.price === 0 ? '0' : plan.price})</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {features.map((feature, index) => {
+                                      const currentPlanValue = feature[key as keyof typeof feature];
+                                      return (
+                                        <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                          <td className="border border-gray-300 px-3 py-2 text-gray-700">{feature.name}</td>
+                                          <td className="border border-gray-300 px-3 py-2 text-center">
+                                            {currentPlanValue === false ? (
+                                              <span className="text-red-500 font-bold">✕</span>
+                                            ) : (
+                                              <span className="text-green-600 font-medium">{currentPlanValue}</span>
+                                            )}
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
                               </div>
                               
-                              <div className="pt-4 border-t">
+                              <div className="pt-4 border-t flex gap-3">
                                 <Button
                                   onClick={() => setOpenModal(null)}
-                                  className="w-full bg-gray-100 hover:bg-gray-200 text-wasper-dark font-semibold"
+                                  variant="outline"
+                                  className="flex-1 border-gray-300 hover:bg-gray-50"
                                 >
                                   Close
                                 </Button>
+                                {key !== 'free' && (
+                                  <Button
+                                    onClick={() => {
+                                      setOpenModal(null);
+                                      handlePlanSelect(key);
+                                    }}
+                                    className="flex-1 bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
+                                  >
+                                    Get Started
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           );
