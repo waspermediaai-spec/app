@@ -402,7 +402,15 @@ export default function DashboardPage() {
               </Badge>
               <Button 
                 size="sm"
-                onClick={() => navigate('/#pricing')}
+                onClick={() => {
+                  navigate('/');
+                  setTimeout(() => {
+                    const pricingSection = document.getElementById('pricing');
+                    if (pricingSection) {
+                      pricingSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }, 100);
+                }}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="hover:opacity-90"
               >
