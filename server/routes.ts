@@ -34,6 +34,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(paymentRoutes);
   // Register test routes
   app.use(testSupabaseRoutes);
+  
+  // Kling AI video generation endpoint
+  app.post("/api/generate-video", async (req, res) => {
+    try {
+      const { imageUrl, prompt, duration, aspectRatio } = req.body;
+      
+      if (!imageUrl || !prompt) {
+        return res.status(400).json({ error: "Image URL and prompt are required" });
+      }
+
+      // Check if Kling AI is configured
+      const klingAI = await import("./services/kling-ai").then(m => m.klingAI);
+      if (!klingAI.isConfigured()) {
+        return res.status(503).json({ 
+          error: "Kling AI service not configured. Please add KLING_AI_API_KEY to environment variables.",
+          demo: true
+        });
+      }
+
+      const result = await klingAI.generateVideoFromImage({
+        imageUrl,
+        prompt,
+        duration: duration || 5,
+        aspectRatio: aspectRatio || "16:9"
+      });
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("Video generation error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Check video generation status
+  app.get("/api/video-status/:taskId", async (req, res) => {
+    try {
+      const { taskId } = req.params;
+      
+      const klingAI = await import("./services/kling-ai").then(m => m.klingAI);
+      if (!klingAI.isConfigured()) {
+        return res.status(503).json({ error: "Kling AI service not configured" });
+      }
+
+      const result = await klingAI.checkTaskStatus(taskId);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Video status check error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
   // Chat endpoint
   app.post("/api/chat", async (req, res) => {
     try {

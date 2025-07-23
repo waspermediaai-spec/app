@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
+import VideoCreator from '@/components/dashboard/video-creator';
 import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import Footer from '@/components/layout/footer';
@@ -651,51 +652,10 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              {/* Picture to Video Creator */}
-              <Card className="lg:col-span-1">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Video className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Picture to Video Creator
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full" style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)' }}>
-                      <Video className="w-8 h-8" style={{ color: '#333132' }} />
-                    </div>
-                    <h3 className="text-xl font-bold mb-2">Video Credits</h3>
-                    <p className="text-gray-600">Transform your images into professional marketing videos</p>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm font-medium">Credits Used</span>
-                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>1 out of 10</Badge>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Button 
-                        className="w-full" 
-                        style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)', color: '#333132' }}
-                        onClick={() => {
-                          // Open Kling AI interface
-                          window.open('https://klingai.kuaishou.com', '_blank');
-                        }}
-                      >
-                        <Video className="w-4 h-4 mr-2" />
-                        Create New Video with Kling AI
-                      </Button>
-                      <Button variant="outline" className="w-full">
-                        View Video Gallery
-                      </Button>
-                      <div className="text-xs text-gray-500 text-center mt-2">
-                        Powered by Kling AI - Convert your images to professional videos
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Picture to Video Creator - Import the component */}
+              <div className="lg:col-span-1">
+                <VideoCreator />
+              </div>
             </div>
 
             {/* Quick Actions */}
