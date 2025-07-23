@@ -101,9 +101,6 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
     // Add user message
     setMessages(prev => [...prev, { content: messageToSend, isUser: true }]);
-    
-    // Scroll to show the user's question immediately after they send it
-    setTimeout(() => scrollToShowUserQuestion(), 100);
 
     try {
       // Track chat message event
@@ -277,6 +274,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
           <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
+            onFocus={() => setTimeout(() => scrollToShowUserQuestion(), 100)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
