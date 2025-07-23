@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
@@ -62,6 +63,7 @@ export default function DashboardPage() {
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [showContactForm, setShowContactForm] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -402,15 +404,7 @@ export default function DashboardPage() {
               </Badge>
               <Button 
                 size="sm"
-                onClick={() => {
-                  navigate('/');
-                  setTimeout(() => {
-                    const pricingSection = document.getElementById('pricing');
-                    if (pricingSection) {
-                      pricingSection.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }, 100);
-                }}
+                onClick={() => setShowUpgradeModal(true)}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="hover:opacity-90"
               >
@@ -1133,6 +1127,125 @@ export default function DashboardPage() {
           formType="contact"
         />
       )}
+
+      {/* Upgrade Modal */}
+      <Dialog open={showUpgradeModal} onOpenChange={setShowUpgradeModal}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-center" style={{ color: '#333132' }}>
+              Upgrade Your Plan
+            </DialogTitle>
+            <p className="text-center text-gray-600 mt-2">
+              Unlock more features and get human support with Growth or Impact plans
+            </p>
+          </DialogHeader>
+          
+          <div className="grid md:grid-cols-2 gap-6 mt-6">
+            {/* Growth Plan */}
+            <Card className="border-2 hover:border-wasper-gold transition-all">
+              <CardHeader className="text-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                  <TrendingUp className="w-8 h-8" style={{ color: '#333132' }} />
+                </div>
+                <CardTitle className="text-xl" style={{ color: '#333132' }}>Growth Plan</CardTitle>
+                <div className="text-3xl font-bold" style={{ color: '#333132' }}>
+                  €399<span className="text-sm text-gray-500 font-normal"> + VAT/month</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Everything in Essentials</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">30-min strategy call/month</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">2 social posts/week</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Priority support</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Custom strategy adjustments</span>
+                  </li>
+                </ul>
+                <Button 
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  onClick={() => {
+                    navigate('/checkout?plan=growth');
+                    setShowUpgradeModal(false);
+                  }}
+                >
+                  Upgrade to Growth
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Impact Plan */}
+            <Card className="border-2 hover:border-wasper-gold transition-all relative">
+              <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  ⭐ Most Popular
+                </Badge>
+              </div>
+              <CardHeader className="text-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                  <Crown className="w-8 h-8" style={{ color: '#333132' }} />
+                </div>
+                <CardTitle className="text-xl" style={{ color: '#333132' }}>Impact Plan</CardTitle>
+                <div className="text-3xl font-bold" style={{ color: '#333132' }}>
+                  €899<span className="text-sm text-gray-500 font-normal">+ VAT/month</span>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Everything in Growth</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Full human + AI service</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Content creation</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Dedicated account manager</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">Video shoots & custom campaigns</span>
+                  </li>
+                </ul>
+                <Button 
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  onClick={() => {
+                    navigate('/checkout?plan=impact');
+                    setShowUpgradeModal(false);
+                  }}
+                >
+                  Upgrade to Impact
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="text-center mt-6 text-sm text-gray-500">
+            <p>All plans include Irish VAT (23%). EU businesses with valid VAT numbers are exempt.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
