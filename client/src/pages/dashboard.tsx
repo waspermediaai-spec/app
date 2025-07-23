@@ -705,23 +705,19 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   
-                  <div className="bg-gray-50 p-4 rounded-lg min-h-[400px]">
+                  <div className="bg-gray-50 p-4 rounded-lg h-[450px]">
                     <EmbeddedChat 
                       selectedPersona={selectedPersona}
                       businessName={userProfile?.business_name}
                       onPersonaSelect={setSelectedPersona}
                     />
                   </div>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Download className="w-4 h-4 mr-2" />
-                    Download Strategy PDF
-                  </Button>
                 </CardContent>
               </Card>
 
               {/* Picture to Video Creator - Import the component */}
               <div className="lg:col-span-1">
-                <div className="min-h-[400px]">
+                <div className="h-[450px]">
                   <VideoCreator />
                 </div>
               </div>
