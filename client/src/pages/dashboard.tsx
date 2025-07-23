@@ -191,11 +191,7 @@ export default function DashboardPage() {
     // Load tasks
     setCurrentWeekTasks(mockTasks);
 
-    // Load notes
-    const savedNotes = localStorage.getItem('user_notes');
-    if (savedNotes) {
-      setNotes(savedNotes);
-    }
+    // Notes are now loaded via API in loadUserNotes() - no localStorage needed
 
     // Mock email history
     setEmailHistory([
