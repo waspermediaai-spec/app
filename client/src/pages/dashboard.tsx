@@ -1608,9 +1608,9 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-blue-600 flex items-center justify-center">
                         <Users className="w-6 h-6 text-white" />
                       </div>
-                      <h3 className="font-semibold text-blue-900">Total Engagement</h3>
-                      <p className="text-3xl font-bold text-blue-700 mb-1">{completedTasks * 127}</p>
-                      <p className="text-sm text-blue-600">Actions this month</p>
+                      <h3 className="font-semibold text-blue-900">Dashboard Activity</h3>
+                      <p className="text-3xl font-bold text-blue-700 mb-1">{completedTasks + (monthlyStrategy ? 1 : 0) + (contentCalendar ? 1 : 0)}</p>
+                      <p className="text-sm text-blue-600">Actions completed</p>
                     </div>
                     
                     <div className="p-6 border rounded-lg text-center bg-gradient-to-br from-green-50 to-green-100">
@@ -1676,6 +1676,9 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                     <CardTitle className="flex items-center gap-2">
                       <BarChart3 className="w-5 h-5" />
                       Platform Focus
+                      <Badge variant="outline" className="ml-2 text-xs">
+                        Demo Data
+                      </Badge>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -1776,6 +1779,53 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 </CardContent>
               </Card>
 
+              {/* Data Sources & Integration */}
+              <Card className="bg-gray-50 border-gray-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-gray-700">
+                    <Search className="w-5 h-5" />
+                    Data Sources
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-white rounded-lg border">
+                      <h4 className="font-semibold text-green-700 mb-2">✅ Connected Data</h4>
+                      <ul className="text-sm text-gray-600 space-y-1">
+                        <li>• Task completion from weekly checklist</li>
+                        <li>• Strategy and calendar generation</li>
+                        <li>• Dashboard activity tracking</li>
+                        <li>• User profile and business data</li>
+                      </ul>
+                    </div>
+                    
+                    <div className="p-4 bg-white rounded-lg border">
+                      <h4 className="font-semibold text-orange-700 mb-2">📊 Available Integrations</h4>
+                      <ul className="text-sm text-gray-600 space-y-1">
+                        <li>• Google Analytics (website traffic)</li>
+                        <li>• Social media platforms</li>
+                        <li>• Email marketing tools</li>
+                        <li>• CRM systems</li>
+                      </ul>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="mt-3"
+                        onClick={() => setShowContactForm(true)}
+                      >
+                        Request Integration
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <p className="text-sm text-blue-700">
+                      <strong>Essential Plan:</strong> Platform distribution and some metrics use estimated data for demonstration. 
+                      Growth plan provides real-time integrations with Google Analytics, social platforms, and marketing tools.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Upgrade Prompt */}
               <Card className="border-2" style={{ borderColor: '#F5C72E' }}>
                 <CardContent className="p-6">
@@ -1785,9 +1835,9 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                         <TrendingUp className="w-6 h-6" style={{ color: '#333132' }} />
                       </div>
                       <div>
-                        <h3 className="font-semibold" style={{ color: '#333132' }}>Want Deeper Analytics?</h3>
+                        <h3 className="font-semibold" style={{ color: '#333132' }}>Want Real-Time Analytics?</h3>
                         <p className="text-sm text-gray-600">
-                          Growth plan includes conversion tracking, ROI analysis, and competitor benchmarking.
+                          Growth plan includes live data from Google Analytics, social media APIs, and email platforms.
                         </p>
                       </div>
                     </div>
