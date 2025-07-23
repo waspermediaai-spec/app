@@ -402,7 +402,7 @@ export default function DashboardPage() {
               </Badge>
               <Button 
                 size="sm"
-                onClick={() => navigate('/pricing')}
+                onClick={() => navigate('/#pricing')}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="hover:opacity-90"
               >
