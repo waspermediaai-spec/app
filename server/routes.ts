@@ -8,6 +8,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
+import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
@@ -560,6 +561,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get competitor analysis methodology
   app.get("/api/competitor-analysis/methodology", (req, res) => {
     res.json(COMPETITOR_ANALYSIS_METHODOLOGY);
+  });
+
+  // Generate monthly marketing strategy
+  app.post("/api/strategy/monthly", async (req, res) => {
+    try {
+      const { userId, includeCompetitorAnalysis, competitorData } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      console.log(`Generating monthly strategy for ${user.businessName}${includeCompetitorAnalysis ? ' with competitor analysis' : ''}`);
+
+      const strategyRequest: MonthlyStrategyRequest = {
+        userId,
+        includeCompetitorAnalysis,
+        competitorData
+      };
+
+      const strategy = await generateMonthlyStrategy(strategyRequest, user);
+
+      console.log(`✅ Generated monthly strategy with ${strategy.weeklyBreakdown.length} weeks and ${strategy.contentCalendar.length} content items`);
+
+      res.json(strategy);
+    } catch (error) {
+      console.error("Monthly strategy generation error:", error);
+      res.status(500).json({ error: "Failed to generate monthly strategy" });
+    }
+  });
+
+  // Generate content calendar template
+  app.post("/api/strategy/content-calendar", async (req, res) => {
+    try {
+      const { userId } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      console.log(`Generating content calendar for ${user.businessName}`);
+
+      const calendar = await generateContentCalendar(user);
+
+      console.log(`✅ Generated content calendar with ${calendar.calendar.length} days`);
+
+      res.json(calendar);
+    } catch (error) {
+      console.error("Content calendar generation error:", error);
+      res.status(500).json({ error: "Failed to generate content calendar" });
+    }
   });
 
   const httpServer = createServer(app);

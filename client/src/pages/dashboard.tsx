@@ -73,6 +73,11 @@ export default function DashboardPage() {
     location: '',
     specificCompetitors: ''
   });
+  const [monthlyStrategy, setMonthlyStrategy] = useState<any>(null);
+  const [contentCalendar, setContentCalendar] = useState<any>(null);
+  const [loadingStrategy, setLoadingStrategy] = useState(false);
+  const [loadingCalendar, setLoadingCalendar] = useState(false);
+  const [showCompetitorPrompt, setShowCompetitorPrompt] = useState(true);
   const { toast } = useToast();
 
   // AI-powered weekly tasks state
@@ -242,6 +247,88 @@ export default function DashboardPage() {
       });
     } finally {
       setLoadingAnalysis(false);
+    }
+  };
+
+  // Generate monthly strategy
+  const generateMonthlyStrategy = async (includeCompetitor = false) => {
+    try {
+      setLoadingStrategy(true);
+      const response = await fetch('/api/strategy/monthly', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: getUserId(),
+          includeCompetitorAnalysis: includeCompetitor,
+          competitorData: includeCompetitor ? competitorAnalysis : null
+        }),
+      });
+
+      if (response.ok) {
+        const strategy = await response.json();
+        setMonthlyStrategy(strategy);
+        toast({
+          title: 'Strategy Generated!',
+          description: `Created comprehensive ${strategy.month} marketing plan with ${strategy.weeklyBreakdown.length} weeks.`,
+        });
+      } else {
+        toast({
+          title: 'Generation Failed',
+          description: 'Failed to generate monthly strategy. Please try again.',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error generating monthly strategy:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to generate strategy. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingStrategy(false);
+    }
+  };
+
+  // Generate content calendar
+  const generateContentCalendar = async () => {
+    try {
+      setLoadingCalendar(true);
+      const response = await fetch('/api/strategy/content-calendar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: getUserId()
+        }),
+      });
+
+      if (response.ok) {
+        const calendar = await response.json();
+        setContentCalendar(calendar);
+        toast({
+          title: 'Calendar Generated!',
+          description: `Created 30-day content calendar with ${calendar.calendar.length} content ideas.`,
+        });
+      } else {
+        toast({
+          title: 'Generation Failed',
+          description: 'Failed to generate content calendar. Please try again.',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error generating content calendar:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to generate calendar. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingCalendar(false);
     }
   };
 
@@ -615,10 +702,6 @@ export default function DashboardPage() {
               <MessageSquare className="w-3 h-3" />
               Wasper AI
             </TabsTrigger>
-            <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
-              <CheckCircle2 className="w-3 h-3" />
-              Checklist
-            </TabsTrigger>
             <TabsTrigger value="plans" className="flex items-center gap-1 text-xs">
               <FileText className="w-3 h-3" />
               Plans
@@ -626,6 +709,10 @@ export default function DashboardPage() {
             <TabsTrigger value="competitor" className="flex items-center gap-1 text-xs">
               <Search className="w-3 h-3" />
               Competitor
+            </TabsTrigger>
+            <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
+              <CheckCircle2 className="w-3 h-3" />
+              Checklist
             </TabsTrigger>
             <TabsTrigger value="notes" className="flex items-center gap-1 text-xs">
               <StickyNote className="w-3 h-3" />
@@ -651,6 +738,14 @@ export default function DashboardPage() {
 
           {/* Checklist Tab */}
           <TabsContent value="checklist" className="space-y-6 mt-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                Weekly Marketing Checklist
+              </h2>
+              <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                Step 4: Execute & Track
+              </Badge>
+            </div>
             <div className="flex justify-between items-center">
               <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
                 Your Weekly Marketing Checklist
@@ -697,48 +792,352 @@ export default function DashboardPage() {
 
           {/* Strategy Plans Tab */}
           <TabsContent value="plans" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Download className="w-5 h-5" />
-                  Strategy Plans & Downloads
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4">
-                  <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h3 className="font-medium">Weekly Marketing Strategy</h3>
-                      <p className="text-sm text-gray-600">Generated for {userProfile?.company_name || 'your business'}</p>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  AI-Powered Marketing Plans
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Step 2: Strategy Foundation
+                </Badge>
+              </div>
+
+              {/* Competitor Analysis Prompt */}
+              {showCompetitorPrompt && !monthlyStrategy && (
+                <Card className="border-2" style={{ borderColor: '#F5C72E' }}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Target className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                      Enhance Your Strategy with Competitor Intelligence
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <p className="text-gray-700">
+                        For the most effective marketing plan, we recommend starting with competitor analysis. 
+                        This will help AI create a strategy that gives you a competitive advantage.
+                      </p>
+                      
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          onClick={() => {
+                            setActiveTab('competitor');
+                            setShowCompetitorPrompt(false);
+                          }}
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Search className="w-4 h-4 mr-2" />
+                          Start with Competitor Analysis
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          onClick={() => generateMonthlyStrategy(false)}
+                          disabled={loadingStrategy}
+                        >
+                          Skip & Generate Basic Plan
+                        </Button>
+                      </div>
                     </div>
-                    <Button size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download PDF
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h3 className="font-medium">Content Calendar Template</h3>
-                      <p className="text-sm text-gray-600">30-day content planning guide</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Monthly Strategy Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    Monthly Marketing Strategy
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {!monthlyStrategy ? (
+                    <div className="space-y-4">
+                      <p className="text-gray-600">
+                        Generate a comprehensive monthly marketing strategy tailored to your business goals and market position.
+                      </p>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <Button 
+                          onClick={() => generateMonthlyStrategy(false)}
+                          disabled={loadingStrategy}
+                          className="h-20 flex flex-col items-center justify-center"
+                          variant="outline"
+                        >
+                          {loadingStrategy ? (
+                            <>
+                              <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mb-2" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <FileText className="w-6 h-6 mb-2" />
+                              Basic Strategy Plan
+                              <span className="text-xs text-gray-500">Based on your business profile</span>
+                            </>
+                          )}
+                        </Button>
+                        
+                        <Button 
+                          onClick={() => generateMonthlyStrategy(true)}
+                          disabled={loadingStrategy || !competitorAnalysis}
+                          className="h-20 flex flex-col items-center justify-center"
+                          style={{ backgroundColor: competitorAnalysis ? '#F5C72E' : undefined, color: competitorAnalysis ? '#333132' : undefined }}
+                          variant={competitorAnalysis ? undefined : "outline"}
+                        >
+                          {loadingStrategy ? (
+                            <>
+                              <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mb-2" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <Crown className="w-6 h-6 mb-2" />
+                              Competitive Strategy Plan
+                              <span className="text-xs opacity-70">
+                                {competitorAnalysis ? 'With competitor insights' : 'Complete competitor analysis first'}
+                              </span>
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                    <Button size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download PDF
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                  ) : (
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="text-lg font-semibold">{monthlyStrategy.month} {monthlyStrategy.year} Strategy</h3>
+                          <p className="text-sm text-gray-600">For {monthlyStrategy.businessName}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            onClick={() => {
+                              const content = `Monthly Marketing Strategy - ${monthlyStrategy.month} ${monthlyStrategy.year}
+                              
+Business: ${monthlyStrategy.businessName}
+
+OBJECTIVES:
+${monthlyStrategy.overview.objectives.map((obj: string, i: number) => `${i+1}. ${obj}`).join('\n')}
+
+WEEKLY BREAKDOWN:
+${monthlyStrategy.weeklyBreakdown.map((week: any) => `
+Week ${week.week}: ${week.theme}
+Priorities: ${week.priorities.join(', ')}
+Deliverables: ${week.deliverables.join(', ')}
+`).join('\n')}
+
+RECOMMENDATIONS:
+Immediate: ${monthlyStrategy.recommendations.immediate.join(', ')}
+Short-term: ${monthlyStrategy.recommendations.shortTerm.join(', ')}
+Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
+
+                              const blob = new Blob([content], { type: 'text/plain' });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `${monthlyStrategy.businessName}-Strategy-${monthlyStrategy.month}-${monthlyStrategy.year}.txt`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                          >
+                            <Download className="w-4 h-4 mr-2" />
+                            Download Strategy
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setMonthlyStrategy(null)}
+                          >
+                            New Strategy
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Strategy Overview */}
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div className="p-4 bg-blue-50 rounded-lg">
+                          <h4 className="font-semibold text-blue-800 mb-2">Objectives</h4>
+                          <ul className="text-sm text-blue-700 space-y-1">
+                            {monthlyStrategy.overview.objectives.map((obj: string, index: number) => (
+                              <li key={index}>• {obj}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        
+                        <div className="p-4 bg-green-50 rounded-lg">
+                          <h4 className="font-semibold text-green-800 mb-2">Focus Areas</h4>
+                          <ul className="text-sm text-green-700 space-y-1">
+                            {monthlyStrategy.overview.keyFocusAreas.map((area: string, index: number) => (
+                              <li key={index}>• {area}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        
+                        <div className="p-4 bg-purple-50 rounded-lg">
+                          <h4 className="font-semibold text-purple-800 mb-2">Target Metrics</h4>
+                          <ul className="text-sm text-purple-700 space-y-1">
+                            {monthlyStrategy.overview.targetMetrics.map((metric: string, index: number) => (
+                              <li key={index}>• {metric}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      {/* Weekly Breakdown */}
+                      <div>
+                        <h4 className="font-semibold mb-3">Weekly Breakdown</h4>
+                        <div className="grid md:grid-cols-2 gap-4">
+                          {monthlyStrategy.weeklyBreakdown.map((week: any, index: number) => (
+                            <Card key={index} className="p-4">
+                              <h5 className="font-semibold" style={{ color: '#F5C72E' }}>Week {week.week}: {week.theme}</h5>
+                              <div className="mt-2 space-y-2">
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600">PRIORITIES</p>
+                                  <ul className="text-sm text-gray-700">
+                                    {week.priorities.map((priority: string, i: number) => (
+                                      <li key={i}>• {priority}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600">DELIVERABLES</p>
+                                  <ul className="text-sm text-gray-700">
+                                    {week.deliverables.map((deliverable: string, i: number) => (
+                                      <li key={i}>• {deliverable}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Content Calendar Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    Content Calendar Template
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {!contentCalendar ? (
+                    <div className="space-y-4">
+                      <p className="text-gray-600">
+                        Get a personalized 30-day content calendar with daily content ideas, platform recommendations, and strategic themes.
+                      </p>
+                      
+                      <Button 
+                        onClick={() => generateContentCalendar()}
+                        disabled={loadingCalendar}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      >
+                        {loadingCalendar ? (
+                          <>
+                            <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
+                            Generating Calendar...
+                          </>
+                        ) : (
+                          <>
+                            <Calendar className="w-4 h-4 mr-2" />
+                            Generate Content Calendar
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-semibold">30-Day Content Calendar</h3>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            onClick={() => {
+                              const csvContent = `Day,Content Type,Platform,Topic,Objective,Notes\n` +
+                                contentCalendar.calendar.map((item: any) => 
+                                  `${item.day},"${item.contentType}","${item.platform}","${item.topic}","${item.objective}","${item.notes || ''}"`
+                                ).join('\n');
+                              
+                              const blob = new Blob([csvContent], { type: 'text/csv' });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `Content-Calendar-${userProfile?.business_name || 'Business'}.csv`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                          >
+                            <Download className="w-4 h-4 mr-2" />
+                            Download Calendar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setContentCalendar(null)}
+                          >
+                            New Calendar
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto">
+                        <div className="grid gap-2">
+                          {contentCalendar.calendar.slice(0, 10).map((item: any, index: number) => (
+                            <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                                  {item.day}
+                                </div>
+                                <div>
+                                  <p className="font-medium text-sm">{item.contentType} on {item.platform}</p>
+                                  <p className="text-xs text-gray-600">{item.topic}</p>
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                {item.objective.substring(0, 15)}...
+                              </Badge>
+                            </div>
+                          ))}
+                          {contentCalendar.calendar.length > 10 && (
+                            <p className="text-center text-sm text-gray-500 py-2">
+                              + {contentCalendar.calendar.length - 10} more days (download full calendar)
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Competitor Analysis Tab */}
           <TabsContent value="competitor" className="space-y-6 mt-8">
             {!competitorAnalysis ? (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                    AI-Powered Competitor Analysis
+                  </h2>
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    Step 3: Market Intelligence
+                  </Badge>
+                </div>
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Search className="w-5 h-5" />
-                    AI-Powered Competitor Analysis
+                    Competitive Landscape Analysis
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -816,6 +1215,7 @@ export default function DashboardPage() {
                   </div>
                 </CardContent>
               </Card>
+              </div>
             ) : (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
