@@ -27,7 +27,10 @@ import {
   Phone,
   RefreshCw,
   FileText,
-  BookOpen
+  BookOpen,
+  CreditCard,
+  Video,
+  User
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -37,7 +40,7 @@ export default function DashboardPage() {
   const [currentWeekTasks, setCurrentWeekTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
-  const [activeTab, setActiveTab] = useState('checklist');
+  const [activeTab, setActiveTab] = useState('ai-chat');
   const [notes, setNotes] = useState('');
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const { toast } = useToast();
@@ -294,37 +297,41 @@ export default function DashboardPage() {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-8">
-            <TabsTrigger value="checklist" className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              Checklist
-            </TabsTrigger>
-            <TabsTrigger value="plans" className="flex items-center gap-2">
-              <FileText className="w-4 h-4" />
-              Plans
-            </TabsTrigger>
-            <TabsTrigger value="competitor" className="flex items-center gap-2">
-              <Search className="w-4 h-4" />
-              Competitor
-            </TabsTrigger>
-            <TabsTrigger value="notes" className="flex items-center gap-2">
-              <StickyNote className="w-4 h-4" />
-              Notes
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="references" className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4" />
-              References
-            </TabsTrigger>
-            <TabsTrigger value="chat" className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4" />
+          <TabsList className="grid w-full grid-cols-9 gap-1">
+            <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
+              <MessageSquare className="w-3 h-3" />
               AI Chat
             </TabsTrigger>
-            <TabsTrigger value="emails" className="flex items-center gap-2">
-              <Mail className="w-4 h-4" />
+            <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
+              <CheckCircle2 className="w-3 h-3" />
+              Checklist
+            </TabsTrigger>
+            <TabsTrigger value="plans" className="flex items-center gap-1 text-xs">
+              <FileText className="w-3 h-3" />
+              Plans
+            </TabsTrigger>
+            <TabsTrigger value="competitor" className="flex items-center gap-1 text-xs">
+              <Search className="w-3 h-3" />
+              Competitor
+            </TabsTrigger>
+            <TabsTrigger value="notes" className="flex items-center gap-1 text-xs">
+              <StickyNote className="w-3 h-3" />
+              Notes
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs">
+              <BarChart3 className="w-3 h-3" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="references" className="flex items-center gap-1 text-xs">
+              <BookOpen className="w-3 h-3" />
+              References
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
+              <CreditCard className="w-3 h-3" />
+              Billing
+            </TabsTrigger>
+            <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
+              <Mail className="w-3 h-3" />
               Emails
             </TabsTrigger>
           </TabsList>
@@ -512,29 +519,191 @@ export default function DashboardPage() {
             </Card>
           </TabsContent>
 
-          {/* AI Chat Tab */}
-          <TabsContent value="chat" className="space-y-6 mt-8">
+          {/* AI Chat Tab - Now the default/first tab */}
+          <TabsContent value="ai-chat" className="space-y-6 mt-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Wasper AI Chat */}
+              <Card className="lg:col-span-1">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <User className="w-4 h-4" style={{ color: '#333132' }} />
+                    </div>
+                    Wasper AI Marketing Assistant
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 mb-4">
+                    Get personalized marketing advice for {userProfile?.business_name || 'your business'}.
+                  </p>
+                  <div className="bg-gray-50 p-4 rounded-lg min-h-[300px] mb-4">
+                    <p className="text-center text-gray-500">AI Chat interface will be embedded here</p>
+                  </div>
+                  <div className="flex gap-2 mb-4">
+                    <input 
+                      type="text" 
+                      placeholder="Ask your marketing question..."
+                      className="flex-1 p-2 border rounded-lg"
+                    />
+                    <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>Send</Button>
+                  </div>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Download className="w-4 h-4 mr-2" />
+                    Download Strategy PDF
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Cling AI Video Credits */}
+              <Card className="lg:col-span-1">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Video className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Cling AI Video Creator
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center mb-6">
+                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 mb-4">
+                      <Video className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold mb-2">10 Video Credits</h3>
+                    <p className="text-gray-600">Create professional marketing videos with AI</p>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium">Credits Remaining</span>
+                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>10/10</Badge>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+                        <Video className="w-4 h-4 mr-2" />
+                        Create New Video
+                      </Button>
+                      <Button variant="outline" className="w-full">
+                        View Video Gallery
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <Button variant="outline" className="h-20 flex flex-col items-center">
+                    <Calendar className="w-6 h-6 mb-2" />
+                    <span className="text-xs">Calendar</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center">
+                    <CheckCircle2 className="w-6 h-6 mb-2" />
+                    <span className="text-xs">Tasks</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center">
+                    <BarChart3 className="w-6 h-6 mb-2" />
+                    <span className="text-xs">Analytics</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center">
+                    <Target className="w-6 h-6 mb-2" />
+                    <span className="text-xs">Competitors</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Billing Tab */}
+          <TabsContent value="billing" className="space-y-6 mt-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  AI Marketing Assistant
+                  <CreditCard className="w-5 h-5" />
+                  Billing & Invoices
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600 mb-4">
-                  Chat with your AI marketing assistant for personalized advice for {userProfile?.company_name || 'your business'}.
-                </p>
-                <div className="bg-gray-50 p-4 rounded-lg min-h-[400px] mb-4">
-                  <p className="text-center text-gray-500">AI Chat interface will be embedded here</p>
-                </div>
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="Ask your marketing question..."
-                    className="flex-1 p-2 border rounded-lg"
-                  />
-                  <Button>Send</Button>
+                <div className="grid gap-6">
+                  {/* Current Plan */}
+                  <div className="p-4 border rounded-lg" style={{ borderColor: '#F5C72E' }}>
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold">Current Plan</h3>
+                        <p className="text-gray-600">Essential Plan</p>
+                      </div>
+                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        Active
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-gray-600">Monthly Cost</p>
+                        <p className="font-semibold">€60.27 (incl. VAT)</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-600">Next Billing</p>
+                        <p className="font-semibold">{new Date(Date.now() + 30*24*60*60*1000).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Invoices */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Recent Invoices</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div>
+                          <h4 className="font-medium">Invoice #WAS-2025-001</h4>
+                          <p className="text-sm text-gray-600">Essential Plan - {new Date().toLocaleDateString()}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-semibold">€60.27</span>
+                          <Button size="sm" variant="outline">
+                            <Download className="w-4 h-4 mr-2" />
+                            Download
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between p-4 border rounded-lg opacity-75">
+                        <div>
+                          <h4 className="font-medium">Invoice #WAS-2024-012</h4>
+                          <p className="text-sm text-gray-600">Essential Plan - {new Date(Date.now() - 30*24*60*60*1000).toLocaleDateString()}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-semibold">€60.27</span>
+                          <Button size="sm" variant="outline">
+                            <Download className="w-4 h-4 mr-2" />
+                            Download
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Payment Method */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Payment Method</h3>
+                    <div className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <CreditCard className="w-6 h-6 text-gray-400" />
+                          <div>
+                            <p className="font-medium">•••• •••• •••• 4242</p>
+                            <p className="text-sm text-gray-600">Expires 12/25</p>
+                          </div>
+                        </div>
+                        <Button variant="outline" size="sm">
+                          Update
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
