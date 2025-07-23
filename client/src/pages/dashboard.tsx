@@ -97,6 +97,35 @@ export default function DashboardPage() {
 
   const checkUserStatus = async () => {
     try {
+      // Check for demo login first
+      const isDemoLogin = sessionStorage.getItem('demoLogin') === 'true';
+      
+      if (isDemoLogin) {
+        // Set demo user data
+        setUser({ 
+          id: 'demo-user-id-12345', 
+          email: 'demo@wasper.ai',
+          user_metadata: { name: 'Demo User' }
+        });
+        setUserProfile({
+          name: 'Demo User',
+          email: 'demo@wasper.ai',
+          business_name: 'Demo Company Ltd',
+          business_type: 'Technology',
+          subscription_tier: 'essentials',
+          goals: {
+            primaryGoal: 'Increase brand awareness',
+            targetAudience: 'Small businesses',
+            currentChallenges: ['Limited marketing budget', 'Need better digital presence']
+          }
+        });
+        setHasCompletedOnboarding(true);
+        loadUserData();
+        setLoading(false);
+        return;
+      }
+
+      // Regular authentication check
       const { data: { user } } = await auth.getUser();
       
       if (!user) {

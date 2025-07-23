@@ -63,6 +63,18 @@ export default function LoginPage() {
         // Redirect to onboarding
         navigate(`/onboarding?plan=${plan}`);
       } else {
+        // Handle demo login differently
+        if (formData.email === 'demo@wasper.ai' && formData.password === 'demo123') {
+          // Set demo login flag and navigate to dashboard
+          sessionStorage.setItem('demoLogin', 'true');
+          toast({
+            title: 'Demo login successful!',
+            description: 'Welcome to your demo dashboard.',
+          });
+          navigate('/dashboard');
+          return;
+        }
+
         // Sign in existing user
         const { data, error } = await auth.signInWithPassword({
           email: formData.email,
