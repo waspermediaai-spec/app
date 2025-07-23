@@ -660,7 +660,7 @@ export default function DashboardPage() {
                       <label className="text-sm font-medium mb-2 block">Note Title</label>
                       <input
                         type="text"
-                        placeholder="Enter note title..."
+                        placeholder="Your ideas are worth saving"
                         value={noteTitle}
                         onChange={(e) => setNoteTitle(e.target.value)}
                         className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
