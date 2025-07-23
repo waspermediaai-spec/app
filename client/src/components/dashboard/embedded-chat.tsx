@@ -17,6 +17,23 @@ interface EmbeddedChatProps {
   onPersonaSelect?: (persona: string) => void;
 }
 
+const getPersonaLoadingMessage = (persona?: string) => {
+  switch (persona) {
+    case 'human-centric-strategy':
+      return 'Ethical Marketing Expert is analyzing your trust-building strategy...';
+    case 'growth-marketing':
+      return 'Digital Marketing Expert is crunching conversion data...';
+    case 'creative-that-sells':
+      return 'Advertising Expert is crafting compelling copy strategies...';
+    case 'hustle-brand-voice':
+      return 'Social Media Expert is building authentic engagement tactics...';
+    case 'hamza-firdous':
+      return 'Hamza Firdous is applying Leo Burnett-inspired creativity...';
+    default:
+      return 'Wasper AI Marketing Assistant is thinking...';
+  }
+};
+
 export default function EmbeddedChat({ selectedPersona, businessName, onPersonaSelect }: EmbeddedChatProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -206,7 +223,9 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
                   <div className="w-2 h-2 bg-[#F5C72E] rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
                   <div className="w-2 h-2 bg-[#F5C72E] rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
                 </div>
-                <p className="text-gray-600 text-sm">AI is thinking...</p>
+                <p className="text-gray-600 text-sm">
+                  {getPersonaLoadingMessage(selectedPersona)}
+                </p>
               </div>
             </div>
           </div>
