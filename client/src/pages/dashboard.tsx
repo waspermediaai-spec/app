@@ -1879,7 +1879,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                         </div>
                         <div>
                           <h3 className="font-bold text-lg" style={{ color: '#333132' }}>
-                            Unlock All Integrations
+                            Want Real-Time Analytics?
                           </h3>
                           <p className="text-sm text-gray-600">
                             Integrations are available in Growth (€399/mo) and Impact (€899+/mo) plans. 
@@ -1888,41 +1888,18 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                         </div>
                       </div>
                       <Button 
-                        onClick={() => setShowContactForm(true)}
+                        onClick={() => setShowUpgradeModal(true)}
                         style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                         className="hover:opacity-90"
                       >
-                        Talk to Us Today
+                        Upgrade Plan
                       </Button>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Upgrade Prompt */}
-              <Card className="border-2" style={{ borderColor: '#F5C72E' }}>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
-                        <TrendingUp className="w-6 h-6" style={{ color: '#333132' }} />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold" style={{ color: '#333132' }}>Want Real-Time Analytics?</h3>
-                        <p className="text-sm text-gray-600">
-                          Growth plan includes live data from Meta Business API, Google Analytics, LinkedIn API, and email marketing platforms.
-                        </p>
-                      </div>
-                    </div>
-                    <Button 
-                      onClick={() => setShowUpgradeModal(true)}
-                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                    >
-                      Upgrade Plan
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+
             </div>
           </TabsContent>
 
