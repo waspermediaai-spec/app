@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import paymentRoutes from './routes/payment';
+import testSupabaseRoutes from './routes/test-supabase';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
@@ -31,6 +32,8 @@ async function checkRateLimit(sessionId: string): Promise<{ allowed: boolean; re
 export async function registerRoutes(app: Express): Promise<Server> {
   // Register payment routes
   app.use(paymentRoutes);
+  // Register test routes
+  app.use(testSupabaseRoutes);
   // Chat endpoint
   app.post("/api/chat", async (req, res) => {
     try {
