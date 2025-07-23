@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import TaskChecklist from '@/components/dashboard/task-checklist';
-import { auth, db } from '@/lib/supabase';
+import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import Footer from '@/components/layout/footer';
 import { 
@@ -86,17 +86,24 @@ export default function DashboardPage() {
       const { data: { user } } = await auth.getUser();
       setUser(user);
 
-      if (user) {
-        const profile = await db.getUserProfile(user.id);
-        setUserProfile(profile.data);
-      }
+      // Mock user profile data for demonstration
+      const mockProfile = {
+        business_name: user?.user_metadata?.name || 'Your Business',
+        plan: 'essentials',
+        email: user?.email || 'demo@wasper.ai'
+      };
+      setUserProfile(mockProfile);
+      setCurrentWeekTasks(mockTasks);
+
     } catch (error) {
       console.error('Error loading user data:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to load your data. Using demo mode.',
-        variant: 'destructive',
+      // Use demo data even if authentication fails
+      setUserProfile({
+        business_name: 'Demo Business',
+        plan: 'essentials',
+        email: 'demo@wasper.ai'
       });
+      setCurrentWeekTasks(mockTasks);
     } finally {
       setLoading(false);
     }

@@ -82,3 +82,5 @@ export const auth = {
     return supabase.auth.onAuthStateChange(callback);
   }
 };
+
+// supabase client is already exported above
