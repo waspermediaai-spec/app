@@ -52,7 +52,10 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
   const scrollChatToBottom = () => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      console.log('Scrolling chat to bottom');
+      const container = chatContainerRef.current;
+      container.scrollTop = container.scrollHeight;
+      console.log(`Scroll set to: ${container.scrollTop} / ${container.scrollHeight}`);
     }
   };
 
@@ -91,7 +94,11 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   }, [isLoading, messages.length]);
 
   const handleInputFocus = () => {
-    setTimeout(() => scrollChatToBottom(), 100);
+    console.log('Input focused - scrolling to bottom');
+    setTimeout(() => {
+      console.log('Executing scroll to bottom');
+      scrollChatToBottom();
+    }, 100);
   };
 
   const handleSendMessage = async () => {
