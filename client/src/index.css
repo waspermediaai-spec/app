@@ -204,27 +204,7 @@
     background-color: hsl(45, 93%, 58%);
   }
 
-  /* Custom tab styling with Wasper brand colors */
-  [data-state="active"] {
-    background-color: #F5C72E !important;
-    color: #333132 !important;
-    font-weight: 600;
-  }
 
-  /* Tab trigger styling */
-  .tabs-trigger {
-    transition: all 0.2s ease;
-  }
-
-  .tabs-trigger:hover {
-    background-color: rgba(245, 199, 46, 0.1);
-  }
-
-  .tabs-trigger[data-state="active"] {
-    background-color: #F5C72E !important;
-    color: #333132 !important;
-    border-color: #F5C72E !important;
-  }
   
   .wasper-dark {
     color: hsl(217, 33%, 17%);
