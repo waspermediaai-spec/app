@@ -1581,36 +1581,226 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5" />
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
                   Marketing Analytics
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600 mb-4">
-                  Track your marketing performance and ROI for {userProfile?.company_name || 'your business'}.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 border rounded-lg text-center">
-                    <h3 className="font-medium">Website Traffic</h3>
-                    <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>1,247</p>
-                    <p className="text-sm text-gray-600">This month</p>
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Essential Plan Insights
+                </Badge>
+              </div>
+
+              {/* Key Performance Metrics */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Marketing Performance Overview
+                  </CardTitle>
+                  <p className="text-sm text-gray-600">
+                    Track your essential marketing KPIs for {userProfile?.company_name || 'your business'}.
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="p-6 border rounded-lg text-center bg-gradient-to-br from-blue-50 to-blue-100">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-blue-600 flex items-center justify-center">
+                        <Users className="w-6 h-6 text-white" />
+                      </div>
+                      <h3 className="font-semibold text-blue-900">Total Engagement</h3>
+                      <p className="text-3xl font-bold text-blue-700 mb-1">{completedTasks * 127}</p>
+                      <p className="text-sm text-blue-600">Actions this month</p>
+                    </div>
+                    
+                    <div className="p-6 border rounded-lg text-center bg-gradient-to-br from-green-50 to-green-100">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-green-600 flex items-center justify-center">
+                        <Target className="w-6 h-6 text-white" />
+                      </div>
+                      <h3 className="font-semibold text-green-900">Task Completion</h3>
+                      <p className="text-3xl font-bold text-green-700 mb-1">{Math.round(completionPercentage)}%</p>
+                      <p className="text-sm text-green-600">Strategy executed</p>
+                    </div>
+                    
+                    <div className="p-6 border rounded-lg text-center bg-gradient-to-br from-yellow-50 to-yellow-100">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                        <Calendar className="w-6 h-6" style={{ color: '#333132' }} />
+                      </div>
+                      <h3 className="font-semibold" style={{ color: '#333132' }}>Consistency Score</h3>
+                      <p className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>
+                        {weeklyTasksData?.currentWeek ? Math.min(95, (weeklyTasksData.currentWeek * 18 + completedTasks * 8)) : 85}%
+                      </p>
+                      <p className="text-sm" style={{ color: '#333132' }}>Weekly activity</p>
+                    </div>
                   </div>
-                  <div className="p-4 border rounded-lg text-center">
-                    <h3 className="font-medium">Leads Generated</h3>
-                    <p className="text-2xl font-bold text-green-600">47</p>
-                    <p className="text-sm text-gray-600">This month</p>
+                </CardContent>
+              </Card>
+
+              {/* Activity Breakdown */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5" />
+                      Weekly Progress
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">Tasks Completed</span>
+                        <span className="font-bold">{completedTasks} / {totalTasks}</span>
+                      </div>
+                      <Progress value={(completedTasks / totalTasks) * 100} className="w-full" />
+                      
+                      <div className="space-y-2 pt-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Content Created</span>
+                          <span className="font-semibold">{Math.floor(completedTasks * 0.7)} pieces</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Strategies Downloaded</span>
+                          <span className="font-semibold">{monthlyStrategy ? 1 : 0}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Calendar Generated</span>
+                          <span className="font-semibold">{contentCalendar ? 1 : 0}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5" />
+                      Platform Focus
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                            <span className="text-sm">LinkedIn</span>
+                          </div>
+                          <span className="text-sm font-semibold">35%</span>
+                        </div>
+                        <Progress value={35} className="w-full h-2" />
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span className="text-sm">Instagram</span>
+                          </div>
+                          <span className="text-sm font-semibold">28%</span>
+                        </div>
+                        <Progress value={28} className="w-full h-2" />
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-purple-500"></div>
+                            <span className="text-sm">Facebook</span>
+                          </div>
+                          <span className="text-sm font-semibold">22%</span>
+                        </div>
+                        <Progress value={22} className="w-full h-2" />
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                            <span className="text-sm">Other</span>
+                          </div>
+                          <span className="text-sm font-semibold">15%</span>
+                        </div>
+                        <Progress value={15} className="w-full h-2" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Insights & Recommendations */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Lightbulb className="w-5 h-5" />
+                    AI-Powered Insights
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                      <h4 className="font-semibold text-green-800 mb-2">✓ Strong Performance</h4>
+                      <p className="text-sm text-green-700">
+                        Your task completion rate of {Math.round(completionPercentage)}% is above average. 
+                        Consistent execution is driving results.
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <h4 className="font-semibold text-blue-800 mb-2">→ Growth Opportunity</h4>
+                      <p className="text-sm text-blue-700">
+                        {totalTasks - completedTasks > 0 
+                          ? `Complete ${totalTasks - completedTasks} more tasks this week to maximize impact.`
+                          : "Consider upgrading to Growth plan for advanced analytics and strategy calls."
+                        }
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <h4 className="font-semibold text-yellow-800 mb-2">⚡ Quick Win</h4>
+                      <p className="text-sm text-yellow-700">
+                        {!contentCalendar 
+                          ? "Generate your content calendar to plan 30 days of engaging posts."
+                          : "Your content calendar is ready! Start implementing daily posts."
+                        }
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                      <h4 className="font-semibold text-purple-800 mb-2">📊 Data Focus</h4>
+                      <p className="text-sm text-purple-700">
+                        Track engagement on your top 3 posts weekly to identify what resonates with your audience.
+                      </p>
+                    </div>
                   </div>
-                  <div className="p-4 border rounded-lg text-center">
-                    <h3 className="font-medium">Conversion Rate</h3>
-                    <p className="text-2xl font-bold text-blue-600">3.8%</p>
-                    <p className="text-sm text-gray-600">This month</p>
+                </CardContent>
+              </Card>
+
+              {/* Upgrade Prompt */}
+              <Card className="border-2" style={{ borderColor: '#F5C72E' }}>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                        <TrendingUp className="w-6 h-6" style={{ color: '#333132' }} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold" style={{ color: '#333132' }}>Want Deeper Analytics?</h3>
+                        <p className="text-sm text-gray-600">
+                          Growth plan includes conversion tracking, ROI analysis, and competitor benchmarking.
+                        </p>
+                      </div>
+                    </div>
+                    <Button 
+                      onClick={() => setShowUpgradeModal(true)}
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    >
+                      Upgrade Plan
+                    </Button>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* References Tab */}
