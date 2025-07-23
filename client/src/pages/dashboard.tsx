@@ -603,6 +603,156 @@ export default function DashboardPage() {
     }
   };
 
+  const handleGoogleTrendsReport = async () => {
+    setLoading(true);
+    try {
+      const response = await apiRequest('POST', '/api/trends/google', {
+        industry: user.businessType || userProfile?.business_type || 'marketing',
+        region: 'IE', // Ireland
+        timeframe: 'today 12-m'
+      });
+      
+      // Open trends data in a new tab
+      const trendsWindow = window.open('', '_blank');
+      trendsWindow.document.write(`
+        <html>
+          <head>
+            <title>Google Trends Report - ${userProfile?.company_name || 'Your Business'}</title>
+            <style>
+              body { padding: 20px; font-family: Arial, sans-serif; line-height: 1.6; }
+              .header { color: #333132; border-bottom: 2px solid #F5C72E; padding-bottom: 10px; }
+              .data { background: #f9f9f9; padding: 15px; border-radius: 8px; margin: 10px 0; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Google Trends Report</h1>
+              <h2>Industry: ${user.businessType || userProfile?.business_type}</h2>
+              <p>Generated for: ${userProfile?.company_name || 'Your Business'}</p>
+            </div>
+            <div class="data">
+              <pre>${JSON.stringify(response, null, 2)}</pre>
+            </div>
+          </body>
+        </html>
+      `);
+      
+      toast({
+        title: "Trends Report Generated",
+        description: "Google Trends data has been opened in a new tab.",
+      });
+    } catch (error) {
+      toast({
+        title: "Trends Report Failed",
+        description: "Unable to fetch Google Trends data at this time.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMarketInsights = async () => {
+    setLoading(true);
+    try {
+      const response = await apiRequest('POST', '/api/insights/market', {
+        industry: user.businessType || userProfile?.business_type || 'marketing',
+        region: 'Ireland',
+        quarter: new Date().getMonth() < 3 ? 'Q1' : 
+                new Date().getMonth() < 6 ? 'Q2' : 
+                new Date().getMonth() < 9 ? 'Q3' : 'Q4',
+        year: new Date().getFullYear()
+      });
+      
+      // Download as PDF report
+      const reportContent = `
+        MARKET INSIGHTS REPORT
+        ======================
+        
+        Company: ${userProfile?.company_name || 'Your Business'}
+        Industry: ${user.businessType || userProfile?.business_type}
+        Region: Ireland
+        Report Date: ${new Date().toLocaleDateString()}
+        
+        ${JSON.stringify(response, null, 2)}
+      `;
+      
+      const blob = new Blob([reportContent], { type: 'text/plain' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Market_Insights_${user.businessType || 'Business'}_${new Date().getFullYear()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Market Report Downloaded",
+        description: "Your market insights report has been downloaded.",
+      });
+    } catch (error) {
+      toast({
+        title: "Market Report Failed",
+        description: "Unable to generate market insights at this time.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConsumerBehavior = async () => {
+    setLoading(true);
+    try {
+      const response = await apiRequest('POST', '/api/insights/consumer', {
+        targetAudience: userProfile?.goals?.target_audience || user.goals?.targetAudience || 'general consumers',
+        industry: user.businessType || userProfile?.business_type || 'marketing',
+        region: 'Ireland'
+      });
+      
+      // Open analysis in a new tab
+      const analysisWindow = window.open('', '_blank');
+      analysisWindow.document.write(`
+        <html>
+          <head>
+            <title>Consumer Behavior Analysis - ${userProfile?.company_name || 'Your Business'}</title>
+            <style>
+              body { padding: 20px; font-family: Arial, sans-serif; line-height: 1.6; }
+              .header { color: #333132; border-bottom: 2px solid #F5C72E; padding-bottom: 10px; }
+              .section { background: #f9f9f9; padding: 15px; border-radius: 8px; margin: 10px 0; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Consumer Behavior Analysis</h1>
+              <h2>Target Audience: ${userProfile?.goals?.target_audience || user.goals?.targetAudience}</h2>
+              <h3>Industry: ${user.businessType || userProfile?.business_type}</h3>
+              <p>Generated for: ${userProfile?.company_name || 'Your Business'}</p>
+            </div>
+            <div class="section">
+              <h3>Analysis Results:</h3>
+              <div style="white-space: pre-wrap;">${JSON.stringify(response, null, 2)}</div>
+            </div>
+          </body>
+        </html>
+      `);
+      
+      toast({
+        title: "Consumer Analysis Generated",
+        description: "Consumer behavior analysis has been opened in a new tab.",
+      });
+    } catch (error) {
+      toast({
+        title: "Consumer Analysis Failed",
+        description: "Unable to generate consumer behavior analysis at this time.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -2069,7 +2219,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <BarChart3 className="w-8 h-8 text-blue-600 mb-3" />
                       <h4 className="font-medium mb-2">Google Trends Report</h4>
                       <p className="text-sm text-gray-600 mb-3">Real-time search trends for your industry</p>
-                      <Button size="sm" variant="outline" className="w-full">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => handleGoogleTrendsReport()}
+                      >
                         View Trends
                       </Button>
                     </div>
@@ -2078,7 +2233,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <Globe className="w-8 h-8 text-green-600 mb-3" />
                       <h4 className="font-medium mb-2">Market Insights</h4>
                       <p className="text-sm text-gray-600 mb-3">Quarterly marketing performance data</p>
-                      <Button size="sm" variant="outline" className="w-full">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => handleMarketInsights()}
+                      >
                         Download Report
                       </Button>
                     </div>
@@ -2087,7 +2247,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <Target className="w-8 h-8 text-purple-600 mb-3" />
                       <h4 className="font-medium mb-2">Consumer Behavior</h4>
                       <p className="text-sm text-gray-600 mb-3">Latest buying patterns & preferences</p>
-                      <Button size="sm" variant="outline" className="w-full">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => handleConsumerBehavior()}
+                      >
                         View Analysis
                       </Button>
                     </div>

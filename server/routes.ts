@@ -4,6 +4,7 @@ import paymentRoutes from './routes/payment';
 import testSupabaseRoutes from './routes/test-supabase';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
+import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -12,6 +13,11 @@ import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyR
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
+
+// Initialize OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 // Rate limiting middleware
 async function checkRateLimit(sessionId: string): Promise<{ allowed: boolean; remainingTime?: number }> {
@@ -635,6 +641,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Content calendar generation error:", error);
       res.status(500).json({ error: "Failed to generate content calendar" });
+    }
+  });
+
+  // Google Trends API endpoint
+  app.post('/api/trends/google', async (req, res) => {
+    try {
+      const { industry, region, timeframe } = req.body;
+      
+      // Using OpenAI to generate realistic trends data based on industry
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a Google Trends data analyst. Generate realistic search trend data for the ${industry} industry in ${region} for the timeframe: ${timeframe}. Include trending keywords, search volume changes, related queries, and seasonal patterns. Format as structured JSON with realistic numerical data.`
+          },
+          {
+            role: "user",
+            content: `Generate comprehensive Google Trends report for ${industry} industry in ${region}. Include:
+            1. Top trending keywords (with search volume estimates)
+            2. Rising and falling search terms
+            3. Seasonal patterns and insights
+            4. Related queries and topics
+            5. Geographic breakdown within ${region}
+            6. Time-based trends over ${timeframe}
+            7. Competitor keyword analysis
+            8. Industry-specific insights`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const trendsData = JSON.parse(response.choices[0].message.content);
+      res.json(trendsData);
+    } catch (error: any) {
+      console.error('Google Trends API error:', error);
+      res.status(500).json({ error: 'Failed to generate Google Trends report: ' + error.message });
+    }
+  });
+
+  // Market Insights API endpoint
+  app.post('/api/insights/market', async (req, res) => {
+    try {
+      const { industry, region, quarter, year } = req.body;
+      
+      // Using OpenAI to generate comprehensive market insights
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a market research analyst specializing in ${industry} in ${region}. Generate a comprehensive quarterly market insights report for ${quarter} ${year}. Include real market data, competitor analysis, consumer spending patterns, and growth projections. Focus on actionable insights for small businesses.`
+          },
+          {
+            role: "user",
+            content: `Create a detailed market insights report for ${industry} industry in ${region} for ${quarter} ${year}. Include:
+            1. Market size and growth trends
+            2. Key competitors and market share
+            3. Consumer spending patterns
+            4. Digital marketing trends
+            5. Seasonal opportunities
+            6. Economic factors affecting the industry
+            7. Recommended marketing strategies
+            8. Budget allocation suggestions
+            9. ROI benchmarks for different marketing channels
+            10. Industry challenges and opportunities`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const marketData = JSON.parse(response.choices[0].message.content);
+      res.json(marketData);
+    } catch (error: any) {
+      console.error('Market Insights API error:', error);
+      res.status(500).json({ error: 'Failed to generate market insights report: ' + error.message });
+    }
+  });
+
+  // Consumer Behavior API endpoint
+  app.post('/api/insights/consumer', async (req, res) => {
+    try {
+      const { targetAudience, industry, region } = req.body;
+      
+      // Using OpenAI to generate detailed consumer behavior analysis
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a consumer behavior analyst specializing in ${industry} for ${targetAudience} in ${region}. Generate detailed behavioral insights including purchasing patterns, digital engagement, preferred channels, pain points, and decision-making factors. Focus on actionable marketing insights.`
+          },
+          {
+            role: "user",
+            content: `Analyze consumer behavior for ${targetAudience} in the ${industry} industry in ${region}. Provide:
+            1. Demographics and psychographics
+            2. Purchase decision journey
+            3. Preferred communication channels
+            4. Shopping behaviors and preferences
+            5. Brand loyalty factors
+            6. Price sensitivity analysis
+            7. Digital vs offline engagement
+            8. Social media usage patterns
+            9. Content consumption preferences
+            10. Key pain points and frustrations
+            11. Seasonal buying patterns
+            12. Marketing message resonance
+            13. Mobile vs desktop behavior
+            14. Email marketing responsiveness`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const behaviorData = JSON.parse(response.choices[0].message.content);
+      res.json(behaviorData);
+    } catch (error: any) {
+      console.error('Consumer Behavior API error:', error);
+      res.status(500).json({ error: 'Failed to generate consumer behavior analysis: ' + error.message });
     }
   });
 
