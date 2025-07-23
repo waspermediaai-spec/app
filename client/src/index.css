@@ -204,8 +204,8 @@
     background-color: hsl(45, 93%, 58%);
   }
 
-  /* Active tab styling with Wasper brand yellow */
-  [data-state="active"] {
+  /* Active tab styling with Wasper brand yellow - only for tab triggers */
+  .inline-flex.items-center.justify-center[data-state="active"] {
     background-color: #F5C72E !important;
     color: #333132 !important;
     font-weight: 600;
