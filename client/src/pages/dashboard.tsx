@@ -227,7 +227,7 @@ export default function DashboardPage() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold" style={{ color: '#333132' }}>
-                Marketing Dashboard
+                Wasper AI Marketing Dashboard
               </h1>
               <p className="text-gray-600">
                 Welcome back, {user?.email}! 
@@ -300,7 +300,7 @@ export default function DashboardPage() {
           <TabsList className="grid w-full grid-cols-9 gap-1">
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
-              AI Chat
+              Wasper AI
             </TabsTrigger>
             <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
               <CheckCircle2 className="w-3 h-3" />
@@ -410,17 +410,60 @@ export default function DashboardPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Search className="w-5 h-5" />
-                  Competitor Analysis
+                  AI-Powered Competitor Analysis
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600 mb-4">
-                  Analyze your competitors' marketing strategies and find opportunities for {userProfile?.company_name || 'your business'}.
-                </p>
-                <Button>
-                  <Target className="w-4 h-4 mr-2" />
-                  Start Analysis
-                </Button>
+                <div className="space-y-6">
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <h3 className="font-semibold mb-2">How It Works</h3>
+                    <ul className="text-sm text-gray-600 space-y-1">
+                      <li>• AI searches the web for businesses in your industry and location</li>
+                      <li>• Analyzes their marketing strategies, pricing, and online presence</li>
+                      <li>• Identifies gaps and opportunities for {userProfile?.business_name || 'your business'}</li>
+                      <li>• Provides actionable insights and recommendations</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="grid gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Your Industry/Business Type</label>
+                      <input 
+                        type="text" 
+                        placeholder="e.g., Restaurant, Digital Marketing Agency, Retail Store"
+                        className="w-full p-3 border rounded-lg"
+                        defaultValue={userProfile?.business_type || ''}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Your Location</label>
+                      <input 
+                        type="text" 
+                        placeholder="e.g., Dublin, Ireland"
+                        className="w-full p-3 border rounded-lg"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Specific Competitors (Optional)</label>
+                      <input 
+                        type="text" 
+                        placeholder="e.g., competitor1.com, competitor2.com"
+                        className="w-full p-3 border rounded-lg"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }} className="w-full">
+                    <Target className="w-4 h-4 mr-2" />
+                    Start AI Analysis
+                  </Button>
+                  
+                  <div className="text-sm text-gray-500 text-center">
+                    Analysis typically takes 2-3 minutes and will appear in your reports
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -536,7 +579,39 @@ export default function DashboardPage() {
                   <p className="text-gray-600 mb-4">
                     Get personalized marketing advice for {userProfile?.business_name || 'your business'}.
                   </p>
-                  <div className="bg-gray-50 p-4 rounded-lg min-h-[300px] mb-4">
+                  
+                  {/* Avatar Selection */}
+                  <div className="mb-4">
+                    <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
+                    <div className="flex gap-2 overflow-x-auto pb-2">
+                      <div className="flex flex-col items-center min-w-[60px]">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mb-1 cursor-pointer border-2 border-blue-500">
+                          <span className="text-xs font-bold text-blue-600">EM</span>
+                        </div>
+                        <span className="text-xs text-center">Ethical</span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[60px]">
+                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mb-1 cursor-pointer">
+                          <span className="text-xs font-bold text-green-600">DM</span>
+                        </div>
+                        <span className="text-xs text-center">Digital</span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[60px]">
+                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mb-1 cursor-pointer">
+                          <span className="text-xs font-bold text-purple-600">AD</span>
+                        </div>
+                        <span className="text-xs text-center">Advertising</span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[60px]">
+                        <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center mb-1 cursor-pointer">
+                          <span className="text-xs font-bold text-pink-600">SM</span>
+                        </div>
+                        <span className="text-xs text-center">Social</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gray-50 p-4 rounded-lg min-h-[250px] mb-4">
                     <p className="text-center text-gray-500">AI Chat interface will be embedded here</p>
                   </div>
                   <div className="flex gap-2 mb-4">
@@ -554,31 +629,31 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              {/* Cling AI Video Credits */}
+              {/* Picture to Video Creator */}
               <Card className="lg:col-span-1">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Video className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Cling AI Video Creator
+                    Picture to Video Creator
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 mb-4">
-                      <Video className="w-8 h-8 text-white" />
+                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full" style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)' }}>
+                      <Video className="w-8 h-8" style={{ color: '#333132' }} />
                     </div>
-                    <h3 className="text-xl font-bold mb-2">10 Video Credits</h3>
-                    <p className="text-gray-600">Create professional marketing videos with AI</p>
+                    <h3 className="text-xl font-bold mb-2">Video Credits</h3>
+                    <p className="text-gray-600">Transform your images into professional marketing videos</p>
                   </div>
                   
                   <div className="space-y-4">
                     <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span className="text-sm font-medium">Credits Remaining</span>
-                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>10/10</Badge>
+                      <span className="text-sm font-medium">Credits Used</span>
+                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>1 out of 10</Badge>
                     </div>
                     
                     <div className="space-y-2">
-                      <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
+                      <Button className="w-full" style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)', color: '#333132' }}>
                         <Video className="w-4 h-4 mr-2" />
                         Create New Video
                       </Button>
