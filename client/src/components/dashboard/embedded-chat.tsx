@@ -58,13 +58,16 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
   const scrollToShowUserQuestion = () => {
     if (chatContainerRef.current && messages.length > 0) {
-      // Find the last user message element and scroll to show it with some context
-      const userMessages = messages.filter(msg => msg.isUser);
-      if (userMessages.length > 0) {
-        // Scroll to show the question with some padding, but not all the way to bottom
-        const scrollPosition = chatContainerRef.current.scrollHeight * 0.7; // Scroll to about 70% down
-        chatContainerRef.current.scrollTop = scrollPosition;
-      }
+      // Scroll just enough to show the last user question at the top with minimal movement
+      const currentScrollTop = chatContainerRef.current.scrollTop;
+      const scrollHeight = chatContainerRef.current.scrollHeight;
+      const clientHeight = chatContainerRef.current.clientHeight;
+      
+      // Only scroll up slightly (about 20% of container height) to show question context
+      const scrollAdjustment = clientHeight * 0.2;
+      const newScrollPosition = Math.max(0, currentScrollTop - scrollAdjustment);
+      
+      chatContainerRef.current.scrollTop = newScrollPosition;
     }
   };
 
