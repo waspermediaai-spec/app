@@ -278,6 +278,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Irish Market Focus**: All analysis tailored for Irish market conditions and regional considerations
 - **Actionable Insights**: Each report provides specific recommendations for small business marketing strategies
 
+#### ✅ Premium Templates & Tools Monetization Strategy (July 24, 2025)
+- **Strategic Upselling**: Templates & Tools restricted to Growth (€399/mo) and Impact (€899+/mo) plans only
+- **Upgrade Banner**: Added premium upgrade CTA below Templates & Tools section with Wasper gold branding
+- **Clear Value Proposition**: "Ready-to-use, customizable, and GDPR-compliant" messaging to highlight benefits
+- **Seamless Integration**: Upgrade banner matches existing analytics upgrade pattern for design consistency
+- **Conversion Focused**: Direct "Upgrade Plan" button connects to existing upgrade modal system
+- **Revenue Driver**: Creates clear incentive for Essential Plan users to upgrade to higher-value tiers
+
 #### ✅ Previous Dashboard Enhancements (July 23, 2025 - Evening)
 - **Personalized Branding**: Updated title to "Wasper AI Marketing Dashboard" for brand recognition  
 - **Default Tab Change**: Wasper AI chat is now the default first tab for immediate engagement

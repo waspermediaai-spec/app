@@ -2327,6 +2327,34 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       </Button>
                     </div>
                   </div>
+                  
+                  {/* Premium Templates Upgrade CTA */}
+                  <div className="mt-6 p-4 border-2 rounded-lg" style={{ 
+                    borderColor: '#F5C72E', 
+                    backgroundColor: '#FFFBF0' 
+                  }}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Crown className="w-6 h-6" style={{ color: '#F5C72E' }} />
+                        <div>
+                          <h5 className="font-semibold" style={{ color: '#333132' }}>
+                            Want Ready-to-Use Templates & Tools?
+                          </h5>
+                          <p className="text-sm text-gray-600">
+                            Professional templates are available in Growth (€399/mo) and Impact (€899+/mo) plans. All tools are ready-to-use, customizable, and GDPR-compliant.
+                          </p>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm"
+                        onClick={() => setShowUpgradeModal(true)}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90 whitespace-nowrap"
+                      >
+                        Upgrade Plan
+                      </Button>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
