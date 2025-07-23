@@ -100,7 +100,7 @@ export default function DashboardPage() {
   // Calculate if user is eligible for refund (within 3 months)
   const isRefundEligible = userProfile?.createdAt 
     ? new Date().getTime() - new Date(userProfile.createdAt).getTime() < (3 * 30 * 24 * 60 * 60 * 1000)
-    : false;
+    : true; // Show refund button for demo user/new users
 
   // AI-powered weekly tasks state
   const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
