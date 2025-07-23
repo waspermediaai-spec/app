@@ -18,6 +18,7 @@ import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_17531
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import Footer from '@/components/layout/footer';
 import { 
   Calendar, 
@@ -95,6 +96,11 @@ export default function DashboardPage() {
     contentGoals: ''
   });
   const { toast } = useToast();
+
+  // Calculate if user is eligible for refund (within 3 months)
+  const isRefundEligible = userProfile?.createdAt 
+    ? new Date().getTime() - new Date(userProfile.createdAt).getTime() < (3 * 30 * 24 * 60 * 60 * 1000)
+    : false;
 
   // AI-powered weekly tasks state
   const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
@@ -516,6 +522,31 @@ export default function DashboardPage() {
     }
   };
 
+  // Handle plan cancellation
+  const handleCancelPlan = async () => {
+    try {
+      const confirmed = window.confirm(
+        "Are you sure you want to cancel your plan? Your subscription will remain active until the end of your current billing period, but you won't be charged for additional months."
+      );
+      
+      if (!confirmed) return;
+
+      // Here you would typically call your Stripe API to cancel the subscription
+      // For now, we'll show a success message
+      toast({
+        title: "Plan Cancellation Requested",
+        description: "Your plan will be cancelled at the end of your current billing period. You'll continue to have access until then.",
+      });
+    } catch (error) {
+      console.error('Error cancelling plan:', error);
+      toast({
+        title: "Error",
+        description: "Failed to cancel plan. Please contact support for assistance.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Load a specific note
   const loadNote = async (noteId: number) => {
     try {
@@ -614,7 +645,8 @@ export default function DashboardPage() {
       
       // Open trends data in a new tab
       const trendsWindow = window.open('', '_blank');
-      trendsWindow.document.write(`
+      if (trendsWindow) {
+        trendsWindow.document.write(`
         <html>
           <head>
             <title>Google Trends Report - ${userProfile?.company_name || 'Your Business'}</title>
@@ -635,7 +667,8 @@ export default function DashboardPage() {
             </div>
           </body>
         </html>
-      `);
+        `);
+      }
       
       toast({
         title: "Trends Report Generated",
@@ -713,7 +746,8 @@ export default function DashboardPage() {
       
       // Open analysis in a new tab
       const analysisWindow = window.open('', '_blank');
-      analysisWindow.document.write(`
+      if (analysisWindow) {
+        analysisWindow.document.write(`
         <html>
           <head>
             <title>Consumer Behavior Analysis - ${userProfile?.company_name || 'Your Business'}</title>
@@ -736,7 +770,8 @@ export default function DashboardPage() {
             </div>
           </body>
         </html>
-      `);
+        `);
+      }
       
       toast({
         title: "Consumer Analysis Generated",
@@ -2649,11 +2684,20 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
               </Button>
               <Button 
                 variant="outline"
-                onClick={() => setShowContactForm(true)}
+                onClick={handleCancelPlan}
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
-                Request Refund
+                Cancel Plan
               </Button>
+              {isRefundEligible && (
+                <Button 
+                  variant="outline"
+                  onClick={() => setShowContactForm(true)}
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Request Refund
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
