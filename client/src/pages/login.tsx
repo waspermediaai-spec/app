@@ -76,20 +76,33 @@ export default function LoginPage() {
         }
 
         // Sign in existing user
-        const { data, error } = await auth.signInWithPassword({
-          email: formData.email,
-          password: formData.password,
-        });
+        try {
+          const { data, error } = await auth.signInWithPassword({
+            email: formData.email,
+            password: formData.password,
+          });
 
-        if (error) throw error;
+          if (error) throw error;
 
-        toast({
-          title: 'Welcome back!',
-          description: 'You have been successfully logged in.',
-        });
+          toast({
+            title: 'Welcome back!',
+            description: 'You have been successfully logged in.',
+          });
 
-        // Redirect to dashboard
-        navigate('/dashboard');
+          // Redirect to dashboard
+          navigate('/dashboard');
+        } catch (authError: any) {
+          // If Supabase auth fails, check if this might be a demo attempt
+          if (formData.email === 'demo@wasper.ai') {
+            toast({
+              title: 'Demo Login Info',
+              description: 'Use the "Load Demo Login" button for quick access.',
+              variant: 'destructive',
+            });
+          } else {
+            throw authError;
+          }
+        }
       }
     } catch (error: any) {
       console.error('Auth error:', error);

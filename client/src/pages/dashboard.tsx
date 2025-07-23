@@ -126,14 +126,20 @@ export default function DashboardPage() {
       }
 
       // Regular authentication check
-      const { data: { user } } = await auth.getUser();
-      
-      if (!user) {
+      try {
+        const { data: { user } } = await auth.getUser();
+        
+        if (!user) {
+          navigate('/login');
+          return;
+        }
+
+        setUser(user);
+      } catch (authError) {
+        console.error('Supabase auth error:', authError);
         navigate('/login');
         return;
       }
-
-      setUser(user);
 
       // Check if user has completed onboarding
       const hasOnboarding = localStorage.getItem('onboarding_completed') === 'true';
