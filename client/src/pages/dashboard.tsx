@@ -723,7 +723,9 @@ export default function DashboardPage() {
 
               {/* Picture to Video Creator - Import the component */}
               <div className="lg:col-span-1">
-                <VideoCreator />
+                <div className="h-[450px]">
+                  <VideoCreator />
+                </div>
               </div>
             </div>
 
