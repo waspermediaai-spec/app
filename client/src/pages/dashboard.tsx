@@ -1193,7 +1193,7 @@ export default function DashboardPage() {
             <Card className="border-2 hover:border-wasper-gold transition-all relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  ⭐ Most Popular
+                  Human First
                 </Badge>
               </div>
               <CardHeader className="text-center">
