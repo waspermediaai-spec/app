@@ -204,6 +204,13 @@
     background-color: hsl(45, 93%, 58%);
   }
 
+  /* Active tab styling with Wasper brand yellow */
+  .tabs-trigger[data-state="active"] {
+    background-color: #F5C72E !important;
+    color: #333132 !important;
+    font-weight: 600;
+  }
+
 
   
   .wasper-dark {
