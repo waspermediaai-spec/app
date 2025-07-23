@@ -82,13 +82,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
     }
   };
 
-  // Scroll to show context when AI finishes responding
-  useEffect(() => {
-    if (!isLoading && messages.length > 1) {
-      // Only scroll after AI response (when loading stops)
-      setTimeout(() => scrollToShowUserQuestion(), 500);
-    }
-  }, [isLoading, messages.length]);
+  // Removed auto-scroll after AI response - user wants to read without interruption
 
   // Removed input focus scroll - not needed
 
@@ -101,6 +95,9 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
     // Add user message
     setMessages(prev => [...prev, { content: messageToSend, isUser: true }]);
+    
+    // Only scroll when user sends a message (not on focus, not after AI response)
+    setTimeout(() => scrollToShowUserQuestion(), 100);
 
     try {
       // Track chat message event
@@ -274,7 +271,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
           <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            onFocus={() => setTimeout(() => scrollToShowUserQuestion(), 100)}
+
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
