@@ -57,17 +57,28 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   };
 
   const scrollToShowUserQuestion = () => {
-    if (chatContainerRef.current && messages.length > 0) {
-      // Scroll just enough to show the last user question at the top with minimal movement
-      const currentScrollTop = chatContainerRef.current.scrollTop;
-      const scrollHeight = chatContainerRef.current.scrollHeight;
-      const clientHeight = chatContainerRef.current.clientHeight;
+    if (chatContainerRef.current && messages.length >= 2) {
+      // Find the position to show the last user question at the top
+      const chatContainer = chatContainerRef.current;
+      const messageElements = chatContainer.children;
       
-      // Only scroll up slightly (about 20% of container height) to show question context
-      const scrollAdjustment = clientHeight * 0.2;
-      const newScrollPosition = Math.max(0, currentScrollTop - scrollAdjustment);
+      // Find the last user message (second to last message since AI response is last)
+      let lastUserMessageIndex = -1;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i].isUser) {
+          lastUserMessageIndex = i;
+          break;
+        }
+      }
       
-      chatContainerRef.current.scrollTop = newScrollPosition;
+      if (lastUserMessageIndex >= 0 && messageElements[lastUserMessageIndex]) {
+        // Scroll to position the user's question near the top
+        const userMessageElement = messageElements[lastUserMessageIndex] as HTMLElement;
+        const offsetTop = userMessageElement.offsetTop;
+        
+        // Scroll to show the question with a small top margin
+        chatContainer.scrollTop = Math.max(0, offsetTop - 20);
+      }
     }
   };
 
