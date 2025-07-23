@@ -208,7 +208,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
       </div>
       
       {/* Chat Input */}
-      <div className="border-t pt-3">
+      <div className="border-t pt-2">
         <div className="space-y-2">
           <textarea
             value={inputValue}
@@ -243,7 +243,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
             onClick={handleDownloadStrategy}
             variant="outline"
             size="sm"
-            className="w-full mt-2"
+            className="w-full mt-1"
           >
             <Download className="w-4 h-4 mr-2" />
             Download Strategy PDF
