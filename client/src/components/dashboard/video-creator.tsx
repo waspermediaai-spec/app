@@ -217,14 +217,14 @@ export default function VideoCreator() {
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader>
+    <Card className="w-full h-[450px] flex flex-col">
+      <CardHeader className="flex-shrink-0">
         <CardTitle className="flex items-center gap-2">
           <Video className="w-5 h-5" style={{ color: '#F5C72E' }} />
           Picture to Video Creator
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="flex-1 space-y-4 overflow-y-auto">
         {/* Credits Display */}
         <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
           <span className="text-sm font-medium">Credits Used</span>
