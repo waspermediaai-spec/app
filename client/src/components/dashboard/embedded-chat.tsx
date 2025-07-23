@@ -47,19 +47,22 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   const [conversation, setConversation] = useState<Array<{ message: string; response: string }>>([]);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollChatToBottom = () => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
   };
 
-  // Auto-scroll when messages change or when input gets focus
+  // Auto-scroll chat when messages change
   useEffect(() => {
-    scrollToBottom();
+    scrollChatToBottom();
   }, [messages]);
 
   const handleInputFocus = () => {
-    setTimeout(() => scrollToBottom(), 100);
+    setTimeout(() => scrollChatToBottom(), 100);
   };
 
   const handleSendMessage = async () => {
@@ -184,7 +187,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   return (
     <div className="h-full flex flex-col">
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto space-y-2">
+      <div ref={chatContainerRef} className="flex-1 overflow-y-auto space-y-2">
         {messages.map((message, index) => (
           <div key={index} className={`flex items-start gap-3 ${message.isUser ? 'flex-row-reverse' : ''}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
