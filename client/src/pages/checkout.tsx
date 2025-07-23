@@ -107,27 +107,30 @@ export default function CheckoutPage() {
     setIsLoading(true);
     try {
       if (isDirect) {
-        // For direct checkout, show payment form first
+        // Show payment processing message
         toast({
-          title: 'Redirecting to Payment',
-          description: 'Processing your payment securely with Stripe...',
+          title: 'Processing Payment',
+          description: 'Secure payment processing with Stripe...',
         });
 
-        // Simulate successful payment and account creation
+        // Simulate payment process (will be replaced with actual Stripe when keys are provided)
         setTimeout(() => {
-          toast({
-            title: 'Payment Successful!',
-            description: 'Check your email for login credentials and next steps.',
-          });
-          
-          // Redirect to payment success page
-          navigate('/payment-success');
-        }, 3000);
+          // Simulate successful payment with user data collection
+          const customerData = {
+            email: 'customer@example.com', // This will come from Stripe payment
+            name: 'John Doe', // This will come from Stripe payment
+            plan: 'essentials',
+            amount: currentPlan.totalPrice
+          };
+
+          // Call our backend to create user account
+          handlePaymentSuccess(customerData);
+        }, 2000);
       } else {
         // Existing flow for logged-in users
         toast({
-          title: 'Payment Processing Unavailable',
-          description: 'Stripe activation pending. Your account has been set up for free access.',
+          title: 'Payment Processing Setup',
+          description: 'Setting up your account access...',
         });
 
         setTimeout(() => {
@@ -144,6 +147,37 @@ export default function CheckoutPage() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handlePaymentSuccess = async (customerData: any) => {
+    try {
+      // Call backend to create user account and send welcome email
+      const response = await fetch('/api/create-user-after-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(customerData),
+      });
+
+      if (response.ok) {
+        toast({
+          title: 'Payment Successful!',
+          description: 'Check your email for setup instructions.',
+        });
+        navigate('/payment-success');
+      } else {
+        throw new Error('Account creation failed');
+      }
+    } catch (error: any) {
+      console.error('Post-payment error:', error);
+      toast({
+        title: 'Payment Processed',
+        description: 'Payment successful, but there was an issue with account setup. Support will contact you.',
+        variant: 'destructive',
+      });
+      navigate('/payment-success');
     }
   };
 

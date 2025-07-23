@@ -56,6 +56,7 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       persona: insertConversation.persona || null,
+      userId: insertConversation.userId || null,
     };
     this.conversations.set(id, conversation);
     return conversation;
@@ -97,17 +98,18 @@ export class MemStorage implements IStorage {
   }
 
   async getRateLimit(sessionId: string): Promise<RateLimit | undefined> {
-    return this.rateLimits.get(sessionId);
+    return this.rateLimits.get(sessionId || '');
   }
 
   async updateRateLimit(rateLimit: InsertRateLimit): Promise<RateLimit> {
-    const existingRateLimit = this.rateLimits.get(rateLimit.sessionId);
+    const sessionId = rateLimit.sessionId || '';
+    const existingRateLimit = this.rateLimits.get(sessionId);
     if (existingRateLimit) {
       const updated: RateLimit = {
         ...existingRateLimit,
         lastMessageTime: rateLimit.lastMessageTime,
       };
-      this.rateLimits.set(rateLimit.sessionId, updated);
+      this.rateLimits.set(sessionId, updated);
       return updated;
     }
     return this.createRateLimit(rateLimit);
@@ -115,11 +117,14 @@ export class MemStorage implements IStorage {
 
   async createRateLimit(insertRateLimit: InsertRateLimit): Promise<RateLimit> {
     const id = this.rateLimitId++;
+    const sessionId = insertRateLimit.sessionId || '';
     const rateLimit: RateLimit = {
       ...insertRateLimit,
       id,
+      sessionId,
+      userId: insertRateLimit.userId || null,
     };
-    this.rateLimits.set(insertRateLimit.sessionId, rateLimit);
+    this.rateLimits.set(sessionId, rateLimit);
     return rateLimit;
   }
 
@@ -216,12 +221,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateRateLimit(insertRateLimit: InsertRateLimit): Promise<RateLimit> {
-    const existing = await this.getRateLimit(insertRateLimit.sessionId);
+    const sessionId = insertRateLimit.sessionId || '';
+    const existing = await this.getRateLimit(sessionId);
     if (existing) {
       const [updated] = await db
         .update(rateLimits)
         .set({ lastMessageTime: insertRateLimit.lastMessageTime })
-        .where(eq(rateLimits.sessionId, insertRateLimit.sessionId))
+        .where(eq(rateLimits.sessionId, sessionId))
         .returning();
       return updated;
     }

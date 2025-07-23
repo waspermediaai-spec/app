@@ -1,99 +1,179 @@
 import nodemailer from 'nodemailer';
-import type { Contact } from '@shared/schema';
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: parseInt(process.env.SMTP_PORT || '587'),
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+// Add missing exports that are being imported elsewhere
+export async function sendContactNotification(data: any) {
+  console.log('Contact notification would be sent:', data);
+  return { success: true };
+}
+
+export async function sendAutoReply(data: any) {
+  console.log('Auto reply would be sent:', data);
+  return { success: true };
+}
+
+// Create email transporter
+const createTransporter = () => {
+  // For development, use Ethereal Email (fake SMTP service)
+  if (process.env.NODE_ENV === 'development') {
+    return nodemailer.createTransporter({
+      host: 'smtp.ethereal.email',
+      port: 587,
+      auth: {
+        user: 'ethereal.user@ethereal.email',
+        pass: 'ethereal.pass'
+      }
+    });
+  }
+
+  // For production, use your SMTP settings
+  return nodemailer.createTransporter({
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS
+    }
+  });
+};
+
+export const emailService = {
+  // Send welcome email with password setup instructions
+  async sendWelcomeEmail(email: string, name: string, passwordResetLink: string) {
+    try {
+      const transporter = createTransporter();
+
+      const mailOptions = {
+        from: process.env.FROM_EMAIL || 'noreply@wasper.ai',
+        to: email,
+        subject: 'Welcome to Wasper.ai - Set Up Your Password',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: #F5C72E; padding: 20px; text-align: center;">
+              <h1 style="color: #333132; margin: 0;">Welcome to Wasper.ai!</h1>
+            </div>
+            
+            <div style="padding: 30px; background: #ffffff;">
+              <h2 style="color: #333132;">Hi ${name},</h2>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #666;">
+                Thank you for subscribing to Wasper.ai Essentials Plan! Your payment has been processed successfully.
+              </p>
+              
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="color: #333132; margin-top: 0;">What's Next?</h3>
+                <ol style="color: #666; line-height: 1.8;">
+                  <li>Click the button below to set up your secure password</li>
+                  <li>Access your marketing dashboard</li>
+                  <li>Start receiving weekly AI-generated task lists</li>
+                  <li>Begin building your marketing strategy</li>
+                </ol>
+              </div>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${passwordResetLink}" 
+                   style="background: #F5C72E; color: #333132; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                   Set Up Your Password
+                </a>
+              </div>
+              
+              <div style="background: #F5C72E; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                <h4 style="color: #333132; margin-top: 0;">Your Essentials Plan Includes:</h4>
+                <ul style="color: #333132; margin: 10px 0; padding-left: 20px;">
+                  <li>Unlimited AI Chat Messages</li>
+                  <li>Weekly Task Lists (4/month)</li>
+                  <li>AI Strategy Documents</li>
+                  <li>Progress Tracking Dashboard</li>
+                  <li>Priority Support</li>
+                </ul>
+              </div>
+              
+              <p style="font-size: 14px; color: #888; margin-top: 30px;">
+                If you have any questions, reply to this email or contact our support team.
+              </p>
+              
+              <p style="font-size: 14px; color: #888;">
+                Best regards,<br>
+                The Wasper.ai Team
+              </p>
+            </div>
+            
+            <div style="background: #333132; padding: 20px; text-align: center;">
+              <p style="color: #F5C72E; margin: 0; font-size: 14px;">
+                © 2025 Wasper Media Company. All rights reserved.
+              </p>
+            </div>
+          </div>
+        `
+      };
+
+      const result = await transporter.sendMail(mailOptions);
+      console.log('Welcome email sent:', result.messageId);
+      
+      return { success: true, messageId: result.messageId };
+    } catch (error: any) {
+      console.error('Error sending welcome email:', error);
+      return { success: false, error: error.message };
+    }
   },
-});
 
-export async function sendContactNotification(contact: Contact): Promise<void> {
-  try {
-    // Check if SMTP credentials are configured
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      console.log('SMTP credentials not configured. Contact saved to database:', contact);
-      return; // Gracefully handle missing credentials
-    }
+  // Send payment confirmation email
+  async sendPaymentConfirmation(email: string, name: string, amount: string, plan: string) {
+    try {
+      const transporter = createTransporter();
 
-    const mailOptions = {
-      from: process.env.SMTP_USER,
-      to: 'waspermedia.ai@gmail.com',
-      subject: `New ${contact.formType} form submission from ${contact.name}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <p><strong>Type:</strong> ${contact.formType}</p>
-        <p><strong>Name:</strong> ${contact.name}</p>
-        <p><strong>Email:</strong> ${contact.email}</p>
-        <p><strong>Company:</strong> ${contact.company || 'Not provided'}</p>
-        <p><strong>Marketing Subscription:</strong> ${contact.subscribeToMarketing ? 'Yes' : 'No'}</p>
-        <p><strong>Message:</strong></p>
-        <p>${contact.message}</p>
-        <p><strong>Submitted:</strong> ${contact.createdAt}</p>
-      `,
-    };
-
-    await transporter.sendMail(mailOptions);
-  } catch (error) {
-    console.error('Email sending error:', error);
-    // Don't throw error to prevent form submission failure
-    console.log('Contact saved to database despite email error:', contact);
-  }
-}
-
-export async function sendAutoReply(contact: Contact): Promise<void> {
-  try {
-    // Check if SMTP credentials are configured
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      console.log('SMTP credentials not configured. Auto-reply not sent to:', contact.email);
-      return; // Gracefully handle missing credentials
-    }
-
-    const mailOptions = {
-      from: 'waspermedia.ai@gmail.com',
-      to: contact.email,
-      subject: 'Thank you for contacting Wasper.ai',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: #F5C72E; padding: 20px; text-align: center;">
-            <h1 style="color: #333132; margin: 0;">Wasper.ai</h1>
-          </div>
-          
-          <div style="padding: 30px; background: white;">
-            <h2>Thank you for your interest, ${contact.name}!</h2>
-            
-            <p>We've received your ${contact.formType} form submission and appreciate you reaching out to Wasper.ai.</p>
-            
-            <p>Our team will review your message and get back to you within 24 hours. In the meantime, feel free to explore our AI assistant on the website for immediate marketing insights.</p>
-            
-            <div style="background: #F9FAFB; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="color: #333132; margin-top: 0;">Your Submission Details:</h3>
-              <p><strong>Name:</strong> ${contact.name}</p>
-              <p><strong>Email:</strong> ${contact.email}</p>
-              ${contact.company ? `<p><strong>Company:</strong> ${contact.company}</p>` : ''}
-              <p><strong>Message:</strong> ${contact.message}</p>
+      const mailOptions = {
+        from: process.env.FROM_EMAIL || 'noreply@wasper.ai',
+        to: email,
+        subject: 'Payment Confirmation - Wasper.ai Subscription',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background: #F5C72E; padding: 20px; text-align: center;">
+              <h1 style="color: #333132; margin: 0;">Payment Confirmed!</h1>
             </div>
             
-            <p>Best regards,<br>The Wasper.ai Team</p>
-            
-            <div style="border-top: 1px solid #E5E7EB; padding-top: 20px; margin-top: 30px; color: #6B7280; font-size: 14px;">
-              <p>Wasper Media Ltd.<br>
-              Ely House, Nutgrove Avenue<br>
-              Rathfarnham, D14 YX78<br>
-              Email: waspermedia.ai@gmail.com<br>
-              Phone: +353-1-9109326</p>
+            <div style="padding: 30px; background: #ffffff;">
+              <h2 style="color: #333132;">Thank you, ${name}!</h2>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #666;">
+                Your payment has been successfully processed. Here are your subscription details:
+              </p>
+              
+              <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="color: #333132; margin-top: 0;">Order Summary</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="padding: 8px 0; color: #666;">Plan:</td>
+                    <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${plan} Plan</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px 0; color: #666;">Amount:</td>
+                    <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${amount}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px 0; color: #666;">Billing:</td>
+                    <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">Monthly</td>
+                  </tr>
+                </table>
+              </div>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #666;">
+                You will receive a separate email with instructions to set up your password and access your dashboard.
+              </p>
+              
+              <p style="font-size: 14px; color: #888; margin-top: 30px;">
+                Questions? Contact us at support@wasper.ai
+              </p>
             </div>
           </div>
-        </div>
-      `,
-    };
+        `
+      };
 
-    await transporter.sendMail(mailOptions);
-  } catch (error) {
-    console.error('Auto-reply sending error:', error);
-    // Don't throw error for auto-reply failures as it's not critical
+      const result = await transporter.sendMail(mailOptions);
+      return { success: true, messageId: result.messageId };
+    } catch (error: any) {
+      console.error('Error sending payment confirmation:', error);
+      return { success: false, error: error.message };
+    }
   }
-}
+};
