@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks, type InsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -245,6 +245,7 @@ export class MemStorage implements IStorage {
       id,
       generatedAt: new Date(),
       completedAt: null,
+      completedTasks: insertWeeklyTasks.completedTasks || [],
     };
     const key = `${insertWeeklyTasks.userId}_${insertWeeklyTasks.weekNumber}`;
     this.weeklyTasks.set(key, weeklyTasks);
@@ -296,7 +297,7 @@ export class MemStorage implements IStorage {
     let mostRecentWeek = 0;
     let mostRecentTasks: WeeklyTasks | undefined;
 
-    for (const [key, tasks] of this.weeklyTasks) {
+    for (const [key, tasks] of Array.from(this.weeklyTasks.entries())) {
       const [keyUserId, weekNumber] = key.split('_').map(Number);
       if (keyUserId === userId && weekNumber > mostRecentWeek) {
         mostRecentWeek = weekNumber;
@@ -313,7 +314,7 @@ export class MemStorage implements IStorage {
   }
 
   async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
-    for (const user of this.users.values()) {
+    for (const user of Array.from(this.users.values())) {
       if (user.supabaseId === supabaseId) {
         return user;
       }
@@ -326,6 +327,13 @@ export class MemStorage implements IStorage {
     const user: User = {
       ...insertUser,
       id,
+      businessName: insertUser.businessName || null,
+      businessType: insertUser.businessType || null,
+      goals: insertUser.goals || {},
+      subscriptionTier: insertUser.subscriptionTier || null,
+      stripeCustomerId: insertUser.stripeCustomerId || null,
+      subscriptionId: insertUser.subscriptionId || null,
+      subscriptionStatus: insertUser.subscriptionStatus || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
