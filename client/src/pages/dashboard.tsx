@@ -704,8 +704,30 @@ export default function DashboardPage() {
             <div className="flex items-center">
               <Clock className="w-8 h-8 text-blue-600" />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Est. Time Left</p>
-                <p className="text-2xl font-bold text-gray-900">3.5h</p>
+                <p className="text-sm font-medium text-gray-600">Days Remaining</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {(() => {
+                    const today = new Date();
+                    let subscriptionStartDate;
+                    
+                    if (userProfile?.createdAt) {
+                      subscriptionStartDate = new Date(userProfile.createdAt);
+                    } else {
+                      // Fallback for demo - assume subscription started at beginning of month
+                      subscriptionStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                    }
+                    
+                    // Calculate next billing date (30 days from start)
+                    const nextBillingDate = new Date(subscriptionStartDate);
+                    nextBillingDate.setDate(subscriptionStartDate.getDate() + 30);
+                    
+                    // Calculate days remaining
+                    const timeDiff = nextBillingDate.getTime() - today.getTime();
+                    const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    
+                    return Math.max(0, daysRemaining);
+                  })()}
+                </p>
               </div>
             </div>
           </Card>
