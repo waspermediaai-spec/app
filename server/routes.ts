@@ -5,7 +5,7 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { insertContactSchema, insertBetaSignupSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
@@ -281,6 +281,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Analytics endpoint error:", error);
       res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
+  // Notes API endpoints
+  app.post("/api/notes", async (req, res) => {
+    try {
+      const validatedData = insertNoteSchema.parse(req.body);
+      
+      // For demo mode, use a demo user ID
+      let userId = validatedData.userId;
+      if (!userId) {
+        userId = 1; // Demo user ID
+      }
+      
+      const note = await storage.createNote({
+        ...validatedData,
+        userId
+      });
+      
+      res.json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid note data", details: error.errors });
+      }
+      
+      console.error("Create note error:", error);
+      res.status(500).json({ error: "Failed to save note. Please try again." });
+    }
+  });
+
+  app.get("/api/notes", async (req, res) => {
+    try {
+      // For demo mode, use demo user ID
+      const userId = req.query.userId ? parseInt(req.query.userId as string) : 1;
+      
+      const notes = await storage.getUserNotes(userId);
+      res.json(notes);
+    } catch (error) {
+      console.error("Get notes error:", error);
+      res.status(500).json({ error: "Failed to fetch notes." });
+    }
+  });
+
+  app.get("/api/notes/:id", async (req, res) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const note = await storage.getNote(noteId);
+      
+      if (!note) {
+        return res.status(404).json({ error: "Note not found" });
+      }
+      
+      res.json(note);
+    } catch (error) {
+      console.error("Get note error:", error);
+      res.status(500).json({ error: "Failed to fetch note." });
+    }
+  });
+
+  app.put("/api/notes/:id", async (req, res) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const updateData = insertNoteSchema.partial().parse(req.body);
+      
+      const note = await storage.updateNote(noteId, updateData);
+      
+      if (!note) {
+        return res.status(404).json({ error: "Note not found" });
+      }
+      
+      res.json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid note data", details: error.errors });
+      }
+      
+      console.error("Update note error:", error);
+      res.status(500).json({ error: "Failed to update note. Please try again." });
+    }
+  });
+
+  app.delete("/api/notes/:id", async (req, res) => {
+    try {
+      const noteId = parseInt(req.params.id);
+      const success = await storage.deleteNote(noteId);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Note not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete note error:", error);
+      res.status(500).json({ error: "Failed to delete note." });
     }
   });
 

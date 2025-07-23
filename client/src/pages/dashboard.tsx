@@ -51,6 +51,15 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('ai-chat');
   const [selectedPersona, setSelectedPersona] = useState<string>("human-centric-strategy");
   const [notes, setNotes] = useState('');
+  const [noteTitle, setNoteTitle] = useState('');
+  const [savedNotes, setSavedNotes] = useState<Array<{
+    id: number;
+    title: string;
+    content: string;
+    createdAt: string;
+    updatedAt: string;
+  }>>([]);
+  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [showContactForm, setShowContactForm] = useState(false);
   const { toast } = useToast();
@@ -205,12 +214,135 @@ export default function DashboardPage() {
     ]);
   };
 
-  const saveNotes = () => {
-    localStorage.setItem('user_notes', notes);
-    toast({
-      title: 'Notes Saved',
-      description: 'Your notes have been saved successfully.',
-    });
+  // Load user notes on component mount
+  useEffect(() => {
+    loadUserNotes();
+  }, []);
+
+  const loadUserNotes = async () => {
+    try {
+      const response = await fetch('/api/notes');
+      if (response.ok) {
+        const notesData = await response.json();
+        setSavedNotes(notesData);
+      }
+    } catch (error) {
+      console.error('Failed to load notes:', error);
+    }
+  };
+
+  // Save notes function
+  const saveNotes = async () => {
+    if (!notes.trim() || !noteTitle.trim()) {
+      toast({
+        title: "Please fill in both title and content",
+        description: "Both title and content are required to save a note.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/notes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: noteTitle.trim(),
+          content: notes.trim(),
+          userId: 1, // Demo user ID
+        }),
+      });
+
+      if (response.ok) {
+        const savedNote = await response.json();
+        setSavedNotes(prev => [savedNote, ...prev]);
+        setNotes('');
+        setNoteTitle('');
+        setSelectedNoteId(null);
+        toast({
+          title: "Note saved",
+          description: "Your marketing note has been saved successfully.",
+        });
+      } else {
+        throw new Error('Failed to save note');
+      }
+    } catch (error) {
+      console.error('Failed to save note:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save note. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Load a specific note
+  const loadNote = async (noteId: number) => {
+    try {
+      const response = await fetch(`/api/notes/${noteId}`);
+      if (response.ok) {
+        const note = await response.json();
+        setNotes(note.content);
+        setNoteTitle(note.title);
+        setSelectedNoteId(noteId);
+      }
+    } catch (error) {
+      console.error('Failed to load note:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load note. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Update existing note
+  const updateNote = async () => {
+    if (!selectedNoteId || !notes.trim() || !noteTitle.trim()) {
+      return saveNotes(); // Save as new note if no ID selected
+    }
+
+    try {
+      const response = await fetch(`/api/notes/${selectedNoteId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: noteTitle.trim(),
+          content: notes.trim(),
+        }),
+      });
+
+      if (response.ok) {
+        const updatedNote = await response.json();
+        setSavedNotes(prev => prev.map(note => 
+          note.id === selectedNoteId ? updatedNote : note
+        ));
+        toast({
+          title: "Note updated",
+          description: "Your marketing note has been updated successfully.",
+        });
+      } else {
+        throw new Error('Failed to update note');
+      }
+    } catch (error) {
+      console.error('Failed to update note:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update note. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Clear note editor
+  const clearNoteEditor = () => {
+    setNotes('');
+    setNoteTitle('');
+    setSelectedNoteId(null);
   };
 
   const handleLogout = async () => {
@@ -513,25 +645,99 @@ export default function DashboardPage() {
 
           {/* Notes Tab */}
           <TabsContent value="notes" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <StickyNote className="w-5 h-5" />
-                  Your Marketing Notes
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  placeholder="Keep track of your marketing ideas, insights, and reminders..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="min-h-[300px] mb-4"
-                />
-                <Button onClick={saveNotes}>
-                  Save Notes
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Note Editor */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <StickyNote className="w-5 h-5" />
+                    Your Marketing Notes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Note Title</label>
+                      <input
+                        type="text"
+                        placeholder="Enter note title..."
+                        value={noteTitle}
+                        onChange={(e) => setNoteTitle(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Content</label>
+                      <Textarea
+                        placeholder="Keep track of your marketing ideas, insights, and reminders..."
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="min-h-[250px]"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={selectedNoteId ? updateNote : saveNotes}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90"
+                      >
+                        {selectedNoteId ? 'Update Note' : 'Save Notes'}
+                      </Button>
+                      {selectedNoteId && (
+                        <Button 
+                          onClick={clearNoteEditor}
+                          variant="outline"
+                        >
+                          New Note
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Saved Notes List */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    Saved Documents ({savedNotes.length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                    {savedNotes.length === 0 ? (
+                      <p className="text-gray-500 text-center py-8">
+                        No saved notes yet. Create your first note to get started!
+                      </p>
+                    ) : (
+                      savedNotes.map((note) => (
+                        <div
+                          key={note.id}
+                          onClick={() => loadNote(note.id)}
+                          className="p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-wasper-gold hover:bg-gray-50 transition-all"
+                        >
+                          <h4 className="font-semibold text-sm mb-1 text-wasper-dark">
+                            {note.title}
+                          </h4>
+                          <p className="text-xs text-gray-600 mb-2 line-clamp-2">
+                            {note.content.substring(0, 100)}{note.content.length > 100 ? '...' : ''}
+                          </p>
+                          <div className="text-xs text-gray-500">
+                            Created: {new Date(note.createdAt).toLocaleDateString()} at {new Date(note.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                          {note.updatedAt !== note.createdAt && (
+                            <div className="text-xs text-gray-500">
+                              Updated: {new Date(note.updatedAt).toLocaleDateString()} at {new Date(note.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Analytics Tab */}

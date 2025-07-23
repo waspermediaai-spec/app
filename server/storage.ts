@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -30,23 +30,34 @@ export interface IStorage {
     popularPersonas: Array<{ persona: string; count: number }>;
     sessionsToday: number;
   }>;
+
+  // Notes methods
+  createNote(note: InsertNote): Promise<Note>;
+  getUserNotes(userId: number): Promise<Note[]>;
+  getNote(id: number): Promise<Note | undefined>;
+  updateNote(id: number, updates: Partial<InsertNote>): Promise<Note | undefined>;
+  deleteNote(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private conversations: Map<number, Conversation>;
   private contacts: Map<number, Contact>;
   private rateLimits: Map<string, RateLimit>;
+  private notes: Map<number, Note>;
   private conversationId: number;
   private contactId: number;
   private rateLimitId: number;
+  private noteId: number;
 
   constructor() {
     this.conversations = new Map();
     this.contacts = new Map();
     this.rateLimits = new Map();
+    this.notes = new Map();
     this.conversationId = 1;
     this.contactId = 1;
     this.rateLimitId = 1;
+    this.noteId = 1;
   }
 
   async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
@@ -164,6 +175,46 @@ export class MemStorage implements IStorage {
       popularPersonas: [],
       sessionsToday: 0,
     };
+  }
+
+  // Notes methods for MemStorage
+  async createNote(insertNote: InsertNote): Promise<Note> {
+    const id = this.noteId++;
+    const note: Note = {
+      ...insertNote,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.notes.set(id, note);
+    return note;
+  }
+
+  async getUserNotes(userId: number): Promise<Note[]> {
+    return Array.from(this.notes.values())
+      .filter(note => note.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getNote(id: number): Promise<Note | undefined> {
+    return this.notes.get(id);
+  }
+
+  async updateNote(id: number, updates: Partial<InsertNote>): Promise<Note | undefined> {
+    const existingNote = this.notes.get(id);
+    if (!existingNote) return undefined;
+    
+    const updatedNote: Note = {
+      ...existingNote,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.notes.set(id, updatedNote);
+    return updatedNote;
+  }
+
+  async deleteNote(id: number): Promise<boolean> {
+    return this.notes.delete(id);
   }
 }
 
@@ -315,6 +366,47 @@ export class DatabaseStorage implements IStorage {
       })),
       sessionsToday: sessionsTodayResult?.count || 0,
     };
+  }
+
+  // Notes methods
+  async createNote(insertNote: InsertNote): Promise<Note> {
+    const [note] = await db
+      .insert(notes)
+      .values(insertNote)
+      .returning();
+    return note;
+  }
+
+  async getUserNotes(userId: number): Promise<Note[]> {
+    return await db
+      .select()
+      .from(notes)
+      .where(eq(notes.userId, userId))
+      .orderBy(desc(notes.createdAt));
+  }
+
+  async getNote(id: number): Promise<Note | undefined> {
+    const [note] = await db
+      .select()
+      .from(notes)
+      .where(eq(notes.id, id));
+    return note;
+  }
+
+  async updateNote(id: number, updates: Partial<InsertNote>): Promise<Note | undefined> {
+    const [note] = await db
+      .update(notes)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(notes.id, id))
+      .returning();
+    return note;
+  }
+
+  async deleteNote(id: number): Promise<boolean> {
+    const result = await db
+      .delete(notes)
+      .where(eq(notes.id, id));
+    return (result.rowCount || 0) > 0;
   }
 }
 

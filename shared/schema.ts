@@ -72,6 +72,15 @@ export const rateLimits = pgTable("rate_limits", {
   lastMessageTime: timestamp("last_message_time").notNull(),
 });
 
+export const notes = pgTable("notes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const chatSessions = pgTable("chat_sessions", {
   id: serial("id").primaryKey(),
   sessionId: text("session_id").unique().notNull(),
@@ -135,6 +144,12 @@ export const insertBetaSignupSchema = createInsertSchema(betaSignups).omit({
   createdAt: true,
 });
 
+export const insertNoteSchema = createInsertSchema(notes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -159,6 +174,9 @@ export type ChatSession = typeof chatSessions.$inferSelect;
 
 export type InsertBetaSignup = z.infer<typeof insertBetaSignupSchema>;
 export type BetaSignup = typeof betaSignups.$inferSelect;
+
+export type Note = typeof notes.$inferSelect;
+export type InsertNote = z.infer<typeof insertNoteSchema>;
 
 // Marketing personas available in the system
 export const MARKETING_PERSONAS = {
