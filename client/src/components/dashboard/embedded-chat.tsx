@@ -22,13 +22,13 @@ const getPersonaLoadingMessage = (persona?: string) => {
     case 'human-centric-strategy':
       return 'Ethical Marketing Expert is analyzing your trust-building strategy...';
     case 'growth-marketing':
-      return 'Digital Marketing Expert is crunching conversion data...';
+      return 'Digital Marketing Expert is analyzing growth optimization tactics...';
     case 'creative-that-sells':
-      return 'Advertising Expert is crafting compelling copy strategies...';
+      return 'Advertising Expert is crafting compelling creative strategies...';
     case 'hustle-brand-voice':
       return 'Social Media Expert is building authentic engagement tactics...';
     case 'hamza-firdous':
-      return 'Hamza Firdous is applying Leo Burnett-inspired creativity...';
+      return 'Hamza Firdous is applying creative marketing insights...';
     default:
       return 'Wasper AI Marketing Assistant is thinking...';
   }
@@ -49,14 +49,18 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  // Removed auto-scroll functionality
-  // const scrollToBottom = () => {
-  //   messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  // };
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
-  // useEffect(() => {
-  //   scrollToBottom();
-  // }, [messages]);
+  // Auto-scroll when messages change or when input gets focus
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const handleInputFocus = () => {
+    setTimeout(() => scrollToBottom(), 100);
+  };
 
   const handleSendMessage = async () => {
     const messageToSend = inputValue.trim();
@@ -240,6 +244,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
           <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
+            onFocus={handleInputFocus}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
