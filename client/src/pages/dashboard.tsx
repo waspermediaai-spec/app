@@ -401,6 +401,15 @@ export default function DashboardPage() {
                 Essential Plan
               </Badge>
               <Button 
+                size="sm"
+                onClick={() => navigate('/pricing')}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="hover:opacity-90"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Upgrade
+              </Button>
+              <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => setShowContactForm(true)}
