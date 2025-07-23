@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import TaskChecklist from '@/components/dashboard/task-checklist';
+import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import Footer from '@/components/layout/footer';
@@ -227,7 +228,7 @@ export default function DashboardPage() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold" style={{ color: '#333132' }}>
-                Wasper AI Marketing Dashboard
+                {userProfile?.business_name ? `${userProfile.business_name} Dashboard` : 'Marketing Dashboard'}
               </h1>
               <p className="text-gray-600">
                 Welcome back, {user?.email}! 
@@ -583,44 +584,65 @@ export default function DashboardPage() {
                   {/* Avatar Selection */}
                   <div className="mb-4">
                     <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
-                    <div className="flex gap-2 overflow-x-auto pb-2">
-                      <div className="flex flex-col items-center min-w-[60px]">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mb-1 cursor-pointer border-2 border-blue-500">
-                          <span className="text-xs font-bold text-blue-600">EM</span>
+                    <div className="flex gap-3 overflow-x-auto pb-2">
+                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                        <div className="w-12 h-12 rounded-full border-2 border-blue-500 overflow-hidden mb-1">
+                          <img 
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" 
+                            alt="Ethical Marketing Expert"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <span className="text-xs text-center">Ethical</span>
+                        <span className="text-xs text-center font-medium">Ethical</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[60px]">
-                        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mb-1 cursor-pointer">
-                          <span className="text-xs font-bold text-green-600">DM</span>
+                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                        <div className="w-12 h-12 rounded-full border-2 border-green-500 overflow-hidden mb-1">
+                          <img 
+                            src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?w=100&h=100&fit=crop&crop=face" 
+                            alt="Digital Marketing Expert"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <span className="text-xs text-center">Digital</span>
+                        <span className="text-xs text-center font-medium">Digital</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[60px]">
-                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mb-1 cursor-pointer">
-                          <span className="text-xs font-bold text-purple-600">AD</span>
+                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                        <div className="w-12 h-12 rounded-full border-2 border-purple-500 overflow-hidden mb-1">
+                          <img 
+                            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" 
+                            alt="Advertising Expert"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <span className="text-xs text-center">Advertising</span>
+                        <span className="text-xs text-center font-medium">Advertising</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[60px]">
-                        <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center mb-1 cursor-pointer">
-                          <span className="text-xs font-bold text-pink-600">SM</span>
+                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                        <div className="w-12 h-12 rounded-full border-2 border-pink-500 overflow-hidden mb-1">
+                          <img 
+                            src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face" 
+                            alt="Social Media Expert"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
-                        <span className="text-xs text-center">Social</span>
+                        <span className="text-xs text-center font-medium">Social</span>
+                      </div>
+                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                        <div className="w-12 h-12 rounded-full border-2 border-yellow-500 overflow-hidden mb-1">
+                          <img 
+                            src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face" 
+                            alt="Creative Expert"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <span className="text-xs text-center font-medium">Creative</span>
                       </div>
                     </div>
                   </div>
                   
-                  <div className="bg-gray-50 p-4 rounded-lg min-h-[250px] mb-4">
-                    <p className="text-center text-gray-500">AI Chat interface will be embedded here</p>
-                  </div>
-                  <div className="flex gap-2 mb-4">
-                    <input 
-                      type="text" 
-                      placeholder="Ask your marketing question..."
-                      className="flex-1 p-2 border rounded-lg"
+                  <div className="bg-gray-50 p-4 rounded-lg min-h-[280px]">
+                    <EmbeddedChat 
+                      selectedPersona="ethical-marketing"
+                      businessName={userProfile?.business_name}
                     />
-                    <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>Send</Button>
                   </div>
                   <Button variant="outline" size="sm" className="w-full">
                     <Download className="w-4 h-4 mr-2" />
@@ -653,13 +675,23 @@ export default function DashboardPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Button className="w-full" style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)', color: '#333132' }}>
+                      <Button 
+                        className="w-full" 
+                        style={{ background: 'linear-gradient(135deg, #F5C72E 0%, #FFD700 100%)', color: '#333132' }}
+                        onClick={() => {
+                          // Open Kling AI interface
+                          window.open('https://klingai.kuaishou.com', '_blank');
+                        }}
+                      >
                         <Video className="w-4 h-4 mr-2" />
-                        Create New Video
+                        Create New Video with Kling AI
                       </Button>
                       <Button variant="outline" className="w-full">
                         View Video Gallery
                       </Button>
+                      <div className="text-xs text-gray-500 text-center mt-2">
+                        Powered by Kling AI - Convert your images to professional videos
+                      </div>
                     </div>
                   </div>
                 </CardContent>
