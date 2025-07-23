@@ -182,7 +182,14 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
                 ? 'bg-[#F5C72E] text-[#333132]' 
                 : 'bg-white shadow-sm border'
             }`}>
-              <p className="text-sm">{message.content}</p>
+              {message.isUser ? (
+                <p className="text-sm">{message.content}</p>
+              ) : (
+                <div 
+                  className="text-sm prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: message.content }}
+                />
+              )}
             </div>
           </div>
         ))}
