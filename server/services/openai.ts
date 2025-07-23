@@ -56,6 +56,8 @@ export async function generateMarketingResponse(
          Always be supportive and encouraging while providing concrete next steps.
          Adapt your advice based on the context and scale mentioned in the question.`;
 
+    const currencyInstruction = `IMPORTANT CURRENCY INSTRUCTION: Always use Euro (€) as your default currency when discussing budgets, costs, pricing, or financial amounts unless the user specifically mentions a different currency (like USD, GBP, etc.). For example, use €500 instead of $500, €10,000 instead of $10,000. This applies to all marketing budget discussions and financial recommendations.`;
+
     const formatPrompt = persona 
       ? `You are part of Wasper.ai, an AI-powered marketing consultation platform.
           
@@ -106,6 +108,8 @@ export async function generateMarketingResponse(
         {
           role: "system",
           content: `${systemPrompt}
+          
+          ${currencyInstruction}
           
           ${formatPrompt}`
         },
