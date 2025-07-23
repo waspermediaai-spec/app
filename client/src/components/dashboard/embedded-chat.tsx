@@ -52,10 +52,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
   const scrollChatToBottom = () => {
     if (chatContainerRef.current) {
-      console.log('Scrolling chat to bottom');
-      const container = chatContainerRef.current;
-      container.scrollTop = container.scrollHeight;
-      console.log(`Scroll set to: ${container.scrollTop} / ${container.scrollHeight}`);
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   };
 
@@ -93,13 +90,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
     }
   }, [isLoading, messages.length]);
 
-  const handleInputFocus = () => {
-    console.log('Input focused - scrolling to bottom');
-    setTimeout(() => {
-      console.log('Executing scroll to bottom');
-      scrollChatToBottom();
-    }, 100);
-  };
+  // Removed input focus scroll - not needed
 
   const handleSendMessage = async () => {
     const messageToSend = inputValue.trim();
@@ -110,6 +101,9 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
 
     // Add user message
     setMessages(prev => [...prev, { content: messageToSend, isUser: true }]);
+    
+    // Scroll to show the user's question immediately after they send it
+    setTimeout(() => scrollToShowUserQuestion(), 100);
 
     try {
       // Track chat message event
@@ -283,7 +277,6 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
           <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            onFocus={handleInputFocus}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
