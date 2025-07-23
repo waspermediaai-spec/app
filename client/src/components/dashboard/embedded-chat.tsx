@@ -162,7 +162,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   return (
     <div className="h-full flex flex-col">
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+      <div className="flex-1 overflow-y-auto space-y-3 mb-1">
         {messages.map((message, index) => (
           <div key={index} className={`flex items-start gap-3 ${message.isUser ? 'flex-row-reverse' : ''}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -208,7 +208,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
       </div>
       
       {/* Chat Input */}
-      <div className="border-t pt-2">
+      <div className="border-t pt-1">
         <div>
           <textarea
             value={inputValue}
@@ -226,28 +226,29 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
             className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm"
             rows={4}
           />
-          <div className="flex justify-end">
+          <div className="flex justify-between items-center mt-2">
+            {conversation.length > 0 && (
+              <Button
+                onClick={handleDownloadStrategy}
+                variant="outline"
+                size="sm"
+                className="mr-2"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download Strategy
+              </Button>
+            )}
             <Button
               onClick={handleSendMessage}
               disabled={isLoading || !inputValue.trim()}
               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-              className="mt-2"
+              className={conversation.length === 0 ? 'ml-auto' : ''}
             >
               <Send className="w-4 h-4 mr-2" />
               Send Message
             </Button>
           </div>
-          {conversation.length > 0 && (
-            <Button
-              onClick={handleDownloadStrategy}
-              variant="outline"
-              size="sm"
-              className="w-full"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Download Strategy PDF
-            </Button>
-          )}
+
           <p className="text-xs text-gray-500 text-center mt-2">
             Powered by OpenAI • Chats aren't stored
           </p>
