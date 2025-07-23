@@ -238,21 +238,19 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
             </Button>
           </div>
           {conversation.length > 0 && (
-            <div>
-              <Button
-                onClick={handleDownloadStrategy}
-                variant="outline"
-                size="sm"
-                className="w-full"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Download Strategy PDF
-              </Button>
-              <p className="text-xs text-gray-500 text-center mt-2">
-                Powered by OpenAI • Chats aren't stored
-              </p>
-            </div>
+            <Button
+              onClick={handleDownloadStrategy}
+              variant="outline"
+              size="sm"
+              className="w-full"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download Strategy PDF
+            </Button>
           )}
+          <p className="text-xs text-gray-500 text-center mt-2">
+            Powered by OpenAI • Chats aren't stored
+          </p>
         </div>
       </div>
     </div>
