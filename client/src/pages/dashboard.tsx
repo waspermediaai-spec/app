@@ -43,6 +43,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState('ai-chat');
+  const [selectedPersona, setSelectedPersona] = useState<string>("ethical-marketing");
   const [notes, setNotes] = useState('');
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const { toast } = useToast();
@@ -586,27 +587,36 @@ export default function DashboardPage() {
                   <div className="mb-4">
                     <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
                     <div className="flex gap-3 overflow-x-auto pb-2">
-                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                      <div 
+                        className={`flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity ${selectedPersona === 'ethical-marketing' ? 'ring-2 ring-blue-500 rounded-lg p-1' : ''}`}
+                        onClick={() => setSelectedPersona('ethical-marketing')}
+                      >
                         <div className="w-12 h-12 rounded-full border-2 border-blue-500 overflow-hidden mb-1">
                           <img 
-                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" 
+                            src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=100&h=100&fit=crop&crop=face" 
                             alt="Ethical Marketing Expert"
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="text-xs text-center font-medium">Ethical</span>
+                        <span className="text-xs text-center font-medium">Ethical Marketing</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                      <div 
+                        className={`flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity ${selectedPersona === 'digital-marketing' ? 'ring-2 ring-green-500 rounded-lg p-1' : ''}`}
+                        onClick={() => setSelectedPersona('digital-marketing')}
+                      >
                         <div className="w-12 h-12 rounded-full border-2 border-green-500 overflow-hidden mb-1">
                           <img 
-                            src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?w=100&h=100&fit=crop&crop=face" 
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" 
                             alt="Digital Marketing Expert"
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="text-xs text-center font-medium">Digital</span>
+                        <span className="text-xs text-center font-medium">Digital Marketing</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                      <div 
+                        className={`flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity ${selectedPersona === 'advertising' ? 'ring-2 ring-purple-500 rounded-lg p-1' : ''}`}
+                        onClick={() => setSelectedPersona('advertising')}
+                      >
                         <div className="w-12 h-12 rounded-full border-2 border-purple-500 overflow-hidden mb-1">
                           <img 
                             src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" 
@@ -616,33 +626,41 @@ export default function DashboardPage() {
                         </div>
                         <span className="text-xs text-center font-medium">Advertising</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
+                      <div 
+                        className={`flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity ${selectedPersona === 'social-media' ? 'ring-2 ring-pink-500 rounded-lg p-1' : ''}`}
+                        onClick={() => setSelectedPersona('social-media')}
+                      >
                         <div className="w-12 h-12 rounded-full border-2 border-pink-500 overflow-hidden mb-1">
                           <img 
-                            src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face" 
+                            src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?w=100&h=100&fit=crop&crop=face" 
                             alt="Social Media Expert"
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="text-xs text-center font-medium">Social</span>
+                        <span className="text-xs text-center font-medium">Social Media</span>
                       </div>
-                      <div className="flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity">
-                        <div className="w-12 h-12 rounded-full border-2 border-yellow-500 overflow-hidden mb-1">
+                      <div 
+                        className={`flex flex-col items-center min-w-[70px] cursor-pointer hover:opacity-80 transition-opacity ${selectedPersona === 'hamza-firdous' ? 'ring-2 rounded-lg p-1' : ''}`}
+                        style={{ ringColor: selectedPersona === 'hamza-firdous' ? '#F5C72E' : 'transparent' }}
+                        onClick={() => setSelectedPersona('hamza-firdous')}
+                      >
+                        <div className="w-12 h-12 rounded-full border-2 overflow-hidden mb-1" style={{ borderColor: '#F5C72E' }}>
                           <img 
                             src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face" 
-                            alt="Creative Expert"
+                            alt="Hamza Firdous"
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <span className="text-xs text-center font-medium">Creative</span>
+                        <span className="text-xs text-center font-medium">Hamza Firdous</span>
                       </div>
                     </div>
                   </div>
                   
                   <div className="bg-gray-50 p-4 rounded-lg min-h-[280px]">
                     <EmbeddedChat 
-                      selectedPersona="ethical-marketing"
+                      selectedPersona={selectedPersona}
                       businessName={userProfile?.business_name}
+                      onPersonaSelect={setSelectedPersona}
                     />
                   </div>
                   <Button variant="outline" size="sm" className="w-full">

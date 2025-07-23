@@ -14,9 +14,10 @@ interface Message {
 interface EmbeddedChatProps {
   selectedPersona?: string;
   businessName?: string;
+  onPersonaSelect?: (persona: string) => void;
 }
 
-export default function EmbeddedChat({ selectedPersona, businessName }: EmbeddedChatProps) {
+export default function EmbeddedChat({ selectedPersona, businessName, onPersonaSelect }: EmbeddedChatProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       content: `Hello! I'm your Wasper AI Marketing Assistant. I can help you with marketing strategies, content creation, competitor analysis, and more. What would you like to work on today for ${businessName || 'your business'}?`,
