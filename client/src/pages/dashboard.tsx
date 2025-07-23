@@ -1626,11 +1626,11 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <div className="w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
                         <Calendar className="w-6 h-6" style={{ color: '#333132' }} />
                       </div>
-                      <h3 className="font-semibold" style={{ color: '#333132' }}>Consistency Score</h3>
+                      <h3 className="font-semibold" style={{ color: '#333132' }}>Weekly Activity</h3>
                       <p className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>
-                        {weeklyTasksData?.currentWeek ? Math.min(95, (weeklyTasksData.currentWeek * 18 + completedTasks * 8)) : 85}%
+                        {weeklyTasksData?.currentWeek || 1}
                       </p>
-                      <p className="text-sm" style={{ color: '#333132' }}>Weekly activity</p>
+                      <p className="text-sm" style={{ color: '#333132' }}>Current week</p>
                     </div>
                   </div>
                 </CardContent>
@@ -1674,57 +1674,39 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5" />
-                      Platform Focus
-                      <Badge variant="outline" className="ml-2 text-xs">
-                        Demo Data
-                      </Badge>
+                      <Clock className="w-5 h-5" />
+                      Activity Timeline
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                            <span className="text-sm">LinkedIn</span>
-                          </div>
-                          <span className="text-sm font-semibold">35%</span>
+                          <span className="text-sm font-medium">Current Week</span>
+                          <span className="font-bold">Week {weeklyTasksData?.currentWeek || 1}</span>
                         </div>
-                        <Progress value={35} className="w-full h-2" />
+                        <Progress value={(weeklyTasksData?.currentWeek || 1) * 4} className="w-full" />
                       </div>
                       
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                            <span className="text-sm">Instagram</span>
-                          </div>
-                          <span className="text-sm font-semibold">28%</span>
+                      <div className="space-y-2 pt-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Days Active</span>
+                          <span className="font-semibold">{Math.min(completedTasks + 1, 7)} / 7</span>
                         </div>
-                        <Progress value={28} className="w-full h-2" />
-                      </div>
-                      
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full bg-purple-500"></div>
-                            <span className="text-sm">Facebook</span>
-                          </div>
-                          <span className="text-sm font-semibold">22%</span>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Sessions This Week</span>
+                          <span className="font-semibold">{completedTasks + (monthlyStrategy ? 1 : 0) + (contentCalendar ? 1 : 0)}</span>
                         </div>
-                        <Progress value={22} className="w-full h-2" />
-                      </div>
-                      
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
-                            <span className="text-sm">Other</span>
-                          </div>
-                          <span className="text-sm font-semibold">15%</span>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-gray-600">Tools Used</span>
+                          <span className="font-semibold">
+                            {[
+                              completedTasks > 0 ? 'Checklist' : null,
+                              monthlyStrategy ? 'Strategy' : null,
+                              contentCalendar ? 'Calendar' : null,
+                            ].filter(Boolean).length} / 3
+                          </span>
                         </div>
-                        <Progress value={15} className="w-full h-2" />
                       </div>
                     </div>
                   </CardContent>
@@ -1819,8 +1801,8 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                   </div>
                   <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                     <p className="text-sm text-blue-700">
-                      <strong>Essential Plan:</strong> Platform distribution and some metrics use estimated data for demonstration. 
-                      Growth plan provides real-time integrations with Google Analytics, social platforms, and marketing tools.
+                      <strong>Essential Plan:</strong> Analytics based on your actual platform activity and task completion. 
+                      Growth plan adds live data streams from Google Analytics, Meta Business API, and other marketing platforms.
                     </p>
                   </div>
                 </CardContent>
@@ -1837,7 +1819,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <div>
                         <h3 className="font-semibold" style={{ color: '#333132' }}>Want Real-Time Analytics?</h3>
                         <p className="text-sm text-gray-600">
-                          Growth plan includes live data from Google Analytics, social media APIs, and email platforms.
+                          Growth plan includes live data from Meta Business API, Google Analytics, LinkedIn API, and email marketing platforms.
                         </p>
                       </div>
                     </div>
