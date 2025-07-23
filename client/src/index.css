@@ -205,7 +205,7 @@
   }
 
   /* Active tab styling with Wasper brand yellow */
-  .tabs-trigger[data-state="active"] {
+  [data-state="active"] {
     background-color: #F5C72E !important;
     color: #333132 !important;
     font-weight: 600;
