@@ -659,7 +659,7 @@ export default function DashboardPage() {
                         placeholder="Add a quick title here"
                         value={noteTitle}
                         onChange={(e) => setNoteTitle(e.target.value)}
-                        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
+                        className="w-full p-3 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold placeholder:text-gray-400"
                       />
                     </div>
                     <div>
@@ -668,7 +668,7 @@ export default function DashboardPage() {
                         placeholder="Your ideas are worth saving"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        className="min-h-[250px]"
+                        className="min-h-[250px] text-sm p-3 placeholder:text-gray-400"
                       />
                     </div>
                     <div className="flex gap-2">
