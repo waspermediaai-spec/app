@@ -596,23 +596,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate content calendar template
+  // Generate personalized content calendar
   app.post("/api/strategy/content-calendar", async (req, res) => {
     try {
-      const { userId } = req.body;
+      const { 
+        userId, 
+        businessName, 
+        businessType, 
+        location, 
+        targetAudience, 
+        contentGoals,
+        goals,
+        competitorAnalysis 
+      } = req.body;
 
       if (!userId) {
         return res.status(400).json({ error: "User ID is required" });
       }
 
-      const user = await storage.getUserById(userId);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
+      console.log(`Generating personalized content calendar for ${businessName || 'business'} in ${location || 'Ireland'}`);
 
-      console.log(`Generating content calendar for ${user.businessName}`);
+      const calendarRequest = {
+        userId,
+        businessName: businessName || 'Demo Company Ltd',
+        businessType: businessType || 'Technology',
+        location,
+        targetAudience,
+        contentGoals,
+        goals,
+        competitorAnalysis
+      };
 
-      const calendar = await generateContentCalendar(user);
+      const calendar = await generateContentCalendar(calendarRequest);
 
       console.log(`✅ Generated content calendar with ${calendar.calendar.length} days`);
 

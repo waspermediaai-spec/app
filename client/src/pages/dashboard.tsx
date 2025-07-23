@@ -78,6 +78,14 @@ export default function DashboardPage() {
   const [loadingStrategy, setLoadingStrategy] = useState(false);
   const [loadingCalendar, setLoadingCalendar] = useState(false);
   const [showCompetitorPrompt, setShowCompetitorPrompt] = useState(true);
+  const [showCalendarForm, setShowCalendarForm] = useState(false);
+  const [calendarInputs, setCalendarInputs] = useState({
+    companyName: '',
+    industry: '',
+    location: '',
+    targetAudience: '',
+    contentGoals: ''
+  });
   const { toast } = useToast();
 
   // AI-powered weekly tasks state
@@ -292,7 +300,7 @@ export default function DashboardPage() {
     }
   };
 
-  // Generate content calendar
+  // Generate content calendar with detailed inputs
   const generateContentCalendar = async () => {
     try {
       setLoadingCalendar(true);
@@ -302,16 +310,24 @@ export default function DashboardPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          userId: getUserId()
+          userId: getUserId(),
+          businessName: calendarInputs.companyName || userProfile?.businessName || 'Demo Company Ltd',
+          businessType: calendarInputs.industry || userProfile?.businessType || 'Technology',
+          location: calendarInputs.location,
+          targetAudience: calendarInputs.targetAudience,
+          contentGoals: calendarInputs.contentGoals,
+          goals: userProfile?.goals,
+          competitorAnalysis: competitorAnalysis
         }),
       });
 
       if (response.ok) {
         const calendar = await response.json();
         setContentCalendar(calendar);
+        setShowCalendarForm(false);
         toast({
           title: 'Calendar Generated!',
-          description: `Created 30-day content calendar with ${calendar.calendar.length} content ideas.`,
+          description: `Created 30-day content calendar with ${calendar.calendar.length} content ideas tailored to ${calendarInputs.location || 'your market'}.`,
         });
       } else {
         toast({
@@ -1029,29 +1045,112 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {!contentCalendar ? (
+                  {!contentCalendar && !showCalendarForm ? (
                     <div className="space-y-4">
                       <p className="text-gray-600">
-                        Get a personalized 30-day content calendar with daily content ideas, platform recommendations, and strategic themes.
+                        Get a personalized 30-day content calendar with daily content ideas, platform recommendations, and strategic themes tailored to your specific industry and location.
                       </p>
                       
                       <Button 
-                        onClick={() => generateContentCalendar()}
-                        disabled={loadingCalendar}
+                        onClick={() => setShowCalendarForm(true)}
                         style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                       >
-                        {loadingCalendar ? (
-                          <>
-                            <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
-                            Generating Calendar...
-                          </>
-                        ) : (
-                          <>
-                            <Calendar className="w-4 h-4 mr-2" />
-                            Generate Content Calendar
-                          </>
-                        )}
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Create Custom Calendar
                       </Button>
+                    </div>
+                  ) : showCalendarForm && !contentCalendar ? (
+                    <div className="space-y-6">
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-semibold">Customize Your Content Calendar</h3>
+                        <p className="text-sm text-gray-600">
+                          Provide specific details to generate highly targeted content ideas for your business and location.
+                        </p>
+                      </div>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Company Name</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g., Wasper Media, Dublin Cafe"
+                            className="w-full p-3 border rounded-lg"
+                            value={calendarInputs.companyName}
+                            onChange={(e) => setCalendarInputs(prev => ({ ...prev, companyName: e.target.value }))}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Industry/Business Type</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g., Digital Marketing, Restaurant, Retail"
+                            className="w-full p-3 border rounded-lg"
+                            value={calendarInputs.industry}
+                            onChange={(e) => setCalendarInputs(prev => ({ ...prev, industry: e.target.value }))}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Location</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g., Dublin, Ireland or New York, USA"
+                            className="w-full p-3 border rounded-lg"
+                            value={calendarInputs.location}
+                            onChange={(e) => setCalendarInputs(prev => ({ ...prev, location: e.target.value }))}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Target Audience</label>
+                          <input 
+                            type="text" 
+                            placeholder="e.g., Small businesses, Young professionals"
+                            className="w-full p-3 border rounded-lg"
+                            value={calendarInputs.targetAudience}
+                            onChange={(e) => setCalendarInputs(prev => ({ ...prev, targetAudience: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Content Goals (Optional)</label>
+                        <textarea 
+                          placeholder="e.g., Increase brand awareness, drive website traffic, promote new services"
+                          className="w-full p-3 border rounded-lg h-20 resize-none"
+                          value={calendarInputs.contentGoals}
+                          onChange={(e) => setCalendarInputs(prev => ({ ...prev, contentGoals: e.target.value }))}
+                        />
+                      </div>
+                      
+                      <div className="flex gap-3">
+                        <Button 
+                          onClick={() => generateContentCalendar()}
+                          disabled={loadingCalendar || !calendarInputs.companyName || !calendarInputs.industry || !calendarInputs.location}
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          {loadingCalendar ? (
+                            <>
+                              <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
+                              Generating Calendar...
+                            </>
+                          ) : (
+                            <>
+                              <Calendar className="w-4 h-4 mr-2" />
+                              Generate Calendar
+                            </>
+                          )}
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          onClick={() => setShowCalendarForm(false)}
+                          disabled={loadingCalendar}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -1082,7 +1181,17 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => setContentCalendar(null)}
+                            onClick={() => {
+                              setContentCalendar(null);
+                              setShowCalendarForm(true);
+                              setCalendarInputs({
+                                companyName: '',
+                                industry: '',
+                                location: '',
+                                targetAudience: '',
+                                contentGoals: ''
+                              });
+                            }}
                           >
                             New Calendar
                           </Button>

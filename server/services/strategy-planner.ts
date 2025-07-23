@@ -214,9 +214,20 @@ Return ONLY a JSON object with this structure:
 }
 
 /**
- * Generate content calendar template
+ * Generate personalized content calendar
  */
-export async function generateContentCalendar(user: User): Promise<{
+interface ContentCalendarRequest {
+  userId: number;
+  businessName: string;
+  businessType: string;
+  location?: string;
+  targetAudience?: string;
+  contentGoals?: string;
+  goals?: any;
+  competitorAnalysis?: any;
+}
+
+export async function generateContentCalendar(request: ContentCalendarRequest): Promise<{
   calendar: ContentCalendarItem[];
   instructions: {
     contentTypes: { name: string; description: string; frequency: string }[];
@@ -228,20 +239,62 @@ export async function generateContentCalendar(user: User): Promise<{
     throw new Error("OpenAI API key not configured");
   }
 
-  const prompt = `Create a 30-day content calendar template for ${user.businessName} (${user.businessType} in Ireland).
+  const locationContext = request.location ? `
+Location: ${request.location}
+- Incorporate local events, holidays, and cultural references
+- Use location-specific hashtags and community mentions
+- Consider local business partnerships and collaborations
+- Reference regional landmarks, events, or traditions` : 'Ireland (default location)';
+
+  const audienceContext = request.targetAudience ? `
+Target Audience: ${request.targetAudience}
+- Tailor content complexity and tone to this specific audience
+- Use language and references they understand and relate to
+- Focus on their unique challenges and interests
+- Create content that resonates with their lifestyle and values` : '';
+
+  const goalsContext = request.contentGoals ? `
+Content Goals: ${request.contentGoals}
+- Align all content to support these specific objectives
+- Include strategic calls-to-action that drive toward these goals
+- Measure success against these specific outcomes` : '';
+
+  const competitorContext = request.competitorAnalysis ? `
+Competitive Intelligence:
+- Leverage insights from competitor analysis to create differentiated content
+- Focus on content gaps in the competitive landscape
+- Position uniquely against established competitors` : '';
+
+  const prompt = `Create a highly personalized 30-day content calendar for ${request.businessName}, a ${request.businessType} business.
+
+BUSINESS CONTEXT:
+${locationContext}
+${audienceContext}
+${goalsContext}
+${competitorContext}
+
+Business Goals: ${JSON.stringify(request.goals)}
 
 Generate:
-1. 30 days of content ideas with variety in:
-   - Content types (educational, promotional, behind-the-scenes, user-generated, etc.)
-   - Platforms (LinkedIn, Instagram, Facebook, Twitter, Blog, Email, etc.)
-   - Topics relevant to ${user.businessType}
+1. 30 days of diverse, location-relevant content including:
+   - Educational content establishing expertise in ${request.businessType}
+   - Promotional content driving business in ${request.location || 'the local market'}
+   - Behind-the-scenes content building trust and community
+   - User-generated content opportunities
+   - Platform-optimized content (LinkedIn, Instagram, Facebook, Twitter, Blog, Email)
+   - Local community engagement content
+   - Industry-specific insights for ${request.businessType}
 
-2. Content guidelines including:
-   - Different content types and their purposes
-   - Platform-specific best practices
-   - General content marketing tips
+2. Content guidelines tailored to:
+   - ${request.location || 'Irish'} market preferences
+   - ${request.targetAudience || 'Target audience'} expectations
+   - ${request.businessType} industry standards
 
-Focus on practical, actionable content that a ${user.businessType} business can realistically create.
+Focus on:
+- Practical, actionable content realistic for ${request.businessType}
+- Strong local relevance to ${request.location || 'Ireland'}
+- Cultural appropriateness and community engagement
+- Content that speaks directly to ${request.targetAudience || 'the intended audience'}
 
 Return ONLY a JSON object with this structure:
 {
@@ -249,10 +302,10 @@ Return ONLY a JSON object with this structure:
     {
       "day": 1,
       "contentType": "Educational Post",
-      "platform": "LinkedIn",
-      "topic": "Topic description",
-      "objective": "Build thought leadership",
-      "notes": "Include statistics or case study"
+      "platform": "LinkedIn", 
+      "topic": "Topic description with local relevance",
+      "objective": "Build thought leadership in [location]",
+      "notes": "Include local statistics, examples, or case studies"
     }
   ],
   "instructions": {
@@ -265,7 +318,7 @@ Return ONLY a JSON object with this structure:
     ],
     "platformGuidelines": [
       {
-        "platform": "LinkedIn",
+        "platform": "LinkedIn", 
         "bestPractices": ["Professional tone", "Industry insights", "Engage with comments"]
       }
     ],
@@ -274,12 +327,14 @@ Return ONLY a JSON object with this structure:
 }`;
 
   try {
+    console.log(`Generating content calendar for ${request.businessName} in ${request.location || 'Ireland'}`);
+    
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [
         {
           role: "system",
-          content: "You are a content marketing expert creating practical content calendars for Irish businesses. Focus on actionable, realistic content strategies. Respond only with valid JSON."
+          content: `You are a content marketing expert specializing in ${request.businessType} businesses in ${request.location || 'Ireland'}. Create highly targeted, locally relevant content strategies. Always respond with valid JSON only.`
         },
         {
           role: "user",
@@ -291,6 +346,8 @@ Return ONLY a JSON object with this structure:
     });
 
     const calendarData = JSON.parse(response.choices[0].message.content || '{}');
+    console.log(`✅ Generated content calendar with ${calendarData.calendar?.length || 0} days`);
+    
     return calendarData;
 
   } catch (error) {
