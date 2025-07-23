@@ -236,19 +236,18 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
               Send Message
             </Button>
           </div>
+          {conversation.length > 0 && (
+            <Button
+              onClick={handleDownloadStrategy}
+              variant="outline"
+              size="sm"
+              className="w-full"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download Strategy PDF
+            </Button>
+          )}
         </div>
-        
-        {conversation.length > 0 && (
-          <Button
-            onClick={handleDownloadStrategy}
-            variant="outline"
-            size="sm"
-            className="w-full mt-1"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Download Strategy PDF
-          </Button>
-        )}
       </div>
     </div>
   );
