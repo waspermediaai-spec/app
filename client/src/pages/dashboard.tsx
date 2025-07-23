@@ -9,6 +9,11 @@ import { Textarea } from '@/components/ui/textarea';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
+import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
+import growthMarketingImg from "@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png";
+import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png";
+import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png";
+import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import Footer from '@/components/layout/footer';
@@ -43,7 +48,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState('ai-chat');
-  const [selectedPersona, setSelectedPersona] = useState<string>("ethical-marketing");
+  const [selectedPersona, setSelectedPersona] = useState<string>("human-centric-strategy");
   const [notes, setNotes] = useState('');
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const { toast } = useToast();
@@ -206,6 +211,26 @@ export default function DashboardPage() {
     });
   };
 
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+      localStorage.removeItem('user_profile');
+      localStorage.removeItem('user_notes');
+      navigate('/login');
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+    } catch (error) {
+      console.error('Error logging out:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to log out. Please try again.',
+        variant: 'destructive'
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -248,6 +273,15 @@ export default function DashboardPage() {
               <Button variant="outline" size="sm">
                 <Users className="w-4 h-4 mr-2" />
                 Get Support
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="flex items-center gap-2"
+              >
+                <User className="w-4 h-4" />
+                Logout
               </Button>
             </div>
           </div>
@@ -583,80 +617,88 @@ export default function DashboardPage() {
                     Get personalized marketing advice for {userProfile?.business_name || 'your business'}.
                   </p>
                   
-                  {/* Avatar Selection - Matching Homepage Layout */}
+                  {/* Avatar Selection - Exact Homepage Match */}
                   <div className="mb-4">
                     <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
-                    <div className="flex gap-2 overflow-x-auto pb-2">
-                      <div 
-                        className={`flex flex-col items-center min-w-[80px] cursor-pointer hover:opacity-80 transition-all p-2 rounded-lg border-2 ${selectedPersona === 'ethical-marketing' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
-                        onClick={() => setSelectedPersona('ethical-marketing')}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
+                      <Card
+                        onClick={() => setSelectedPersona('human-centric-strategy')}
+                        className={`cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
+                          selectedPersona === 'human-centric-strategy' ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-full overflow-hidden mb-2">
-                          <img 
-                            src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=100&h=100&fit=crop&crop=face" 
-                            alt="Ethical Marketing Expert"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="text-xs text-center font-medium text-gray-700">Ethical Marketing</span>
-                      </div>
-                      <div 
-                        className={`flex flex-col items-center min-w-[80px] cursor-pointer hover:opacity-80 transition-all p-2 rounded-lg border-2 ${selectedPersona === 'digital-marketing' ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'}`}
-                        onClick={() => setSelectedPersona('digital-marketing')}
+                        <img
+                          src={humanCentricImg}
+                          alt="Ethical Marketing"
+                          className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
+                        />
+                        <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">Ethical Marketing</h4>
+                        <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Trust Building</p>
+                      </Card>
+                      
+                      <Card
+                        onClick={() => setSelectedPersona('growth-marketing')}
+                        className={`cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
+                          selectedPersona === 'growth-marketing' ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-full overflow-hidden mb-2">
-                          <img 
-                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" 
-                            alt="Digital Marketing Expert"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="text-xs text-center font-medium text-gray-700">Digital Marketing</span>
-                      </div>
-                      <div 
-                        className={`flex flex-col items-center min-w-[80px] cursor-pointer hover:opacity-80 transition-all p-2 rounded-lg border-2 ${selectedPersona === 'advertising' ? 'border-purple-500 bg-purple-50' : 'border-gray-200 hover:border-gray-300'}`}
-                        onClick={() => setSelectedPersona('advertising')}
+                        <img
+                          src={growthMarketingImg}
+                          alt="Digital Marketing"
+                          className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
+                        />
+                        <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">Digital Marketing</h4>
+                        <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Growth & Conversion</p>
+                      </Card>
+                      
+                      <Card
+                        onClick={() => setSelectedPersona('creative-that-sells')}
+                        className={`cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
+                          selectedPersona === 'creative-that-sells' ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-full overflow-hidden mb-2">
-                          <img 
-                            src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" 
-                            alt="Advertising Expert"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="text-xs text-center font-medium text-gray-700">Advertising</span>
-                      </div>
-                      <div 
-                        className={`flex flex-col items-center min-w-[80px] cursor-pointer hover:opacity-80 transition-all p-2 rounded-lg border-2 ${selectedPersona === 'social-media' ? 'border-pink-500 bg-pink-50' : 'border-gray-200 hover:border-gray-300'}`}
-                        onClick={() => setSelectedPersona('social-media')}
+                        <img
+                          src={creativeThatSellsImg}
+                          alt="Advertising"
+                          className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
+                        />
+                        <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">Advertising</h4>
+                        <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Creative & Copy</p>
+                      </Card>
+                      
+                      <Card
+                        onClick={() => setSelectedPersona('hustle-brand-voice')}
+                        className={`cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
+                          selectedPersona === 'hustle-brand-voice' ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-full overflow-hidden mb-2">
-                          <img 
-                            src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?w=100&h=100&fit=crop&crop=face" 
-                            alt="Social Media Expert"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="text-xs text-center font-medium text-gray-700">Social Media</span>
-                      </div>
-                      <div 
-                        className={`flex flex-col items-center min-w-[80px] cursor-pointer hover:opacity-80 transition-all p-2 rounded-lg border-2 ${selectedPersona === 'hamza-firdous' ? 'bg-yellow-50' : 'border-gray-200 hover:border-gray-300'}`}
-                        style={{ borderColor: selectedPersona === 'hamza-firdous' ? '#F5C72E' : '' }}
+                        <img
+                          src={hustleBrandVoiceImg}
+                          alt="Social Media"
+                          className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
+                        />
+                        <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">Social Media</h4>
+                        <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Community & Content</p>
+                      </Card>
+                      
+                      <Card
                         onClick={() => setSelectedPersona('hamza-firdous')}
+                        className={`cursor-pointer p-2 sm:p-3 md:p-4 transition-all hover:border-wasper-gold ${
+                          selectedPersona === 'hamza-firdous' ? 'border-wasper-gold bg-wasper-light' : 'border-gray-200'
+                        }`}
                       >
-                        <div className="w-12 h-12 rounded-full overflow-hidden mb-2">
-                          <img 
-                            src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face" 
-                            alt="Hamza Firdous"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <span className="text-xs text-center font-medium text-gray-700">Hamza Firdous</span>
-                      </div>
+                        <img
+                          src={hamzaFirdousImg}
+                          alt="Hamza Firdous"
+                          className="w-10 h-10 md:w-12 md:h-12 rounded-full mx-auto mb-2 object-cover"
+                        />
+                        <h4 className="font-semibold text-center text-xs sm:text-sm leading-tight">Hamza Firdous</h4>
+                        <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Head of Marketing,<br/>Wasper Media</p>
+                      </Card>
                     </div>
                   </div>
                   
-                  <div className="bg-gray-50 p-4 rounded-lg min-h-[280px]">
+                  <div className="bg-gray-50 p-4 rounded-lg min-h-[400px]">
                     <EmbeddedChat 
                       selectedPersona={selectedPersona}
                       businessName={userProfile?.business_name}

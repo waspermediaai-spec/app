@@ -209,22 +209,33 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
       
       {/* Chat Input */}
       <div className="border-t pt-3">
-        <div className="flex gap-2 mb-3">
-          <Input
+        <div className="space-y-2 mb-3">
+          <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Ask your marketing question..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (inputValue.trim() && !isLoading) {
+                  handleSendMessage();
+                }
+              }
+            }}
+            placeholder="Ask your marketing question... (Press Shift+Enter for new line, Enter to send)"
             disabled={isLoading}
-            className="flex-1"
+            className="w-full px-3 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            rows={3}
           />
-          <Button
-            onClick={handleSendMessage}
-            disabled={isLoading || !inputValue.trim()}
-            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+          <div className="flex justify-end">
+            <Button
+              onClick={handleSendMessage}
+              disabled={isLoading || !inputValue.trim()}
+              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+            >
+              <Send className="w-4 h-4 mr-2" />
+              Send Message
+            </Button>
+          </div>
         </div>
         
         {conversation.length > 0 && (

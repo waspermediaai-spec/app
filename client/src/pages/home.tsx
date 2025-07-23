@@ -11,7 +11,7 @@ import { useEffect } from "react";
 export default function Home() {
   const [, navigate] = useLocation();
 
-  // Handle hash navigation when component mounts
+  // Handle hash navigation when component mounts - prevent auto-scroll
   useEffect(() => {
     const hash = window.location.hash;
     if (hash === '#pricing') {
@@ -21,6 +21,9 @@ export default function Home() {
           pricingSection.scrollIntoView({ behavior: 'smooth' });
         }
       }, 100);
+    } else {
+      // Ensure page starts at top
+      window.scrollTo(0, 0);
     }
   }, []);
 
