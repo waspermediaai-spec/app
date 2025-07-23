@@ -162,7 +162,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
   return (
     <div className="h-full flex flex-col">
       {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto space-y-3 mb-1">
+      <div className="flex-1 overflow-y-auto space-y-2">
         {messages.map((message, index) => (
           <div key={index} className={`flex items-start gap-3 ${message.isUser ? 'flex-row-reverse' : ''}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -208,7 +208,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
       </div>
       
       {/* Chat Input */}
-      <div className="border-t pt-1">
+      <div className="pt-1">
         <div>
           <textarea
             value={inputValue}
