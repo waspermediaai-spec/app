@@ -40,7 +40,8 @@ import {
   CreditCard,
   Video,
   User,
-  Crown
+  Crown,
+  Lightbulb
 } from 'lucide-react';
 
 export default function DashboardPage() {
