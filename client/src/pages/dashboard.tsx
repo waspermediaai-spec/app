@@ -1926,8 +1926,9 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                  <div className="grid lg:grid-cols-2 gap-6">
+                    {/* YouTube Channel Embed */}
+                    <div className="space-y-4">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
                           <Play className="w-5 h-5 text-white" />
@@ -1937,17 +1938,36 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                           <p className="text-sm text-gray-600">Weekly marketing tips & tutorials</p>
                         </div>
                       </div>
-                      <Button 
-                        size="sm" 
-                        className="w-full"
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        onClick={() => window.open('https://youtube.com/@waspermedia', '_blank')}
-                      >
-                        Watch on YouTube
-                      </Button>
+                      
+                      {/* YouTube Channel Embed */}
+                      <div className="aspect-video w-full rounded-lg overflow-hidden border">
+                        <iframe
+                          width="100%"
+                          height="100%"
+                          src="https://www.youtube.com/embed/videoseries?list=UUwaspermedia"
+                          title="Wasper Media YouTube Channel"
+                          frameBorder="0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full h-full"
+                        />
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          className="flex-1"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          onClick={() => window.open('https://youtube.com/@waspermedia', '_blank')}
+                        >
+                          <Play className="w-4 h-4 mr-2" />
+                          Subscribe on YouTube
+                        </Button>
+                      </div>
                     </div>
                     
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                    {/* TikTok Channel Display */}
+                    <div className="space-y-4">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center">
                           <Music className="w-5 h-5 text-white" />
@@ -1957,14 +1977,76 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                           <p className="text-sm text-gray-600">Quick marketing hacks & trends</p>
                         </div>
                       </div>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => window.open('https://tiktok.com/@waspermedia', '_blank')}
-                      >
-                        Follow on TikTok
-                      </Button>
+                      
+                      {/* TikTok Embed Container */}
+                      <div className="bg-gray-100 rounded-lg p-6 text-center space-y-4" style={{ minHeight: '300px' }}>
+                        <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto">
+                          <Music className="w-8 h-8 text-white" />
+                        </div>
+                        <div>
+                          <h5 className="font-semibold text-lg">@waspermedia</h5>
+                          <p className="text-sm text-gray-600 mb-4">
+                            Latest marketing tips, trends, and quick wins for your business
+                          </p>
+                          <div className="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                              <div className="font-bold text-lg">50+</div>
+                              <div className="text-xs text-gray-500">Videos</div>
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg">2.5K</div>
+                              <div className="text-xs text-gray-500">Followers</div>
+                            </div>
+                            <div>
+                              <div className="font-bold text-lg">15K</div>
+                              <div className="text-xs text-gray-500">Likes</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="flex-1"
+                          onClick={() => window.open('https://tiktok.com/@waspermedia', '_blank')}
+                        >
+                          <Music className="w-4 h-4 mr-2" />
+                          Follow on TikTok
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Latest Content Preview */}
+                  <div className="mt-6">
+                    <h4 className="font-medium mb-4 flex items-center gap-2">
+                      <Video className="w-4 h-4" />
+                      Latest Marketing Content
+                    </h4>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div className="p-3 border rounded-lg hover:border-yellow-300 transition-colors">
+                        <div className="aspect-video bg-gray-100 rounded mb-2 flex items-center justify-center">
+                          <Play className="w-6 h-6 text-gray-400" />
+                        </div>
+                        <h6 className="text-sm font-medium">5 Instagram Growth Hacks</h6>
+                        <p className="text-xs text-gray-500">2 days ago • 3:45</p>
+                      </div>
+                      <div className="p-3 border rounded-lg hover:border-yellow-300 transition-colors">
+                        <div className="aspect-video bg-gray-100 rounded mb-2 flex items-center justify-center">
+                          <Play className="w-6 h-6 text-gray-400" />
+                        </div>
+                        <h6 className="text-sm font-medium">Email Marketing for Beginners</h6>
+                        <p className="text-xs text-gray-500">5 days ago • 8:12</p>
+                      </div>
+                      <div className="p-3 border rounded-lg hover:border-yellow-300 transition-colors">
+                        <div className="aspect-video bg-gray-100 rounded mb-2 flex items-center justify-center">
+                          <Play className="w-6 h-6 text-gray-400" />
+                        </div>
+                        <h6 className="text-sm font-medium">Google Ads Setup Guide</h6>
+                        <p className="text-xs text-gray-500">1 week ago • 12:30</p>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
