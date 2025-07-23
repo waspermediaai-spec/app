@@ -7,6 +7,7 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
+import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
@@ -519,6 +520,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("User creation/update error:", error);
       res.status(500).json({ error: "Failed to save user data" });
     }
+  });
+
+  // Competitor Analysis API endpoint
+  app.post("/api/competitor-analysis", async (req, res) => {
+    try {
+      const { businessType, location, specificCompetitors, userId } = req.body;
+
+      if (!businessType || !location) {
+        return res.status(400).json({ error: "Business type and location are required" });
+      }
+
+      // Get user data for context
+      const user = await storage.getUserById(userId || 1);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      console.log(`Starting AI competitor analysis for ${user.businessName} in ${businessType} industry`);
+
+      const analysisRequest: CompetitorAnalysisRequest = {
+        businessType,
+        location,
+        specificCompetitors: specificCompetitors ? specificCompetitors.split(',').map((c: string) => c.trim()) : undefined,
+        businessName: user.businessName || 'Your Business'
+      };
+
+      const analysis = await generateCompetitorAnalysis(analysisRequest, user);
+
+      console.log(`✅ Generated competitor analysis with ${analysis.competitors.length} competitors`);
+
+      res.json(analysis);
+    } catch (error) {
+      console.error("Competitor analysis error:", error);
+      res.status(500).json({ error: "Failed to generate competitor analysis" });
+    }
+  });
+
+  // Get competitor analysis methodology
+  app.get("/api/competitor-analysis/methodology", (req, res) => {
+    res.json(COMPETITOR_ANALYSIS_METHODOLOGY);
   });
 
   const httpServer = createServer(app);

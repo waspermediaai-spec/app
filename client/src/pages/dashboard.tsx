@@ -65,6 +65,13 @@ export default function DashboardPage() {
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
+  const [loadingAnalysis, setLoadingAnalysis] = useState(false);
+  const [analysisInputs, setAnalysisInputs] = useState({
+    businessType: '',
+    location: '',
+    specificCompetitors: ''
+  });
   const { toast } = useToast();
 
   // AI-powered weekly tasks state
@@ -174,9 +181,66 @@ export default function DashboardPage() {
       if (response.ok) {
         const userData = await response.json();
         console.log('Demo user created/updated:', userData);
+        
+        // Pre-populate analysis inputs with user data
+        setAnalysisInputs({
+          businessType: userData.businessType || 'Technology',
+          location: 'Dublin, Ireland',
+          specificCompetitors: ''
+        });
       }
     } catch (error) {
       console.error('Error creating demo user:', error);
+    }
+  };
+
+  // Handle competitor analysis
+  const handleCompetitorAnalysis = async () => {
+    if (!analysisInputs.businessType || !analysisInputs.location) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in your business type and location.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    try {
+      setLoadingAnalysis(true);
+      const response = await fetch('/api/competitor-analysis', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...analysisInputs,
+          userId: getUserId()
+        }),
+      });
+
+      if (response.ok) {
+        const analysis = await response.json();
+        setCompetitorAnalysis(analysis);
+        toast({
+          title: 'Analysis Complete!',
+          description: `Found ${analysis.competitors.length} competitors with actionable insights.`,
+        });
+      } else {
+        toast({
+          title: 'Analysis Failed',
+          description: 'Failed to generate competitor analysis. Please try again.',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error generating competitor analysis:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to analyze competitors. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingAnalysis(false);
     }
   };
 
@@ -668,66 +732,244 @@ export default function DashboardPage() {
 
           {/* Competitor Analysis Tab */}
           <TabsContent value="competitor" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Search className="w-5 h-5" />
-                  AI-Powered Competitor Analysis
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  <div className="bg-blue-50 p-4 rounded-lg">
-                    <h3 className="font-semibold mb-2">How It Works</h3>
-                    <ul className="text-sm text-gray-600 space-y-1">
-                      <li>• AI searches the web for businesses in your industry and location</li>
-                      <li>• Analyzes their marketing strategies, pricing, and online presence</li>
-                      <li>• Identifies gaps and opportunities for {userProfile?.business_name || 'your business'}</li>
-                      <li>• Provides actionable insights and recommendations</li>
-                    </ul>
-                  </div>
-                  
-                  <div className="grid gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Your Industry/Business Type</label>
-                      <input 
-                        type="text" 
-                        placeholder="e.g., Restaurant, Digital Marketing Agency, Retail Store"
-                        className="w-full p-3 border rounded-lg"
-                        defaultValue={userProfile?.business_type || ''}
-                      />
+            {!competitorAnalysis ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Search className="w-5 h-5" />
+                    AI-Powered Competitor Analysis
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
+                      <h3 className="font-semibold mb-2 text-amber-800">How Our AI Analysis Works</h3>
+                      <ul className="text-sm text-amber-700 space-y-1">
+                        <li>• AI analyzes industry patterns and competitive landscape</li>
+                        <li>• Uses extensive knowledge base of marketing strategies and business models</li>
+                        <li>• Identifies opportunities for {userProfile?.business_name || 'your business'}</li>
+                        <li>• Provides insights based on industry best practices</li>
+                      </ul>
+                      <div className="mt-3 p-3 bg-amber-100 rounded text-xs text-amber-800">
+                        <strong>Data Source:</strong> AI knowledge-based analysis, not real-time web scraping
+                      </div>
                     </div>
                     
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Your Location</label>
-                      <input 
-                        type="text" 
-                        placeholder="e.g., Dublin, Ireland"
-                        className="w-full p-3 border rounded-lg"
-                      />
+                    <div className="grid gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Your Industry/Business Type</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g., Restaurant, Digital Marketing Agency, Retail Store"
+                          className="w-full p-3 border rounded-lg"
+                          value={analysisInputs.businessType}
+                          onChange={(e) => setAnalysisInputs(prev => ({ ...prev, businessType: e.target.value }))}
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Your Location</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g., Dublin, Ireland"
+                          className="w-full p-3 border rounded-lg"
+                          value={analysisInputs.location}
+                          onChange={(e) => setAnalysisInputs(prev => ({ ...prev, location: e.target.value }))}
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Specific Competitors (Optional)</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g., competitor1.com, competitor2.com"
+                          className="w-full p-3 border rounded-lg"
+                          value={analysisInputs.specificCompetitors}
+                          onChange={(e) => setAnalysisInputs(prev => ({ ...prev, specificCompetitors: e.target.value }))}
+                        />
+                      </div>
                     </div>
                     
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Specific Competitors (Optional)</label>
-                      <input 
-                        type="text" 
-                        placeholder="e.g., competitor1.com, competitor2.com"
-                        className="w-full p-3 border rounded-lg"
-                      />
+                    <Button 
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }} 
+                      className="w-full"
+                      onClick={handleCompetitorAnalysis}
+                      disabled={loadingAnalysis}
+                    >
+                      {loadingAnalysis ? (
+                        <>
+                          <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
+                          Analyzing Competitors...
+                        </>
+                      ) : (
+                        <>
+                          <Target className="w-4 h-4 mr-2" />
+                          Start AI Analysis
+                        </>
+                      )}
+                    </Button>
+                    
+                    <div className="text-sm text-gray-500 text-center">
+                      {loadingAnalysis ? 'AI is analyzing your competitive landscape...' : 'Analysis typically takes 30-60 seconds'}
                     </div>
                   </div>
-                  
-                  <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }} className="w-full">
-                    <Target className="w-4 h-4 mr-2" />
-                    Start AI Analysis
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                    Competitor Analysis Results
+                  </h2>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCompetitorAnalysis(null)}
+                  >
+                    New Analysis
                   </Button>
-                  
-                  <div className="text-sm text-gray-500 text-center">
-                    Analysis typically takes 2-3 minutes and will appear in your reports
-                  </div>
                 </div>
-              </CardContent>
-            </Card>
+
+                {/* Market Overview */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5" />
+                      Market Overview
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-700 mb-4">{competitorAnalysis.marketOverview.marketSize}</p>
+                    
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <h4 className="font-semibold mb-2">Key Market Trends</h4>
+                        <ul className="space-y-1">
+                          {competitorAnalysis.marketOverview.keyTrends.map((trend: string, index: number) => (
+                            <li key={index} className="text-sm text-gray-600 flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 bg-wasper-gold rounded-full mt-2 flex-shrink-0"></span>
+                              {trend}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold mb-2">Market Opportunities</h4>
+                        <ul className="space-y-1">
+                          {competitorAnalysis.marketOverview.opportunities.map((opp: string, index: number) => (
+                            <li key={index} className="text-sm text-gray-600 flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 bg-green-500 rounded-full mt-2 flex-shrink-0"></span>
+                              {opp}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Competitors */}
+                <div className="grid gap-6">
+                  {competitorAnalysis.competitors.map((competitor: any, index: number) => (
+                    <Card key={index}>
+                      <CardHeader>
+                        <CardTitle className="flex items-center justify-between">
+                          <span>{competitor.competitorName}</span>
+                          {competitor.website && (
+                            <span className="text-sm text-gray-500">{competitor.website}</span>
+                          )}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid md:grid-cols-2 gap-6">
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="font-semibold text-green-600 mb-2">Strengths</h4>
+                              <ul className="space-y-1">
+                                {competitor.strengths.map((strength: string, idx: number) => (
+                                  <li key={idx} className="text-sm text-gray-600">• {strength}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-semibold text-orange-600 mb-2">Weaknesses</h4>
+                              <ul className="space-y-1">  
+                                {competitor.weaknesses.map((weakness: string, idx: number) => (
+                                  <li key={idx} className="text-sm text-gray-600">• {weakness}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                          
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="font-semibold mb-2">Marketing Strategies</h4>
+                              <ul className="space-y-1">
+                                {competitor.marketingStrategies.map((strategy: string, idx: number) => (
+                                  <li key={idx} className="text-sm text-gray-600">• {strategy}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-semibold mb-2">Pricing Approach</h4>
+                              <p className="text-sm text-gray-600">{competitor.pricingApproach}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Recommendations */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5" />
+                      Strategic Recommendations for {competitorAnalysis.businessContext.businessName}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div>
+                        <h4 className="font-semibold mb-3 text-red-600">Market Gaps</h4>
+                        <ul className="space-y-2">
+                          {competitorAnalysis.recommendations.marketingGaps.map((gap: string, index: number) => (
+                            <li key={index} className="text-sm text-gray-600 p-2 bg-red-50 rounded">
+                              {gap}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold mb-3 text-blue-600">Actionable Insights</h4>
+                        <ul className="space-y-2">
+                          {competitorAnalysis.recommendations.actionableInsights.map((insight: string, index: number) => (
+                            <li key={index} className="text-sm text-gray-600 p-2 bg-blue-50 rounded">
+                              {insight}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold mb-3" style={{ color: '#F5C72E' }}>Priority Areas</h4>
+                        <ul className="space-y-2">
+                          {competitorAnalysis.recommendations.priorityAreas.map((area: string, index: number) => (
+                            <li key={index} className="text-sm text-gray-600 p-2 bg-yellow-50 rounded">
+                              {area}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </TabsContent>
 
           {/* Notes Tab */}
