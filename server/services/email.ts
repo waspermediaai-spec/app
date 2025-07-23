@@ -13,11 +13,12 @@ export async function sendAutoReply(data: any) {
 
 // Create email transporter
 const createTransporter = () => {
-  // For development, use Ethereal Email (fake SMTP service)
+  // For development, use test account
   if (process.env.NODE_ENV === 'development') {
-    return nodemailer.createTransporter({
+    return nodemailer.createTransport({
       host: 'smtp.ethereal.email',
       port: 587,
+      secure: false,
       auth: {
         user: 'ethereal.user@ethereal.email',
         pass: 'ethereal.pass'
@@ -26,7 +27,7 @@ const createTransporter = () => {
   }
 
   // For production, use your SMTP settings
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: parseInt(process.env.SMTP_PORT || '587'),
     secure: false,

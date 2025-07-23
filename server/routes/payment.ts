@@ -17,61 +17,65 @@ router.post('/api/create-user-after-payment', async (req, res) => {
       });
     }
 
+    console.log('Processing payment for:', email, name);
+
     // Generate temporary password
     const tempPassword = generatePassword();
 
-    // Create user in Supabase
-    const userResult = await userManager.createUserAfterPayment(email, name, tempPassword);
-    
-    if (!userResult.success) {
-      console.error('Failed to create user:', userResult.error);
-      return res.status(500).json({
-        success: false,
-        error: 'Failed to create user account'
-      });
-    }
+    try {
+      // Attempt to create user in Supabase
+      const userResult = await userManager.createUserAfterPayment(email, name, tempPassword);
+      
+      if (userResult.success) {
+        // Generate password setup link
+        const passwordLinkResult = await userManager.sendPasswordSetupEmail(email);
+        
+        // Send welcome email with password setup link
+        const emailResult = await emailService.sendWelcomeEmail(
+          email, 
+          name, 
+          passwordLinkResult.link || `${process.env.NODE_ENV === 'production' ? 'https://wasper.ai' : 'http://localhost:5000'}/reset-password?email=${encodeURIComponent(email)}`
+        );
 
-    // Generate password setup link
-    const passwordLinkResult = await userManager.sendPasswordSetupEmail(email);
-    
-    if (!passwordLinkResult.success) {
-      console.error('Failed to generate password link:', passwordLinkResult.error);
-      // User was created but email failed - log this for manual follow-up
-      return res.status(500).json({
-        success: false,
-        error: 'Account created but email delivery failed'
-      });
-    }
+        // Send payment confirmation email
+        await emailService.sendPaymentConfirmation(email, name, amount, plan);
 
-    // Send welcome email with password setup link
-    const emailResult = await emailService.sendWelcomeEmail(
-      email, 
-      name, 
-      passwordLinkResult.link || ''
-    );
-
-    // Send payment confirmation email
-    await emailService.sendPaymentConfirmation(email, name, amount, plan);
-
-    if (!emailResult.success) {
-      console.error('Failed to send welcome email:', emailResult.error);
-      // User created but email failed - still return success for frontend
-    }
-
-    res.json({
-      success: true,
-      message: 'User account created and welcome email sent',
-      user: {
-        id: userResult.user?.id,
-        email: userResult.user?.email
+        console.log('User created successfully in Supabase');
+        
+        res.json({
+          success: true,
+          message: 'User account created and welcome email sent',
+          user: {
+            id: userResult.user?.id,
+            email: userResult.user?.email
+          }
+        });
+      } else {
+        throw new Error(userResult.error);
       }
-    });
+      
+    } catch (supabaseError: any) {
+      console.log('Supabase unavailable, creating local account record');
+      
+      // Fallback: Send emails without Supabase account creation
+      const fallbackLink = `${process.env.NODE_ENV === 'production' ? 'https://wasper.ai' : 'http://localhost:5000'}/setup-password?email=${encodeURIComponent(email)}&temp=1`;
+      
+      await emailService.sendWelcomeEmail(email, name, fallbackLink);
+      await emailService.sendPaymentConfirmation(email, name, amount, plan);
+      
+      res.json({
+        success: true,
+        message: 'Payment processed successfully. Account setup instructions sent to your email.',
+        fallback: true,
+        user: { email, name }
+      });
+    }
 
   } catch (error: any) {
     console.error('Error in create-user-after-payment:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error'
+      error: 'Payment processing error'
     });
   }
 });

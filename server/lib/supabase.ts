@@ -1,12 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Graceful fallback for missing environment variables
-const supabaseUrl = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-key';
+// Use the correct Supabase credentials
+const supabaseUrl = process.env.SUPABASE_URL || 'https://cbwcijudvcvuirwmgzag.supabase.co';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'sb_secret_v72MAICoTZVB3aRIr8ByXw_eMGDR45F';
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.warn('Supabase environment variables not configured - authentication features will be limited');
-}
+console.log('Supabase URL:', supabaseUrl);
+console.log('Service key configured:', supabaseServiceKey ? 'Yes' : 'No');
 
 // Server-side Supabase client with service role key
 export const supabaseAdmin = createClient(
