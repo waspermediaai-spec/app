@@ -20,15 +20,15 @@ interface EmbeddedChatProps {
 const getPersonaLoadingMessage = (persona?: string) => {
   switch (persona) {
     case 'human-centric-strategy':
-      return 'Ethical Marketing Expert is analyzing your trust-building strategy...';
+      return 'Our Ethical Marketing Expert is thinking...';
     case 'growth-marketing':
-      return 'Digital Marketing Expert is analyzing growth optimization tactics...';
+      return 'Our Digital Marketing Expert is thinking...';
     case 'creative-that-sells':
-      return 'Advertising Expert is crafting compelling creative strategies...';
+      return 'Our Advertising Expert is thinking...';
     case 'hustle-brand-voice':
-      return 'Social Media Expert is building authentic engagement tactics...';
+      return 'Our Social Media Expert is thinking...';
     case 'hamza-firdous':
-      return 'Hamza Firdous is applying creative marketing insights...';
+      return 'Hamza Firdous is thinking...';
     default:
       return 'Wasper AI Marketing Assistant is thinking...';
   }
