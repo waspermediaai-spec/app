@@ -24,13 +24,25 @@ export interface WeeklyTaskList {
 }
 
 /**
- * Calculate which week the user is in since signup
+ * Calculate which week the user is in within their current 4-week subscription cycle
+ * Each billing period (30 days) contains 4 weeks, then resets to Week 1
  */
-export function calculateUserWeek(signupDate: Date): number {
+export function calculateUserWeek(signupDate: Date): { weekNumber: number; cycleNumber: number } {
   const now = new Date();
-  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-  const weeksSinceSignup = Math.floor((now.getTime() - signupDate.getTime()) / msPerWeek);
-  return Math.max(1, weeksSinceSignup + 1); // Start from week 1
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const daysSinceSignup = Math.floor((now.getTime() - signupDate.getTime()) / msPerDay);
+  
+  // Each subscription cycle is 30 days (4 weeks + 2 days buffer)
+  const cycleNumber = Math.floor(daysSinceSignup / 30) + 1;
+  
+  // Calculate which week within the current 30-day cycle (1-4)
+  const daysInCurrentCycle = daysSinceSignup % 30;
+  const weekInCycle = Math.floor(daysInCurrentCycle / 7) + 1;
+  
+  // Ensure week stays within 1-4 range
+  const weekNumber = Math.min(4, Math.max(1, weekInCycle));
+  
+  return { weekNumber, cycleNumber };
 }
 
 /**

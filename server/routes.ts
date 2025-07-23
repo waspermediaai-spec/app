@@ -406,21 +406,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Calculate current week since user signup
-      const currentWeek = calculateUserWeek(user.createdAt);
+      // Calculate current week within the 4-week subscription cycle
+      const { weekNumber: currentWeek, cycleNumber } = calculateUserWeek(user.createdAt);
+      
+      // Generate a unique week identifier that includes cycle info to avoid conflicts
+      const uniqueWeekId = `${cycleNumber}_${currentWeek}`;
       
       // Check if we already have tasks for this week
-      let weeklyTasks = await storage.getUserWeeklyTasks(userId, currentWeek);
+      let weeklyTasks = await storage.getUserWeeklyTasks(userId, parseInt(uniqueWeekId.replace('_', '')));
       
       if (!weeklyTasks) {
         // Generate new AI-powered tasks for this week
         try {
-          console.log(`Generating AI tasks for user ${userId}, week ${currentWeek}`);
+          console.log(`Generating AI tasks for user ${userId}, week ${currentWeek} (cycle ${cycleNumber})`);
           
-          // Get previous week's tasks for context
-          const previousWeekTasks = currentWeek > 1 
-            ? await storage.getUserWeeklyTasks(userId, currentWeek - 1)
-            : undefined;
+          // Get previous week's tasks for context (within same cycle)
+          const previousWeek = currentWeek > 1 ? currentWeek - 1 : 4; // Loop back to week 4 of previous cycle
+          const previousCycle = currentWeek > 1 ? cycleNumber : Math.max(1, cycleNumber - 1);
+          const previousUniqueId = `${previousCycle}_${previousWeek}`;
+          
+          const previousWeekTasks = await storage.getUserWeeklyTasks(userId, parseInt(previousUniqueId.replace('_', '')));
 
           const taskList = await generateWeeklyTasks(
             user, 
@@ -428,19 +433,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
             previousWeekTasks?.tasks as TaskItem[]
           );
 
-          const { startDate, endDate } = getWeekDates(user.createdAt, currentWeek);
+          // Use actual calendar dates for this week
+          const today = new Date();
+          const daysSinceSignup = Math.floor((today.getTime() - user.createdAt.getTime()) / (24 * 60 * 60 * 1000));
+          const daysInCurrentCycle = daysSinceSignup % 30;
+          const startOfCurrentWeek = new Date(today);
+          startOfCurrentWeek.setDate(today.getDate() - daysInCurrentCycle % 7);
+          const endOfCurrentWeek = new Date(startOfCurrentWeek);
+          endOfCurrentWeek.setDate(startOfCurrentWeek.getDate() + 6);
           
-          // Save to storage
+          // Save to storage with the unique week identifier
           weeklyTasks = await storage.createWeeklyTasks({
             userId,
-            weekNumber: currentWeek,
-            startDate,
-            endDate,
+            weekNumber: parseInt(uniqueWeekId.replace('_', '')),
+            startDate: startOfCurrentWeek,
+            endDate: endOfCurrentWeek,
             tasks: taskList.tasks,
             completedTasks: []
           });
 
-          console.log(`✅ Generated ${taskList.tasks.length} AI-powered tasks for week ${currentWeek}`);
+          console.log(`✅ Generated ${taskList.tasks.length} AI-powered tasks for week ${currentWeek}, cycle ${cycleNumber}`);
         } catch (error) {
           console.error("Error generating weekly tasks:", error);
           return res.status(500).json({ error: "Failed to generate weekly tasks" });
@@ -450,9 +462,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         ...weeklyTasks,
         currentWeek,
+        cycleNumber,
         userSignupDate: user.createdAt,
         businessName: user.businessName,
-        businessType: user.businessType
+        businessType: user.businessType,
+        weekDisplay: `Week ${currentWeek}` // Always shows 1-4
       });
     } catch (error) {
       console.error("Weekly tasks endpoint error:", error);

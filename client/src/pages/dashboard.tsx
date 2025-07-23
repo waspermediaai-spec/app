@@ -900,6 +900,11 @@ export default function DashboardPage() {
                     })}`;
                   })()}
                 </p>
+                {weeklyTasksData?.cycleNumber && (
+                  <p className="text-xs text-blue-600 font-medium mt-1">
+                    Billing Period {weeklyTasksData.cycleNumber}
+                  </p>
+                )}
               </div>
             </div>
           </Card>
@@ -2838,6 +2843,9 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
             </DialogTitle>
             <p className="text-center text-gray-600 text-sm">
               {userProfile?.business_name || 'Your business'} • Week {weeklyTasksData?.currentWeek || 1}
+              {weeklyTasksData?.cycleNumber && (
+                <span className="text-blue-600"> • Billing Period {weeklyTasksData.cycleNumber}</span>
+              )}
             </p>
           </DialogHeader>
           
