@@ -223,14 +223,15 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
             }}
             placeholder="Ask your marketing question..."
             disabled={isLoading}
-            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm mb-2"
+            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm"
             rows={4}
           />
-          <div className="flex justify-end mb-1">
+          <div className="flex justify-end">
             <Button
               onClick={handleSendMessage}
               disabled={isLoading || !inputValue.trim()}
               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+              className="mt-2"
             >
               <Send className="w-4 h-4 mr-2" />
               Send Message
@@ -241,7 +242,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
               onClick={handleDownloadStrategy}
               variant="outline"
               size="sm"
-              className="w-full"
+              className="w-full mt-1"
             >
               <Download className="w-4 h-4 mr-2" />
               Download Strategy PDF
