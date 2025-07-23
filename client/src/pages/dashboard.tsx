@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
@@ -15,14 +18,28 @@ import {
   CheckCircle2, 
   Clock,
   Zap,
-  BarChart3
+  BarChart3,
+  MessageSquare,
+  Download,
+  Search,
+  StickyNote,
+  Mail,
+  Phone,
+  RefreshCw,
+  FileText,
+  BookOpen
 } from 'lucide-react';
 
 export default function DashboardPage() {
+  const [, navigate] = useLocation();
   const [user, setUser] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [currentWeekTasks, setCurrentWeekTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
+  const [activeTab, setActiveTab] = useState('checklist');
+  const [notes, setNotes] = useState('');
+  const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -74,215 +91,471 @@ export default function DashboardPage() {
     }
   ];
 
-  const completedCount = mockTasks.filter(task => task.completed).length;
-  const completionRate = (completedCount / mockTasks.length) * 100;
-
   useEffect(() => {
-    loadUserData();
+    checkUserStatus();
   }, []);
 
-  const loadUserData = async () => {
+  const checkUserStatus = async () => {
     try {
       const { data: { user } } = await auth.getUser();
+      
+      if (!user) {
+        navigate('/login');
+        return;
+      }
+
       setUser(user);
 
-      // Mock user profile data for demonstration
-      const mockProfile = {
-        business_name: user?.user_metadata?.name || 'Your Business',
-        plan: 'essentials',
-        email: user?.email || 'demo@wasper.ai'
-      };
-      setUserProfile(mockProfile);
-      setCurrentWeekTasks(mockTasks);
+      // Check if user has completed onboarding
+      const hasOnboarding = localStorage.getItem('onboarding_completed') === 'true';
+      
+      if (!hasOnboarding) {
+        navigate('/onboarding');
+        return;
+      }
 
+      setHasCompletedOnboarding(true);
+      loadUserData();
     } catch (error) {
-      console.error('Error loading user data:', error);
-      // Use demo data even if authentication fails
-      setUserProfile({
-        business_name: 'Demo Business',
-        plan: 'essentials',
-        email: 'demo@wasper.ai'
-      });
-      setCurrentWeekTasks(mockTasks);
+      console.error('Error checking user status:', error);
+      navigate('/login');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleTaskComplete = async (taskId: string, completed: boolean, notes?: string) => {
-    try {
-      // Update local state immediately for better UX
-      setCurrentWeekTasks(prev => 
-        prev.map((task: any) => 
-          task.id === taskId 
-            ? { ...task, completed, notes }
-            : task
-        )
-      );
-
-      // In a real app, this would update the database
-      // await db.updateTaskProgress(taskId, completed, notes);
-
-      toast({
-        title: completed ? 'Task Completed!' : 'Task Marked Incomplete',
-        description: completed 
-          ? 'Great progress! Keep up the excellent work.'
-          : 'Task marked as incomplete. You can always come back to it.',
-      });
-    } catch (error) {
-      console.error('Error updating task:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to update task status.',
-        variant: 'destructive',
-      });
+  const loadUserData = async () => {
+    // Load user profile data from localStorage
+    const profileData = localStorage.getItem('user_profile');
+    if (profileData) {
+      setUserProfile(JSON.parse(profileData));
     }
+
+    // Load tasks
+    setCurrentWeekTasks(mockTasks);
+
+    // Load notes
+    const savedNotes = localStorage.getItem('user_notes');
+    if (savedNotes) {
+      setNotes(savedNotes);
+    }
+
+    // Mock email history
+    setEmailHistory([
+      {
+        id: 1,
+        subject: 'Welcome to Wasper.ai!',
+        date: new Date().toLocaleDateString(),
+        type: 'welcome'
+      },
+      {
+        id: 2,
+        subject: 'Your weekly marketing tasks are ready',
+        date: new Date().toLocaleDateString(),
+        type: 'tasks'
+      }
+    ]);
+  };
+
+  const saveNotes = () => {
+    localStorage.setItem('user_notes', notes);
+    toast({
+      title: 'Notes Saved',
+      description: 'Your notes have been saved successfully.',
+    });
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-wasper-gold"></div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-wasper-gold border-t-transparent rounded-full" />
       </div>
     );
   }
+
+  if (!hasCompletedOnboarding) {
+    return null; // Will redirect to onboarding
+  }
+
+  const completedTasks = currentWeekTasks.filter(task => task.completed).length;
+  const totalTasks = currentWeekTasks.length;
+  const completionPercentage = totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-2xl font-bold text-wasper-dark">
+              <h1 className="text-3xl font-bold" style={{ color: '#333132' }}>
                 Marketing Dashboard
               </h1>
               <p className="text-gray-600">
-                {userProfile?.business_name || 'Your Business'} • Essentials Plan
+                Welcome back, {user?.email}! 
+                {userProfile?.company_name && (
+                  <span className="font-semibold ml-1" style={{ color: '#333132' }}>
+                    ({userProfile.company_name})
+                  </span>
+                )}
               </p>
             </div>
-            <Badge className="bg-wasper-gold text-wasper-dark">
-              Week {Math.ceil((Date.now() - new Date('2025-01-01').getTime()) / (7 * 24 * 60 * 60 * 1000))}
-            </Badge>
+            <div className="flex items-center space-x-4">
+              <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
+                Essential Plan
+              </Badge>
+              <Button variant="outline" size="sm">
+                <Users className="w-4 h-4 mr-2" />
+                Get Support
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Stats Overview */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="p-4">
+          <Card className="p-6">
             <div className="flex items-center">
-              <CheckCircle2 className="w-8 h-8 text-green-600 mr-3" />
-              <div>
-                <div className="text-2xl font-bold text-gray-900">{completedCount}</div>
-                <div className="text-sm text-gray-600">Tasks Completed</div>
+              <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Completed Tasks</p>
+                <p className="text-2xl font-bold text-gray-900">{completedTasks}/{totalTasks}</p>
               </div>
             </div>
           </Card>
-          
-          <Card className="p-4">
+
+          <Card className="p-6">
             <div className="flex items-center">
-              <Target className="w-8 h-8 text-blue-600 mr-3" />
-              <div>
-                <div className="text-2xl font-bold text-gray-900">{Math.round(completionRate)}%</div>
-                <div className="text-sm text-gray-600">Week Progress</div>
+              <Calendar className="w-8 h-8" style={{ color: '#F5C72E' }} />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">This Week</p>
+                <p className="text-2xl font-bold text-gray-900">Week 1</p>
               </div>
             </div>
           </Card>
-          
-          <Card className="p-4">
+
+          <Card className="p-6">
             <div className="flex items-center">
-              <TrendingUp className="w-8 h-8 text-wasper-gold mr-3" />
-              <div>
-                <div className="text-2xl font-bold text-gray-900">+12%</div>
-                <div className="text-sm text-gray-600">Growth This Month</div>
+              <TrendingUp className="w-8 h-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Progress</p>
+                <p className="text-2xl font-bold text-gray-900">{Math.round(completionPercentage)}%</p>
               </div>
             </div>
           </Card>
-          
-          <Card className="p-4">
+
+          <Card className="p-6">
             <div className="flex items-center">
-              <Zap className="w-8 h-8 text-purple-600 mr-3" />
-              <div>
-                <div className="text-2xl font-bold text-gray-900">3.2h</div>
-                <div className="text-sm text-gray-600">Time This Week</div>
+              <Clock className="w-8 h-8 text-blue-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Est. Time Left</p>
+                <p className="text-2xl font-bold text-gray-900">3.5h</p>
               </div>
             </div>
           </Card>
         </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Task Checklist - Takes 2 columns */}
-          <div className="lg:col-span-2">
-            <TaskChecklist
-              weekTitle="Week 29: Digital Presence & Customer Engagement"
-              weekDescription="Focus on strengthening your online presence and building deeper connections with your customers through targeted content and strategic outreach."
-              tasks={mockTasks}
-              onTaskComplete={handleTaskComplete}
-              completionRate={completionRate}
+        {/* Main Dashboard Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-8">
+            <TabsTrigger value="checklist" className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" />
+              Checklist
+            </TabsTrigger>
+            <TabsTrigger value="plans" className="flex items-center gap-2">
+              <FileText className="w-4 h-4" />
+              Plans
+            </TabsTrigger>
+            <TabsTrigger value="competitor" className="flex items-center gap-2">
+              <Search className="w-4 h-4" />
+              Competitor
+            </TabsTrigger>
+            <TabsTrigger value="notes" className="flex items-center gap-2">
+              <StickyNote className="w-4 h-4" />
+              Notes
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="references" className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
+              References
+            </TabsTrigger>
+            <TabsTrigger value="chat" className="flex items-center gap-2">
+              <MessageSquare className="w-4 h-4" />
+              AI Chat
+            </TabsTrigger>
+            <TabsTrigger value="emails" className="flex items-center gap-2">
+              <Mail className="w-4 h-4" />
+              Emails
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Checklist Tab */}
+          <TabsContent value="checklist" className="space-y-6 mt-8">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                Your Weekly Marketing Checklist
+              </h2>
+              <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                Week of {new Date().toLocaleDateString()}
+              </Badge>
+            </div>
+            
+            {/* Progress Bar */}
+            <Card className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">Weekly Progress</h3>
+                <span className="text-sm text-gray-600">{completedTasks} of {totalTasks} completed</span>
+              </div>
+              <Progress value={completionPercentage} className="w-full" />
+            </Card>
+
+            <TaskChecklist 
+              tasks={currentWeekTasks}
+              onTaskUpdate={(taskId, completed) => {
+                setCurrentWeekTasks(prev => 
+                  prev.map(task => 
+                    task.id === taskId ? { ...task, completed } : task
+                  )
+                );
+              }}
             />
-          </div>
+          </TabsContent>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Quick Actions */}
-            <Card className="p-4">
-              <h3 className="font-semibold text-gray-900 mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <Button className="w-full justify-start bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark">
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Schedule Strategy Call
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  View Analytics
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Users className="w-4 h-4 mr-2" />
-                  Chat with AI Assistant
-                </Button>
-              </div>
-            </Card>
-
-            {/* Weekly Progress */}
-            <Card className="p-4">
-              <h3 className="font-semibold text-gray-900 mb-4">This Week's Progress</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span>Overall Completion</span>
-                    <span className="font-medium">{Math.round(completionRate)}%</span>
+          {/* Strategy Plans Tab */}
+          <TabsContent value="plans" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Download className="w-5 h-5" />
+                  Strategy Plans & Downloads
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4">
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <h3 className="font-medium">Weekly Marketing Strategy</h3>
+                      <p className="text-sm text-gray-600">Generated for {userProfile?.company_name || 'your business'}</p>
+                    </div>
+                    <Button size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Download PDF
+                    </Button>
                   </div>
-                  <Progress value={completionRate} className="h-2" />
-                </div>
-                
-                <div className="text-xs text-gray-600">
-                  <div className="flex items-center mb-1">
-                    <Clock className="w-3 h-3 mr-1" />
-                    <span>Est. {mockTasks.reduce((acc, task) => acc + parseInt(task.estimatedTime), 0)} min total</span>
-                  </div>
-                  <div>
-                    Remaining: {mockTasks.filter(t => !t.completed).reduce((acc, task) => acc + parseInt(task.estimatedTime), 0)} min
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <h3 className="font-medium">Content Calendar Template</h3>
+                      <p className="text-sm text-gray-600">30-day content planning guide</p>
+                    </div>
+                    <Button size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Download PDF
+                    </Button>
                   </div>
                 </div>
-              </div>
+              </CardContent>
             </Card>
+          </TabsContent>
 
-            {/* Tips & Insights */}
-            <Card className="p-4">
-              <h3 className="font-semibold text-gray-900 mb-3">💡 This Week's Tip</h3>
-              <p className="text-sm text-gray-600 mb-3">
-                Consistency beats perfection in marketing. It's better to post regularly with good content than to post perfect content sporadically.
-              </p>
-              <Button size="sm" variant="outline" className="w-full">
-                More Tips
+          {/* Competitor Analysis Tab */}
+          <TabsContent value="competitor" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Search className="w-5 h-5" />
+                  Competitor Analysis
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Analyze your competitors' marketing strategies and find opportunities for {userProfile?.company_name || 'your business'}.
+                </p>
+                <Button>
+                  <Target className="w-4 h-4 mr-2" />
+                  Start Analysis
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Notes Tab */}
+          <TabsContent value="notes" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <StickyNote className="w-5 h-5" />
+                  Your Marketing Notes
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Textarea
+                  placeholder="Keep track of your marketing ideas, insights, and reminders..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="min-h-[300px] mb-4"
+                />
+                <Button onClick={saveNotes}>
+                  Save Notes
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5" />
+                  Marketing Analytics
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Track your marketing performance and ROI for {userProfile?.company_name || 'your business'}.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 border rounded-lg text-center">
+                    <h3 className="font-medium">Website Traffic</h3>
+                    <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>1,247</p>
+                    <p className="text-sm text-gray-600">This month</p>
+                  </div>
+                  <div className="p-4 border rounded-lg text-center">
+                    <h3 className="font-medium">Leads Generated</h3>
+                    <p className="text-2xl font-bold text-green-600">47</p>
+                    <p className="text-sm text-gray-600">This month</p>
+                  </div>
+                  <div className="p-4 border rounded-lg text-center">
+                    <h3 className="font-medium">Conversion Rate</h3>
+                    <p className="text-2xl font-bold text-blue-600">3.8%</p>
+                    <p className="text-sm text-gray-600">This month</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* References Tab */}
+          <TabsContent value="references" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BookOpen className="w-5 h-5" />
+                  Marketing Resources & References
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4">
+                  <div className="p-4 border rounded-lg">
+                    <h3 className="font-medium mb-2">Video Tutorials</h3>
+                    <p className="text-sm text-gray-600 mb-2">Learn marketing strategies step by step</p>
+                    <Button size="sm" variant="outline">
+                      Watch Videos
+                    </Button>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <h3 className="font-medium mb-2">Industry Reports</h3>
+                    <p className="text-sm text-gray-600 mb-2">Latest marketing trends and insights</p>
+                    <Button size="sm" variant="outline">
+                      View Reports
+                    </Button>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <h3 className="font-medium mb-2">Templates & Tools</h3>
+                    <p className="text-sm text-gray-600 mb-2">Ready-to-use marketing templates</p>
+                    <Button size="sm" variant="outline">
+                      Access Tools
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* AI Chat Tab */}
+          <TabsContent value="chat" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  AI Marketing Assistant
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Chat with your AI marketing assistant for personalized advice for {userProfile?.company_name || 'your business'}.
+                </p>
+                <div className="bg-gray-50 p-4 rounded-lg min-h-[400px] mb-4">
+                  <p className="text-center text-gray-500">AI Chat interface will be embedded here</p>
+                </div>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="Ask your marketing question..."
+                    className="flex-1 p-2 border rounded-lg"
+                  />
+                  <Button>Send</Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Emails Tab */}
+          <TabsContent value="emails" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Mail className="w-5 h-5" />
+                  Email History
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {emailHistory.map((email) => (
+                    <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <h3 className="font-medium">{email.subject}</h3>
+                        <p className="text-sm text-gray-600">{email.date}</p>
+                      </div>
+                      <Badge variant="outline">
+                        {email.type}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
+        {/* Support & Contact Section */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Phone className="w-5 h-5" />
+              Need Help?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-4">
+              <Button variant="outline">
+                <Mail className="w-4 h-4 mr-2" />
+                Contact Support
               </Button>
-            </Card>
-          </div>
-        </div>
+              <Button variant="outline">
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Request Refund
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
+
       <Footer />
     </div>
   );

@@ -25,6 +25,7 @@ export default function OnboardingPage() {
   const plan = urlParams.get('plan') || 'essentials';
 
   const [formData, setFormData] = useState({
+    company_name: '',
     businessType: '',
     industryFocus: '',
     teamSize: '',
@@ -74,34 +75,26 @@ export default function OnboardingPage() {
       // Save onboarding data to user profile
       const onboardingData = {
         ...formData,
-        plan,
-        onboardingCompleted: true,
-        completedAt: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
+        plan: plan
       };
 
-      // In a real app, this would save to Supabase
-      // await db.updateUserProfile(user.id, onboardingData);
+      // Save to localStorage for now
+      localStorage.setItem('user_profile', JSON.stringify(onboardingData));
+      localStorage.setItem('onboarding_completed', 'true');
 
       toast({
-        title: 'Welcome to Wasper.ai!',
-        description: 'Your account has been set up successfully.',
+        title: 'Profile Complete!',
+        description: 'Your marketing profile has been created successfully.',
       });
 
-      // For Growth and Impact plans, redirect to checkout
-      if (plan === 'growth' || plan === 'impact') {
-        navigate(`/checkout?plan=${plan}`);
-      } else if (plan === 'essentials') {
-        // For Essentials, also redirect to checkout
-        navigate(`/checkout?plan=${plan}`);
-      } else {
-        // For free plan, go straight to dashboard
-        navigate('/dashboard');
-      }
-    } catch (error) {
+      // Navigate to dashboard
+      navigate('/dashboard');
+    } catch (error: any) {
       console.error('Error completing onboarding:', error);
       toast({
         title: 'Error',
-        description: 'Failed to complete setup. Please try again.',
+        description: 'Failed to save your profile. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -121,6 +114,18 @@ export default function OnboardingPage() {
             </div>
 
             <div className="space-y-4">
+              <div>
+                <Label htmlFor="company_name">Company Name *</Label>
+                <Input
+                  id="company_name"
+                  value={formData.company_name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, company_name: e.target.value }))}
+                  placeholder="Enter your company name"
+                  className="mt-1"
+                  required
+                />
+              </div>
+
               <div>
                 <Label htmlFor="businessType">What type of business do you run?</Label>
                 <Input
