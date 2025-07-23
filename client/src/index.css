@@ -204,8 +204,8 @@
     background-color: hsl(45, 93%, 58%);
   }
 
-  /* Active tab styling with Wasper brand yellow - only for tab triggers */
-  .inline-flex.items-center.justify-center[data-state="active"] {
+  /* Active dashboard tab styling with Wasper brand yellow - very specific selector */
+  .grid.w-full.grid-cols-9.gap-1 > [data-state="active"] {
     background-color: #F5C72E !important;
     color: #333132 !important;
     font-weight: 600;
