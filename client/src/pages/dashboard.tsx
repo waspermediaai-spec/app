@@ -75,6 +75,7 @@ export default function DashboardPage() {
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisInputs, setAnalysisInputs] = useState({
@@ -871,13 +872,33 @@ export default function DashboardPage() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card 
+            className="p-6 cursor-pointer hover:shadow-md transition-shadow" 
+            onClick={() => setShowCalendarModal(true)}
+          >
             <div className="flex items-center">
               <Calendar className="w-8 h-8" style={{ color: '#F5C72E' }} />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">This Week</p>
                 <p className="text-2xl font-bold text-gray-900">
                   Week {weeklyTasksData?.currentWeek || 1}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  {(() => {
+                    const today = new Date();
+                    const startOfWeek = new Date(today);
+                    startOfWeek.setDate(today.getDate() - today.getDay());
+                    const endOfWeek = new Date(startOfWeek);
+                    endOfWeek.setDate(startOfWeek.getDate() + 6);
+                    
+                    return `${startOfWeek.toLocaleDateString('en-IE', { 
+                      day: 'numeric', 
+                      month: 'short' 
+                    })} - ${endOfWeek.toLocaleDateString('en-IE', { 
+                      day: 'numeric', 
+                      month: 'short' 
+                    })}`;
+                  })()}
                 </p>
               </div>
             </div>
@@ -2519,32 +2540,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
               </div>
             </div>
 
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <Button variant="outline" className="h-20 flex flex-col items-center">
-                    <Calendar className="w-6 h-6 mb-2" />
-                    <span className="text-xs">Calendar</span>
-                  </Button>
-                  <Button variant="outline" className="h-20 flex flex-col items-center">
-                    <CheckCircle2 className="w-6 h-6 mb-2" />
-                    <span className="text-xs">Tasks</span>
-                  </Button>
-                  <Button variant="outline" className="h-20 flex flex-col items-center">
-                    <BarChart3 className="w-6 h-6 mb-2" />
-                    <span className="text-xs">Analytics</span>
-                  </Button>
-                  <Button variant="outline" className="h-20 flex flex-col items-center">
-                    <Target className="w-6 h-6 mb-2" />
-                    <span className="text-xs">Competitors</span>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+
           </TabsContent>
 
           {/* Billing Tab */}
@@ -2829,6 +2825,121 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
 
           <div className="text-center mt-6 text-sm text-gray-500">
             <p>All plans include Irish VAT (23%). EU businesses with valid VAT numbers are exempt.</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Calendar Modal */}
+      <Dialog open={showCalendarModal} onOpenChange={setShowCalendarModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-center" style={{ color: '#333132' }}>
+              Marketing Calendar
+            </DialogTitle>
+            <p className="text-center text-gray-600 text-sm">
+              {userProfile?.business_name || 'Your business'} • Week {weeklyTasksData?.currentWeek || 1}
+            </p>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Current month display */}
+            <div className="text-center">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                {new Date().toLocaleDateString('en-IE', { month: 'long', year: 'numeric' })}
+              </h3>
+            </div>
+
+            {/* Calendar grid */}
+            <div className="grid grid-cols-7 gap-1">
+              {/* Day headers */}
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
+                  {day}
+                </div>
+              ))}
+              
+              {/* Calendar days */}
+              {(() => {
+                const today = new Date();
+                const currentMonth = today.getMonth();
+                const currentYear = today.getFullYear();
+                const firstDay = new Date(currentYear, currentMonth, 1);
+                const lastDay = new Date(currentYear, currentMonth + 1, 0);
+                const startDate = new Date(firstDay);
+                startDate.setDate(startDate.getDate() - firstDay.getDay());
+                
+                const days = [];
+                const currentWeekStart = new Date(today);
+                currentWeekStart.setDate(today.getDate() - today.getDay());
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                for (let i = 0; i < 42; i++) {
+                  const date = new Date(startDate);
+                  date.setDate(startDate.getDate() + i);
+                  
+                  const isCurrentMonth = date.getMonth() === currentMonth;
+                  const isToday = date.toDateString() === today.toDateString();
+                  const isCurrentWeek = date >= currentWeekStart && date <= currentWeekEnd;
+                  
+                  days.push(
+                    <div
+                      key={i}
+                      className={`
+                        text-center py-2 text-sm cursor-pointer rounded-md transition-colors
+                        ${!isCurrentMonth ? 'text-gray-300' : 'text-gray-700'}
+                        ${isToday ? 'text-white font-bold' : ''}
+                        ${isCurrentWeek && isCurrentMonth ? 'font-semibold' : ''}
+                        ${isToday ? '' : isCurrentWeek && isCurrentMonth ? 'hover:bg-yellow-100' : 'hover:bg-gray-100'}
+                      `}
+                      style={isToday ? { backgroundColor: '#F5C72E', color: '#333132' } : 
+                             isCurrentWeek && isCurrentMonth ? { backgroundColor: '#FEF3C7' } : {}}
+                    >
+                      {date.getDate()}
+                    </div>
+                  );
+                }
+                
+                return days;
+              })()}
+            </div>
+
+            {/* Week info */}
+            <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium" style={{ color: '#333132' }}>
+                    Current Week: Week {weeklyTasksData?.currentWeek || 1}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    {(() => {
+                      const today = new Date();
+                      const startOfWeek = new Date(today);
+                      startOfWeek.setDate(today.getDate() - today.getDay());
+                      const endOfWeek = new Date(startOfWeek);
+                      endOfWeek.setDate(startOfWeek.getDate() + 6);
+                      
+                      return `${startOfWeek.toLocaleDateString('en-IE', { 
+                        day: 'numeric', 
+                        month: 'short' 
+                      })} - ${endOfWeek.toLocaleDateString('en-IE', { 
+                        day: 'numeric', 
+                        month: 'short',
+                        year: 'numeric'
+                      })}`;
+                    })()}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-green-600">
+                    {completedTasks}/{totalTasks} Tasks
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    {Math.round(completionPercentage)}% Complete
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
