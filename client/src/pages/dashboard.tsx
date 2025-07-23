@@ -953,17 +953,17 @@ export default function DashboardPage() {
               <BarChart3 className="w-3 h-3" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="references" className="flex items-center gap-1 text-xs">
+            <TabsTrigger value="resources" className="flex items-center gap-1 text-xs">
               <BookOpen className="w-3 h-3" />
               Resources
-            </TabsTrigger>
-            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
-              <CreditCard className="w-3 h-3" />
-              Billing
             </TabsTrigger>
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
               Emails
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
+              <CreditCard className="w-3 h-3" />
+              Billing
             </TabsTrigger>
           </TabsList>
 
@@ -2097,7 +2097,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
           </TabsContent>
 
           {/* Resources Tab */}
-          <TabsContent value="references" className="space-y-6 mt-8">
+          <TabsContent value="resources" className="space-y-6 mt-8">
             <div className="grid gap-6">
               {/* Video Tutorials */}
               <Card>
