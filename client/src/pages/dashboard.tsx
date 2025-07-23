@@ -2341,7 +2341,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                             Want Ready-to-Use Templates & Tools?
                           </h5>
                           <p className="text-sm text-gray-600">
-                            Professional templates are available in Growth (€399/mo) and Impact (€899+/mo) plans. All tools are ready-to-use, customizable, and GDPR-compliant.
+                            Professional templates are available in Growth (from €399/mo) and Impact (from €899/mo) plans. All tools are ready-to-use, customizable, and GDPR-compliant.
                           </p>
                         </div>
                       </div>
