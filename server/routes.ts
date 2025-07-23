@@ -669,7 +669,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messages: [
           {
             role: "system",
-            content: `You are a Google Trends data analyst. Generate realistic search trend data for the ${industry} industry in ${region} for the timeframe: ${timeframe}. Include trending keywords, search volume changes, related queries, and seasonal patterns. Format as structured JSON with realistic numerical data.`
+            content: `You are a Google Trends data analyst. Generate realistic search trend data for the ${industry} industry in ${region} for the timeframe: ${timeframe}. Include trending keywords, search volume changes, related queries, and seasonal patterns. Format response as structured JSON with realistic numerical data.`
           },
           {
             role: "user",
@@ -681,13 +681,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             5. Geographic breakdown within ${region}
             6. Time-based trends over ${timeframe}
             7. Competitor keyword analysis
-            8. Industry-specific insights`
+            8. Industry-specific insights
+            
+            Please format the response as a JSON object with structured data.`
           }
         ],
         response_format: { type: "json_object" },
       });
 
-      const trendsData = JSON.parse(response.choices[0].message.content);
+      const trendsData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(trendsData);
     } catch (error: any) {
       console.error('Google Trends API error:', error);
@@ -706,7 +708,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messages: [
           {
             role: "system",
-            content: `You are a market research analyst specializing in ${industry} in ${region}. Generate a comprehensive quarterly market insights report for ${quarter} ${year}. Include real market data, competitor analysis, consumer spending patterns, and growth projections. Focus on actionable insights for small businesses.`
+            content: `You are a market research analyst specializing in ${industry} in ${region}. Generate a comprehensive quarterly market insights report for ${quarter} ${year}. Include real market data, competitor analysis, consumer spending patterns, and growth projections. Focus on actionable insights for small businesses. Format response as JSON.`
           },
           {
             role: "user",
@@ -720,13 +722,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             7. Recommended marketing strategies
             8. Budget allocation suggestions
             9. ROI benchmarks for different marketing channels
-            10. Industry challenges and opportunities`
+            10. Industry challenges and opportunities
+            
+            Please format the response as a JSON object with structured data.`
           }
         ],
         response_format: { type: "json_object" },
       });
 
-      const marketData = JSON.parse(response.choices[0].message.content);
+      const marketData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(marketData);
     } catch (error: any) {
       console.error('Market Insights API error:', error);
@@ -745,7 +749,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messages: [
           {
             role: "system",
-            content: `You are a consumer behavior analyst specializing in ${industry} for ${targetAudience} in ${region}. Generate detailed behavioral insights including purchasing patterns, digital engagement, preferred channels, pain points, and decision-making factors. Focus on actionable marketing insights.`
+            content: `You are a consumer behavior analyst specializing in ${industry} for ${targetAudience} in ${region}. Generate detailed behavioral insights including purchasing patterns, digital engagement, preferred channels, pain points, and decision-making factors. Focus on actionable marketing insights. Format response as JSON.`
           },
           {
             role: "user",
@@ -763,13 +767,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             11. Seasonal buying patterns
             12. Marketing message resonance
             13. Mobile vs desktop behavior
-            14. Email marketing responsiveness`
+            14. Email marketing responsiveness
+            
+            Please format the response as a JSON object with structured data.`
           }
         ],
         response_format: { type: "json_object" },
       });
 
-      const behaviorData = JSON.parse(response.choices[0].message.content);
+      const behaviorData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(behaviorData);
     } catch (error: any) {
       console.error('Consumer Behavior API error:', error);
