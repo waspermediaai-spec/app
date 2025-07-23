@@ -67,58 +67,118 @@ export default function DashboardPage() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const { toast } = useToast();
 
-  // Mock data for demonstration
-  const mockTasks = [
-    {
-      id: '1',
-      title: 'Create 3 Instagram posts for this week',
-      description: 'Design and schedule 3 engaging Instagram posts that showcase your products/services. Focus on high-quality visuals and compelling captions that encourage engagement.',
-      category: 'social' as const,
-      estimatedTime: '45',
-      priority: 'high' as const,
-      completed: false,
-    },
-    {
-      id: '2', 
-      title: 'Write blog post about your industry expertise',
-      description: 'Create a 800-1000 word blog post that positions you as an expert in your field. Share valuable insights that your customers would find useful.',
-      category: 'content' as const,
-      estimatedTime: '90',
-      priority: 'medium' as const,
-      completed: false,
-    },
-    {
-      id: '3',
-      title: 'Optimize Google My Business listing',
-      description: 'Update your Google My Business profile with recent photos, accurate hours, and encourage satisfied customers to leave reviews.',
-      category: 'seo' as const,
-      estimatedTime: '30',
-      priority: 'high' as const,
-      completed: true,
-    },
-    {
-      id: '4',
-      title: 'Send follow-up emails to recent customers',
-      description: 'Create and send personalized follow-up emails to customers who made purchases in the last 30 days. Ask for feedback and suggest complementary products.',
-      category: 'email' as const,
-      estimatedTime: '60',
-      priority: 'medium' as const,
-      completed: false,
-    },
-    {
-      id: '5',
-      title: 'Analyze last month\'s website traffic',
-      description: 'Review Google Analytics data from last month. Identify your top-performing pages and content, and note areas for improvement.',
-      category: 'analytics' as const,
-      estimatedTime: '25',
-      priority: 'low' as const,
-      completed: false,
-    }
-  ];
+  // AI-powered weekly tasks state
+  const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
+  const [loadingTasks, setLoadingTasks] = useState(true);
 
   useEffect(() => {
     checkUserStatus();
   }, []);
+
+  // Fetch AI-powered weekly tasks
+  const fetchWeeklyTasks = async (userId: number) => {
+    try {
+      setLoadingTasks(true);
+      const response = await fetch(`/api/weekly-tasks/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setWeeklyTasksData(data);
+        setCurrentWeekTasks(data.tasks || []);
+      } else {
+        console.error('Failed to fetch weekly tasks');
+        toast({
+          title: 'Error',
+          description: 'Failed to load weekly tasks',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching weekly tasks:', error);
+    } finally {
+      setLoadingTasks(false);
+    }
+  };
+
+  // Handle task completion
+  const handleTaskCompletion = async (taskId: string, completed: boolean, notes?: string) => {
+    if (!weeklyTasksData) return;
+
+    try {
+      const response = await fetch(`/api/weekly-tasks/${getUserId()}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          taskId,
+          completed,
+          notes,
+          weekNumber: weeklyTasksData.weekNumber
+        }),
+      });
+
+      if (response.ok) {
+        const updatedData = await response.json();
+        setWeeklyTasksData(updatedData);
+        setCurrentWeekTasks(updatedData.tasks || []);
+        
+        toast({
+          title: completed ? 'Task Completed!' : 'Task Updated',
+          description: completed ? 'Great job! Keep up the progress.' : 'Task status updated.',
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Failed to update task completion',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error updating task completion:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update task completion',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  // Get user ID for API calls
+  const getUserId = () => {
+    if (userProfile?.id) return userProfile.id;
+    return 1; // Demo user ID
+  };
+
+  // Create demo user in storage
+  const createDemoUser = async () => {
+    try {
+      const response = await fetch('/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          supabaseId: 'demo-user-id-12345',
+          email: 'demo@wasper.ai',
+          name: 'Demo User',
+          businessName: 'Demo Company Ltd',
+          businessType: 'Technology',
+          goals: {
+            primaryGoal: 'Increase brand awareness',
+            targetAudience: 'Small businesses',
+            currentChallenges: ['Limited marketing budget', 'Need better digital presence']
+          }
+        }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        console.log('Demo user created/updated:', userData);
+      }
+    } catch (error) {
+      console.error('Error creating demo user:', error);
+    }
+  };
 
   const checkUserStatus = async () => {
     try {
@@ -145,6 +205,9 @@ export default function DashboardPage() {
           }
         });
         setHasCompletedOnboarding(true);
+        
+        // Create/update demo user in storage
+        await createDemoUser();
         loadUserData();
         setLoading(false);
         return;
@@ -191,8 +254,8 @@ export default function DashboardPage() {
       setUserProfile(JSON.parse(profileData));
     }
 
-    // Load tasks
-    setCurrentWeekTasks(mockTasks);
+    // Load AI-powered weekly tasks
+    await fetchWeeklyTasks(getUserId());
 
     // Notes are now loaded via API in loadUserNotes() - no localStorage needed
 
@@ -452,7 +515,9 @@ export default function DashboardPage() {
               <Calendar className="w-8 h-8" style={{ color: '#F5C72E' }} />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">This Week</p>
-                <p className="text-2xl font-bold text-gray-900">Week 1</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  Week {weeklyTasksData?.currentWeek || 1}
+                </p>
               </div>
             </div>
           </Card>
@@ -525,9 +590,11 @@ export default function DashboardPage() {
               <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
                 Your Weekly Marketing Checklist
               </h2>
-              <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                Week of {new Date().toLocaleDateString()}
-              </Badge>
+              {weeklyTasksData && (
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Week {weeklyTasksData.currentWeek} of {weeklyTasksData.businessName || 'Your Business'}
+                </Badge>
+              )}
             </div>
             
             {/* Progress Bar */}
@@ -539,16 +606,28 @@ export default function DashboardPage() {
               <Progress value={completionPercentage} className="w-full" />
             </Card>
 
-            <TaskChecklist 
-              tasks={currentWeekTasks}
-              onTaskUpdate={(taskId, completed) => {
-                setCurrentWeekTasks(prev => 
-                  prev.map(task => 
-                    task.id === taskId ? { ...task, completed } : task
-                  )
-                );
-              }}
-            />
+            {loadingTasks ? (
+              <Card className="p-8 text-center">
+                <div className="animate-spin w-8 h-8 border-4 border-wasper-gold border-t-transparent rounded-full mx-auto mb-4" />
+                <p className="text-gray-600">Generating your personalized marketing tasks...</p>
+                <p className="text-sm text-gray-500 mt-2">Our AI is analyzing your business profile and creating tasks tailored to your goals.</p>
+              </Card>
+            ) : weeklyTasksData && currentWeekTasks.length > 0 ? (
+              <TaskChecklist 
+                weekTitle={weeklyTasksData.title || `Week ${weeklyTasksData.currentWeek}: Marketing Focus`}
+                weekDescription={weeklyTasksData.description || `Personalized tasks for ${weeklyTasksData.businessName || 'your business'}`}
+                tasks={currentWeekTasks}
+                onTaskComplete={handleTaskCompletion}
+                completionRate={totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0}
+              />
+            ) : (
+              <Card className="p-8 text-center">
+                <p className="text-gray-600 mb-4">No tasks available</p>
+                <p className="text-sm text-gray-500">
+                  Complete your onboarding to get personalized marketing tasks generated by AI.
+                </p>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Strategy Plans Tab */}

@@ -5,7 +5,8 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { z } from "zod";
 
 const RATE_LIMIT_MINUTES = 3;
@@ -381,6 +382,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Health check endpoint
   app.get("/api/health", (req, res) => {
     res.json({ status: "healthy", timestamp: new Date().toISOString() });
+  });
+
+  // Weekly tasks API endpoints
+  app.get("/api/weekly-tasks/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      // Get user data first
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Calculate current week since user signup
+      const currentWeek = calculateUserWeek(user.createdAt);
+      
+      // Check if we already have tasks for this week
+      let weeklyTasks = await storage.getUserWeeklyTasks(userId, currentWeek);
+      
+      if (!weeklyTasks) {
+        // Generate new AI-powered tasks for this week
+        try {
+          console.log(`Generating AI tasks for user ${userId}, week ${currentWeek}`);
+          
+          // Get previous week's tasks for context
+          const previousWeekTasks = currentWeek > 1 
+            ? await storage.getUserWeeklyTasks(userId, currentWeek - 1)
+            : undefined;
+
+          const taskList = await generateWeeklyTasks(
+            user, 
+            currentWeek, 
+            previousWeekTasks?.tasks as TaskItem[]
+          );
+
+          const { startDate, endDate } = getWeekDates(user.createdAt, currentWeek);
+          
+          // Save to storage
+          weeklyTasks = await storage.createWeeklyTasks({
+            userId,
+            weekNumber: currentWeek,
+            startDate,
+            endDate,
+            tasks: taskList.tasks,
+            completedTasks: []
+          });
+
+          console.log(`✅ Generated ${taskList.tasks.length} AI-powered tasks for week ${currentWeek}`);
+        } catch (error) {
+          console.error("Error generating weekly tasks:", error);
+          return res.status(500).json({ error: "Failed to generate weekly tasks" });
+        }
+      }
+
+      res.json({
+        ...weeklyTasks,
+        currentWeek,
+        userSignupDate: user.createdAt,
+        businessName: user.businessName,
+        businessType: user.businessType
+      });
+    } catch (error) {
+      console.error("Weekly tasks endpoint error:", error);
+      res.status(500).json({ error: "Failed to fetch weekly tasks" });
+    }
+  });
+
+  // Update task completion
+  app.post("/api/weekly-tasks/:userId/complete", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const { taskId, completed, notes, weekNumber } = req.body;
+
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const updatedTasks = await storage.updateTaskCompletion(
+        userId, 
+        weekNumber, 
+        taskId, 
+        completed, 
+        notes
+      );
+
+      if (!updatedTasks) {
+        return res.status(404).json({ error: "Weekly tasks not found" });
+      }
+
+      res.json(updatedTasks);
+    } catch (error) {
+      console.error("Task completion update error:", error);
+      res.status(500).json({ error: "Failed to update task completion" });
+    }
+  });
+
+  // Create or update user profile (for onboarding data)
+  app.post("/api/users", async (req, res) => {
+    try {
+      const { supabaseId, email, name, businessName, businessType, goals } = req.body;
+
+      if (!supabaseId || !email || !name) {
+        return res.status(400).json({ error: "Missing required user data" });
+      }
+
+      // Check if user already exists
+      let user = await storage.getUserBySupabaseId(supabaseId);
+      
+      if (user) {
+        // Update existing user
+        user = await storage.updateUser(user.id, {
+          email,
+          name,
+          businessName,
+          businessType,
+          goals
+        });
+      } else {
+        // Create new user
+        user = await storage.createUser({
+          supabaseId,
+          email,
+          name,
+          businessName,
+          businessType,
+          goals
+        });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error("User creation/update error:", error);
+      res.status(500).json({ error: "Failed to save user data" });
+    }
   });
 
   const httpServer = createServer(app);

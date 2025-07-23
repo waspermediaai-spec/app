@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -37,6 +37,18 @@ export interface IStorage {
   getNote(id: number): Promise<Note | undefined>;
   updateNote(id: number, updates: Partial<InsertNote>): Promise<Note | undefined>;
   deleteNote(id: number): Promise<boolean>;
+
+  // Weekly tasks methods
+  createWeeklyTasks(weeklyTasks: InsertWeeklyTasks): Promise<WeeklyTasks>;
+  getUserWeeklyTasks(userId: number, weekNumber: number): Promise<WeeklyTasks | undefined>;
+  updateTaskCompletion(userId: number, weekNumber: number, taskId: string, completed: boolean, notes?: string): Promise<WeeklyTasks | undefined>;
+  getCurrentWeekTasks(userId: number): Promise<WeeklyTasks | undefined>;
+
+  // User methods for onboarding data
+  getUserById(id: number): Promise<User | undefined>;
+  getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -44,20 +56,28 @@ export class MemStorage implements IStorage {
   private contacts: Map<number, Contact>;
   private rateLimits: Map<string, RateLimit>;
   private notes: Map<number, Note>;
+  private weeklyTasks: Map<string, WeeklyTasks>; // key: `${userId}_${weekNumber}`
+  private users: Map<number, User>;
   private conversationId: number;
   private contactId: number;
   private rateLimitId: number;
   private noteId: number;
+  private weeklyTasksId: number;
+  private userId: number;
 
   constructor() {
     this.conversations = new Map();
     this.contacts = new Map();
     this.rateLimits = new Map();
     this.notes = new Map();
+    this.weeklyTasks = new Map();
+    this.users = new Map();
     this.conversationId = 1;
     this.contactId = 1;
     this.rateLimitId = 1;
     this.noteId = 1;
+    this.weeklyTasksId = 1;
+    this.userId = 1;
   }
 
   async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
@@ -215,6 +235,115 @@ export class MemStorage implements IStorage {
 
   async deleteNote(id: number): Promise<boolean> {
     return this.notes.delete(id);
+  }
+
+  // Weekly tasks methods
+  async createWeeklyTasks(insertWeeklyTasks: InsertWeeklyTasks): Promise<WeeklyTasks> {
+    const id = this.weeklyTasksId++;
+    const weeklyTasks: WeeklyTasks = {
+      ...insertWeeklyTasks,
+      id,
+      generatedAt: new Date(),
+      completedAt: null,
+    };
+    const key = `${insertWeeklyTasks.userId}_${insertWeeklyTasks.weekNumber}`;
+    this.weeklyTasks.set(key, weeklyTasks);
+    return weeklyTasks;
+  }
+
+  async getUserWeeklyTasks(userId: number, weekNumber: number): Promise<WeeklyTasks | undefined> {
+    const key = `${userId}_${weekNumber}`;
+    return this.weeklyTasks.get(key);
+  }
+
+  async updateTaskCompletion(userId: number, weekNumber: number, taskId: string, completed: boolean, notes?: string): Promise<WeeklyTasks | undefined> {
+    const key = `${userId}_${weekNumber}`;
+    const weeklyTasks = this.weeklyTasks.get(key);
+    if (!weeklyTasks) return undefined;
+
+    const tasks = Array.isArray(weeklyTasks.tasks) ? weeklyTasks.tasks : [];
+    const completedTasks = Array.isArray(weeklyTasks.completedTasks) ? weeklyTasks.completedTasks : [];
+
+    // Update task completion status
+    const updatedTasks = tasks.map((task: any) => {
+      if (task.id === taskId) {
+        return { ...task, completed, notes: notes || task.notes };
+      }
+      return task;
+    });
+
+    // Update completed tasks array
+    let updatedCompletedTasks = [...completedTasks];
+    if (completed && !completedTasks.includes(taskId)) {
+      updatedCompletedTasks.push(taskId);
+    } else if (!completed) {
+      updatedCompletedTasks = completedTasks.filter(id => id !== taskId);
+    }
+
+    const updatedWeeklyTasks: WeeklyTasks = {
+      ...weeklyTasks,
+      tasks: updatedTasks,
+      completedTasks: updatedCompletedTasks,
+      completedAt: updatedCompletedTasks.length === tasks.length ? new Date() : null,
+    };
+
+    this.weeklyTasks.set(key, updatedWeeklyTasks);
+    return updatedWeeklyTasks;
+  }
+
+  async getCurrentWeekTasks(userId: number): Promise<WeeklyTasks | undefined> {
+    // Find the most recent week's tasks for this user
+    let mostRecentWeek = 0;
+    let mostRecentTasks: WeeklyTasks | undefined;
+
+    for (const [key, tasks] of this.weeklyTasks) {
+      const [keyUserId, weekNumber] = key.split('_').map(Number);
+      if (keyUserId === userId && weekNumber > mostRecentWeek) {
+        mostRecentWeek = weekNumber;
+        mostRecentTasks = tasks;
+      }
+    }
+
+    return mostRecentTasks;
+  }
+
+  // User methods
+  async getUserById(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
+    for (const user of this.users.values()) {
+      if (user.supabaseId === supabaseId) {
+        return user;
+      }
+    }
+    return undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.userId++;
+    const user: User = {
+      ...insertUser,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) return undefined;
+
+    const updatedUser: User = {
+      ...existingUser,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 }
 
@@ -407,6 +536,109 @@ export class DatabaseStorage implements IStorage {
       .delete(notes)
       .where(eq(notes.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  // Weekly tasks methods
+  async createWeeklyTasks(insertWeeklyTasks: InsertWeeklyTasks): Promise<WeeklyTasks> {
+    const [weeklyTasksResult] = await db
+      .insert(weeklyTasks)
+      .values(insertWeeklyTasks)
+      .returning();
+    return weeklyTasksResult;
+  }
+
+  async getUserWeeklyTasks(userId: number, weekNumber: number): Promise<WeeklyTasks | undefined> {
+    const [weeklyTasksResult] = await db
+      .select()
+      .from(weeklyTasks)
+      .where(sql`${weeklyTasks.userId} = ${userId} AND ${weeklyTasks.weekNumber} = ${weekNumber}`);
+    return weeklyTasksResult || undefined;
+  }
+
+  async updateTaskCompletion(userId: number, weekNumber: number, taskId: string, completed: boolean, notes?: string): Promise<WeeklyTasks | undefined> {
+    // Get current weekly tasks
+    const [currentTasks] = await db
+      .select()
+      .from(weeklyTasks)
+      .where(sql`${weeklyTasks.userId} = ${userId} AND ${weeklyTasks.weekNumber} = ${weekNumber}`);
+    
+    if (!currentTasks) return undefined;
+
+    const tasks = Array.isArray(currentTasks.tasks) ? currentTasks.tasks : [];
+    const completedTasks = Array.isArray(currentTasks.completedTasks) ? currentTasks.completedTasks : [];
+
+    // Update task completion status
+    const updatedTasks = tasks.map((task: any) => {
+      if (task.id === taskId) {
+        return { ...task, completed, notes: notes || task.notes };
+      }
+      return task;
+    });
+
+    // Update completed tasks array
+    let updatedCompletedTasks = [...completedTasks];
+    if (completed && !completedTasks.includes(taskId)) {
+      updatedCompletedTasks.push(taskId);
+    } else if (!completed) {
+      updatedCompletedTasks = completedTasks.filter((id: string) => id !== taskId);
+    }
+
+    const [updatedWeeklyTasks] = await db
+      .update(weeklyTasks)
+      .set({
+        tasks: updatedTasks,
+        completedTasks: updatedCompletedTasks,
+        completedAt: updatedCompletedTasks.length === tasks.length ? new Date() : null,
+      })
+      .where(sql`${weeklyTasks.userId} = ${userId} AND ${weeklyTasks.weekNumber} = ${weekNumber}`)
+      .returning();
+
+    return updatedWeeklyTasks;
+  }
+
+  async getCurrentWeekTasks(userId: number): Promise<WeeklyTasks | undefined> {
+    const [weeklyTasksResult] = await db
+      .select()
+      .from(weeklyTasks)
+      .where(eq(weeklyTasks.userId, userId))
+      .orderBy(desc(weeklyTasks.weekNumber))
+      .limit(1);
+    
+    return weeklyTasksResult || undefined;
+  }
+
+  // User methods
+  async getUserById(id: number): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.supabaseId, supabaseId));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 }
 

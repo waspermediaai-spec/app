@@ -72,6 +72,19 @@ export const rateLimits = pgTable("rate_limits", {
   lastMessageTime: timestamp("last_message_time").notNull(),
 });
 
+// Task completion tracking
+export const weeklyTasks = pgTable("weekly_tasks", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  weekNumber: integer("week_number").notNull(), // Weeks since user signup
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  tasks: jsonb("tasks").notNull(), // AI-generated task array
+  completedTasks: jsonb("completed_tasks").default([]).notNull(), // Array of completed task IDs
+  generatedAt: timestamp("generated_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
 export const notes = pgTable("notes", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
@@ -150,6 +163,11 @@ export const insertNoteSchema = createInsertSchema(notes).omit({
   updatedAt: true,
 });
 
+export const insertWeeklyTasksSchema = createInsertSchema(weeklyTasks).omit({
+  id: true,
+  generatedAt: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -177,6 +195,9 @@ export type BetaSignup = typeof betaSignups.$inferSelect;
 
 export type Note = typeof notes.$inferSelect;
 export type InsertNote = z.infer<typeof insertNoteSchema>;
+
+export type WeeklyTasks = typeof weeklyTasks.$inferSelect;
+export type InsertWeeklyTasks = z.infer<typeof insertWeeklyTasksSchema>;
 
 // Marketing personas available in the system
 export const MARKETING_PERSONAS = {
