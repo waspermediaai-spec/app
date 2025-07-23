@@ -209,7 +209,7 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
       
       {/* Chat Input */}
       <div className="border-t pt-3">
-        <div className="space-y-2 mb-3">
+        <div className="space-y-3">
           <textarea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
@@ -221,10 +221,10 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
                 }
               }
             }}
-            placeholder="Ask your marketing question... (Press Shift+Enter for new line, Enter to send)"
+            placeholder="Ask your marketing question..."
             disabled={isLoading}
-            className="w-full px-3 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            rows={3}
+            className="w-full px-4 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm"
+            rows={5}
           />
           <div className="flex justify-end">
             <Button

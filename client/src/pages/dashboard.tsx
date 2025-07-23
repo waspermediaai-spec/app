@@ -696,9 +696,16 @@ export default function DashboardPage() {
                         <p className="text-xs text-gray-600 text-center hidden sm:block mt-1">Head of Marketing,<br/>Wasper Media</p>
                       </Card>
                     </div>
+                    
+                    {/* Disclaimer */}
+                    <div className="mt-3 text-center">
+                      <p className="text-xs text-gray-500">
+                        Use Wasper AI as your strategic partner — but apply it with your brand in mind.
+                      </p>
+                    </div>
                   </div>
                   
-                  <div className="bg-gray-50 p-4 rounded-lg min-h-[400px]">
+                  <div className="bg-gray-50 p-4 rounded-lg min-h-[500px]">
                     <EmbeddedChat 
                       selectedPersona={selectedPersona}
                       businessName={userProfile?.business_name}
@@ -714,7 +721,9 @@ export default function DashboardPage() {
 
               {/* Picture to Video Creator - Import the component */}
               <div className="lg:col-span-1">
-                <VideoCreator />
+                <div className="min-h-[500px]">
+                  <VideoCreator />
+                </div>
               </div>
             </div>
 
