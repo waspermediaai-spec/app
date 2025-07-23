@@ -56,6 +56,26 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
     }
   };
 
+  const scrollToShowUserQuestion = () => {
+    if (chatContainerRef.current && messages.length > 0) {
+      // Find the last user message element and scroll to show it with some context
+      const userMessages = messages.filter(msg => msg.isUser);
+      if (userMessages.length > 0) {
+        // Scroll to show the question with some padding, but not all the way to bottom
+        const scrollPosition = chatContainerRef.current.scrollHeight * 0.7; // Scroll to about 70% down
+        chatContainerRef.current.scrollTop = scrollPosition;
+      }
+    }
+  };
+
+  // Scroll to show context when AI finishes responding
+  useEffect(() => {
+    if (!isLoading && messages.length > 1) {
+      // Only scroll after AI response (when loading stops)
+      setTimeout(() => scrollToShowUserQuestion(), 500);
+    }
+  }, [isLoading, messages.length]);
+
   const handleInputFocus = () => {
     setTimeout(() => scrollChatToBottom(), 100);
   };
