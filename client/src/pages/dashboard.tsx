@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import TaskChecklist from '@/components/dashboard/task-checklist';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
+import ContactForm from '@/components/forms/contact-form';
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
 import growthMarketingImg from "@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png";
 import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png";
@@ -51,6 +52,7 @@ export default function DashboardPage() {
   const [selectedPersona, setSelectedPersona] = useState<string>("human-centric-strategy");
   const [notes, setNotes] = useState('');
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
+  const [showContactForm, setShowContactForm] = useState(false);
   const { toast } = useToast();
 
   // Mock data for demonstration
@@ -270,7 +272,11 @@ export default function DashboardPage() {
               <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
                 Essential Plan
               </Badge>
-              <Button variant="outline" size="sm">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowContactForm(true)}
+              >
                 <Users className="w-4 h-4 mr-2" />
                 Get Support
               </Button>
@@ -879,11 +885,17 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="flex gap-4">
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => setShowContactForm(true)}
+              >
                 <Mail className="w-4 h-4 mr-2" />
                 Contact Support
               </Button>
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => setShowContactForm(true)}
+              >
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Request Refund
               </Button>
@@ -893,6 +905,15 @@ export default function DashboardPage() {
       </div>
 
       <Footer />
+      
+      {/* Contact Form Modal */}
+      {showContactForm && (
+        <ContactForm 
+          isOpen={showContactForm}
+          onClose={() => setShowContactForm(false)}
+          formType="contact"
+        />
+      )}
     </div>
   );
 }
