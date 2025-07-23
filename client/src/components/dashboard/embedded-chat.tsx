@@ -56,11 +56,6 @@ export default function EmbeddedChat({ selectedPersona, businessName, onPersonaS
     }
   };
 
-  // Auto-scroll chat when messages change
-  useEffect(() => {
-    scrollChatToBottom();
-  }, [messages]);
-
   const handleInputFocus = () => {
     setTimeout(() => scrollChatToBottom(), 100);
   };
