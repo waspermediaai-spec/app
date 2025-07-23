@@ -39,7 +39,8 @@ import {
   BookOpen,
   CreditCard,
   Video,
-  User
+  User,
+  Crown
 } from 'lucide-react';
 
 export default function DashboardPage() {
