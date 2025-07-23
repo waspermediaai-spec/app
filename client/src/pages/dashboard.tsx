@@ -660,7 +660,7 @@ export default function DashboardPage() {
                       <label className="text-sm font-medium mb-2 block">Note Title</label>
                       <input
                         type="text"
-                        placeholder="Your ideas are worth saving"
+                        placeholder="Enter note title..."
                         value={noteTitle}
                         onChange={(e) => setNoteTitle(e.target.value)}
                         className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
@@ -669,7 +669,7 @@ export default function DashboardPage() {
                     <div>
                       <label className="text-sm font-medium mb-2 block">Content</label>
                       <Textarea
-                        placeholder="Keep track of your marketing ideas, insights, and reminders..."
+                        placeholder="Your ideas are worth saving"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         className="min-h-[250px]"
