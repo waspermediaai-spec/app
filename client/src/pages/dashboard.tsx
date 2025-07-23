@@ -1783,49 +1783,118 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 </CardContent>
               </Card>
 
-              {/* Data Sources & Integration */}
-              <Card className="bg-gray-50 border-gray-200">
+              {/* Available Integrations */}
+              <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-gray-700">
-                    <Search className="w-5 h-5" />
-                    Data Sources
+                  <CardTitle className="flex items-center gap-2">
+                    <Zap className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Available Marketing Integrations
                   </CardTitle>
+                  <p className="text-sm text-gray-600">
+                    Connect your marketing tools for comprehensive analytics and automated workflows
+                  </p>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-white rounded-lg border">
-                      <h4 className="font-semibold text-green-700 mb-2">✅ Connected Data</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
-                        <li>• Task completion from weekly checklist</li>
-                        <li>• Strategy and calendar generation</li>
-                        <li>• Dashboard activity tracking</li>
-                        <li>• User profile and business data</li>
+                  <div className="grid md:grid-cols-3 gap-4 mb-6">
+                    {/* Analytics & Traffic */}
+                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                      <h4 className="font-semibold text-blue-700 mb-3 flex items-center gap-2">
+                        <BarChart3 className="w-4 h-4" />
+                        Analytics & Traffic
+                      </h4>
+                      <ul className="text-sm text-gray-600 space-y-2">
+                        <li>• Google Analytics 4</li>
+                        <li>• Google Search Console</li>
+                        <li>• Meta Business Suite</li>
+                        <li>• LinkedIn Analytics</li>
+                        <li>• TikTok Business</li>
+                        <li>• YouTube Analytics</li>
                       </ul>
                     </div>
-                    
-                    <div className="p-4 bg-white rounded-lg border">
-                      <h4 className="font-semibold text-orange-700 mb-2">📊 Available Integrations</h4>
-                      <ul className="text-sm text-gray-600 space-y-1">
-                        <li>• Google Analytics (website traffic)</li>
-                        <li>• Social media platforms</li>
-                        <li>• Email marketing tools</li>
-                        <li>• CRM systems</li>
+
+                    {/* Email & CRM */}
+                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                      <h4 className="font-semibold text-green-700 mb-3 flex items-center gap-2">
+                        <Mail className="w-4 h-4" />
+                        Email & CRM
+                      </h4>
+                      <ul className="text-sm text-gray-600 space-y-2">
+                        <li>• Mailchimp</li>
+                        <li>• ConvertKit</li>
+                        <li>• HubSpot CRM</li>
+                        <li>• Salesforce</li>
+                        <li>• ActiveCampaign</li>
+                        <li>• Klaviyo</li>
                       </ul>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        className="mt-3"
-                        onClick={() => setShowContactForm(true)}
-                      >
-                        Request Integration
-                      </Button>
+                    </div>
+
+                    {/* Productivity & Storage */}
+                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                      <h4 className="font-semibold text-purple-700 mb-3 flex items-center gap-2">
+                        <FileText className="w-4 h-4" />
+                        Productivity & Storage
+                      </h4>
+                      <ul className="text-sm text-gray-600 space-y-2">
+                        <li>• Google Drive</li>
+                        <li>• Dropbox Business</li>
+                        <li>• Notion</li>
+                        <li>• Airtable</li>
+                        <li>• Zapier</li>
+                        <li>• Microsoft 365</li>
+                      </ul>
                     </div>
                   </div>
-                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                    <p className="text-sm text-blue-700">
-                      <strong>Essential Plan:</strong> Analytics based on your actual platform activity and task completion. 
-                      Growth plan adds live data streams from Google Analytics, Meta Business API, and other marketing platforms.
-                    </p>
+
+                  {/* Additional Integrations */}
+                  <div className="grid md:grid-cols-2 gap-4 mb-6">
+                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                      <h4 className="font-semibold text-orange-700 mb-3 flex items-center gap-2">
+                        <Target className="w-4 h-4" />
+                        Advertising Platforms
+                      </h4>
+                      <ul className="text-sm text-gray-600 space-y-1">
+                        <li>• Google Ads • Meta Ads Manager • LinkedIn Ads</li>
+                        <li>• TikTok Ads • Twitter Ads • Pinterest Business</li>
+                      </ul>
+                    </div>
+
+                    <div className="p-4 bg-white rounded-lg border border-gray-200">
+                      <h4 className="font-semibold text-indigo-700 mb-3 flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        E-commerce & Payments
+                      </h4>
+                      <ul className="text-sm text-gray-600 space-y-1">
+                        <li>• Shopify • WooCommerce • Stripe Dashboard</li>
+                        <li>• PayPal Business • Square • BigCommerce</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Upgrade Call-to-Action */}
+                  <div className="p-6 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border-2" style={{ borderColor: '#F5C72E' }}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                          <Crown className="w-6 h-6" style={{ color: '#333132' }} />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-lg" style={{ color: '#333132' }}>
+                            Unlock All Integrations
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            Integrations are available in Growth (€399/mo) and Impact (€899+/mo) plans. 
+                            All integrations are secure, encrypted, and GDPR-compliant.
+                          </p>
+                        </div>
+                      </div>
+                      <Button 
+                        onClick={() => setShowContactForm(true)}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90"
+                      >
+                        Talk to Us Today
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
