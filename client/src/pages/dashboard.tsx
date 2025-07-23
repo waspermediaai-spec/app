@@ -2268,7 +2268,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                     Ready-to-Use Templates & Tools
                   </CardTitle>
                   <CardDescription>
-                    Professional marketing templates designed for small businesses
+                    Professional marketing templates designed for businesses
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
