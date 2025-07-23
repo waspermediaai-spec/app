@@ -1150,7 +1150,7 @@ export default function DashboardPage() {
                 </div>
                 <CardTitle className="text-xl" style={{ color: '#333132' }}>Growth Plan</CardTitle>
                 <div className="text-3xl font-bold" style={{ color: '#333132' }}>
-                  €399<span className="text-sm text-gray-500 font-normal"> + VAT/month</span>
+                  <span className="text-lg text-gray-500 font-normal">from </span>€399<span className="text-sm text-gray-500 font-normal"> + VAT/month</span>
                 </div>
               </CardHeader>
               <CardContent>
@@ -1202,7 +1202,7 @@ export default function DashboardPage() {
                 </div>
                 <CardTitle className="text-xl" style={{ color: '#333132' }}>Impact Plan</CardTitle>
                 <div className="text-3xl font-bold" style={{ color: '#333132' }}>
-                  €899<span className="text-sm text-gray-500 font-normal">+ VAT/month</span>
+                  <span className="text-lg text-gray-500 font-normal">from </span>€899<span className="text-sm text-gray-500 font-normal">+ VAT/month</span>
                 </div>
               </CardHeader>
               <CardContent>
