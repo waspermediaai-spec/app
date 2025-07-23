@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -41,7 +41,15 @@ import {
   Video,
   User,
   Crown,
-  Lightbulb
+  Lightbulb,
+  Play,
+  Music,
+  Globe,
+  Wrench,
+  Instagram,
+  PenTool,
+  Calculator,
+  Megaphone
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -762,7 +770,7 @@ export default function DashboardPage() {
             </TabsTrigger>
             <TabsTrigger value="references" className="flex items-center gap-1 text-xs">
               <BookOpen className="w-3 h-3" />
-              References
+              Resources
             </TabsTrigger>
             <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
               <CreditCard className="w-3 h-3" />
@@ -1903,41 +1911,178 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
             </div>
           </TabsContent>
 
-          {/* References Tab */}
+          {/* Resources Tab */}
           <TabsContent value="references" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5" />
-                  Marketing Resources & References
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-4">
-                  <div className="p-4 border rounded-lg">
-                    <h3 className="font-medium mb-2">Video Tutorials</h3>
-                    <p className="text-sm text-gray-600 mb-2">Learn marketing strategies step by step</p>
-                    <Button size="sm" variant="outline">
-                      Watch Videos
-                    </Button>
+            <div className="grid gap-6">
+              {/* Video Tutorials */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Play className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Video Tutorials
+                  </CardTitle>
+                  <CardDescription>
+                    Learn marketing strategies step by step from Wasper Media experts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                          <Play className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-medium">YouTube Channel</h4>
+                          <p className="text-sm text-gray-600">Weekly marketing tips & tutorials</p>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm" 
+                        className="w-full"
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        onClick={() => window.open('https://youtube.com/@waspermedia', '_blank')}
+                      >
+                        Watch on YouTube
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center">
+                          <Music className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="font-medium">TikTok Shorts</h4>
+                          <p className="text-sm text-gray-600">Quick marketing hacks & trends</p>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => window.open('https://tiktok.com/@waspermedia', '_blank')}
+                      >
+                        Follow on TikTok
+                      </Button>
+                    </div>
                   </div>
-                  <div className="p-4 border rounded-lg">
-                    <h3 className="font-medium mb-2">Industry Reports</h3>
-                    <p className="text-sm text-gray-600 mb-2">Latest marketing trends and insights</p>
-                    <Button size="sm" variant="outline">
-                      View Reports
-                    </Button>
+                </CardContent>
+              </Card>
+
+              {/* Industry Reports */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Industry Reports & Trends
+                  </CardTitle>
+                  <CardDescription>
+                    Latest marketing insights powered by Google Trends and industry data
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg">
+                      <BarChart3 className="w-8 h-8 text-blue-600 mb-3" />
+                      <h4 className="font-medium mb-2">Google Trends Report</h4>
+                      <p className="text-sm text-gray-600 mb-3">Real-time search trends for your industry</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        View Trends
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg">
+                      <Globe className="w-8 h-8 text-green-600 mb-3" />
+                      <h4 className="font-medium mb-2">Market Insights</h4>
+                      <p className="text-sm text-gray-600 mb-3">Quarterly marketing performance data</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Download Report
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg">
+                      <Target className="w-8 h-8 text-purple-600 mb-3" />
+                      <h4 className="font-medium mb-2">Consumer Behavior</h4>
+                      <p className="text-sm text-gray-600 mb-3">Latest buying patterns & preferences</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        View Analysis
+                      </Button>
+                    </div>
                   </div>
-                  <div className="p-4 border rounded-lg">
-                    <h3 className="font-medium mb-2">Templates & Tools</h3>
-                    <p className="text-sm text-gray-600 mb-2">Ready-to-use marketing templates</p>
-                    <Button size="sm" variant="outline">
-                      Access Tools
-                    </Button>
+                </CardContent>
+              </Card>
+
+              {/* Templates & Tools */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Wrench className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Ready-to-Use Templates & Tools
+                  </CardTitle>
+                  <CardDescription>
+                    Professional marketing templates designed for small businesses
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Mail className="w-8 h-8 text-blue-600 mb-3" />
+                      <h4 className="font-medium mb-2">Email Templates</h4>
+                      <p className="text-sm text-gray-600 mb-3">Welcome series, newsletters, promotions</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Get Templates
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Instagram className="w-8 h-8 text-pink-600 mb-3" />
+                      <h4 className="font-medium mb-2">Social Media Posts</h4>
+                      <p className="text-sm text-gray-600 mb-3">Ready-to-post content for all platforms</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Browse Posts
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <FileText className="w-8 h-8 text-green-600 mb-3" />
+                      <h4 className="font-medium mb-2">Landing Pages</h4>
+                      <p className="text-sm text-gray-600 mb-3">High-converting page templates</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        View Pages
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <PenTool className="w-8 h-8 text-orange-600 mb-3" />
+                      <h4 className="font-medium mb-2">Brand Kit Generator</h4>
+                      <p className="text-sm text-gray-600 mb-3">Logo, colors, fonts for your brand</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Create Brand Kit
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Calculator className="w-8 h-8 text-purple-600 mb-3" />
+                      <h4 className="font-medium mb-2">ROI Calculator</h4>
+                      <p className="text-sm text-gray-600 mb-3">Measure your marketing investment returns</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Calculate ROI
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Megaphone className="w-8 h-8 text-red-600 mb-3" />
+                      <h4 className="font-medium mb-2">Ad Copy Generator</h4>
+                      <p className="text-sm text-gray-600 mb-3">AI-powered ad copy for any platform</p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Generate Copy
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* AI Chat Tab - Now the default/first tab */}
