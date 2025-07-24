@@ -1084,13 +1084,13 @@ const ImpactDashboard = () => {
               <BookOpen className="w-3 h-3" />
               Resources
             </TabsTrigger>
-            <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
-              <Settings className="w-3 h-3" />
-              Wasper Media
-            </TabsTrigger>
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
               Emails
+            </TabsTrigger>
+            <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
+              <Settings className="w-3 h-3" />
+              Wasper Media
             </TabsTrigger>
           </TabsList>
 
