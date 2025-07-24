@@ -2606,7 +2606,7 @@ const ImpactDashboard = () => {
                   Enterprise Billing Management
                 </h2>
                 <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  Impact Plan - €899+/month
+                  Impact Plan - €2000+/month
                 </Badge>
               </div>
 
@@ -2630,7 +2630,7 @@ const ImpactDashboard = () => {
                       </div>
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-sm font-medium">Base Price</span>
-                        <span className="font-semibold">€899+/month</span>
+                        <span className="font-semibold">€2000+/month</span>
                       </div>
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-sm font-medium">VAT (23%)</span>
@@ -2687,7 +2687,7 @@ const ImpactDashboard = () => {
                       <div className="flex items-center justify-between p-3 border rounded-lg">
                         <div>
                           <div className="font-medium">Invoice #IE-2025-001</div>
-                          <div className="text-sm text-gray-600">January 2025 - €1,105.77 (inc. VAT)</div>
+                          <div className="text-sm text-gray-600">January 2025 - €2,460.00 (inc. VAT)</div>
                         </div>
                         <Button size="sm" variant="outline">
                           <Download className="w-4 h-4 mr-2" />
@@ -2698,7 +2698,7 @@ const ImpactDashboard = () => {
                       <div className="flex items-center justify-between p-3 border rounded-lg">
                         <div>
                           <div className="font-medium">Invoice #IE-2024-012</div>
-                          <div className="text-sm text-gray-600">December 2024 - €1,105.77 (inc. VAT)</div>
+                          <div className="text-sm text-gray-600">December 2024 - €2,460.00 (inc. VAT)</div>
                         </div>
                         <Button size="sm" variant="outline">
                           <Download className="w-4 h-4 mr-2" />
@@ -2709,7 +2709,7 @@ const ImpactDashboard = () => {
                       <div className="flex items-center justify-between p-3 border rounded-lg">
                         <div>
                           <div className="font-medium">Invoice #IE-2024-011</div>
-                          <div className="text-sm text-gray-600">November 2024 - €1,105.77 (inc. VAT)</div>
+                          <div className="text-sm text-gray-600">November 2024 - €2,460.00 (inc. VAT)</div>
                         </div>
                         <Button size="sm" variant="outline">
                           <Download className="w-4 h-4 mr-2" />
