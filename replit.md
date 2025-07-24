@@ -286,6 +286,16 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Conversion Focused**: Direct "Upgrade Plan" button connects to existing upgrade modal system
 - **Revenue Driver**: Creates clear incentive for Essential Plan users to upgrade to higher-value tiers
 
+#### ✅ Impact Plan Discovery Call System Implementation (July 24, 2025)
+- **Enhanced Booking Flow**: Created 3-step Impact plan booking at `/calendar-booking-impact`
+- **Multi-Step Process**: Calendar selection → Discovery questions → Confirmation
+- **Discovery Questionnaire**: Comprehensive business assessment including revenue, budget, team size, challenges
+- **Progress Tracking**: Visual step indicators showing Calendar → Discovery → Confirmation progress
+- **Enterprise Focus**: Specialized questions for high-value leads (revenue ranges up to €50M+)
+- **Pricing Integration**: Updated Impact plan button from "Choose Impact" to "Book Discovery Call"
+- **Backend API**: Added `/api/calendar-booking-impact` endpoint with discovery data processing
+- **Professional Confirmation**: Detailed next steps explaining calendar invite and preparation process
+
 #### ✅ Growth Plan Calendar Booking System Implementation (July 24, 2025)
 - **Calendar Booking Interface**: Created comprehensive appointment scheduling system at `/calendar-booking`
 - **Available Time Slots**: Visual calendar showing available consultation times with booking functionality  

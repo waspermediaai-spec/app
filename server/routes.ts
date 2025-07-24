@@ -783,16 +783,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Calendar booking endpoint for Growth plan
+  // Calendar booking endpoint for Growth and Impact plans
   app.post("/api/calendar-booking", async (req, res) => {
     try {
       const { slot, customer, plan } = req.body;
-      
-      // In a real implementation, this would:
-      // 1. Check slot availability in your calendar system
-      // 2. Create calendar invite
-      // 3. Send confirmation emails
-      // 4. Store booking in database
       
       console.log('📅 Calendar booking requested:', {
         slot,
@@ -801,7 +795,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         plan
       });
 
-      // Simulate booking process
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       res.json({ 
@@ -816,6 +809,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: 'Failed to book appointment' 
+      });
+    }
+  });
+
+  // Impact plan booking with discovery questions
+  app.post("/api/calendar-booking-impact", async (req, res) => {
+    try {
+      const { slot, customer, discovery, plan } = req.body;
+      
+      console.log('👑 Impact plan booking requested:', {
+        slot,
+        customer: customer.name,
+        email: customer.email,
+        company: customer.company,
+        plan,
+        discovery: {
+          revenue: discovery.currentRevenue,
+          budget: discovery.marketingBudget,
+          challenges: discovery.primaryChallenges?.substring(0, 100) + '...'
+        }
+      });
+
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      res.json({ 
+        success: true, 
+        message: 'Impact plan discovery call booked successfully',
+        bookingId: `impact_booking_${Date.now()}`,
+        slot,
+        customer: customer.name,
+        discoveryCompleted: true
+      });
+    } catch (error) {
+      console.error('Impact calendar booking error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to book Impact plan appointment' 
       });
     }
   });

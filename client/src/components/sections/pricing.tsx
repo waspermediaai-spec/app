@@ -24,6 +24,10 @@ export default function Pricing() {
       // Growth plan users go to calendar booking instead of payment
       console.log('Redirecting to calendar booking for Growth plan');
       navigate('/calendar-booking');
+    } else if (planName === 'Impact') {
+      // Impact plan users go to specialized calendar booking with discovery questions
+      console.log('Redirecting to Impact plan calendar booking');
+      navigate('/calendar-booking-impact');
     } else {
       // Other plans go through login/signup first
       navigate(`/login?plan=${planKey}`);
@@ -100,7 +104,7 @@ export default function Pricing() {
         "Video shoots",
         "Custom campaigns"
       ],
-      buttonText: "Choose Impact",
+      buttonText: "Book Discovery Call",
       buttonColor: "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark border-wasper-gold",
       popular: false
     }
