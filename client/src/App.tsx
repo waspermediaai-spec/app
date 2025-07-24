@@ -14,6 +14,7 @@ import SetupPasswordPage from "@/pages/setup-password";
 import DashboardPage from "@/pages/dashboard";
 import GrowthDashboard from "@/pages/dashboard-growth";
 import ImpactDashboard from "@/pages/dashboard-impact";
+import CalendarBooking from "@/pages/calendar-booking";
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
 import ContactPage from "@/pages/contact";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/dashboard-growth" component={GrowthDashboard} />
       <Route path="/dashboard-impact" component={ImpactDashboard} />
+      <Route path="/calendar-booking" component={CalendarBooking} />
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
       <Route path="/contact" component={ContactPage} />

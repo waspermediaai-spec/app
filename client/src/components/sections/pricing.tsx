@@ -20,6 +20,10 @@ export default function Pricing() {
       // Direct to checkout for immediate payment - UPDATED FLOW
       console.log('Redirecting to checkout with direct=true');
       navigate(`/checkout?plan=${planKey}&direct=true`);
+    } else if (planName === 'Growth') {
+      // Growth plan users go to calendar booking instead of payment
+      console.log('Redirecting to calendar booking for Growth plan');
+      navigate('/calendar-booking');
     } else {
       // Other plans go through login/signup first
       navigate(`/login?plan=${planKey}`);
@@ -77,7 +81,7 @@ export default function Pricing() {
         "Priority support",
         "Custom strategy adjustments"
       ],
-      buttonText: "Choose Growth",
+      buttonText: "Book Consultation",
       buttonColor: "bg-gradient-to-r from-wasper-gold to-wasper-gold hover:from-wasper-gold hover:to-orange-400 text-wasper-dark border-wasper-gold",
       popular: true
     },

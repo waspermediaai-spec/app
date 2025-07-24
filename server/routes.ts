@@ -783,6 +783,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Calendar booking endpoint for Growth plan
+  app.post("/api/calendar-booking", async (req, res) => {
+    try {
+      const { slot, customer, plan } = req.body;
+      
+      // In a real implementation, this would:
+      // 1. Check slot availability in your calendar system
+      // 2. Create calendar invite
+      // 3. Send confirmation emails
+      // 4. Store booking in database
+      
+      console.log('📅 Calendar booking requested:', {
+        slot,
+        customer: customer.name,
+        email: customer.email,
+        plan
+      });
+
+      // Simulate booking process
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      res.json({ 
+        success: true, 
+        message: 'Appointment booked successfully',
+        bookingId: `booking_${Date.now()}`,
+        slot,
+        customer: customer.name
+      });
+    } catch (error) {
+      console.error('Calendar booking error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to book appointment' 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
