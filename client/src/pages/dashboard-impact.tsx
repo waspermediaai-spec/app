@@ -23,6 +23,7 @@ import {
   BookOpen, 
   CreditCard, 
   Mail,
+  RefreshCw,
   TrendingUp,
   Users,
   User,
@@ -42,7 +43,20 @@ import {
   Save,
   Edit2,
   Trash2,
-  Database
+  Database,
+  PenTool,
+  Calculator,
+  Megaphone,
+  Wrench,
+  Instagram,
+  Download,
+  History,
+  Settings,
+  HelpCircle,
+  UserCog,
+  Send,
+  Eye,
+  Inbox
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -2808,17 +2822,12 @@ const ImpactDashboard = () => {
                           </p>
                         </div>
                         
-                        {isRefundEligible && (
-                          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                            <h5 className="font-medium text-yellow-800">Contract Adjustment</h5>
-                            <p className="text-sm text-yellow-700 mb-3">
-                              Enterprise contracts can be adjusted with 90-day notice period.
-                            </p>
-                            <Button size="sm" variant="outline" onClick={handleCancelPlan}>
-                              Request Contract Review
-                            </Button>
-                          </div>
-                        )}
+                        <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                          <h5 className="font-medium text-purple-800">Enterprise Contract Management</h5>
+                          <p className="text-sm text-purple-700">
+                            Enterprise contracts include flexible terms and dedicated account management for modifications.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -3237,6 +3246,41 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Support & Contact Section */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Phone className="w-5 h-5" />
+              Need Help?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-4">
+              <Button 
+                variant="outline"
+                onClick={() => setShowContactForm(true)}
+              >
+                <Mail className="w-4 h-4 mr-2" />
+                Contact Support
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setActiveTab('billing')}
+              >
+                <CreditCard className="w-4 h-4 mr-2" />
+                Billing
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleCancelPlan}
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Cancel Plan
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Strategy Call Booking Modal */}
         <Dialog open={showStrategyModal} onOpenChange={setShowStrategyModal}>
