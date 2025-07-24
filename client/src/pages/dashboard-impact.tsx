@@ -38,7 +38,11 @@ import {
   Shield,
   Globe,
   Phone,
-  Video as VideoIcon
+  Video as VideoIcon,
+  Save,
+  Edit2,
+  Trash2,
+  Database
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -131,12 +135,12 @@ const ImpactDashboard = () => {
   // Check user authentication status
   const checkUserStatus = async () => {
     try {
-      // Create demo Impact user
+      // For Impact demo, always create/use demo user directly
       await createDemoUser();
       
-      // Fetch user profile
+      // Set demo user profile immediately (no auth required)
       const profile = {
-        id: 3,
+        id: 4, // Impact demo user ID
         email: 'impact@wasper.ai',
         name: 'Impact Demo User',
         businessName: 'Impact Enterprise Ltd',
@@ -148,12 +152,23 @@ const ImpactDashboard = () => {
       
       // Fetch data for dashboard
       await Promise.all([
-        fetchWeeklyTasks(3),
+        fetchWeeklyTasks(4), // Use correct user ID
         fetchNotes(),
         fetchEmailHistory()
       ]);
     } catch (error) {
       console.error('Error checking user status:', error);
+      // Even if there are errors, set the demo profile
+      const fallbackProfile = {
+        id: 4,
+        email: 'impact@wasper.ai',
+        name: 'Impact Demo User',
+        businessName: 'Impact Enterprise Ltd',
+        businessType: 'Technology',
+        subscriptionTier: 'impact',
+        createdAt: new Date().toISOString()
+      };
+      setUserProfile(fallbackProfile);
     }
   };
 
@@ -346,7 +361,7 @@ const ImpactDashboard = () => {
         body: JSON.stringify({
           taskId,
           completed,
-          userId: 3 // Impact demo user ID
+          userId: getUserId() // Impact demo user ID
         }),
       });
 
@@ -414,7 +429,7 @@ const ImpactDashboard = () => {
           businessType: analysisInputs.businessType,
           location: analysisInputs.location,
           specificCompetitors: analysisInputs.specificCompetitors,
-          userId: 3 // Impact demo user ID
+          userId: getUserId() // Impact demo user ID
         }),
       });
 
@@ -485,7 +500,7 @@ const ImpactDashboard = () => {
   // Get user ID for API calls
   const getUserId = () => {
     if (userProfile?.id) return userProfile.id;
-    return 3; // Impact demo user ID
+    return 4; // Impact demo user ID
   };
 
   // Save note function
