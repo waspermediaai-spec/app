@@ -62,7 +62,8 @@ import {
   Music,
   Play,
   Video,
-  BookOpen as Book
+  BookOpen as Book,
+  X
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -1055,7 +1056,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-8 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-10 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1091,6 +1092,10 @@ const ImpactDashboard = () => {
             <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
               <Settings className="w-3 h-3" />
               Wasper Media
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
+              <CreditCard className="w-3 h-3" />
+              Billing
             </TabsTrigger>
           </TabsList>
 
@@ -3439,6 +3444,177 @@ const ImpactDashboard = () => {
               </Card>
             </div>
           </TabsContent>
+
+          {/* Billing Tab */}
+          <TabsContent value="billing" className="mt-6">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Crown className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Impact Plan Billing
+                  </CardTitle>
+                  <CardDescription>
+                    Manage your enterprise subscription and billing preferences
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Current Plan Status */}
+                  <div className="p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border-2" style={{ borderColor: '#F5C72E' }}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Crown className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                        <div>
+                          <h3 className="text-lg font-bold" style={{ color: '#333132' }}>
+                            Impact Plan - Enterprise
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            €2,000+ VAT/month • Bespoke enterprise solutions
+                          </p>
+                        </div>
+                      </div>
+                      <Badge className="bg-green-100 text-green-800 border-green-200">
+                        Active
+                      </Badge>
+                    </div>
+                  </div>
+
+                  {/* Billing Summary */}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">Current Billing Period</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Billing Cycle:</span>
+                          <span className="font-medium">Monthly</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Next Billing:</span>
+                          <span className="font-medium">February 24, 2025</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Amount:</span>
+                          <span className="font-medium">€2,460.00 (incl. VAT)</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Payment Method:</span>
+                          <span className="font-medium">•••• 4242</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">Enterprise Features</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">Unlimited AI consultations</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">Custom integrations</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">Dedicated account manager</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">24/7 priority support</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm">Enterprise reporting</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Invoice History */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Recent Invoices</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        {[
+                          { date: 'Jan 24, 2025', amount: '€2,460.00', status: 'Paid', downloadUrl: '#' },
+                          { date: 'Dec 24, 2024', amount: '€2,460.00', status: 'Paid', downloadUrl: '#' },
+                          { date: 'Nov 24, 2024', amount: '€2,460.00', status: 'Paid', downloadUrl: '#' }
+                        ].map((invoice, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <CreditCard className="w-4 h-4 text-gray-500" />
+                              <div>
+                                <div className="font-medium">{invoice.date}</div>
+                                <div className="text-sm text-gray-600">{invoice.amount}</div>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <Badge variant={invoice.status === 'Paid' ? 'default' : 'secondary'}>
+                                {invoice.status}
+                              </Badge>
+                              <Button size="sm" variant="outline">
+                                <Download className="w-4 h-4 mr-1" />
+                                Download
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Payment Method */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Payment Method</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <CreditCard className="w-6 h-6 text-gray-500" />
+                          <div>
+                            <div className="font-medium">Visa ending in 4242</div>
+                            <div className="text-sm text-gray-600">Expires 12/2027</div>
+                          </div>
+                        </div>
+                        <Button variant="outline" size="sm">
+                          Update Payment Method
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Enterprise Support */}
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center gap-3 mb-3">
+                      <UserCog className="w-6 h-6 text-blue-600" />
+                      <div>
+                        <h4 className="font-semibold text-blue-800">Enterprise Billing Support</h4>
+                        <p className="text-sm text-blue-600">Need help with billing? Contact your dedicated account manager</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-3">
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                        <Mail className="w-4 h-4 mr-2" />
+                        Contact Account Manager
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Phone className="w-4 h-4 mr-2" />
+                        Schedule Call
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
         </Tabs>
 
         {/* Support & Contact Section */}
@@ -3617,6 +3793,79 @@ const ImpactDashboard = () => {
                   Confirm Strategy Call
                 </Button>
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Bottom Action Buttons */}
+        <div className="mt-12 flex flex-wrap gap-4 justify-center pb-6">
+          <Button 
+            onClick={() => setShowContactForm(true)} 
+            className="flex items-center gap-2"
+            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+          >
+            <HelpCircle className="w-4 h-4" />
+            Contact Support
+          </Button>
+          
+          <Button 
+            onClick={() => setActiveTab('billing')} 
+            variant="outline"
+            className="flex items-center gap-2"
+            style={{ borderColor: '#F5C72E', color: '#333132' }}
+          >
+            <CreditCard className="w-4 h-4" />
+            Billing
+          </Button>
+          
+          <Button 
+            onClick={handleCancelPlan}
+            variant="outline"
+            className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50"
+          >
+            <X className="w-4 h-4" />
+            Cancel Plan
+          </Button>
+        </div>
+
+        {/* Contact Support Modal */}
+        <Dialog open={showContactForm} onOpenChange={setShowContactForm}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <HelpCircle className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                Contact Enterprise Support
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h4 className="font-medium text-blue-800 mb-2">Enterprise Support Available</h4>
+                <p className="text-sm text-blue-700">
+                  Impact Plan includes 24/7 priority enterprise support with dedicated account management.
+                </p>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <Mail className="w-4 h-4 text-gray-500" />
+                  <span>enterprise@wasper.ai</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="w-4 h-4 text-gray-500" />
+                  <span>+353 1 XXX XXXX (Priority Line)</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Clock className="w-4 h-4 text-gray-500" />
+                  <span>24/7 Enterprise Support</span>
+                </div>
+              </div>
+              
+              <Button 
+                className="w-full" 
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+              >
+                Open Enterprise Support
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
