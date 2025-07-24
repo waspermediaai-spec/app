@@ -978,43 +978,37 @@ const ImpactDashboard = () => {
             </div>
           </Card>
 
-          <Card className="p-6 border-2 bg-gradient-to-r from-green-50 to-emerald-50" style={{ borderColor: '#F5C72E40' }}>
-            <div className="flex items-center">
-              <Rocket className="w-8 h-8 text-green-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Revenue Attribution</p>
-                <p className="text-2xl font-bold text-gray-900">{Math.round(completionPercentage * 3.2)}%</p>
-                <p className="text-xs text-green-600 font-medium">Enterprise Analytics</p>
-              </div>
-            </div>
-          </Card>
-
           <Card className="p-6 border-2 bg-gradient-to-r from-purple-50 to-violet-50" style={{ borderColor: '#F5C72E40' }}>
             <div className="flex items-center">
               <Shield className="w-8 h-8 text-purple-600" />
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Enterprise SLA</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {(() => {
-                    const today = new Date();
-                    let subscriptionStartDate;
-                    
-                    if (userProfile?.createdAt) {
-                      subscriptionStartDate = new Date(userProfile.createdAt);
-                    } else {
-                      subscriptionStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
-                    }
-                    
-                    const nextBillingDate = new Date(subscriptionStartDate);
-                    nextBillingDate.setDate(subscriptionStartDate.getDate() + 30);
-                    
-                    const timeDiff = nextBillingDate.getTime() - today.getTime();
-                    const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                    
-                    return Math.max(0, daysRemaining);
-                  })()}
-                </p>
+                <p className="text-2xl font-bold text-gray-900">30</p>
                 <p className="text-xs text-purple-600 font-medium">Days Remaining</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 border-2 bg-gradient-to-r from-blue-50 to-blue-100" style={{ borderColor: '#F5C72E40' }}>
+            <div className="text-center">
+              <p className="text-sm font-medium text-gray-600 mb-4">Enterprise Services</p>
+              <div className="space-y-3">
+                <Button 
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  onClick={() => window.open('/calendar-booking-impact', '_blank')}
+                >
+                  <Video className="w-4 h-4 mr-2" />
+                  Book a Filming Shoot
+                </Button>
+                <Button 
+                  className="w-full"
+                  variant="outline"
+                  style={{ borderColor: '#F5C72E', color: '#333132' }}
+                >
+                  <Lightbulb className="w-4 h-4 mr-2" />
+                  Request Creatives
+                </Button>
               </div>
             </div>
           </Card>
