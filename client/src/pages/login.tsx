@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
@@ -22,11 +23,35 @@ export default function LoginPage() {
     name: '',
     businessName: '',
   });
+  const [rememberMe, setRememberMe] = useState(false);
   const { toast } = useToast();
 
   // Get the intended plan from URL params
   const urlParams = new URLSearchParams(window.location.search);
   const plan = urlParams.get('plan') || null;
+
+  // Load saved credentials on component mount
+  useEffect(() => {
+    const savedCredentials = localStorage.getItem('wasper_login_credentials');
+    if (savedCredentials) {
+      try {
+        const { email, password } = JSON.parse(savedCredentials);
+        setFormData(prev => ({ ...prev, email, password }));
+        setRememberMe(true);
+      } catch (error) {
+        console.error('Error loading saved credentials:', error);
+      }
+    }
+  }, []);
+
+  // Save or clear credentials based on remember me option
+  const handleCredentialStorage = (email: string, password: string) => {
+    if (rememberMe) {
+      localStorage.setItem('wasper_login_credentials', JSON.stringify({ email, password }));
+    } else {
+      localStorage.removeItem('wasper_login_credentials');
+    }
+  };
   
   const planInfo = {
     essentials: { price: '€49', icon: Star, label: 'ESSENTIALS PLAN' },
@@ -40,31 +65,19 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        // Sign up new user
-        const { data, error } = await auth.signUp({
-          email: formData.email,
-          password: formData.password,
-          options: {
-            data: {
-              name: formData.name,
-              business_name: formData.businessName,
-              subscription_tier: plan,
-            }
-          }
-        });
-
-        if (error) throw error;
-
+        // For demo environment, handle signup gracefully
         toast({
-          title: 'Account Created!',
-          description: 'Please check your email to verify your account.',
+          title: 'Sign Up Info',
+          description: 'Account creation is currently disabled in demo mode. Please use demo credentials.',
+          variant: 'destructive',
         });
-
-        // Redirect to onboarding
-        navigate(`/onboarding?plan=${plan}`);
+        return;
       } else {
         // Handle demo login differently
         if (formData.email === 'demo@wasper.ai' && formData.password === 'demo123') {
+          // Save credentials if remember me is checked
+          handleCredentialStorage(formData.email, formData.password);
+          
           // Set demo login flag and navigate to dashboard
           sessionStorage.setItem('demoLogin', 'true');
           toast({
@@ -75,34 +88,31 @@ export default function LoginPage() {
           return;
         }
 
-        // Sign in existing user
-        try {
-          const { data, error } = await auth.signInWithPassword({
-            email: formData.email,
-            password: formData.password,
-          });
-
-          if (error) throw error;
-
+        // Handle other demo accounts
+        if ((formData.email === 'growth@wasper.ai' && formData.password === 'growth123') ||
+            (formData.email === 'impact@wasper.ai' && formData.password === 'impact123')) {
+          // Save credentials if remember me is checked
+          handleCredentialStorage(formData.email, formData.password);
+          
+          // Set demo login flag and navigate to appropriate dashboard
+          sessionStorage.setItem('demoLogin', 'true');
+          
+          const dashboardRoute = formData.email === 'growth@wasper.ai' ? '/dashboard-growth' : '/dashboard-impact';
+          
           toast({
-            title: 'Welcome back!',
-            description: 'You have been successfully logged in.',
+            title: 'Demo login successful!',
+            description: 'Welcome to your demo dashboard.',
           });
-
-          // Redirect to dashboard
-          navigate('/dashboard');
-        } catch (authError: any) {
-          // If Supabase auth fails, check if this might be a demo attempt
-          if (formData.email === 'demo@wasper.ai') {
-            toast({
-              title: 'Demo Login Info',
-              description: 'Use the "Load Demo Login" button for quick access.',
-              variant: 'destructive',
-            });
-          } else {
-            throw authError;
-          }
+          navigate(dashboardRoute);
+          return;
         }
+
+        // For demo environment, handle login attempts gracefully
+        toast({
+          title: 'Login Info',
+          description: 'Please use the demo credentials provided or contact support.',
+          variant: 'destructive',
+        });
       }
     } catch (error: any) {
       console.error('Auth error:', error);
@@ -117,26 +127,11 @@ export default function LoginPage() {
   };
 
   const handleGoogleSignIn = async () => {
-    try {
-      setIsLoading(true);
-      const { data, error } = await auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/dashboard`
-        }
-      });
-
-      if (error) throw error;
-    } catch (error: any) {
-      console.error('Google sign in error:', error);
-      toast({
-        title: 'Google Sign In Error',
-        description: error.message || 'Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    toast({
+      title: 'Google Sign-In',
+      description: 'Google sign-in is currently disabled in demo mode.',
+      variant: 'destructive',
+    });
   };
 
   return (
@@ -260,6 +255,24 @@ export default function LoginPage() {
                     </p>
                   )}
                 </div>
+
+                {/* Remember Me Checkbox - Only show for sign in */}
+                {!isSignUp && (
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="remember-me"
+                      checked={rememberMe}
+                      onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                    />
+                    <Label 
+                      htmlFor="remember-me" 
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      style={{ color: '#333132' }}
+                    >
+                      Remember me
+                    </Label>
+                  </div>
+                )}
 
                 <Button 
                   type="submit" 
