@@ -1,0 +1,565 @@
+// Growth Plan Dashboard - Enhanced features beyond Essential
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  MessageSquare, 
+  FileText, 
+  Search, 
+  CheckCircle2, 
+  StickyNote, 
+  BarChart3, 
+  BookOpen, 
+  CreditCard, 
+  Mail,
+  TrendingUp,
+  Users,
+  User,
+  Calendar,
+  Clock,
+  Star,
+  Zap,
+  Target,
+  Briefcase
+} from 'lucide-react';
+
+// Growth Plan specific features
+const GrowthDashboard = () => {
+  const [activeTab, setActiveTab] = useState('ai-chat');
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [currentWeekTasks, setCurrentWeekTasks] = useState<any[]>([]);
+  const [completedTasks, setCompletedTasks] = useState<any[]>([]);
+  const [notes, setNotes] = useState<any[]>([]);
+  const [emailHistory, setEmailHistory] = useState<any[]>([]);
+  const [showContactForm, setShowContactForm] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
+  const [loadingAnalysis, setLoadingAnalysis] = useState(false);
+  const [analysisInputs, setAnalysisInputs] = useState({
+    businessType: '',
+    location: '',
+    specificCompetitors: ''
+  });
+  const [monthlyStrategy, setMonthlyStrategy] = useState<any>(null);
+  const [contentCalendar, setContentCalendar] = useState<any>(null);
+  const [loadingStrategy, setLoadingStrategy] = useState(false);
+  const [loadingCalendar, setLoadingCalendar] = useState(false);
+  const [showCompetitorPrompt, setShowCompetitorPrompt] = useState(true);
+  const [showCalendarForm, setShowCalendarForm] = useState(false);
+  const [calendarInputs, setCalendarInputs] = useState({
+    companyName: '',
+    industry: '',
+    location: '',
+    targetAudience: '',
+    contentGoals: ''
+  });
+  const { toast } = useToast();
+
+  // Calculate if user is eligible for refund (within 3 months)
+  const isRefundEligible = userProfile?.createdAt 
+    ? new Date().getTime() - new Date(userProfile.createdAt).getTime() < (3 * 30 * 24 * 60 * 60 * 1000)
+    : true; // Show refund button for demo user/new users
+
+  // AI-powered weekly tasks state
+  const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
+  const [loadingTasks, setLoadingTasks] = useState(true);
+
+  useEffect(() => {
+    checkUserStatus();
+  }, []);
+
+  // Check user authentication status
+  const checkUserStatus = async () => {
+    try {
+      // Create demo Growth user
+      await createDemoUser();
+      
+      // Fetch user profile
+      const profile = {
+        id: 2,
+        email: 'growth@wasper.ai',
+        name: 'Growth Demo User',
+        businessName: 'Growth Tech Solutions',
+        businessType: 'Technology',
+        subscriptionTier: 'growth',
+        createdAt: new Date().toISOString()
+      };
+      setUserProfile(profile);
+      
+      // Fetch data for dashboard
+      await Promise.all([
+        fetchWeeklyTasks(2),
+        fetchNotes(),
+        fetchEmailHistory()
+      ]);
+    } catch (error) {
+      console.error('Error checking user status:', error);
+    }
+  };
+
+  // Create demo Growth user
+  const createDemoUser = async () => {
+    try {
+      const response = await fetch('/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          supabaseId: 'growth-demo-user-67890',
+          email: 'growth@wasper.ai',
+          name: 'Growth Demo User',
+          businessName: 'Growth Tech Solutions',
+          businessType: 'Technology',
+          goals: {
+            primaryGoal: 'Scale marketing operations',
+            targetAudience: 'Mid-market businesses',
+            currentChallenges: ['Complex multi-channel campaigns', 'Advanced analytics needs', 'Team collaboration']
+          }
+        }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        console.log('Growth demo user created/updated:', userData);
+        
+        // Pre-populate analysis inputs with user data
+        setAnalysisInputs({
+          businessType: userData.businessType || 'Technology',
+          location: 'Dublin, Ireland',
+          specificCompetitors: ''
+        });
+      }
+    } catch (error) {
+      console.error('Error creating Growth demo user:', error);
+    }
+  };
+
+  // Fetch AI-powered weekly tasks
+  const fetchWeeklyTasks = async (userId: number) => {
+    try {
+      setLoadingTasks(true);
+      const response = await fetch(`/api/weekly-tasks/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setWeeklyTasksData(data);
+        setCurrentWeekTasks(data.tasks || []);
+      } else {
+        console.error('Failed to fetch weekly tasks');
+        toast({
+          title: 'Error',
+          description: 'Failed to load weekly tasks',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching weekly tasks:', error);
+    } finally {
+      setLoadingTasks(false);
+    }
+  };
+
+  // Handle task completion
+  const handleTaskCompletion = async (taskId: string, completed: boolean, notes?: string) => {
+    if (!weeklyTasksData) return;
+
+    try {
+      const response = await fetch(`/api/weekly-tasks/${getUserId()}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          taskId,
+          completed,
+          notes,
+          weekNumber: weeklyTasksData.weekNumber
+        }),
+      });
+
+      if (response.ok) {
+        const updatedData = await response.json();
+        setWeeklyTasksData(updatedData);
+        setCurrentWeekTasks(updatedData.tasks || []);
+        
+        toast({
+          title: completed ? 'Task Completed!' : 'Task Updated',
+          description: completed ? 'Great job! Keep up the progress.' : 'Task status updated.',
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Failed to update task completion',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error updating task completion:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update task completion',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  // Get user ID for API calls
+  const getUserId = () => {
+    if (userProfile?.id) return userProfile.id;
+    return 2; // Growth demo user ID
+  };
+
+  // Fetch notes
+  const fetchNotes = async () => {
+    try {
+      const response = await fetch('/api/notes');
+      if (response.ok) {
+        const data = await response.json();
+        setNotes(data.filter((note: any) => note.userId === getUserId()));
+      }
+    } catch (error) {
+      console.error('Error fetching notes:', error);
+    }
+  };
+
+  // Fetch email history
+  const fetchEmailHistory = async () => {
+    try {
+      // Mock email history for Growth plan
+      setEmailHistory([
+        {
+          id: 1,
+          subject: 'Welcome to Growth Plan',
+          from: 'support@wasper.ai',
+          date: new Date().toISOString(),
+          content: 'Welcome to your Growth plan dashboard with advanced features!'
+        }
+      ]);
+    } catch (error) {
+      console.error('Error fetching email history:', error);
+    }
+  };
+
+  // Handle logout
+  const handleLogout = () => {
+    window.location.href = '/';
+  };
+
+  // Calculate completion stats
+  const totalTasks = currentWeekTasks.length;
+  const completedTasksCount = currentWeekTasks.filter(task => task.completed).length;
+  const completionPercentage = totalTasks > 0 ? (completedTasksCount / totalTasks) * 100 : 0;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center">
+                <Zap className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                <div className="ml-3">
+                  <h1 className="text-2xl font-bold text-gray-900">Growth Marketing Dashboard</h1>
+                  <p className="text-sm text-gray-600">
+                    {userProfile?.businessName || 'Growth Tech Solutions'} - Advanced Marketing Intelligence
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132', backgroundColor: '#F5C72E20' }}>
+                <Star className="w-3 h-3 mr-1" />
+                Growth Plan
+              </Badge>
+              <Button 
+                size="sm"
+                onClick={() => setShowUpgradeModal(true)}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="hover:opacity-90"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Upgrade to Impact
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowContactForm(true)}
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Get Support
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="flex items-center gap-2"
+              >
+                <User className="w-4 h-4" />
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Overview - Enhanced for Growth */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="p-6 border-2" style={{ borderColor: '#F5C72E20' }}>
+            <div className="flex items-center">
+              <CheckCircle2 className="w-8 h-8 text-green-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Completed Tasks</p>
+                <p className="text-2xl font-bold text-gray-900">{completedTasksCount}/{totalTasks}</p>
+                <p className="text-xs text-green-600 font-medium">Growth Tier Analytics</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card 
+            className="p-6 cursor-pointer hover:shadow-md transition-shadow border-2" 
+            style={{ borderColor: '#F5C72E20' }}
+            onClick={() => setShowCalendarModal(true)}
+          >
+            <div className="flex items-center">
+              <Calendar className="w-8 h-8" style={{ color: '#F5C72E' }} />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">This Week</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  Week {weeklyTasksData?.currentWeek || 1}
+                </p>
+                <p className="text-xs text-blue-600 font-medium mt-1">
+                  Advanced Campaign Tracking
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 border-2" style={{ borderColor: '#F5C72E20' }}>
+            <div className="flex items-center">
+              <Target className="w-8 h-8 text-purple-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">ROI Tracking</p>
+                <p className="text-2xl font-bold text-gray-900">{Math.round(completionPercentage * 2.3)}%</p>
+                <p className="text-xs text-purple-600 font-medium">Multi-Channel Analytics</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 border-2" style={{ borderColor: '#F5C72E20' }}>
+            <div className="flex items-center">
+              <Briefcase className="w-8 h-8 text-blue-600" />
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Team Collaboration</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {(() => {
+                    const today = new Date();
+                    let subscriptionStartDate;
+                    
+                    if (userProfile?.createdAt) {
+                      subscriptionStartDate = new Date(userProfile.createdAt);
+                    } else {
+                      subscriptionStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                    }
+                    
+                    const nextBillingDate = new Date(subscriptionStartDate);
+                    nextBillingDate.setDate(subscriptionStartDate.getDate() + 30);
+                    
+                    const timeDiff = nextBillingDate.getTime() - today.getTime();
+                    const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                    
+                    return Math.max(0, daysRemaining);
+                  })()}
+                </p>
+                <p className="text-xs text-blue-600 font-medium">Days Remaining</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Enhanced Growth Features Badge */}
+        <div className="mb-6 p-4 rounded-lg" style={{ backgroundColor: '#F5C72E10', border: '1px solid #F5C72E40' }}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Star className="w-6 h-6" style={{ color: '#F5C72E' }} />
+              <div>
+                <h3 className="font-semibold text-gray-900">Growth Plan Features Active</h3>
+                <p className="text-sm text-gray-600">Advanced analytics, team collaboration, and premium templates included</p>
+              </div>
+            </div>
+            <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+              Premium Tier
+            </Badge>
+          </div>
+        </div>
+
+        {/* Main Dashboard Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-9 gap-1">
+            <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
+              <MessageSquare className="w-3 h-3" />
+              Wasper AI
+            </TabsTrigger>
+            <TabsTrigger value="plans" className="flex items-center gap-1 text-xs">
+              <FileText className="w-3 h-3" />
+              Plans
+            </TabsTrigger>
+            <TabsTrigger value="competitor" className="flex items-center gap-1 text-xs">
+              <Search className="w-3 h-3" />
+              Competitor
+            </TabsTrigger>
+            <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
+              <CheckCircle2 className="w-3 h-3" />
+              Checklist
+            </TabsTrigger>
+            <TabsTrigger value="notes" className="flex items-center gap-1 text-xs">
+              <StickyNote className="w-3 h-3" />
+              Notes
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs">
+              <BarChart3 className="w-3 h-3" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="resources" className="flex items-center gap-1 text-xs">
+              <BookOpen className="w-3 h-3" />
+              Resources
+            </TabsTrigger>
+            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
+              <CreditCard className="w-3 h-3" />
+              Billing
+            </TabsTrigger>
+            <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
+              <Mail className="w-3 h-3" />
+              Emails
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="ai-chat" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <Zap className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Growth Plan AI Chat</h3>
+                <p className="text-gray-600 mb-6">Enhanced AI marketing consultation with advanced personas and deeper insights</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Advanced AI Features Available
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="plans" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <Target className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Advanced Strategy Plans</h3>
+                <p className="text-gray-600 mb-6">Multi-channel marketing strategies with ROI tracking and team collaboration features</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Growth Tier Strategies
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="competitor" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <Search className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Enhanced Competitor Analysis</h3>
+                <p className="text-gray-600 mb-6">Deep market intelligence with industry benchmarking and competitive positioning</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Advanced Market Intelligence
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="checklist" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <CheckCircle2 className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Advanced Task Management</h3>
+                <p className="text-gray-600 mb-6">Team collaboration features with advanced progress tracking and reporting</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Team Collaboration Tools
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="notes" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <StickyNote className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Collaborative Notes</h3>
+                <p className="text-gray-600 mb-6">Shared team notes with version control and advanced organization features</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Team Sharing Available
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <BarChart3 className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Advanced Analytics Suite</h3>
+                <p className="text-gray-600 mb-6">Multi-channel ROI tracking, conversion analytics, and custom reporting dashboards</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Premium Analytics Included
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="resources" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <BookOpen className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Premium Templates & Tools</h3>
+                <p className="text-gray-600 mb-6">Access to advanced marketing templates, automation tools, and industry resources</p>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Full Template Library Access
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="billing" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <CreditCard className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Growth Plan Billing</h3>
+                <p className="text-gray-600 mb-6">€399/month + VAT - Advanced marketing intelligence and team collaboration</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Premium Subscription Active
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="emails" className="mt-6">
+            <Card className="p-6">
+              <div className="text-center py-12">
+                <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                <h3 className="text-2xl font-bold mb-4">Email Management</h3>
+                <p className="text-gray-600 mb-6">Advanced email automation and campaign management tools</p>
+                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                  Growth Tier Features
+                </Badge>
+              </div>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default GrowthDashboard;

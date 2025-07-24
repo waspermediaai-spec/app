@@ -12,6 +12,8 @@ import CheckoutPage from "@/pages/checkout";
 import PaymentSuccessPage from "@/pages/payment-success";
 import SetupPasswordPage from "@/pages/setup-password";
 import DashboardPage from "@/pages/dashboard";
+import GrowthDashboard from "@/pages/dashboard-growth";
+import ImpactDashboard from "@/pages/dashboard-impact";
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
 import ContactPage from "@/pages/contact";
@@ -33,6 +35,8 @@ function Router() {
       <Route path="/payment-success" component={PaymentSuccessPage} />
       <Route path="/setup-password" component={SetupPasswordPage} />
       <Route path="/dashboard" component={DashboardPage} />
+      <Route path="/dashboard-growth" component={GrowthDashboard} />
+      <Route path="/dashboard-impact" component={ImpactDashboard} />
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
       <Route path="/contact" component={ContactPage} />
