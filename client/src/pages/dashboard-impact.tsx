@@ -959,21 +959,36 @@ const ImpactDashboard = () => {
             </div>
           </Card>
 
-          <Card 
-            className="p-6 cursor-pointer hover:shadow-lg transition-all border-2 bg-gradient-to-r from-blue-50 to-indigo-50" 
-            style={{ borderColor: '#F5C72E40' }}
-            onClick={() => setShowCalendarModal(true)}
-          >
+          <Card className="p-6 border-2 bg-gradient-to-r from-blue-50 to-indigo-50" style={{ borderColor: '#F5C72E40' }}>
             <div className="flex items-center">
-              <Globe className="w-8 h-8" style={{ color: '#F5C72E' }} />
+              <Calendar className="w-8 h-8" style={{ color: '#F5C72E' }} />
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Global Campaigns</p>
+                <p className="text-sm font-medium text-gray-600">This Week</p>
                 <p className="text-2xl font-bold text-gray-900">
                   Week {weeklyTasksData?.currentWeek || 1}
                 </p>
-                <p className="text-xs text-blue-600 font-medium mt-1">
-                  Multi-Market Intelligence
+                <p className="text-xs text-gray-500 mt-1">
+                  {(() => {
+                    const today = new Date();
+                    const startOfWeek = new Date(today);
+                    startOfWeek.setDate(today.getDate() - today.getDay());
+                    const endOfWeek = new Date(startOfWeek);
+                    endOfWeek.setDate(startOfWeek.getDate() + 6);
+                    
+                    return `${startOfWeek.toLocaleDateString('en-IE', { 
+                      day: 'numeric', 
+                      month: 'short' 
+                    })} - ${endOfWeek.toLocaleDateString('en-IE', { 
+                      day: 'numeric', 
+                      month: 'short' 
+                    })}`;
+                  })()}
                 </p>
+                {weeklyTasksData?.cycleNumber && (
+                  <p className="text-xs text-blue-600 font-medium mt-1">
+                    Billing Period {weeklyTasksData.cycleNumber}
+                  </p>
+                )}
               </div>
             </div>
           </Card>
