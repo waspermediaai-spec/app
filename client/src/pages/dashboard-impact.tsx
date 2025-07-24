@@ -1084,6 +1084,10 @@ const ImpactDashboard = () => {
               <BookOpen className="w-3 h-3" />
               Resources
             </TabsTrigger>
+            <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
+              <Settings className="w-3 h-3" />
+              Wasper Media
+            </TabsTrigger>
             <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
               <CreditCard className="w-3 h-3" />
               Billing
@@ -2599,6 +2603,185 @@ const ImpactDashboard = () => {
                         className="hover:opacity-90 whitespace-nowrap"
                       >
                         Contact Enterprise Team
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Wasper Media Tab */}
+          <TabsContent value="wasper-media" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Wasper Media Integrations
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Enterprise Access
+                </Badge>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Facebook/Meta Business Integration */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">f</span>
+                      </div>
+                      Facebook Business Manager
+                    </CardTitle>
+                    <CardDescription>
+                      Manage ad campaigns, view invoices, and track performance directly from your dashboard
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-blue-800">Connection Status</span>
+                        <Badge variant="outline" className="text-orange-600 border-orange-200">
+                          Not Connected
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-blue-700">
+                        Connect your Facebook Business Manager to access ad creation, campaign management, and Meta invoicing
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <h5 className="font-medium">Available Features:</h5>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                          <span>Create and launch ad campaigns</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                          <span>Real-time performance tracking</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                          <span>Meta invoices & billing integration</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                          <span>Audience management & targeting</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      className="w-full" 
+                      style={{ backgroundColor: '#1877F2', color: 'white' }}
+                    >
+                      Connect Facebook Business
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Google Drive Integration */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">G</span>
+                      </div>
+                      Google Drive Resources
+                    </CardTitle>
+                    <CardDescription>
+                      Access your dedicated client folder with marketing assets, documents, and resources
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-green-800">Folder Status</span>
+                        <Badge variant="outline" className="text-orange-600 border-orange-200">
+                          Pending Setup
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-green-700">
+                        Your dedicated client folder will be configured by the Wasper Media team
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <h5 className="font-medium">Your Folder Will Include:</h5>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                          <span>Brand assets & logos</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                          <span>Campaign creatives & templates</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                          <span>Strategy documents & reports</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                          <span>Video assets & photography</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      className="w-full" 
+                      variant="outline"
+                      style={{ borderColor: '#4285F4', color: '#4285F4' }}
+                    >
+                      Request Folder Setup
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Integration Management */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
+                    Integration Management
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg text-center">
+                      <Shield className="w-8 h-8 mx-auto mb-2 text-green-600" />
+                      <h4 className="font-medium mb-1">Secure Connections</h4>
+                      <p className="text-sm text-gray-600">All integrations use OAuth 2.0 and enterprise-grade security</p>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg text-center">
+                      <Users className="w-8 h-8 mx-auto mb-2" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-1">Dedicated Support</h4>
+                      <p className="text-sm text-gray-600">Enterprise integration setup and ongoing technical support</p>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg text-center">
+                      <Clock className="w-8 h-8 mx-auto mb-2 text-blue-600" />
+                      <h4 className="font-medium mb-1">Real-time Sync</h4>
+                      <p className="text-sm text-gray-600">Automatic data synchronization and real-time updates</p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium">Need Additional Integrations?</h5>
+                        <p className="text-sm text-gray-600">
+                          Contact your account manager to request custom integrations for your enterprise needs
+                        </p>
+                      </div>
+                      <Button 
+                        size="sm"
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      >
+                        Contact Support
                       </Button>
                     </div>
                   </div>
