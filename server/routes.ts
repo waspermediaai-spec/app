@@ -850,6 +850,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Strategy call booking for impact plan dashboard
+  app.post("/api/strategy-booking", async (req, res) => {
+    try {
+      const { slot, platform, notes, customer, plan } = req.body;
+      
+      console.log('📞 Strategy call booking requested:', {
+        slot,
+        platform,
+        customer: customer.name,
+        email: customer.email,
+        plan,
+        notes: notes?.substring(0, 100) + (notes?.length > 100 ? '...' : '')
+      });
+
+      // Simulate booking processing
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      res.json({ 
+        success: true,
+        message: 'Strategy call booking confirmed',
+        booking: {
+          id: `strategy-${Date.now()}`,
+          slot,
+          platform,
+          notes,
+          customer,
+          plan,
+          status: 'confirmed',
+          meetingLink: platform === 'zoom' ? 'https://zoom.us/j/example-meeting' : 
+                      platform === 'google-meet' ? 'https://meet.google.com/example-meeting' :
+                      'Phone number will be provided via email'
+        }
+      });
+    } catch (error) {
+      console.error('Strategy booking error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to process strategy call booking' 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

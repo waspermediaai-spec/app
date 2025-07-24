@@ -1,10 +1,17 @@
 // Impact Plan Dashboard - Enterprise-level features and premium access
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import EmbeddedChat from '@/components/dashboard/embedded-chat';
+import VideoCreator from '@/components/dashboard/video-creator';
 import { useToast } from '@/hooks/use-toast';
 import { 
   MessageSquare, 
@@ -29,8 +36,39 @@ import {
   Award,
   Rocket,
   Shield,
-  Globe
+  Globe,
+  Phone,
+  Video as VideoIcon
 } from 'lucide-react';
+
+import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
+import growthMarketingImg from "@assets/Screenshot 2025-07-21 at 20.59.09_1753127953218.png";
+import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png";
+import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png";
+import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
+
+// Available time slots for strategy calls
+const availableSlots = [
+  { date: '2025-01-27', time: '09:00', available: true },
+  { date: '2025-01-27', time: '10:30', available: true },
+  { date: '2025-01-27', time: '14:00', available: false },
+  { date: '2025-01-28', time: '09:00', available: true },
+  { date: '2025-01-28', time: '11:00', available: true },
+  { date: '2025-01-28', time: '15:30', available: true },
+  { date: '2025-01-29', time: '10:00', available: true },
+  { date: '2025-01-29', time: '13:00', available: false },
+  { date: '2025-01-29', time: '16:00', available: true }
+];
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-IE', { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+};
 
 // Impact Plan specific features
 const ImpactDashboard = () => {
@@ -43,6 +81,15 @@ const ImpactDashboard = () => {
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [showStrategyModal, setShowStrategyModal] = useState(false);
+  const [selectedPersona, setSelectedPersona] = useState<string>("human-centric-strategy");
+  const [strategyBooking, setStrategyBooking] = useState({
+    selectedSlot: null as {date: string, time: string} | null,
+    platform: '',
+    notes: '',
+    name: '',
+    email: ''
+  });
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisInputs, setAnalysisInputs] = useState({
@@ -104,6 +151,60 @@ const ImpactDashboard = () => {
       ]);
     } catch (error) {
       console.error('Error checking user status:', error);
+    }
+  };
+
+  // Handle strategy call booking
+  const handleStrategyBooking = async () => {
+    if (!strategyBooking.selectedSlot || !strategyBooking.platform || !strategyBooking.name || !strategyBooking.email) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields and select a time slot.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/strategy-booking', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          slot: strategyBooking.selectedSlot,
+          platform: strategyBooking.platform,
+          notes: strategyBooking.notes,
+          customer: {
+            name: strategyBooking.name,
+            email: strategyBooking.email
+          },
+          plan: 'impact'
+        }),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Strategy Call Booked!",
+          description: `Your 30-minute strategy call is scheduled for ${formatDate(strategyBooking.selectedSlot.date)} at ${strategyBooking.selectedSlot.time}.`,
+        });
+        setShowStrategyModal(false);
+        setStrategyBooking({
+          selectedSlot: null,
+          platform: '',
+          notes: '',
+          name: '',
+          email: ''
+        });
+      } else {
+        throw new Error('Booking failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Booking Failed",
+        description: "Unable to book strategy call. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -454,22 +555,147 @@ const ImpactDashboard = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="ai-chat" className="mt-6">
-            <Card className="p-8 shadow-lg">
-              <div className="text-center py-16">
-                <Crown className="w-20 h-20 mx-auto mb-6" style={{ color: '#F5C72E' }} />
-                <h3 className="text-3xl font-bold mb-4">Enterprise AI Consultation</h3>
-                <p className="text-gray-600 text-lg mb-8">Premium AI marketing consultation with dedicated enterprise personas and advanced strategic insights</p>
-                <div className="flex justify-center space-x-4">
-                  <Badge className="px-4 py-2" style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
-                    Dedicated AI Models
-                  </Badge>
-                  <Badge className="px-4 py-2" style={{ backgroundColor: '#333132', color: '#F5C72E' }}>
-                    Enterprise Priority
-                  </Badge>
-                </div>
-              </div>
-            </Card>
+          <TabsContent value="ai-chat" className="space-y-6 mt-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Wasper AI Chat */}
+              <Card className="lg:col-span-1">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <User className="w-4 h-4" style={{ color: '#333132' }} />
+                    </div>
+                    Wasper AI Marketing Assistant
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 mb-4">
+                    Get personalized marketing advice for {userProfile?.businessName || 'your business'}.
+                  </p>
+                  
+                  {/* Avatar Selection - Exact Homepage Match */}
+                  <div className="mb-4">
+                    <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
+                      <Card
+                        onClick={() => setSelectedPersona('human-centric-strategy')}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedPersona === 'human-centric-strategy' 
+                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <Avatar className="w-10 h-10 mx-auto mb-2">
+                            <AvatarImage src={humanCentricImg} alt="Ethical Marketing" />
+                            <AvatarFallback>EM</AvatarFallback>
+                          </Avatar>
+                          <p className="text-xs font-medium text-gray-700">Ethical Marketing</p>
+                        </CardContent>
+                      </Card>
+
+                      <Card
+                        onClick={() => setSelectedPersona('growth-marketing')}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedPersona === 'growth-marketing' 
+                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <Avatar className="w-10 h-10 mx-auto mb-2">
+                            <AvatarImage src={growthMarketingImg} alt="Digital Marketing" />
+                            <AvatarFallback>DM</AvatarFallback>
+                          </Avatar>
+                          <p className="text-xs font-medium text-gray-700">Digital Marketing</p>
+                        </CardContent>
+                      </Card>
+
+                      <Card
+                        onClick={() => setSelectedPersona('creative-that-sells')}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedPersona === 'creative-that-sells' 
+                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <Avatar className="w-10 h-10 mx-auto mb-2">
+                            <AvatarImage src={creativeThatSellsImg} alt="Advertising" />
+                            <AvatarFallback>AD</AvatarFallback>
+                          </Avatar>
+                          <p className="text-xs font-medium text-gray-700">Advertising</p>
+                        </CardContent>
+                      </Card>
+
+                      <Card
+                        onClick={() => setSelectedPersona('hustle-brand-voice')}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedPersona === 'hustle-brand-voice' 
+                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <Avatar className="w-10 h-10 mx-auto mb-2">
+                            <AvatarImage src={hustleBrandVoiceImg} alt="Social Media" />
+                            <AvatarFallback>SM</AvatarFallback>
+                          </Avatar>
+                          <p className="text-xs font-medium text-gray-700">Social Media</p>
+                        </CardContent>
+                      </Card>
+
+                      <Card
+                        onClick={() => setSelectedPersona('hamza-firdous')}
+                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
+                          selectedPersona === 'hamza-firdous' 
+                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
+                            : 'hover:bg-gray-50'
+                        }`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <Avatar className="w-10 h-10 mx-auto mb-2">
+                            <AvatarImage src={hamzaFirdousImg} alt="Hamza Firdous" />
+                            <AvatarFallback>HF</AvatarFallback>
+                          </Avatar>
+                          <p className="text-xs font-medium text-gray-700">Hamza Firdous</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+
+                  {/* Strategy Call Button */}
+                  <div className="mb-4">
+                    <Button 
+                      onClick={() => setShowStrategyModal(true)}
+                      className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
+                    >
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Book 30-Minute Strategy Call
+                    </Button>
+                  </div>
+
+                  <EmbeddedChat selectedPersona={selectedPersona} />
+                </CardContent>
+              </Card>
+
+              {/* Wasper Picture to Video Creator - ClingAI Integration */}
+              <Card className="lg:col-span-1">
+                <CardHeader className="">
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-wasper-gold to-yellow-500">
+                      <VideoIcon className="w-4 h-4 text-wasper-dark" />
+                    </div>
+                    Wasper Picture to Video Creator
+                  </CardTitle>
+                  <CardDescription>
+                    Transform your images into engaging videos with AI
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <VideoCreator />
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="plans" className="mt-6">
@@ -581,6 +807,151 @@ const ImpactDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Strategy Call Booking Modal */}
+        <Dialog open={showStrategyModal} onOpenChange={setShowStrategyModal}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-wasper-gold" />
+                Book Your 30-Minute Strategy Call
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Calendar Selection */}
+              <div>
+                <h3 className="font-medium text-wasper-dark mb-3">Available Time Slots</h3>
+                <div className="space-y-4">
+                  {availableSlots.reduce((acc, slot) => {
+                    const date = slot.date;
+                    if (!acc[date]) acc[date] = [];
+                    acc[date].push(slot);
+                    return acc;
+                  }, {} as Record<string, typeof availableSlots>)}
+                  {Object.entries(availableSlots.reduce((acc, slot) => {
+                    const date = slot.date;
+                    if (!acc[date]) acc[date] = [];
+                    acc[date].push(slot);
+                    return acc;
+                  }, {} as Record<string, typeof availableSlots>)).map(([date, slots]) => (
+                    <div key={date} className="space-y-2">
+                      <h4 className="font-medium text-wasper-dark">{formatDate(date)}</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        {slots.map((slot) => (
+                          <Button
+                            key={`${slot.date}-${slot.time}`}
+                            variant={strategyBooking.selectedSlot?.date === slot.date && strategyBooking.selectedSlot?.time === slot.time ? "default" : "outline"}
+                            disabled={!slot.available}
+                            onClick={() => setStrategyBooking(prev => ({
+                              ...prev,
+                              selectedSlot: {date: slot.date, time: slot.time}
+                            }))}
+                            className={`text-sm ${
+                              strategyBooking.selectedSlot?.date === slot.date && strategyBooking.selectedSlot?.time === slot.time 
+                                ? "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark" 
+                                : ""
+                            }`}
+                          >
+                            {slot.time}
+                            {!slot.available && <Badge variant="secondary" className="ml-1 text-xs">Booked</Badge>}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Booking Details */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="strategy-name" className="text-wasper-dark">Your Name *</Label>
+                  <Input
+                    id="strategy-name"
+                    value={strategyBooking.name}
+                    onChange={(e) => setStrategyBooking(prev => ({...prev, name: e.target.value}))}
+                    placeholder="Full name"
+                    className="focus:ring-wasper-gold"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="strategy-email" className="text-wasper-dark">Email Address *</Label>
+                  <Input
+                    id="strategy-email"
+                    type="email"
+                    value={strategyBooking.email}
+                    onChange={(e) => setStrategyBooking(prev => ({...prev, email: e.target.value}))}
+                    placeholder="your@email.com"
+                    className="focus:ring-wasper-gold"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="strategy-platform" className="text-wasper-dark">Meeting Platform *</Label>
+                  <Select
+                    value={strategyBooking.platform}
+                    onValueChange={(value) => setStrategyBooking(prev => ({...prev, platform: value}))}
+                  >
+                    <SelectTrigger className="focus:ring-wasper-gold">
+                      <SelectValue placeholder="Choose your preferred platform" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="zoom">
+                        <div className="flex items-center gap-2">
+                          <VideoIcon className="w-4 h-4" />
+                          Zoom
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="google-meet">
+                        <div className="flex items-center gap-2">
+                          <VideoIcon className="w-4 h-4" />
+                          Google Meet
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="phone">
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-4 h-4" />
+                          Phone Call
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="strategy-notes" className="text-wasper-dark">Notes (Optional)</Label>
+                  <Textarea
+                    id="strategy-notes"
+                    value={strategyBooking.notes}
+                    onChange={(e) => setStrategyBooking(prev => ({...prev, notes: e.target.value}))}
+                    placeholder="Tell us about your marketing goals and challenges..."
+                    rows={3}
+                    className="focus:ring-wasper-gold"
+                  />
+                </div>
+
+                {strategyBooking.selectedSlot && (
+                  <div className="bg-wasper-gold/10 border border-wasper-gold/30 rounded-md p-3">
+                    <p className="text-sm font-medium text-wasper-dark">Selected Time Slot:</p>
+                    <p className="text-sm text-wasper-dark/80">
+                      {formatDate(strategyBooking.selectedSlot.date)} at {strategyBooking.selectedSlot.time}
+                    </p>
+                  </div>
+                )}
+
+                <Button 
+                  onClick={handleStrategyBooking}
+                  disabled={!strategyBooking.selectedSlot || !strategyBooking.platform || !strategyBooking.name || !strategyBooking.email}
+                  className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark"
+                >
+                  Confirm Strategy Call
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
