@@ -1055,7 +1055,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-8 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1087,10 +1087,6 @@ const ImpactDashboard = () => {
             <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
               <Settings className="w-3 h-3" />
               Wasper Media
-            </TabsTrigger>
-            <TabsTrigger value="billing" className="flex items-center gap-1 text-xs">
-              <CreditCard className="w-3 h-3" />
-              Billing
             </TabsTrigger>
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
@@ -2790,19 +2786,19 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* Billing Tab */}
-          <TabsContent value="billing" className="space-y-6 mt-8">
+          {/* Emails Tab */}
+          <TabsContent value="emails" className="space-y-6 mt-8">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                  Enterprise Billing Management
+                  Enterprise Email Communications
                 </h2>
                 <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  Impact Plan - €2000+/month
+                  {emailHistory.length} Enterprise Messages
                 </Badge>
               </div>
 
-              {/* Current Plan Overview */}
+              {/* Enterprise Communication Overview */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
