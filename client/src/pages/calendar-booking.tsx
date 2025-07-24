@@ -88,15 +88,15 @@ export default function CalendarBooking() {
   }, {} as Record<string, typeof availableSlots>);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow-50 to-amber-50 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-wasper-gold/10 to-wasper-gold/20 py-12 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Calendar className="h-8 w-8 text-white" />
+          <div className="w-16 h-16 bg-gradient-to-r from-wasper-gold to-wasper-gold/80 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Calendar className="h-8 w-8 text-wasper-dark" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Book Your Growth Plan Consultation</h1>
-          <p className="text-lg text-gray-600">Schedule a personalized strategy session with our marketing experts</p>
+          <h1 className="text-3xl font-bold text-wasper-dark mb-2">Book Your Growth Plan Consultation</h1>
+          <p className="text-lg text-wasper-dark/80">Schedule a personalized strategy session with our marketing experts</p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">
@@ -104,7 +104,7 @@ export default function CalendarBooking() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-yellow-600" />
+                <Clock className="h-5 w-5 text-wasper-gold" />
                 Available Time Slots
               </CardTitle>
               <CardDescription>
@@ -114,7 +114,7 @@ export default function CalendarBooking() {
             <CardContent className="space-y-4">
               {Object.entries(slotsByDate).map(([date, slots]) => (
                 <div key={date}>
-                  <h3 className="font-medium text-gray-900 mb-2">{formatDate(date)}</h3>
+                  <h3 className="font-medium text-wasper-dark mb-2">{formatDate(date)}</h3>
                   <div className="grid grid-cols-3 gap-2">
                     {slots.map((slot) => (
                       <Button
@@ -124,7 +124,7 @@ export default function CalendarBooking() {
                         onClick={() => setSelectedSlot({date: slot.date, time: slot.time})}
                         className={`text-sm ${
                           selectedSlot?.date === slot.date && selectedSlot?.time === slot.time 
-                            ? "bg-yellow-600 hover:bg-yellow-700" 
+                            ? "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark" 
                             : ""
                         }`}
                       >
@@ -142,7 +142,7 @@ export default function CalendarBooking() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-yellow-600" />
+                <User className="h-5 w-5 text-wasper-gold" />
                 Your Details
               </CardTitle>
               <CardDescription>
@@ -151,7 +151,7 @@ export default function CalendarBooking() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="name" className="block text-sm font-medium text-wasper-dark mb-1">
                   Full Name *
                 </label>
                 <input
@@ -159,13 +159,13 @@ export default function CalendarBooking() {
                   type="text"
                   value={customerDetails.name}
                   onChange={(e) => setCustomerDetails(prev => ({...prev, name: e.target.value}))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
                   placeholder="Your full name"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="email" className="block text-sm font-medium text-wasper-dark mb-1">
                   Email Address *
                 </label>
                 <input
@@ -173,13 +173,13 @@ export default function CalendarBooking() {
                   type="email"
                   value={customerDetails.email}
                   onChange={(e) => setCustomerDetails(prev => ({...prev, email: e.target.value}))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
                   placeholder="your@email.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="company" className="block text-sm font-medium text-wasper-dark mb-1">
                   Company Name
                 </label>
                 <input
@@ -187,29 +187,29 @@ export default function CalendarBooking() {
                   type="text"
                   value={customerDetails.company}
                   onChange={(e) => setCustomerDetails(prev => ({...prev, company: e.target.value}))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
                   placeholder="Your company name"
                 />
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="message" className="block text-sm font-medium text-wasper-dark mb-1">
                   Message (Optional)
                 </label>
                 <textarea
                   id="message"
                   value={customerDetails.message}
                   onChange={(e) => setCustomerDetails(prev => ({...prev, message: e.target.value}))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
                   rows={3}
                   placeholder="Tell us about your marketing goals and challenges..."
                 />
               </div>
 
               {selectedSlot && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3">
-                  <p className="text-sm font-medium text-yellow-800">Selected Appointment:</p>
-                  <p className="text-sm text-yellow-700">
+                <div className="bg-wasper-gold/10 border border-wasper-gold/30 rounded-md p-3">
+                  <p className="text-sm font-medium text-wasper-dark">Selected Appointment:</p>
+                  <p className="text-sm text-wasper-dark/80">
                     {formatDate(selectedSlot.date)} at {selectedSlot.time}
                   </p>
                 </div>
@@ -218,7 +218,7 @@ export default function CalendarBooking() {
               <Button 
                 onClick={handleBooking}
                 disabled={isBooking || !selectedSlot}
-                className="w-full bg-yellow-600 hover:bg-yellow-700 text-white"
+                className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark"
               >
                 {isBooking ? "Booking..." : "Confirm Appointment"}
               </Button>
@@ -234,25 +234,25 @@ export default function CalendarBooking() {
           <CardContent>
             <div className="grid md:grid-cols-3 gap-6">
               <div className="text-center">
-                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-yellow-600 font-bold">1</span>
+                <div className="w-12 h-12 bg-wasper-gold/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span className="text-wasper-dark font-bold">1</span>
                 </div>
-                <h3 className="font-medium mb-2">Business Analysis</h3>
-                <p className="text-sm text-gray-600">We'll analyze your current marketing efforts and identify growth opportunities</p>
+                <h3 className="font-medium mb-2 text-wasper-dark">Business Analysis</h3>
+                <p className="text-sm text-wasper-dark/80">We'll analyze your current marketing efforts and identify growth opportunities</p>
               </div>
               <div className="text-center">
-                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-yellow-600 font-bold">2</span>
+                <div className="w-12 h-12 bg-wasper-gold/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span className="text-wasper-dark font-bold">2</span>
                 </div>
-                <h3 className="font-medium mb-2">Strategy Development</h3>
-                <p className="text-sm text-gray-600">Create a customized Growth plan tailored to your business goals and budget</p>
+                <h3 className="font-medium mb-2 text-wasper-dark">Strategy Development</h3>
+                <p className="text-sm text-wasper-dark/80">Create a customized Growth plan tailored to your business goals and budget</p>
               </div>
               <div className="text-center">
-                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-yellow-600 font-bold">3</span>
+                <div className="w-12 h-12 bg-wasper-gold/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span className="text-wasper-dark font-bold">3</span>
                 </div>
-                <h3 className="font-medium mb-2">Implementation Plan</h3>
-                <p className="text-sm text-gray-600">Get a clear roadmap with actionable steps and timeline for your marketing growth</p>
+                <h3 className="font-medium mb-2 text-wasper-dark">Implementation Plan</h3>
+                <p className="text-sm text-wasper-dark/80">Get a clear roadmap with actionable steps and timeline for your marketing growth</p>
               </div>
             </div>
           </CardContent>
