@@ -3625,36 +3625,7 @@ const ImpactDashboard = () => {
           </DialogContent>
         </Dialog>
 
-        {/* Bottom Action Buttons */}
-        <div className="mt-12 flex flex-wrap gap-4 justify-center pb-6">
-          <Button 
-            onClick={() => setShowContactForm(true)} 
-            className="flex items-center gap-2"
-            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-          >
-            <HelpCircle className="w-4 h-4" />
-            Contact Support
-          </Button>
-          
-          <Button 
-            onClick={() => setActiveTab('billing')} 
-            variant="outline"
-            className="flex items-center gap-2"
-            style={{ borderColor: '#F5C72E', color: '#333132' }}
-          >
-            <CreditCard className="w-4 h-4" />
-            Billing
-          </Button>
-          
-          <Button 
-            onClick={handleCancelPlan}
-            variant="outline"
-            className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50"
-          >
-            <X className="w-4 h-4" />
-            Cancel Plan
-          </Button>
-        </div>
+
 
         {/* Contact Support Modal */}
         <Dialog open={showContactForm} onOpenChange={setShowContactForm}>
