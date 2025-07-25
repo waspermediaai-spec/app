@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, User, Crown, ArrowRight, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, User, Crown, ArrowRight, CheckCircle, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { useLocation } from 'wouter';
 
 // Available time slots for Impact plan consultations
 const availableSlots = [
@@ -57,6 +58,7 @@ export default function CalendarBookingImpact() {
     competitorConcerns: ''
   });
   const { toast } = useToast();
+  const [, navigate] = useLocation();
 
   const handleSlotSelection = () => {
     if (!selectedSlot || !customerDetails.name || !customerDetails.email) {
@@ -177,6 +179,18 @@ export default function CalendarBookingImpact() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-wasper-gold/10 to-wasper-gold/20 py-12 px-4">
       <div className="max-w-6xl mx-auto">
+        {/* Back Button */}
+        <div className="mb-8">
+          <Button
+            variant="outline"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 hover:bg-wasper-gold/20 border-wasper-gold/30"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Button>
+        </div>
+
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-gradient-to-r from-wasper-gold to-wasper-gold/80 rounded-full flex items-center justify-center mx-auto mb-4">
