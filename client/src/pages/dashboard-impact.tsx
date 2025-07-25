@@ -2801,167 +2801,32 @@ const ImpactDashboard = () => {
                 </Badge>
               </div>
 
-              {/* Enterprise Communication Overview */}
+
+
+              {/* Simple Email History - Clean Version */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Crown className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Impact Plan - Enterprise Subscription
+                    <Mail className="w-5 h-5" />
+                    Email History
                   </CardTitle>
-                  <CardDescription>
-                    Your enterprise marketing solution with custom pricing and dedicated support
-                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center py-2 border-b">
-                        <span className="text-sm font-medium">Plan Type</span>
-                        <span className="font-semibold">Impact Plan (Enterprise)</span>
+                  <div className="space-y-3">
+                    {emailHistory.map((email) => (
+                      <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div>
+                          <h3 className="font-medium">{email.subject}</h3>
+                          <p className="text-sm text-gray-600">{email.date}</p>
+                        </div>
+                        <Badge variant="outline">
+                          {email.type}
+                        </Badge>
                       </div>
-                      <div className="flex justify-between items-center py-2 border-b">
-                        <span className="text-sm font-medium">Base Price</span>
-                        <span className="font-semibold">€2000+/month</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b">
-                        <span className="text-sm font-medium">VAT (23%)</span>
-                        <span className="font-semibold">Calculated at checkout</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2 border-b">
-                        <span className="text-sm font-medium">Billing Cycle</span>
-                        <span className="font-semibold">Custom Contract</span>
-                      </div>
-                      <div className="flex justify-between items-center py-2">
-                        <span className="text-sm font-medium">Next Billing Date</span>
-                        <span className="font-semibold">As per contract</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                        <h4 className="font-semibold text-green-800 mb-2">✓ Enterprise Active</h4>
-                        <p className="text-sm text-green-700">
-                          Your Impact Plan includes all enterprise features, dedicated support, 
-                          custom integrations, and white-label solutions.
-                        </p>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <h5 className="font-medium">Enterprise Features Included:</h5>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          <li>• Unlimited AI marketing consultations</li>
-                          <li>• Complete enterprise template library</li>
-                          <li>• Custom integrations & API access</li>
-                          <li>• White-label solutions available</li>
-                          <li>• Dedicated account manager</li>
-                          <li>• Priority enterprise support</li>
-                          <li>• Advanced analytics & reporting</li>
-                          <li>• Custom development services</li>
-                        </ul>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
-
-              {/* Enterprise Billing Actions */}
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="w-5 h-5" />
-                      Enterprise Invoices
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <div className="font-medium">Invoice #IE-2025-001</div>
-                          <div className="text-sm text-gray-600">January 2025 - €2,460.00 (inc. VAT)</div>
-                        </div>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4 mr-2" />
-                          Download
-                        </Button>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <div className="font-medium">Invoice #IE-2024-012</div>
-                          <div className="text-sm text-gray-600">December 2024 - €2,460.00 (inc. VAT)</div>
-                        </div>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4 mr-2" />
-                          Download
-                        </Button>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <div className="font-medium">Invoice #IE-2024-011</div>
-                          <div className="text-sm text-gray-600">November 2024 - €2,460.00 (inc. VAT)</div>
-                        </div>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4 mr-2" />
-                          Download
-                        </Button>
-                      </div>
-                      
-                      <Button className="w-full" variant="outline">
-                        <History className="w-4 h-4 mr-2" />
-                        View All Enterprise Invoices
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Settings className="w-5 h-5" />
-                      Enterprise Account Management
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="p-3 border rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium">Payment Method</span>
-                          <Badge variant="outline">Enterprise Invoice</Badge>
-                        </div>
-                        <p className="text-sm text-gray-600">
-                          Enterprise billing via monthly/quarterly invoicing with 30-day payment terms
-                        </p>
-                      </div>
-                      
-                      <div className="p-3 border rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium">Account Manager</span>
-                          <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
-                            Dedicated
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-gray-600">
-                          enterprise@wasper.ai • +353 1 XXX XXXX
-                        </p>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Button className="w-full" variant="outline">
-                          <UserCog className="w-4 h-4 mr-2" />
-                          Contact Account Manager
-                        </Button>
-                        
-                        <Button className="w-full" variant="outline">
-                          <Settings className="w-4 h-4 mr-2" />
-                          Update Enterprise Billing
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
 
               {/* Enterprise Support & Refund Policy */}
               <Card>
