@@ -268,12 +268,16 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Professional UI**: Department-specific color coding and personalized avatars for staff identification
 
 #### ✅ Integration Access & Currency Standardization (July 25, 2025)
-- **Integration Add-on System**: €79/mo integration access for Essential plan users instead of forcing Growth plan upgrade
-- **Flexible User Management**: Admin can enable integration permissions during client creation with automatic pricing calculation
-- **Conditional Dashboard Features**: Essential dashboard shows different content based on integration access (connect buttons vs upgrade prompts)
+- **Tier-Based Integration Model**: Platform integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp) structured by plan
+  - **Essential Plan (€49/mo)**: Integrations as optional €79/mo add-on with admin checkbox control
+  - **Growth Plan (€399/mo)**: All integrations included by default, no additional cost
+  - **Impact Plan (€899+/mo)**: All integrations included by default, no additional cost
+- **Smart Admin Interface**: Integration checkbox only appears for Essential plan clients, Growth/Impact show "Included" status
+- **Conditional Badge System**: Essential shows "+Integrations" when enabled, Growth/Impact show "Integrations ✓" badge
+- **Dashboard Integration Logic**: Each tier displays appropriate integration interface (add-on vs included)
+- **Pricing Calculation**: Only adds €79 to Essential plan users with integration access enabled
 - **Currency Standardization**: All admin dashboard displays now show Euro (€) currency exclusively, removed all Dollar ($) references
-- **Integration Badge System**: Users with access show "+Integrations" badge with correct pricing display (€49 + €79 = €128/mo)
-- **Backend API Support**: Complete integration permissions toggle endpoint for admin management
+- **Business Model Optimization**: Flexible Essential pricing (€49 + €79 = €128/mo) vs forcing Growth upgrade (€399/mo)
 
 #### ✅ Master Admin Dashboard Implementation (July 25, 2025)
 - **Complete Admin Authentication System**: JWT-based secure login at `/admin-login` with bcrypt password protection

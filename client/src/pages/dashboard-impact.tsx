@@ -2282,14 +2282,14 @@ const ImpactDashboard = () => {
               </Card>
 
               {/* Enterprise Integrations */}
-              <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
+              <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Zap className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Enterprise Marketing Integrations
+                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    Enterprise Marketing Integrations (Included)
                   </CardTitle>
-                  <p className="text-sm text-gray-600">
-                    Full-service integrations and white-label solutions for enterprise marketing operations
+                  <p className="text-sm text-green-700">
+                    All enterprise-grade integrations are included with your Impact Plan at no additional cost
                   </p>
                 </CardHeader>
                 <CardContent>

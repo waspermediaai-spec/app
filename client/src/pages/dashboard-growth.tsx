@@ -25,7 +25,8 @@ import {
   Zap,
   Target,
   Briefcase,
-  Phone
+  Phone,
+  Globe
 } from 'lucide-react';
 
 // Growth Plan specific features
@@ -577,16 +578,72 @@ const GrowthDashboard = () => {
           </TabsContent>
 
           <TabsContent value="analytics" className="mt-6">
-            <Card className="p-6">
-              <div className="text-center py-12">
-                <BarChart3 className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
-                <h3 className="text-2xl font-bold mb-4">Advanced Analytics Suite</h3>
-                <p className="text-gray-600 mb-6">Multi-channel ROI tracking, conversion analytics, and custom reporting dashboards</p>
-                <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
-                  Premium Analytics Included
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Platform Integrations & Analytics
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Included in Growth Plan
                 </Badge>
               </div>
-            </Card>
+
+              {/* Platform Integrations - Included */}
+              <div className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border-2 border-green-200">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center bg-green-500">
+                    <CheckCircle2 className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-green-800">
+                      Platform Integrations Active (Included)
+                    </h3>
+                    <p className="text-sm text-green-700">
+                      All marketing platform integrations are included in your Growth Plan at no additional cost.
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Integration Connect Buttons */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    Connect Meta
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Search className="w-4 h-4" />
+                    Connect Google
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Mail className="w-4 h-4" />
+                    Connect Mailchimp
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Connect Instagram
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Connect LinkedIn
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4" />
+                    Connect Analytics
+                  </Button>
+                </div>
+              </div>
+
+              <Card className="p-6">
+                <div className="text-center py-12">
+                  <BarChart3 className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                  <h3 className="text-2xl font-bold mb-4">Advanced Analytics Suite</h3>
+                  <p className="text-gray-600 mb-6">Multi-channel ROI tracking, conversion analytics, and custom reporting dashboards</p>
+                  <Badge style={{ backgroundColor: '#F5C72E20', color: '#333132' }}>
+                    Premium Analytics Included
+                  </Badge>
+                </div>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="resources" className="mt-6">
