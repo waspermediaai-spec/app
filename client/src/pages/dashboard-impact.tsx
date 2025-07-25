@@ -995,15 +995,6 @@ const ImpactDashboard = () => {
                 <Users className="w-4 h-4 mr-2" />
                 Account Manager
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setShowDedicatedSupport(true)}
-                style={{ borderColor: '#F5C72E', color: '#333132' }}
-              >
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Dedicated Support
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -3143,6 +3134,13 @@ const ImpactDashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="flex gap-4">
+              <Button 
+                variant="outline"
+                onClick={() => setShowDedicatedSupport(true)}
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Dedicated Support
+              </Button>
               <Button 
                 variant="outline"
                 onClick={() => setShowBillingModal(true)}

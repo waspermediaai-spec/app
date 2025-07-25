@@ -24,7 +24,8 @@ import {
   Star,
   Zap,
   Target,
-  Briefcase
+  Briefcase,
+  Phone
 } from 'lucide-react';
 
 // Growth Plan specific features
@@ -364,14 +365,6 @@ const GrowthDashboard = () => {
                 <Users className="w-4 h-4 mr-2" />
                 Account Manager
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setShowDedicatedSupport(true)}
-              >
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Dedicated Support
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -680,6 +673,40 @@ const GrowthDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Support & Contact Section */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Phone className="w-5 h-5" />
+              Need Help?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-4">
+              <Button 
+                variant="outline"
+                onClick={() => setShowDedicatedSupport(true)}
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Dedicated Support
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  // Since Growth dashboard doesn't have billing modal, we'll show a simple message
+                  toast({
+                    title: "Billing Information",
+                    description: "Growth Plan: €399/month + VAT. Contact support for billing inquiries.",
+                  });
+                }}
+              >
+                <CreditCard className="w-4 h-4 mr-2" />
+                Billing
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
       
       {/* Dedicated Support Modal */}
