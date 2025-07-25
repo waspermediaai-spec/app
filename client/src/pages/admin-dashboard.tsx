@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Users, 
-  DollarSign, 
+ 
   Activity, 
   AlertTriangle,
   TrendingUp,
@@ -429,7 +429,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center">
-                <DollarSign className="w-8 h-8 text-green-600" />
+                <div className="w-8 h-8 flex items-center justify-center text-green-600 font-bold text-xl">€</div>
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
                   <p className="text-2xl font-bold text-gray-900">€{subscriptionRevenue.toLocaleString()}</p>
@@ -503,7 +503,7 @@ const AdminDashboard = () => {
                 </Badge>
               </div>
               <div className="text-center">
-                <DollarSign className="w-8 h-8 mx-auto mb-2" />
+                <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 font-bold text-xl">€</div>
                 <Badge className={getHealthColor(systemHealth.stripe)}>
                   Payments: {systemHealth.stripe}
                 </Badge>
@@ -944,7 +944,7 @@ const AdminDashboard = () => {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="text-center p-6 bg-green-50 rounded-lg">
-                    <DollarSign className="w-8 h-8 mx-auto mb-2 text-green-600" />
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-xl">€</div>
                     <p className="text-2xl font-bold text-green-600">
                       €{subscriptionRevenue.toLocaleString()}
                     </p>

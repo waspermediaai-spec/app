@@ -267,6 +267,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Cross-Login Navigation**: Easy navigation between admin and staff login systems
 - **Professional UI**: Department-specific color coding and personalized avatars for staff identification
 
+#### ✅ Integration Access & Currency Standardization (July 25, 2025)
+- **Integration Add-on System**: €79/mo integration access for Essential plan users instead of forcing Growth plan upgrade
+- **Flexible User Management**: Admin can enable integration permissions during client creation with automatic pricing calculation
+- **Conditional Dashboard Features**: Essential dashboard shows different content based on integration access (connect buttons vs upgrade prompts)
+- **Currency Standardization**: All admin dashboard displays now show Euro (€) currency exclusively, removed all Dollar ($) references
+- **Integration Badge System**: Users with access show "+Integrations" badge with correct pricing display (€49 + €79 = €128/mo)
+- **Backend API Support**: Complete integration permissions toggle endpoint for admin management
+
 #### ✅ Master Admin Dashboard Implementation (July 25, 2025)
 - **Complete Admin Authentication System**: JWT-based secure login at `/admin-login` with bcrypt password protection
 - **Master Dashboard Overview**: Comprehensive business analytics at `/admin-dashboard` showing user metrics, revenue tracking, and system health
