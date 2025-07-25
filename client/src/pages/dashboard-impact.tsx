@@ -3269,37 +3269,34 @@ const ImpactDashboard = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <HelpCircle className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                Contact Enterprise Support
+                Contact Wasper AI Support
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-medium text-blue-800 mb-2">Enterprise Support Available</h4>
+                <h4 className="font-medium text-blue-800 mb-2">Impact Support Available</h4>
                 <p className="text-sm text-blue-700">
-                  Impact Plan includes 24/7 priority enterprise support with dedicated account management.
+                  Impact plan includes 9 a.m. to 6 p.m. priority support, Monday to Saturday.
                 </p>
               </div>
               
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="w-4 h-4 text-gray-500" />
-                  <span>enterprise@wasper.ai</span>
+                  <span>support@waspermedia.ie</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <Phone className="w-4 h-4 text-gray-500" />
-                  <span>+353 1 XXX XXXX (Priority Line)</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="w-4 h-4 text-gray-500" />
-                  <span>24/7 Enterprise Support</span>
+                  <span>+353-870-955-863</span>
                 </div>
               </div>
               
               <Button 
                 className="w-full" 
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                onClick={() => setShowSupportEmailForm(true)}
               >
-                Open Enterprise Support
+                Contact Wasper AI Support
               </Button>
             </div>
           </DialogContent>
