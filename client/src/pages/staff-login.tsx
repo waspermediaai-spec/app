@@ -59,11 +59,11 @@ const StaffLogin: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/team-login')}
+            onClick={() => setLocation('/admin-login')}
             className="absolute top-4 left-4 text-gray-600 hover:text-gray-800"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Use Unified Login
+            Use Main Login
           </Button>
           
           <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center" 

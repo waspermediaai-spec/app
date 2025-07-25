@@ -240,14 +240,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **User Flow**: Payment → Password Setup → Onboarding → Dashboard Hub access
 
 #### ✅ Unified Team Login System Implementation (July 25, 2025)
-- **Single Login Page**: Unified authentication at `/team-login` for both admin and staff access
+- **Single Login Page**: Unified authentication at `/admin-login` for both admin and staff access
 - **Automatic Role Detection**: System automatically detects user type and routes to appropriate dashboard
 - **Master Admin Access**: admin/password and wasper/wasper2025 credentials route to `/admin-dashboard`
 - **Staff Member Access**: Five individual staff accounts route to personalized `/staff-dashboard`
 - **Simplified UX**: One login page eliminates confusion between admin and staff access points
 - **Smart Authentication**: Tries admin login first, then staff login, with appropriate success messaging
-- **Professional Interface**: Wasper-branded unified login with clear credential examples
-- **Cross-Navigation**: Legacy admin-login and staff-login pages redirect to unified system
+- **Professional Interface**: Wasper-branded interface with clear credential examples for all team members
+- **Credential Display**: Shows both admin and staff login credentials directly on the main login page
 
 #### ✅ Staff Dashboard System Implementation (July 25, 2025)
 - **Complete Staff Authentication System**: JWT-based staff login at `/staff-login` with individual account management

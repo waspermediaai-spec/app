@@ -19,29 +19,61 @@ const AdminLogin = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/admin/login', {
+      // First try admin login
+      const adminResponse = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('adminToken', data.token);
-        window.location.href = '/admin-dashboard';
-      } else {
-        const error = await response.json();
+      
+      if (adminResponse.ok) {
+        const adminData = await adminResponse.json();
+        localStorage.setItem('adminToken', adminData.token);
+        
         toast({
-          title: "Login Failed",
-          description: error.message || "Invalid credentials",
-          variant: "destructive",
+          title: 'Admin Login Successful',
+          description: 'Welcome to the Master Dashboard!',
         });
+
+        setLocation('/admin-dashboard');
+        return;
       }
-    } catch (error) {
+
+      // If admin login fails, try staff login
+      const staffResponse = await fetch('/api/staff/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credentials),
+      });
+      
+      if (staffResponse.ok) {
+        const staffData = await staffResponse.json();
+        localStorage.setItem('staff_token', staffData.token);
+        localStorage.setItem('staff_user', JSON.stringify(staffData.staff));
+        
+        toast({
+          title: 'Staff Login Successful',
+          description: `Welcome back, ${staffData.staff.name}!`,
+        });
+
+        setLocation('/staff-dashboard');
+        return;
+      }
+
+      // Both logins failed
+      const staffError = await staffResponse.json();
       toast({
-        title: "Login Error",
-        description: "Unable to connect to admin system. Please try again.",
-        variant: "destructive",
+        title: 'Login Failed',
+        description: staffError.error || 'Invalid credentials',
+        variant: 'destructive',
+      });
+
+    } catch (error) {
+      console.error('Login error:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Unable to connect to server',
+        variant: 'destructive',
       });
     } finally {
       setIsLoading(false);
@@ -56,9 +88,9 @@ const AdminLogin = () => {
             <Shield className="w-6 h-6 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
-            Wasper.ai Admin
+            Wasper Media Team
           </CardTitle>
-          <p className="text-gray-600">Master Dashboard Access</p>
+          <p className="text-gray-600">Admin & Staff Dashboard Access</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
@@ -69,7 +101,7 @@ const AdminLogin = () => {
                 type="text"
                 value={credentials.username}
                 onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
-                placeholder="Enter admin username"
+                placeholder="Enter your username"
                 required
                 className="mt-1"
               />
@@ -83,7 +115,7 @@ const AdminLogin = () => {
                   type={showPassword ? "text" : "password"}
                   value={credentials.password}
                   onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
-                  placeholder="Enter admin password"
+                  placeholder="Enter your password"
                   required
                 />
                 <Button
@@ -110,23 +142,36 @@ const AdminLogin = () => {
                   Authenticating...
                 </>
               ) : (
-                'Access Master Dashboard'
+                'Access Dashboard'
               )}
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t text-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setLocation('/team-login')}
-              className="mb-3"
-            >
-              Use Unified Team Login →
-            </Button>
-            <p className="text-xs text-gray-500">
-              Authorized personnel only. All access is monitored and logged.
-            </p>
+          <div className="mt-6 pt-4 border-t">
+            <div className="text-center text-sm text-gray-600 mb-4">
+              <strong>Admin Access:</strong>
+            </div>
+            <div className="grid grid-cols-1 gap-1 text-xs text-gray-500 mb-4">
+              <div>• admin / password (Master Dashboard)</div>
+              <div>• wasper / wasper2025 (Production Access)</div>
+            </div>
+            
+            <div className="text-center text-sm text-gray-600 mb-4">
+              <strong>Staff Access:</strong>
+            </div>
+            <div className="grid grid-cols-1 gap-1 text-xs text-gray-500">
+              <div>• sarah.connor / sarah2025 (Marketing Manager)</div>
+              <div>• john.smith / john2025 (Content Specialist)</div>
+              <div>• emma.watson / emma2025 (Social Media Manager)</div>
+              <div>• michael.brown / michael2025 (Analytics Specialist)</div>
+              <div>• lisa.jones / lisa2025 (Client Success Manager)</div>
+            </div>
+
+            <div className="mt-4 pt-4 border-t text-center">
+              <p className="text-xs text-gray-500">
+                Wasper Media authorized personnel only. All access is monitored.
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
