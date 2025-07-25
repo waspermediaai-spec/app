@@ -29,8 +29,16 @@ export default function Home() {
       // Direct checkout for Essentials plan
       console.log('Redirecting to checkout for essentials with direct=true');
       navigate('/checkout?plan=essentials&direct=true');
+    } else if (planId === 'growth') {
+      // Growth plan users go to calendar booking for consultation
+      console.log('Redirecting to calendar booking for Growth plan');
+      navigate('/calendar-booking');
+    } else if (planId === 'impact') {
+      // Impact plan users go to specialized calendar booking with discovery questions
+      console.log('Redirecting to Impact plan calendar booking');
+      navigate('/calendar-booking-impact');
     } else {
-      // For other paid plans, redirect to onboarding
+      // Fallback for any other plans
       navigate('/onboarding');
     }
   };
