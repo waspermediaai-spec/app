@@ -74,6 +74,8 @@ export default function DashboardPage() {
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [loadingEmails, setLoadingEmails] = useState(true);
+  const [selectedEmail, setSelectedEmail] = useState<any>(null);
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
@@ -155,6 +157,15 @@ export default function DashboardPage() {
       );
     } catch (error) {
       console.error('Error marking email as read:', error);
+    }
+  };
+
+  // Open email modal with full content
+  const openEmailModal = (email: any) => {
+    setSelectedEmail(email);
+    setShowEmailModal(true);
+    if (!email.readAt) {
+      markEmailAsRead(email.id);
     }
   };
 
@@ -2697,7 +2708,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       <div 
                         key={email.id} 
                         className={`flex items-start justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${!email.readAt ? 'border-blue-200 bg-blue-50/50' : 'border-gray-200'}`}
-                        onClick={() => !email.readAt && markEmailAsRead(email.id)}
+                        onClick={() => openEmailModal(email)}
                       >
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
@@ -3018,6 +3029,56 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Email Content Modal */}
+      <Dialog open={showEmailModal} onOpenChange={setShowEmailModal}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="w-5 h-5" style={{ color: '#F5C72E' }} />
+              {selectedEmail?.subject}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedEmail && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-sm text-gray-600 border-b pb-2">
+                <div>
+                  <p><strong>From:</strong> Wasper.ai Marketing &lt;no-reply@wasper.ai&gt;</p>
+                  <p><strong>To:</strong> {selectedEmail.user?.email || 'Your Email'}</p>
+                </div>
+                <div className="text-right">
+                  <p>{new Date(selectedEmail.sentAt).toLocaleDateString('en-IE', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}</p>
+                  <Badge variant="outline">{selectedEmail.type}</Badge>
+                </div>
+              </div>
+              
+              <div className="prose max-w-none">
+                <div 
+                  className="email-content"
+                  dangerouslySetInnerHTML={{ 
+                    __html: selectedEmail.content.replace(/\n/g, '<br>') 
+                  }} 
+                />
+              </div>
+
+              <div className="border-t pt-4 text-xs text-gray-500">
+                <p>This email was sent to your registered email address and stored in your Wasper.ai dashboard.</p>
+                {selectedEmail.emailSent ? (
+                  <p className="text-green-600">✓ Successfully delivered to your email inbox</p>
+                ) : (
+                  <p className="text-amber-600">⚠ Dashboard copy only (email delivery may be pending)</p>
+                )}
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
