@@ -119,10 +119,10 @@ const AdminLogin = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setLocation('/staff-login')}
+              onClick={() => setLocation('/team-login')}
               className="mb-3"
             >
-              Staff Login →
+              Use Unified Team Login →
             </Button>
             <p className="text-xs text-gray-500">
               Authorized personnel only. All access is monitored and logged.

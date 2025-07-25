@@ -21,6 +21,7 @@ import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard";
 import StaffLogin from "@/pages/staff-login";
 import StaffDashboard from "@/pages/staff-dashboard";
+import TeamLogin from "@/pages/team-login";
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
 import ContactPage from "@/pages/contact";
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/admin-dashboard" component={AdminDashboard} />
       <Route path="/staff-login" component={StaffLogin} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
+      <Route path="/team-login" component={TeamLogin} />
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
       <Route path="/contact" component={ContactPage} />
