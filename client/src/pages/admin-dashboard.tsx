@@ -77,12 +77,21 @@ const AdminDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [showAddUser, setShowAddUser] = useState(false);
   const [newStaff, setNewStaff] = useState({
     name: '',
     username: '',
     email: '',
     role: '',
     department: '',
+    password: ''
+  });
+  const [newUser, setNewUser] = useState({
+    name: '',
+    email: '',
+    businessName: '',
+    businessType: '',
+    subscriptionTier: 'essentials',
     password: ''
   });
   const { toast } = useToast();
@@ -235,6 +244,66 @@ const AdminDashboard = () => {
       }
     } catch (error) {
       console.error('Error adding staff:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Unable to connect to server',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleAddUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!newUser.name || !newUser.email || !newUser.businessName || !newUser.subscriptionTier) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/admin/create-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newUser)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: 'User Added Successfully',
+          description: `${newUser.name} can now access the ${newUser.subscriptionTier} dashboard`,
+        });
+        
+        setShowAddUser(false);
+        setNewUser({
+          name: '',
+          email: '',
+          businessName: '',
+          businessType: '',
+          subscriptionTier: 'essentials',
+          password: ''
+        });
+        
+        // Refresh user list
+        fetchDashboardData();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Failed to Add User',
+          description: error.message || 'Unable to create user account',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
       toast({
         title: 'Connection Error',
         description: 'Unable to connect to server',
@@ -455,10 +524,113 @@ const AdminDashboard = () => {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>User Management</CardTitle>
-                  <Button onClick={exportUserData} variant="outline" size="sm">
-                    <Download className="w-4 h-4 mr-2" />
-                    Export CSV
-                  </Button>
+                  <div className="flex gap-2">
+                    <Dialog open={showAddUser} onOpenChange={setShowAddUser}>
+                      <DialogTrigger asChild>
+                        <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          Add User
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Add Existing Client</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={handleAddUser} className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label htmlFor="user-name">Client Name</Label>
+                              <Input
+                                id="user-name"
+                                value={newUser.name}
+                                onChange={(e) => setNewUser(prev => ({ ...prev, name: e.target.value }))}
+                                placeholder="John Doe"
+                                required
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="user-email">Email Address</Label>
+                              <Input
+                                id="user-email"
+                                type="email"
+                                value={newUser.email}
+                                onChange={(e) => setNewUser(prev => ({ ...prev, email: e.target.value }))}
+                                placeholder="john@company.com"
+                                required
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="business-name">Business Name</Label>
+                            <Input
+                              id="business-name"
+                              value={newUser.businessName}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, businessName: e.target.value }))}
+                              placeholder="ABC Company Ltd"
+                              required
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="business-type">Business Type</Label>
+                            <Input
+                              id="business-type"
+                              value={newUser.businessType}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, businessType: e.target.value }))}
+                              placeholder="e.g., Restaurant, Tech Startup, Retail"
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="dashboard-access">Dashboard Access Level</Label>
+                            <Select value={newUser.subscriptionTier} onValueChange={(value) => setNewUser(prev => ({ ...prev, subscriptionTier: value }))}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Choose dashboard" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="essentials">Essential Dashboard (€49/mo equivalent)</SelectItem>
+                                <SelectItem value="growth">Growth Dashboard (€399/mo equivalent)</SelectItem>
+                                <SelectItem value="impact">Impact Dashboard (€899/mo equivalent)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Client will access the corresponding dashboard features
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="user-password">Temporary Password</Label>
+                            <Input
+                              id="user-password"
+                              type="password"
+                              value={newUser.password}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, password: e.target.value }))}
+                              placeholder="Create secure password"
+                              required
+                            />
+                            <p className="text-xs text-gray-500 mt-1">
+                              Client should change this on first login
+                            </p>
+                          </div>
+                          
+                          <div className="flex justify-end gap-3 pt-4">
+                            <Button type="button" variant="outline" onClick={() => setShowAddUser(false)}>
+                              Cancel
+                            </Button>
+                            <Button type="submit" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Add Client
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                    
+                    <Button onClick={exportUserData} variant="outline" size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Export CSV
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>

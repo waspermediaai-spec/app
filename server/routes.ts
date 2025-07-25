@@ -14,6 +14,7 @@ import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } f
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
 import { z } from "zod";
+import { createClient } from '@supabase/supabase-js';
 
 const RATE_LIMIT_MINUTES = 3;
 
@@ -192,6 +193,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Create staff member error:', error);
       res.status(500).json({ error: 'Failed to create staff member' });
+    }
+  });
+
+  // Create new user account (admin only)
+  app.post('/api/admin/create-user', checkAdminAuth, async (req, res) => {
+    try {
+      const { name, email, businessName, businessType, subscriptionTier, password } = req.body;
+      
+      if (!name || !email || !businessName || !subscriptionTier || !password) {
+        return res.status(400).json({ error: 'Required fields: name, email, businessName, subscriptionTier, password' });
+      }
+
+      // Create user in Supabase Auth
+      const supabase = createClient(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+      );
+
+      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+        email: email,
+        password: password,
+        email_confirm: true,
+        user_metadata: {
+          name: name,
+          business_name: businessName,
+          business_type: businessType,
+          subscription_tier: subscriptionTier
+        }
+      });
+
+      if (authError) {
+        console.error('Supabase auth error:', authError);
+        return res.status(400).json({ error: `Authentication error: ${authError.message}` });
+      }
+
+      // Create user record in database
+      const newUser = await storage.createUser({
+        supabaseId: authData.user.id,
+        email: email,
+        name: name,
+        businessName: businessName,
+        businessType: businessType || '',
+        subscriptionTier: subscriptionTier,
+        subscriptionStatus: 'active' // Since these are existing clients
+      });
+
+      console.log(`✅ Created user account: ${name} (${email}) - ${subscriptionTier} tier`);
+
+      res.json({ 
+        message: 'User created successfully',
+        userId: newUser.id,
+        email: newUser.email,
+        tier: newUser.subscriptionTier
+      });
+    } catch (error) {
+      console.error('Create user error:', error);
+      res.status(500).json({ error: 'Failed to create user account' });
     }
   });
   
