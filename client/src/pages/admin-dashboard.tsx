@@ -4,6 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Users, 
   DollarSign, 
@@ -22,7 +26,11 @@ import {
   BarChart3,
   MessageSquare,
   Download,
-  Settings
+  Settings,
+  UserPlus,
+  Edit,
+  Trash2,
+  Key
 } from 'lucide-react';
 
 interface UserStats {
@@ -46,8 +54,20 @@ interface SystemHealth {
   stripe: 'healthy' | 'warning' | 'error';
 }
 
+interface StaffMember {
+  id: string;
+  username: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+  createdAt?: string;
+  lastLogin?: string;
+}
+
 const AdminDashboard = () => {
   const [users, setUsers] = useState<UserStats[]>([]);
+  const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
   const [systemHealth, setSystemHealth] = useState<SystemHealth>({
     database: 'healthy',
     email: 'healthy', 
@@ -56,6 +76,15 @@ const AdminDashboard = () => {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAddStaff, setShowAddStaff] = useState(false);
+  const [newStaff, setNewStaff] = useState({
+    name: '',
+    username: '',
+    email: '',
+    role: '',
+    department: '',
+    password: ''
+  });
   const { toast } = useToast();
 
   // Calculate summary stats
@@ -88,6 +117,7 @@ const AdminDashboard = () => {
     }
 
     fetchDashboardData();
+    fetchStaffMembers();
   }, []);
 
   const fetchDashboardData = async () => {
@@ -134,6 +164,83 @@ const AdminDashboard = () => {
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     window.location.href = '/admin-login';
+  };
+
+  const fetchStaffMembers = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/staff/all', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setStaffMembers(data.staff || []);
+      }
+    } catch (error) {
+      console.error('Error fetching staff members:', error);
+    }
+  };
+
+  const handleAddStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!newStaff.name || !newStaff.username || !newStaff.email || !newStaff.role || !newStaff.department) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/staff/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newStaff)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: 'Staff Member Added',
+          description: `${newStaff.name} has been added successfully. Username: ${data.username}`,
+        });
+        
+        setShowAddStaff(false);
+        setNewStaff({
+          name: '',
+          username: '',
+          email: '',
+          role: '',
+          department: '',
+          password: ''
+        });
+        
+        fetchStaffMembers();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Failed to Add Staff',
+          description: error.message || 'Unable to create staff member',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Error adding staff:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Unable to connect to server',
+        variant: 'destructive',
+      });
+    }
   };
 
   const exportUserData = () => {
@@ -335,8 +442,9 @@ const AdminDashboard = () => {
         </Card>
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="users">User Management</TabsTrigger>
+            <TabsTrigger value="staff">Staff Management</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="revenue">Revenue</TabsTrigger>
             <TabsTrigger value="system">System Logs</TabsTrigger>
@@ -394,6 +502,178 @@ const AdminDashboard = () => {
                       </div>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="staff">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Staff Management</CardTitle>
+                  <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
+                    <DialogTrigger asChild>
+                      <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Add Staff Member
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Add New Staff Member</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleAddStaff} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="name">Full Name</Label>
+                            <Input
+                              id="name"
+                              value={newStaff.name}
+                              onChange={(e) => setNewStaff(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="Junior Williams"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="username">Username</Label>
+                            <Input
+                              id="username"
+                              value={newStaff.username}
+                              onChange={(e) => setNewStaff(prev => ({ ...prev, username: e.target.value }))}
+                              placeholder="junior.williams"
+                              required
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="email">Email Address</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={newStaff.email}
+                            onChange={(e) => setNewStaff(prev => ({ ...prev, email: e.target.value }))}
+                            placeholder="junior@wasper.ai"
+                            required
+                          />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="role">Role</Label>
+                            <Select value={newStaff.role} onValueChange={(value) => setNewStaff(prev => ({ ...prev, role: value }))}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select role" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Graphics Designer">Graphics Designer</SelectItem>
+                                <SelectItem value="Content Specialist">Content Specialist</SelectItem>
+                                <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
+                                <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
+                                <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
+                                <SelectItem value="Client Success Manager">Client Success Manager</SelectItem>
+                                <SelectItem value="Developer">Developer</SelectItem>
+                                <SelectItem value="Project Manager">Project Manager</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="department">Department</Label>
+                            <Select value={newStaff.department} onValueChange={(value) => setNewStaff(prev => ({ ...prev, department: value }))}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select department" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Design">Design</SelectItem>
+                                <SelectItem value="Content">Content</SelectItem>
+                                <SelectItem value="Marketing">Marketing</SelectItem>
+                                <SelectItem value="Social Media">Social Media</SelectItem>
+                                <SelectItem value="Analytics">Analytics</SelectItem>
+                                <SelectItem value="Development">Development</SelectItem>
+                                <SelectItem value="Management">Management</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="password">Temporary Password</Label>
+                          <Input
+                            id="password"
+                            type="password"
+                            value={newStaff.password}
+                            onChange={(e) => setNewStaff(prev => ({ ...prev, password: e.target.value }))}
+                            placeholder="Create secure password"
+                            required
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Staff member should change this on first login
+                          </p>
+                        </div>
+                        
+                        <div className="flex justify-end gap-3 pt-4">
+                          <Button type="button" variant="outline" onClick={() => setShowAddStaff(false)}>
+                            Cancel
+                          </Button>
+                          <Button type="submit" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            Add Staff Member
+                          </Button>
+                        </div>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {staffMembers.map((staff) => (
+                    <div key={staff.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center" 
+                             style={{ backgroundColor: '#F5C72E' }}>
+                          <span className="font-medium text-sm" style={{ color: '#333132' }}>
+                            {staff.name.split(' ').map(n => n[0]).join('')}
+                          </span>
+                        </div>
+                        
+                        <div>
+                          <p className="font-medium">{staff.name}</p>
+                          <p className="text-sm text-gray-600">{staff.role}</p>
+                          <p className="text-xs text-gray-500">{staff.email}</p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-4">
+                        <div className="text-right">
+                          <Badge className="bg-blue-100 text-blue-800">
+                            {staff.department}
+                          </Badge>
+                          <p className="text-xs text-gray-500 mt-1">
+                            @{staff.username}
+                          </p>
+                        </div>
+                        
+                        <div className="flex space-x-2">
+                          <Button variant="outline" size="sm">
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Key className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {staffMembers.length === 0 && (
+                    <div className="text-center py-8 text-gray-500">
+                      <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>No staff members found</p>
+                      <p className="text-sm">Add your first team member to get started</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

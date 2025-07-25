@@ -127,3 +127,37 @@ export const getAllStaffMembers = (): StaffUser[] => {
     email: data.email
   }));
 };
+
+export const createStaffMember = async (staffData: {
+  username: string;
+  name: string;
+  email: string;
+  role: string;
+  department: string;
+  password: string;
+}): Promise<StaffUser> => {
+  // Check if username already exists
+  if (staffUsers[staffData.username]) {
+    throw new Error('Staff member with this username already exists');
+  }
+
+  // Create new staff member
+  staffUsers[staffData.username] = {
+    password: bcrypt.hashSync(staffData.password, 10),
+    name: staffData.name,
+    role: staffData.role,
+    department: staffData.department,
+    email: staffData.email
+  };
+
+  console.log(`✅ Created staff member: ${staffData.name} (@${staffData.username})`);
+
+  return {
+    id: staffData.username,
+    username: staffData.username,
+    name: staffData.name,
+    role: staffData.role,
+    department: staffData.department,
+    email: staffData.email
+  };
+};

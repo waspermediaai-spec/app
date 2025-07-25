@@ -9,7 +9,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
-import { authenticateStaff, generateStaffToken, getAllStaffMembers } from "./staff-auth";
+import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
@@ -157,6 +157,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Get staff members error:', error);
       res.status(500).json({ error: 'Failed to fetch staff members' });
+    }
+  });
+
+  // Create new staff member (admin only)
+  app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
+    try {
+      const { name, username, email, role, department, password } = req.body;
+      
+      if (!name || !username || !email || !role || !department || !password) {
+        return res.status(400).json({ error: 'All fields are required' });
+      }
+
+      // Check if username already exists
+      const existingStaff = await authenticateStaff(username, 'dummy');
+      if (existingStaff) {
+        return res.status(409).json({ error: 'Username already exists' });
+      }
+
+      const newStaff = await createStaffMember({
+        username,
+        name,
+        email,  
+        role,
+        department,
+        password
+      });
+
+      res.json({ 
+        message: 'Staff member created successfully',
+        username: newStaff.username,
+        name: newStaff.name
+      });
+    } catch (error) {
+      console.error('Create staff member error:', error);
+      res.status(500).json({ error: 'Failed to create staff member' });
     }
   });
   

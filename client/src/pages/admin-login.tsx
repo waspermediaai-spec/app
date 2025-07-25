@@ -19,16 +19,12 @@ const AdminLogin = () => {
     setIsLoading(true);
 
     try {
-      console.log('Attempting login with:', { username: credentials.username, passwordLength: credentials.password.length });
-      
       // First try admin login
       const adminResponse = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       });
-      
-      console.log('Admin response status:', adminResponse.status);
       
       if (adminResponse.ok) {
         const adminData = await adminResponse.json();
@@ -50,8 +46,6 @@ const AdminLogin = () => {
         body: JSON.stringify(credentials),
       });
       
-      console.log('Staff response status:', staffResponse.status);
-      
       if (staffResponse.ok) {
         const staffData = await staffResponse.json();
         localStorage.setItem('staff_token', staffData.token);
@@ -66,16 +60,11 @@ const AdminLogin = () => {
         return;
       }
 
-      // Both logins failed - get error details
-      const adminError = await adminResponse.json().catch(() => ({ message: 'Unknown admin error' }));
-      const staffError = await staffResponse.json().catch(() => ({ error: 'Unknown staff error' }));
-      
-      console.log('Admin error:', adminError);
-      console.log('Staff error:', staffError);
-      
+      // Both logins failed
+      const staffError = await staffResponse.json().catch(() => ({ error: 'Invalid credentials' }));
       toast({
         title: 'Login Failed',
-        description: `Admin: ${adminError.message || 'Failed'}, Staff: ${staffError.error || 'Failed'}`,
+        description: staffError.error || 'Invalid credentials',
         variant: 'destructive',
       });
 
