@@ -53,6 +53,7 @@ import {
   Download,
   History,
   Settings,
+  Building,
   HelpCircle,
   UserCog,
   Send,
@@ -160,7 +161,7 @@ const ImpactDashboard = () => {
   useEffect(() => {
     checkUserStatus();
     
-    // Initialize email history for Impact dashboard
+    // Initialize email history for Impact dashboard  
     setEmailHistory([
       {
         id: 1,
@@ -170,15 +171,15 @@ const ImpactDashboard = () => {
       },
       {
         id: 2,
-        subject: 'Your Impact Plan is Active',
+        subject: 'Your weekly marketing tasks are ready',
         date: new Date().toLocaleDateString(),
-        type: 'billing'
+        type: 'tasks'
       },
       {
         id: 3,
-        subject: 'Weekly Enterprise Marketing Insights',
-        date: new Date(Date.now() - 7*24*60*60*1000).toLocaleDateString(),
-        type: 'insights'
+        subject: 'Enterprise strategy consultation scheduled',
+        date: new Date(Date.now() - 2*24*60*60*1000).toLocaleDateString(),
+        type: 'consultation'
       }
     ]);
 
@@ -3112,337 +3113,57 @@ const ImpactDashboard = () => {
                 </Badge>
               </div>
 
-              {/* Enterprise Communication Overview */}
+              {/* Simple Email History - Clean Version */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Mail className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Enterprise Message Center
+                    <Mail className="w-5 h-5" />
+                    Email History
                   </CardTitle>
-                  <CardDescription>
-                    All enterprise communications, account updates, and support messages for {userProfile?.company_name || 'Impact Enterprise Ltd'}
-                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-center">
-                      <Inbox className="w-8 h-8 mx-auto mb-2 text-blue-600" />
-                      <div className="font-semibold text-lg">{emailHistory.filter(email => email.type === 'welcome' || email.type === 'billing').length}</div>
-                      <div className="text-sm text-blue-600">Account Messages</div>
-                    </div>
-                    
-                    <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-center">
-                      <TrendingUp className="w-8 h-8 mx-auto mb-2 text-green-600" />
-                      <div className="font-semibold text-lg">{emailHistory.filter(email => email.type === 'insights').length}</div>
-                      <div className="text-sm text-green-600">Enterprise Insights</div>
-                    </div>
-                    
-                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-center">
-                      <UserCog className="w-8 h-8 mx-auto mb-2" style={{ color: '#F5C72E' }} />
-                      <div className="font-semibold text-lg">1</div>
-                      <div className="text-sm" style={{ color: '#333132' }}>Account Manager</div>
-                    </div>
+                  <div className="space-y-3">
+                    {emailHistory.map((email) => (
+                      <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div>
+                          <h3 className="font-medium">{email.subject}</h3>
+                          <p className="text-sm text-gray-600">{email.date}</p>
+                        </div>
+                        <Badge variant="outline">
+                          {email.type}
+                        </Badge>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Email History List */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <History className="w-5 h-5" />
-                    Enterprise Email History
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {emailHistory.length > 0 ? (
-                      emailHistory.map((email) => (
-                        <div key={email.id} className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-start gap-3">
-                              <div className="p-2 rounded-full bg-blue-100">
-                                {email.type === 'welcome' && <Mail className="w-4 h-4 text-blue-600" />}
-                                {email.type === 'billing' && <CreditCard className="w-4 h-4 text-green-600" />}
-                                {email.type === 'insights' && <TrendingUp className="w-4 h-4 text-purple-600" />}
-                                {email.type === 'support' && <HelpCircle className="w-4 h-4 text-orange-600" />}
-                                {!email.type && <Mail className="w-4 h-4 text-gray-600" />}
-                              </div>
-                              <div className="flex-1">
-                                <h4 className="font-medium">{email.subject}</h4>
-                                <p className="text-sm text-gray-600">
-                                  From: {email.from || 'enterprise@wasper.ai'}
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                  {email.date} • Enterprise Communication
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Badge 
-                                variant="outline" 
-                                className="text-xs"
-                                style={{ 
-                                  backgroundColor: email.type === 'welcome' ? '#F0F9FF' : 
-                                                  email.type === 'billing' ? '#F0FDF4' : 
-                                                  email.type === 'insights' ? '#FAF5FF' : '#FEF3C7',
-                                  color: email.type === 'welcome' ? '#1E40AF' : 
-                                         email.type === 'billing' ? '#166B33' : 
-                                         email.type === 'insights' ? '#7C3AED' : '#D97706'
-                                }}
-                              >
-                                {email.type === 'welcome' && 'Welcome'}
-                                {email.type === 'billing' && 'Billing'}
-                                {email.type === 'insights' && 'Insights'}
-                                {email.type === 'support' && 'Support'}
-                                {!email.type && 'General'}
-                              </Badge>
-                              <Button size="sm" variant="outline">
-                                <Eye className="w-4 h-4 mr-2" />
-                                View
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-8">
-                        <Mail className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No Enterprise Messages</h3>
-                        <p className="text-gray-600">
-                          Your enterprise email communications will appear here
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Enterprise Support Contact */}
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <MessageSquare className="w-5 h-5" />
-                      Contact Enterprise Support
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">
-                            Subject
-                          </label>
-                          <select className="w-full p-2 border border-gray-300 rounded-md">
-                            <option>Technical Support</option>
-                            <option>Account Management</option>
-                            <option>Billing Inquiry</option>
-                            <option>Feature Request</option>
-                            <option>Custom Integration</option>
-                            <option>Contract Discussion</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-1 block">
-                            Priority
-                          </label>
-                          <select className="w-full p-2 border border-gray-300 rounded-md">
-                            <option>High - Enterprise Critical</option>
-                            <option>Medium - Business Impact</option>
-                            <option>Low - General Inquiry</option>
-                          </select>
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <label className="text-sm font-medium text-gray-700 mb-1 block">
-                          Enterprise Message
-                        </label>
-                        <textarea 
-                          className="w-full p-3 border border-gray-300 rounded-md"
-                          rows={4}
-                          placeholder="Describe your enterprise requirement or issue..."
-                        />
-                      </div>
-                      
-                      <Button className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                        <Send className="w-4 h-4 mr-2" />
-                        Send to Enterprise Team
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <UserCog className="w-5 h-5" />
-                      Account Manager Direct Contact
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
-                            <UserCog className="w-6 h-6 text-white" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold">Enterprise Account Manager</h4>
-                            <p className="text-sm text-gray-600">Dedicated support for Impact Plan</p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-2 text-sm">
-                          <div className="flex items-center gap-2">
-                            <Mail className="w-4 h-4 text-gray-500" />
-                            <span>enterprise@wasper.ai</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Phone className="w-4 h-4 text-gray-500" />
-                            <span>+353 1 XXX XXXX (Priority Line)</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-gray-500" />
-                            <span>24/7 Enterprise Support</span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-2">
-                        <Button className="w-full" variant="outline">
-                          <Phone className="w-4 h-4 mr-2" />
-                          Schedule Enterprise Call
-                        </Button>
-                        
-                        <Button className="w-full" variant="outline">
-                          <Mail className="w-4 h-4 mr-2" />
-                          Email Account Manager
-                        </Button>
-                        
-                        <Button className="w-full" variant="outline">
-                          <Calendar className="w-4 h-4 mr-2" />
-                          Book Strategy Session
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Enterprise Email Preferences */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Settings className="w-5 h-5" />
-                    Enterprise Communication Preferences
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Email Notifications</h4>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">Account Updates</div>
-                            <div className="text-sm text-gray-600">Billing, plan changes, security</div>
-                          </div>
-                          <div className="w-10 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
-                            <div className="w-4 h-4 bg-white rounded-full"></div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">Weekly Enterprise Insights</div>
-                            <div className="text-sm text-gray-600">Market trends, performance reports</div>
-                          </div>
-                          <div className="w-10 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
-                            <div className="w-4 h-4 bg-white rounded-full"></div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">Product Updates</div>
-                            <div className="text-sm text-gray-600">New features, enterprise releases</div>
-                          </div>
-                          <div className="w-10 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
-                            <div className="w-4 h-4 bg-white rounded-full"></div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <div className="font-medium">Marketing Tips</div>
-                            <div className="text-sm text-gray-600">Best practices, strategy guides</div>
-                          </div>
-                          <div className="w-10 h-6 bg-gray-300 rounded-full flex items-center justify-start px-1">
-                            <div className="w-4 h-4 bg-white rounded-full"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Enterprise Settings</h4>
-                      <div className="space-y-3">
-                        <div className="p-3 border rounded-lg">
-                          <div className="font-medium mb-1">Email Format</div>
-                          <div className="text-sm text-gray-600 mb-2">HTML with enterprise branding</div>
-                          <Button size="sm" variant="outline" className="w-full">
-                            Customize Enterprise Template
-                          </Button>
-                        </div>
-                        
-                        <div className="p-3 border rounded-lg">
-                          <div className="font-medium mb-1">CC Recipients</div>
-                          <div className="text-sm text-gray-600 mb-2">Additional enterprise stakeholders</div>
-                          <Button size="sm" variant="outline" className="w-full">
-                            Manage Enterprise Recipients
-                          </Button>
-                        </div>
-                        
-                        <div className="p-3 border rounded-lg">
-                          <div className="font-medium mb-1">Frequency</div>
-                          <div className="text-sm text-gray-600 mb-2">Weekly enterprise digest</div>
-                          <Button size="sm" variant="outline" className="w-full">
-                            Adjust Enterprise Schedule
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-6 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border-2" style={{ borderColor: '#F5C72E' }}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Crown className="w-6 h-6" style={{ color: '#F5C72E' }} />
-                        <div>
-                          <h4 className="font-bold" style={{ color: '#333132' }}>
-                            Enterprise Email Support Included
-                          </h4>
-                          <p className="text-sm text-gray-600">
-                            Priority support, dedicated account management, and custom email solutions included in your Impact Plan
-                          </p>
-                        </div>
-                      </div>
-                      <Button 
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        className="hover:opacity-90"
-                      >
-                        Contact Enterprise Team
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           </TabsContent>
 
-
+          {/* Wasper Media Tab */}
+          <TabsContent value="wasper-media" className="space-y-6 mt-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Building className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                  Wasper Media Integrations
+                </CardTitle>
+                <CardDescription>
+                  Third-party integrations and enterprise tools for {userProfile?.company_name || 'Impact Enterprise Ltd'}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <Building className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Integrations Coming Soon</h3>
+                  <p className="text-gray-600">
+                    Enterprise integrations and third-party tools will be available here
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
 
         {/* Support & Contact Section */}
