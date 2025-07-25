@@ -80,9 +80,11 @@ export default function DashboardPage() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
-    message: ''
+    message: '',
+    isDedicatedSupport: false
   });
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -684,7 +686,7 @@ export default function DashboardPage() {
   };
 
   // Handle support email submission
-  const handleSendSupportEmail = async () => {
+  const handleSendSupportEmail = async (isDedicatedSupport = false) => {
     try {
       const response = await fetch('/api/support-email', {
         method: 'POST',
@@ -696,14 +698,15 @@ export default function DashboardPage() {
           message: supportEmailData.message,
           userEmail: user?.email || 'demo@wasper.ai',
           userName: userProfile?.name || user?.email || 'Demo User',
-          planType: 'Essential Plan'
+          planType: 'Essential Plan',
+          isAccountManager: !isDedicatedSupport
         }),
       });
 
       if (response.ok) {
         toast({
           title: "Support Email Sent",
-          description: "Your message has been sent to our support team. We'll respond within 48 hours.",
+          description: `Your message has been sent to our ${isDedicatedSupport ? 'support' : 'account management'} team. We'll respond within 48 hours.`,
         });
         setSupportEmailData({ subject: '', message: '' });
         setShowSupportEmailForm(false);
@@ -928,6 +931,14 @@ export default function DashboardPage() {
               >
                 <Users className="w-4 h-4 mr-2" />
                 Account Manager
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowDedicatedSupport(true)}
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Dedicated Support
               </Button>
               <Button
                 variant="outline"
@@ -2832,7 +2843,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Contact Wasper AI Support</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Contact SIDRA</h3>
               <Button 
                 variant="ghost" 
                 size="sm"
@@ -2845,12 +2856,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
             
             <div className="space-y-4">
               <div className="p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">Essential Plan Support</h4>
+                <h4 className="font-medium text-gray-900 mb-2">Account Manager Available</h4>
                 <div className="space-y-2 text-sm text-gray-600">
-                  <p><strong>Email:</strong> support@waspermedia.ie</p>
-                  <p><strong>Phone:</strong> +353-870-955-863</p>
-                  <p><strong>Hours:</strong> 9 a.m. to 6 p.m., Monday to Friday</p>
-                  <p className="text-xs text-gray-500 mt-2">Response within 48 hours</p>
+                  <p><strong>Contact SIDRA</strong></p>
+                  <p><strong>Email:</strong> sidra@waspermedia.ie</p>
+                  <p><strong>Hours:</strong> Essential plan includes 10 a.m. to 5 p.m. priority support, Monday to Friday</p>
+                  <p className="text-xs text-gray-500 mt-2">Dedicated account management</p>
                 </div>
               </div>
               
@@ -2939,6 +2950,60 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                   className="flex-1"
                 >
                   Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Support Modal */}
+      {showDedicatedSupport && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Dedicated Support</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowDedicatedSupport(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ×
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">Essential Support</h4>
+                <div className="space-y-2 text-sm text-gray-600">
+                  <p><strong>Email:</strong> support@waspermedia.ie</p>
+                  <p><strong>Phone:</strong> +353-01-910-9326 (main)</p>
+                  <p><strong>Emergency:</strong> +353-87-095-5863</p>
+                  <p><strong>Hours:</strong> 9 a.m. to 6 p.m., Monday to Friday</p>
+                  <p className="text-xs text-gray-500 mt-2">Response within 48 hours</p>
+                </div>
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => {
+                    setShowDedicatedSupport(false);
+                    setShowSupportEmailForm(true);
+                    // Set flag for dedicated support
+                    setSupportEmailData(prev => ({ ...prev, isDedicatedSupport: true }));
+                  }}
+                  className="flex-1"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  Send Support Email
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDedicatedSupport(false)}
+                  className="flex-1"
+                >
+                  Close
                 </Button>
               </div>
             </div>

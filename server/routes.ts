@@ -817,15 +817,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Support email endpoint
   app.post("/api/support-email", async (req, res) => {
     try {
-      const { subject, message, userEmail, userName, planType } = req.body;
+      const { subject, message, userEmail, userName, planType, isAccountManager } = req.body;
       
       if (!subject || !message || !userEmail) {
         return res.status(400).json({ error: "Subject, message, and user email are required" });
       }
 
+      // Determine recipient email based on request type
+      const recipientEmail = isAccountManager ? 'sidra@waspermedia.ie' : 'support@waspermedia.ie';
+      const requestType = isAccountManager ? 'Account Manager Request' : 'Support Request';
+
       // Send support email using the existing email service
       const supportEmailContent = `
-Support Request from ${planType || 'Wasper AI'}
+${requestType} from ${planType || 'Wasper AI'}
 
 User: ${userName || 'Unknown User'}
 Email: ${userEmail}
@@ -837,12 +841,13 @@ Message:
 ${message}
 
 ---
-This is an automated support request from the Wasper AI dashboard.
+This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       `;
 
-      await sendAutoReply('support@waspermedia.ie', `Support Request: ${subject}`, supportEmailContent);
+      await sendAutoReply(recipientEmail, `${requestType}: ${subject}`, supportEmailContent);
 
-      console.log('📧 Support email sent:', {
+      console.log(`📧 ${requestType} sent:`, {
+        to: recipientEmail,
         from: userEmail,
         subject,
         planType
@@ -850,7 +855,7 @@ This is an automated support request from the Wasper AI dashboard.
 
       res.json({ 
         success: true, 
-        message: 'Support email sent successfully' 
+        message: `${requestType} sent successfully` 
       });
     } catch (error) {
       console.error('Support email error:', error);

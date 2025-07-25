@@ -933,7 +933,8 @@ const ImpactDashboard = () => {
           message: supportEmailData.message,
           userEmail: userProfile?.email || 'impact@wasper.ai',
           userName: userProfile?.name || 'Impact Demo User',
-          planType: 'Impact Plan'
+          planType: 'Impact Plan',
+          isAccountManager: true
         }),
       });
 
@@ -3304,31 +3305,27 @@ const ImpactDashboard = () => {
 
 
 
-        {/* Dedicated Support Modal */}
+        {/* Account Manager Modal */}
         <Dialog open={showContactForm} onOpenChange={setShowContactForm}>
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <HelpCircle className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                Contact Wasper AI Support
+                Contact SIDRA
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-medium text-blue-800 mb-2">Impact Support Available</h4>
+                <h4 className="font-medium text-blue-800 mb-2">Account Manager Available</h4>
                 <p className="text-sm text-blue-700">
-                  Impact plan includes 9 a.m. to 6 p.m. priority support, Monday to Saturday.
+                  Impact plan includes 10 a.m. to 5 p.m. priority support, Monday to Friday.
                 </p>
               </div>
               
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="w-4 h-4 text-gray-500" />
-                  <span>support@waspermedia.ie</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="w-4 h-4 text-gray-500" />
-                  <span>+353-870-955-863</span>
+                  <span>sidra@waspermedia.ie</span>
                 </div>
               </div>
               
@@ -3337,7 +3334,7 @@ const ImpactDashboard = () => {
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 onClick={() => setShowSupportEmailForm(true)}
               >
-                Contact Wasper AI Support
+                Contact SIDRA
               </Button>
             </div>
           </DialogContent>
