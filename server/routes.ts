@@ -9,6 +9,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
+import { authenticateStaff, generateStaffToken, getAllStaffMembers } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
@@ -88,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Map users to include plan values
       const usersWithPlanValues = users.map(user => ({
         ...user,
-        planValue: getPlanValue(user.subscriptionTier),
+        planValue: getPlanValue(user.subscriptionTier || 'free'),
         lastActivity: user.updatedAt,
         totalLogins: 1 // Would be calculated from login logs in production
       }));
@@ -115,6 +116,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       default: return 0;
     }
   }
+
+  // Staff authentication endpoints
+  app.post('/api/staff/login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password required' });
+      }
+
+      const staff = await authenticateStaff(username, password);
+      if (!staff) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+      }
+
+      const token = generateStaffToken(staff);
+      res.json({ 
+        token, 
+        staff: {
+          id: staff.id,
+          username: staff.username,
+          name: staff.name,
+          role: staff.role,
+          department: staff.department,
+          email: staff.email
+        }
+      });
+    } catch (error) {
+      console.error('Staff login error:', error);
+      res.status(500).json({ error: 'Authentication system error' });
+    }
+  });
+
+  // Get all staff members (for admin use)
+  app.get('/api/staff/all', checkAdminAuth, async (req, res) => {
+    try {
+      const staffMembers = getAllStaffMembers();
+      res.json({ staff: staffMembers });
+    } catch (error) {
+      console.error('Get staff members error:', error);
+      res.status(500).json({ error: 'Failed to fetch staff members' });
+    }
+  });
   
   // Kling AI video generation endpoint
   app.post("/api/generate-video", async (req, res) => {
@@ -915,7 +959,7 @@ ${message}
 This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       `;
 
-      await sendAutoReply(recipientEmail, `${requestType}: ${subject}`, supportEmailContent);
+      await sendAutoReply({ to: recipientEmail, subject: `${requestType}: ${subject}`, content: supportEmailContent });
 
       console.log(`📧 ${requestType} sent:`, {
         to: recipientEmail,
@@ -978,7 +1022,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           // Try to send actual email
           try {
             // Using existing email service
-            await sendAutoReply(user.email, subject, content);
+            await sendAutoReply({ to: user.email, subject, content });
             
             // Update record with successful email send
             await storage.updateUserMarketingEmailSent(user.id, marketingEmail.id, true);

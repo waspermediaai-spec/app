@@ -4,9 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
 import { Shield, Eye, EyeOff } from 'lucide-react';
 
 const AdminLogin = () => {
+  const [, setLocation] = useLocation();
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -114,6 +116,14 @@ const AdminLogin = () => {
           </form>
 
           <div className="mt-6 pt-4 border-t text-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation('/staff-login')}
+              className="mb-3"
+            >
+              Staff Login →
+            </Button>
             <p className="text-xs text-gray-500">
               Authorized personnel only. All access is monitored and logged.
             </p>
