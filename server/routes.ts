@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
+import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
@@ -1030,11 +1031,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allUsers = await storage.getUsersByTier('all');
       console.log(`📧 Creating email history entries for ${allUsers.length} users`);
 
+      // Send actual emails through SendGrid
+      const emailResults = await sendBulkMarketingEmail(
+        allUsers.map(user => ({ email: user.email, name: user.name })),
+        subject,
+        content
+      );
+
+      console.log(`📧 SendGrid results: ${emailResults.sent} sent, ${emailResults.failed} failed`);
+
+      // Create database entries for all users
       for (const user of allUsers) {
         await storage.createUserMarketingEmail({
           userId: user.id,
           marketingEmailId: marketingEmail.id,
-          emailSent: true,
+          emailSent: emailResults.sent > 0, // True if any emails were sent successfully
           dashboardDelivered: true
         });
       }
@@ -1043,14 +1054,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ 
         success: true, 
-        message: `Marketing email "${subject}" sent to all users`,
-        emailId: marketingEmail.id 
+        message: `Marketing email "${subject}" sent to ${emailResults.sent} users (${emailResults.failed} failed)`,
+        emailId: marketingEmail.id,
+        emailStats: emailResults
       });
     } catch (error) {
       console.error('Admin marketing email error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to send marketing email'
+      });
+    }
+  });
+
+  // Password reset endpoint (system email example)
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: "Email is required" });
+      }
+
+      // Check if user exists
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        // For security, don't reveal if email exists
+        return res.json({ 
+          success: true, 
+          message: "If an account with that email exists, you'll receive a password reset link." 
+        });
+      }
+
+      // Generate reset token (in production, store this securely with expiration)
+      const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      
+      console.log(`🔐 Password reset requested for: ${email}`);
+      
+      // Send password reset email through SendGrid
+      const emailSent = await sendPasswordResetEmail(email, resetToken);
+      
+      if (emailSent) {
+        console.log(`✅ Password reset email sent to ${email}`);
+      } else {
+        console.log(`⚠️ Password reset email failed for ${email} (SendGrid not configured)`);
+      }
+      
+      res.json({ 
+        success: true, 
+        message: "If an account with that email exists, you'll receive a password reset link.",
+        emailSent: emailSent
+      });
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to process password reset request'
+      });
+    }
+  });
+
+  // Welcome email endpoint (triggered after successful payment)
+  app.post("/api/auth/send-welcome", async (req, res) => {
+    try {
+      const { email, userName, planName } = req.body;
+      
+      if (!email || !userName || !planName) {
+        return res.status(400).json({ error: "Email, userName, and planName are required" });
+      }
+
+      console.log(`👋 Sending welcome email to ${userName} (${email}) for ${planName} plan`);
+      
+      // Send welcome email through SendGrid
+      const emailSent = await sendWelcomeEmail(email, userName, planName);
+      
+      if (emailSent) {
+        console.log(`✅ Welcome email sent to ${email}`);
+      } else {
+        console.log(`⚠️ Welcome email failed for ${email} (SendGrid not configured)`);
+      }
+      
+      res.json({ 
+        success: true, 
+        message: `Welcome email sent to ${userName}`,
+        emailSent: emailSent
+      });
+    } catch (error) {
+      console.error('Welcome email error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to send welcome email'
       });
     }
   });

@@ -47,6 +47,7 @@ export interface IStorage {
   // User methods for onboarding data
   getUserById(id: number): Promise<User | undefined>;
   getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
   getUsersByTier(tier: string): Promise<User[]>;
@@ -334,6 +335,15 @@ export class MemStorage implements IStorage {
   async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
     for (const user of Array.from(this.users.values())) {
       if (user.supabaseId === supabaseId) {
+        return user;
+      }
+    }
+    return undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    for (const user of Array.from(this.users.values())) {
+      if (user.email === email) {
         return user;
       }
     }
@@ -647,6 +657,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(users)
       .where(eq(users.supabaseId, supabaseId));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
     return user || undefined;
   }
 
