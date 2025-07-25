@@ -108,6 +108,7 @@ const ImpactDashboard = () => {
   const [showBillingModal, setShowBillingModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
     message: ''
@@ -993,6 +994,15 @@ const ImpactDashboard = () => {
               >
                 <Users className="w-4 h-4 mr-2" />
                 Account Manager
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowDedicatedSupport(true)}
+                style={{ borderColor: '#F5C72E', color: '#333132' }}
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Dedicated Support
               </Button>
               <Button
                 variant="outline"
@@ -3303,7 +3313,51 @@ const ImpactDashboard = () => {
           </DialogContent>
         </Dialog>
 
-
+        {/* Dedicated Support Modal */}
+        <Dialog open={showDedicatedSupport} onOpenChange={setShowDedicatedSupport}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <HelpCircle className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                Contact Wasper AI
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h4 className="font-medium text-blue-800 mb-2">Impact Plan Priority Support Available</h4>
+                <p className="text-sm text-blue-700">
+                  Impact plan includes 10 a.m. to 5 p.m. priority support, Monday to Friday.
+                </p>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <Mail className="w-4 h-4 text-gray-500" />
+                  <span>support@waspermedia.ie</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="w-4 h-4 text-gray-500" />
+                  <span>019109326</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="w-4 h-4 text-gray-500" />
+                  <span>0870955863 (emergency)</span>
+                </div>
+              </div>
+              
+              <Button 
+                className="w-full" 
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                onClick={() => {
+                  setShowDedicatedSupport(false);
+                  setShowSupportEmailForm(true);
+                }}
+              >
+                Contact Support
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Account Manager Modal */}
         <Dialog open={showContactForm} onOpenChange={setShowContactForm}>

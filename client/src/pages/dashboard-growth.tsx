@@ -39,9 +39,11 @@ const GrowthDashboard = () => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
-    message: ''
+    message: '',
+    isDedicatedSupport: false
   });
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -282,7 +284,7 @@ const GrowthDashboard = () => {
   };
 
   // Handle support email submission
-  const handleSendSupportEmail = async () => {
+  const handleSendSupportEmail = async (isDedicatedSupport = false) => {
     try {
       const response = await fetch('/api/support-email', {
         method: 'POST',
@@ -295,14 +297,14 @@ const GrowthDashboard = () => {
           userEmail: userProfile?.email || 'growth@wasper.ai',
           userName: userProfile?.name || 'Growth Demo User',
           planType: 'Growth Plan',
-          isAccountManager: true
+          isAccountManager: !isDedicatedSupport
         }),
       });
 
       if (response.ok) {
         toast({
           title: "Support Email Sent",
-          description: "Your message has been sent to our support team. We'll respond within 24 hours.",
+          description: `Your message has been sent to our ${isDedicatedSupport ? 'support' : 'account management'} team. We'll respond within 24 hours.`,
         });
         setSupportEmailData({ subject: '', message: '' });
         setShowSupportEmailForm(false);
@@ -361,6 +363,14 @@ const GrowthDashboard = () => {
               >
                 <Users className="w-4 h-4 mr-2" />
                 Account Manager
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowDedicatedSupport(true)}
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Dedicated Support
               </Button>
               <Button
                 variant="outline"
@@ -672,6 +682,59 @@ const GrowthDashboard = () => {
         </Tabs>
       </div>
       
+      {/* Dedicated Support Modal */}
+      {showDedicatedSupport && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Contact Wasper AI</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowDedicatedSupport(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ×
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">Growth Plan Priority Support Available</h4>
+                <div className="space-y-2 text-sm text-gray-600">
+                  <p><strong>Email:</strong> support@waspermedia.ie</p>
+                  <p><strong>Phone:</strong> 019109326</p>
+                  <p><strong>Phone:</strong> 0870955863 (emergency)</p>
+                  <p><strong>Hours:</strong> Growth plan includes standard support hours, Monday to Friday</p>
+                  <p className="text-xs text-gray-500 mt-2">Priority response for Growth tier</p>
+                </div>
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => {
+                    setShowDedicatedSupport(false);
+                    setShowSupportEmailForm(true);
+                    setSupportEmailData(prev => ({ ...prev, isDedicatedSupport: true }));
+                  }}
+                  className="flex-1"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  Contact Support
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDedicatedSupport(false)}
+                  className="flex-1"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Account Manager Support Modal */}
       {showContactForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -731,7 +794,7 @@ const GrowthDashboard = () => {
                 size="sm"
                 onClick={() => {
                   setShowSupportEmailForm(false);
-                  setSupportEmailData({ subject: '', message: '' });
+                  setSupportEmailData({ subject: '', message: '', isDedicatedSupport: false });
                 }}
                 className="text-gray-500 hover:text-gray-700"
               >
@@ -768,7 +831,7 @@ const GrowthDashboard = () => {
               
               <div className="flex space-x-2">
                 <Button
-                  onClick={handleSendSupportEmail}
+                  onClick={() => handleSendSupportEmail(supportEmailData.isDedicatedSupport)}
                   className="flex-1"
                   style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                   disabled={!supportEmailData.subject || !supportEmailData.message}
@@ -779,7 +842,7 @@ const GrowthDashboard = () => {
                   variant="outline"
                   onClick={() => {
                     setShowSupportEmailForm(false);
-                    setSupportEmailData({ subject: '', message: '' });
+                    setSupportEmailData({ subject: '', message: '', isDedicatedSupport: false });
                   }}
                   className="flex-1"
                 >
