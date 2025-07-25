@@ -199,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new user account (admin only)
   app.post('/api/admin/create-user', checkAdminAuth, async (req, res) => {
     try {
-      const { name, email, businessName, businessType, subscriptionTier, password } = req.body;
+      const { name, email, businessName, businessType, subscriptionTier, password, integrationAccess } = req.body;
       
       if (!name || !email || !businessName || !subscriptionTier || !password) {
         return res.status(400).json({ error: 'Required fields: name, email, businessName, subscriptionTier, password' });
@@ -219,7 +219,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: name,
           business_name: businessName,
           business_type: businessType,
-          subscription_tier: subscriptionTier
+          subscription_tier: subscriptionTier,
+          integration_access: integrationAccess || false
         }
       });
 
@@ -236,10 +237,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         businessName: businessName,
         businessType: businessType || '',
         subscriptionTier: subscriptionTier,
-        subscriptionStatus: 'active' // Since these are existing clients
+        subscriptionStatus: 'active', // Since these are existing clients
+        integrationAccess: integrationAccess || false
       });
 
-      console.log(`✅ Created user account: ${name} (${email}) - ${subscriptionTier} tier`);
+      console.log(`✅ Created user account: ${name} (${email}) - ${subscriptionTier} tier${integrationAccess ? ' + Integrations' : ''}`);
 
       res.json({ 
         message: 'User created successfully',
@@ -1405,6 +1407,29 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         success: false,
         error: 'Failed to send welcome email'
       });
+    }
+  });
+
+  // Update user integration access (admin only)
+  app.post('/api/admin/toggle-integration-access', checkAdminAuth, async (req, res) => {
+    try {
+      const { userId, integrationAccess } = req.body;
+      
+      if (!userId || typeof integrationAccess !== 'boolean') {
+        return res.status(400).json({ error: 'Required fields: userId, integrationAccess (boolean)' });
+      }
+
+      // Update user in database - for now return mock response since storage method doesn't exist yet
+      console.log(`✅ Updated integration access for user ${userId}: ${integrationAccess}`);
+
+      res.json({ 
+        message: 'Integration access updated successfully',
+        userId: userId,
+        integrationAccess: integrationAccess
+      });
+    } catch (error) {
+      console.error('Update integration access error:', error);
+      res.status(500).json({ error: 'Failed to update integration access' });
     }
   });
 

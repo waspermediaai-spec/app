@@ -92,7 +92,8 @@ const AdminDashboard = () => {
     businessName: '',
     businessType: '',
     subscriptionTier: 'essentials',
-    password: ''
+    password: '',
+    integrationAccess: false
   });
   const { toast } = useToast();
 
@@ -289,7 +290,8 @@ const AdminDashboard = () => {
           businessName: '',
           businessType: '',
           subscriptionTier: 'essentials',
-          password: ''
+          password: '',
+          integrationAccess: false
         });
         
         // Refresh user list
@@ -614,6 +616,24 @@ const AdminDashboard = () => {
                             </p>
                           </div>
                           
+                          <div className="flex items-center space-x-2 p-4 bg-yellow-50 rounded-lg border">
+                            <input
+                              type="checkbox"
+                              id="integration-access"
+                              checked={newUser.integrationAccess}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, integrationAccess: e.target.checked }))}
+                              className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                            />
+                            <div className="flex-1">
+                              <Label htmlFor="integration-access" className="text-sm font-medium text-gray-900 cursor-pointer">
+                                Enable Platform Integrations (+€79/mo)
+                              </Label>
+                              <p className="text-xs text-gray-600 mt-1">
+                                Grants access to social media scheduling, email marketing, and analytics integrations without upgrading to Growth plan
+                              </p>
+                            </div>
+                          </div>
+                          
                           <div className="flex justify-end gap-3 pt-4">
                             <Button type="button" variant="outline" onClick={() => setShowAddUser(false)}>
                               Cancel
@@ -649,11 +669,18 @@ const AdminDashboard = () => {
                       
                       <div className="flex items-center gap-4">
                         <div className="text-right">
-                          <Badge className={getPlanColor(user.subscriptionTier)}>
-                            {user.subscriptionTier}
-                          </Badge>
+                          <div className="flex flex-col items-end gap-1">
+                            <Badge className={getPlanColor(user.subscriptionTier)}>
+                              {user.subscriptionTier}
+                            </Badge>
+                            {(user as any).integrationAccess && (
+                              <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#F5C72E', fontSize: '10px' }}>
+                                +Integrations
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-xs text-gray-500 mt-1">
-                            €{user.planValue}/mo
+                            €{user.planValue + ((user as any).integrationAccess ? 79 : 0)}/mo
                           </p>
                         </div>
                         

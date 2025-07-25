@@ -2176,32 +2176,86 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                     </div>
                   </div>
 
-                  {/* Upgrade Call-to-Action */}
-                  <div className="p-6 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border-2" style={{ borderColor: '#F5C72E' }}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
-                          <Crown className="w-6 h-6" style={{ color: '#333132' }} />
+                  {/* Integration Access Status */}
+                  {userProfile?.integrationAccess ? (
+                    <div className="p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border-2 border-green-200">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="w-12 h-12 rounded-full flex items-center justify-center bg-green-500">
+                          <CheckCircle2 className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                          <h3 className="font-bold text-lg" style={{ color: '#333132' }}>
-                            Want Real-Time Analytics?
+                          <h3 className="font-bold text-lg text-green-800">
+                            Platform Integrations Active (+€79/mo)
                           </h3>
-                          <p className="text-sm text-gray-600">
-                            Integrations are available in Growth (€399/mo) and Impact (€899+/mo) plans. 
-                            All integrations are secure, encrypted, and GDPR-compliant.
+                          <p className="text-sm text-green-700">
+                            You have access to all platform integrations. Connect your accounts below.
                           </p>
                         </div>
                       </div>
-                      <Button 
-                        onClick={() => setShowUpgradeModal(true)}
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        className="hover:opacity-90"
-                      >
-                        Upgrade Plan
-                      </Button>
+                      
+                      {/* Integration Connect Buttons */}
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Globe className="w-4 h-4" />
+                          Connect Meta
+                        </Button>
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Search className="w-4 h-4" />
+                          Connect Google
+                        </Button>
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Mail className="w-4 h-4" />
+                          Connect Mailchimp
+                        </Button>
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Instagram className="w-4 h-4" />
+                          Connect Instagram
+                        </Button>
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          Connect LinkedIn
+                        </Button>
+                        <Button variant="outline" className="flex items-center gap-2">
+                          <BarChart3 className="w-4 h-4" />
+                          Connect Analytics
+                        </Button>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="p-6 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border-2" style={{ borderColor: '#F5C72E' }}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                            <Crown className="w-6 h-6" style={{ color: '#333132' }} />
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-lg" style={{ color: '#333132' }}>
+                              Add Platform Integrations (+€79/mo)
+                            </h3>
+                            <p className="text-sm text-gray-600">
+                              Get social media scheduling, email marketing, and analytics integrations without upgrading your plan.
+                              All integrations are secure, encrypted, and GDPR-compliant.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <Button 
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            className="hover:opacity-90"
+                          >
+                            Add Integrations
+                          </Button>
+                          <Button 
+                            onClick={() => setShowUpgradeModal(true)}
+                            variant="outline"
+                            className="text-xs"
+                          >
+                            Or Upgrade Plan
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 

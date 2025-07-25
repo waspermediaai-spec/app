@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   businessType: text("business_type"),
   goals: jsonb("goals"), // Business goals from onboarding
   subscriptionTier: text("subscription_tier").default("free"), // free, essentials, growth, impact
+  integrationAccess: boolean("integration_access").default(false), // Platform integrations add-on (+€79/mo)
   stripeCustomerId: text("stripe_customer_id"),
   subscriptionId: text("subscription_id"),
   subscriptionStatus: text("subscription_status").default("inactive"),
