@@ -942,15 +942,7 @@ const ImpactDashboard = () => {
                 <Crown className="w-3 h-3 mr-1" />
                 Impact Plan - Enterprise
               </Badge>
-              <Button 
-                size="sm"
-                onClick={() => setShowContactForm(true)}
-                style={{ backgroundColor: '#333132', color: '#F5C72E' }}
-                className="hover:opacity-90"
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Dedicated Support
-              </Button>
+
               <Button 
                 variant="outline" 
                 size="sm"
