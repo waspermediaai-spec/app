@@ -630,7 +630,7 @@ const AdminDashboard = () => {
                                   Enable Platform Integrations (+€79/mo)
                                 </Label>
                                 <p className="text-xs text-gray-600 mt-1">
-                                  Grants access to social media scheduling, email marketing, and analytics integrations without upgrading to Growth plan
+                                  Adds platform integrations (Facebook, Google, TikTok, Analytics, Mailchimp) to Essential plan for €79/mo
                                 </p>
                               </div>
                             </div>
