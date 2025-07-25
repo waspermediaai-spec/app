@@ -83,8 +83,7 @@ export default function DashboardPage() {
   const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
-    message: '',
-    isDedicatedSupport: false
+    message: ''
   });
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -686,7 +685,7 @@ export default function DashboardPage() {
   };
 
   // Handle support email submission
-  const handleSendSupportEmail = async (isDedicatedSupport = false) => {
+  const handleSendSupportEmail = async () => {
     try {
       const response = await fetch('/api/support-email', {
         method: 'POST',
@@ -699,14 +698,14 @@ export default function DashboardPage() {
           userEmail: user?.email || 'demo@wasper.ai',
           userName: userProfile?.name || user?.email || 'Demo User',
           planType: 'Essential Plan',
-          isAccountManager: !isDedicatedSupport
+          isAccountManager: true
         }),
       });
 
       if (response.ok) {
         toast({
           title: "Support Email Sent",
-          description: `Your message has been sent to our ${isDedicatedSupport ? 'support' : 'account management'} team. We'll respond within 48 hours.`,
+          description: "Your message has been sent to our account management team. We'll respond within 48 hours.",
         });
         setSupportEmailData({ subject: '', message: '' });
         setShowSupportEmailForm(false);
