@@ -2761,7 +2761,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 onClick={() => setShowContactForm(true)}
               >
                 <Mail className="w-4 h-4 mr-2" />
-                Contact Support
+                Dedicated Support
               </Button>
               <Button 
                 variant="outline"

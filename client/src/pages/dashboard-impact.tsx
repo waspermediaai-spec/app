@@ -2806,7 +2806,7 @@ const ImpactDashboard = () => {
                         size="sm"
                         style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                       >
-                        Contact Support
+                        Dedicated Support
                       </Button>
                     </div>
                   </div>
@@ -3104,7 +3104,7 @@ const ImpactDashboard = () => {
                 onClick={() => setShowContactForm(true)}
               >
                 <Mail className="w-4 h-4 mr-2" />
-                Contact Support
+                Dedicated Support
               </Button>
               <Button 
                 variant="outline"
@@ -3271,7 +3271,7 @@ const ImpactDashboard = () => {
 
 
 
-        {/* Contact Support Modal */}
+        {/* Dedicated Support Modal */}
         <Dialog open={showContactForm} onOpenChange={setShowContactForm}>
           <DialogContent className="max-w-md">
             <DialogHeader>
