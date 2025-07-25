@@ -866,21 +866,47 @@ const ImpactDashboard = () => {
     }
   };
 
-  // Fetch email history
+  // Fetch marketing emails from database
   const fetchEmailHistory = async () => {
     try {
-      // Mock email history for Impact plan
-      setEmailHistory([
-        {
-          id: 1,
-          subject: 'Welcome to Impact Plan - Enterprise Access',
-          from: 'enterprise@wasper.ai',
-          date: new Date().toISOString(),
-          content: 'Welcome to your Impact plan with enterprise-level features and dedicated support!'
-        }
-      ]);
+      const userId = getUserId();
+      const response = await fetch(`/api/marketing-emails/user/${userId}`);
+      if (response.ok) {
+        const emails = await response.json();
+        setEmailHistory(emails);
+      } else {
+        console.error('Failed to fetch marketing emails');
+      }
     } catch (error) {
-      console.error('Error fetching email history:', error);
+      console.error('Error fetching marketing emails:', error);
+    }
+  };
+
+  // Mark marketing email as read
+  const markEmailAsRead = async (marketingEmailId: number) => {
+    try {
+      const userId = getUserId();
+      await fetch('/api/marketing-emails/mark-read', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId,
+          marketingEmailId
+        }),
+      });
+      
+      // Update local state
+      setEmailHistory(prev => 
+        prev.map(email => 
+          email.id === marketingEmailId 
+            ? { ...email, readAt: new Date().toISOString() }
+            : email
+        )
+      );
+    } catch (error) {
+      console.error('Error marking email as read:', error);
     }
   };
 
@@ -2803,7 +2829,7 @@ const ImpactDashboard = () => {
 
 
 
-              {/* Simple Email History - Clean Version */}
+              {/* Real Marketing Email System */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -2812,19 +2838,51 @@ const ImpactDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    {emailHistory.map((email) => (
-                      <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <h3 className="font-medium">{email.subject}</h3>
-                          <p className="text-sm text-gray-600">{email.date}</p>
+                  {emailHistory.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <Mail className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                      <p>No marketing emails yet.</p>
+                      <p className="text-sm">You'll receive updates and tips here.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {emailHistory.map((email) => (
+                        <div 
+                          key={email.id} 
+                          className={`flex items-start justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${!email.readAt ? 'border-blue-200 bg-blue-50/50' : 'border-gray-200'}`}
+                          onClick={() => !email.readAt && markEmailAsRead(email.id)}
+                        >
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <h3 className={`font-medium ${!email.readAt ? 'text-blue-700' : 'text-gray-900'}`}>
+                                {email.subject}
+                              </h3>
+                              {!email.readAt && (
+                                <div className="w-2 h-2 bg-blue-500 rounded-full" />
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-600 mt-1">
+                              {new Date(email.sentAt).toLocaleDateString('en-IE', { 
+                                day: 'numeric', 
+                                month: 'short', 
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                            {email.emailSent ? (
+                              <p className="text-xs text-green-600 mt-1">✓ Sent to your email</p>
+                            ) : (
+                              <p className="text-xs text-amber-600 mt-1">⚠ Dashboard only</p>
+                            )}
+                          </div>
+                          <Badge variant={!email.readAt ? "default" : "outline"} className="ml-4">
+                            {email.type}
+                          </Badge>
                         </div>
-                        <Badge variant="outline">
-                          {email.type}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 

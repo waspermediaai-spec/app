@@ -73,6 +73,7 @@ export default function DashboardPage() {
   }>>([]);
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
+  const [loadingEmails, setLoadingEmails] = useState(true);
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
@@ -110,6 +111,52 @@ export default function DashboardPage() {
   useEffect(() => {
     checkUserStatus();
   }, []);
+
+  // Fetch marketing emails from database
+  const fetchMarketingEmails = async (userId: number) => {
+    try {
+      setLoadingEmails(true);
+      const response = await fetch(`/api/marketing-emails/user/${userId}`);
+      if (response.ok) {
+        const emails = await response.json();
+        setEmailHistory(emails);
+      } else {
+        console.error('Failed to fetch marketing emails');
+      }
+    } catch (error) {
+      console.error('Error fetching marketing emails:', error);
+    } finally {
+      setLoadingEmails(false);
+    }
+  };
+
+  // Mark marketing email as read
+  const markEmailAsRead = async (marketingEmailId: number) => {
+    try {
+      const userId = getUserId();
+      await fetch('/api/marketing-emails/mark-read', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId,
+          marketingEmailId
+        }),
+      });
+      
+      // Update local state
+      setEmailHistory(prev => 
+        prev.map(email => 
+          email.id === marketingEmailId 
+            ? { ...email, readAt: new Date().toISOString() }
+            : email
+        )
+      );
+    } catch (error) {
+      console.error('Error marking email as read:', error);
+    }
+  };
 
   // Fetch AI-powered weekly tasks
   const fetchWeeklyTasks = async (userId: number) => {
@@ -440,23 +487,8 @@ export default function DashboardPage() {
     // Load AI-powered weekly tasks
     await fetchWeeklyTasks(getUserId());
 
-    // Notes are now loaded via API in loadUserNotes() - no localStorage needed
-
-    // Mock email history
-    setEmailHistory([
-      {
-        id: 1,
-        subject: 'Welcome to Wasper.ai!',
-        date: new Date().toLocaleDateString(),
-        type: 'welcome'
-      },
-      {
-        id: 2,
-        subject: 'Your weekly marketing tasks are ready',
-        date: new Date().toLocaleDateString(),
-        type: 'tasks'
-      }
-    ]);
+    // Load marketing emails from database
+    await fetchMarketingEmails(getUserId());
   };
 
   // Load user notes on component mount
@@ -2648,19 +2680,56 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {emailHistory.map((email) => (
-                    <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
-                        <h3 className="font-medium">{email.subject}</h3>
-                        <p className="text-sm text-gray-600">{email.date}</p>
+                {loadingEmails ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin w-6 h-6 border-4 border-primary border-t-transparent rounded-full" />
+                    <span className="ml-3 text-gray-600">Loading emails...</span>
+                  </div>
+                ) : emailHistory.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <Mail className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>No marketing emails yet.</p>
+                    <p className="text-sm">You'll receive updates and tips here.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {emailHistory.map((email) => (
+                      <div 
+                        key={email.id} 
+                        className={`flex items-start justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${!email.readAt ? 'border-blue-200 bg-blue-50/50' : 'border-gray-200'}`}
+                        onClick={() => !email.readAt && markEmailAsRead(email.id)}
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className={`font-medium ${!email.readAt ? 'text-blue-700' : 'text-gray-900'}`}>
+                              {email.subject}
+                            </h3>
+                            {!email.readAt && (
+                              <div className="w-2 h-2 bg-blue-500 rounded-full" />
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1">
+                            {new Date(email.sentAt).toLocaleDateString('en-IE', { 
+                              day: 'numeric', 
+                              month: 'short', 
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                          {email.emailSent ? (
+                            <p className="text-xs text-green-600 mt-1">✓ Sent to your email</p>
+                          ) : (
+                            <p className="text-xs text-amber-600 mt-1">⚠ Dashboard only</p>
+                          )}
+                        </div>
+                        <Badge variant={!email.readAt ? "default" : "outline"} className="ml-4">
+                          {email.type}
+                        </Badge>
                       </div>
-                      <Badge variant="outline">
-                        {email.type}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

@@ -115,6 +115,31 @@ export const betaSignups = pgTable("beta_signups", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Marketing emails sent to users
+export const marketingEmails = pgTable("marketing_emails", {
+  id: serial("id").primaryKey(),
+  subject: text("subject").notNull(),
+  content: text("content").notNull(),
+  htmlContent: text("html_content"),
+  sentBy: text("sent_by").notNull(), // Admin who sent the email
+  targetTier: text("target_tier"), // 'all', 'essentials', 'growth', 'impact'
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
+  recipientCount: integer("recipient_count").default(0),
+});
+
+// Track which users received which marketing emails
+export const userMarketingEmails = pgTable("user_marketing_emails", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  marketingEmailId: integer("marketing_email_id").references(() => marketingEmails.id).notNull(),
+  emailSent: boolean("email_sent").default(false), // Whether email was sent to user's email
+  dashboardDelivered: boolean("dashboard_delivered").default(true), // Always true for dashboard
+  emailSentAt: timestamp("email_sent_at"),
+  emailError: text("email_error"), // Error message if email failed
+  readAt: timestamp("read_at"), // When user opened email in dashboard
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Schema validations for new tables
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -166,6 +191,16 @@ export const insertNoteSchema = createInsertSchema(notes).omit({
 export const insertWeeklyTasksSchema = createInsertSchema(weeklyTasks).omit({
   id: true,
   generatedAt: true,
+});
+
+export const insertMarketingEmailSchema = createInsertSchema(marketingEmails).omit({
+  id: true,
+  sentAt: true,
+});
+
+export const insertUserMarketingEmailSchema = createInsertSchema(userMarketingEmails).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Type definitions

@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks, type InsertUser } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, marketingEmails, userMarketingEmails, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks, type InsertUser, type InsertMarketingEmail, type InsertUserMarketingEmail } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -49,6 +49,24 @@ export interface IStorage {
   getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
+  getUsersByTier(tier: string): Promise<User[]>;
+
+  // Marketing email methods
+  createMarketingEmail(email: InsertMarketingEmail): Promise<{ id: number; subject: string; content: string; sentAt: Date }>;
+  createUserMarketingEmail(userEmail: InsertUserMarketingEmail): Promise<void>;
+  getUserMarketingEmails(userId: number): Promise<Array<{
+    id: number;
+    subject: string;
+    content: string;
+    sentAt: Date;
+    type: string;
+    emailSent: boolean;
+    readAt: Date | null;
+  }>>;
+  updateUserMarketingEmailSent(userId: number, marketingEmailId: number, sent: boolean): Promise<void>;
+  updateUserMarketingEmailError(userId: number, marketingEmailId: number, error: string): Promise<void>;
+  updateMarketingEmailRecipientCount(marketingEmailId: number, count: number): Promise<void>;
+  markMarketingEmailRead(userId: number, marketingEmailId: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -647,6 +665,98 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return user || undefined;
+  }
+
+  async getUsersByTier(tier: string): Promise<User[]> {
+    if (tier === 'all') {
+      return await db.select().from(users);
+    }
+    
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.subscriptionTier, tier));
+  }
+
+  // Marketing email methods
+  async createMarketingEmail(email: InsertMarketingEmail): Promise<{ id: number; subject: string; content: string; sentAt: Date }> {
+    const [marketingEmail] = await db
+      .insert(marketingEmails)
+      .values(email)
+      .returning();
+    return marketingEmail;
+  }
+
+  async createUserMarketingEmail(userEmail: InsertUserMarketingEmail): Promise<void> {
+    await db
+      .insert(userMarketingEmails)
+      .values(userEmail);
+  }
+
+  async getUserMarketingEmails(userId: number): Promise<Array<{
+    id: number;
+    subject: string;
+    content: string;
+    sentAt: Date;
+    type: string;
+    emailSent: boolean;
+    readAt: Date | null;
+  }>> {
+    const results = await db
+      .select({
+        id: marketingEmails.id,
+        subject: marketingEmails.subject,
+        content: marketingEmails.content,
+        sentAt: marketingEmails.sentAt,
+        emailSent: userMarketingEmails.emailSent,
+        readAt: userMarketingEmails.readAt,
+      })
+      .from(userMarketingEmails)
+      .innerJoin(marketingEmails, eq(userMarketingEmails.marketingEmailId, marketingEmails.id))
+      .where(eq(userMarketingEmails.userId, userId))
+      .orderBy(desc(marketingEmails.sentAt));
+
+    return results.map(result => ({
+      ...result,
+      type: 'Marketing Update' // Default type for marketing emails
+    }));
+  }
+
+  async updateUserMarketingEmailSent(userId: number, marketingEmailId: number, sent: boolean): Promise<void> {
+    await db
+      .update(userMarketingEmails)
+      .set({ 
+        emailSent: sent, 
+        emailSentAt: sent ? new Date() : null 
+      })
+      .where(
+        sql`${userMarketingEmails.userId} = ${userId} AND ${userMarketingEmails.marketingEmailId} = ${marketingEmailId}`
+      );
+  }
+
+  async updateUserMarketingEmailError(userId: number, marketingEmailId: number, error: string): Promise<void> {
+    await db
+      .update(userMarketingEmails)
+      .set({ emailError: error })
+      .where(
+        sql`${userMarketingEmails.userId} = ${userId} AND ${userMarketingEmails.marketingEmailId} = ${marketingEmailId}`
+      );
+  }
+
+  async updateMarketingEmailRecipientCount(marketingEmailId: number, count: number): Promise<void> {
+    await db
+      .update(marketingEmails)
+      .set({ recipientCount: count })
+      .where(eq(marketingEmails.id, marketingEmailId));
+  }
+
+  async markMarketingEmailRead(userId: number, marketingEmailId: number): Promise<void> {
+    await db
+      .update(userMarketingEmails)
+      .set({ readAt: new Date() })
+      .where(
+        sql`${userMarketingEmails.userId} = ${userId} AND ${userMarketingEmails.marketingEmailId} = ${marketingEmailId}`
+      );
   }
 }
 

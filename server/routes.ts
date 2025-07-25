@@ -813,6 +813,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Marketing Email System Routes
+  
+  // Send marketing email to users (Admin endpoint)
+  app.post("/api/marketing-emails/send", async (req, res) => {
+    try {
+      const { subject, content, htmlContent, targetTier, sentBy } = req.body;
+      
+      if (!subject || !content || !sentBy) {
+        return res.status(400).json({ error: "Subject, content, and sentBy are required" });
+      }
+      
+      // Create marketing email record
+      const marketingEmail = await storage.createMarketingEmail({
+        subject,
+        content,
+        htmlContent,
+        targetTier: targetTier || 'all',
+        sentBy,
+        recipientCount: 0
+      });
+      
+      // Get users based on target tier
+      const users = await storage.getUsersByTier(targetTier || 'all');
+      
+      let successCount = 0;
+      let failureCount = 0;
+      
+      // Send email to each user
+      for (const user of users) {
+        try {
+          // Send to dashboard (always succeeds)
+          await storage.createUserMarketingEmail({
+            userId: user.id,
+            marketingEmailId: marketingEmail.id,
+            emailSent: false,
+            dashboardDelivered: true
+          });
+          
+          // Try to send actual email
+          try {
+            // Using existing email service
+            await sendAutoReply(user.email, subject, content);
+            
+            // Update record with successful email send
+            await storage.updateUserMarketingEmailSent(user.id, marketingEmail.id, true);
+            successCount++;
+          } catch (emailError: any) {
+            // Mark email as failed but dashboard still delivered
+            await storage.updateUserMarketingEmailError(user.id, marketingEmail.id, emailError.message);
+            console.error(`Failed to send email to ${user.email}:`, emailError.message);
+            failureCount++;
+          }
+          
+        } catch (error: any) {
+          console.error(`Failed to process user ${user.id}:`, error);
+          failureCount++;
+        }
+      }
+      
+      // Update marketing email with recipient count
+      await storage.updateMarketingEmailRecipientCount(marketingEmail.id, users.length);
+      
+      res.json({
+        success: true,
+        marketingEmailId: marketingEmail.id,
+        totalRecipients: users.length,
+        emailsSent: successCount,
+        emailsFailed: failureCount,
+        message: `Marketing email sent successfully. ${successCount} emails sent, ${failureCount} failed. All users will see it in their dashboard.`
+      });
+      
+    } catch (error: any) {
+      console.error('Marketing email send error:', error);
+      res.status(500).json({ error: 'Failed to send marketing email: ' + error.message });
+    }
+  });
+  
+  // Get marketing emails for a user (Dashboard endpoint)
+  app.get("/api/marketing-emails/user/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (!userId) {
+        return res.status(400).json({ error: "Valid user ID required" });
+      }
+      
+      const emails = await storage.getUserMarketingEmails(userId);
+      
+      res.json(emails);
+    } catch (error: any) {
+      console.error('Get user marketing emails error:', error);
+      res.status(500).json({ error: 'Failed to fetch marketing emails: ' + error.message });
+    }
+  });
+  
+  // Mark marketing email as read
+  app.post("/api/marketing-emails/mark-read", async (req, res) => {
+    try {
+      const { userId, marketingEmailId } = req.body;
+      
+      if (!userId || !marketingEmailId) {
+        return res.status(400).json({ error: "User ID and marketing email ID required" });
+      }
+      
+      await storage.markMarketingEmailRead(userId, marketingEmailId);
+      
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('Mark email read error:', error);
+      res.status(500).json({ error: 'Failed to mark email as read: ' + error.message });
+    }
+  });
+
   // Impact plan booking with discovery questions
   app.post("/api/calendar-booking-impact", async (req, res) => {
     try {
@@ -888,6 +1001,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         error: 'Failed to process strategy call booking' 
+      });
+    }
+  });
+
+  // Admin endpoint to send marketing emails to all users (for Wasper Media company use)
+  app.post("/api/admin/send-marketing-email", async (req, res) => {
+    try {
+      const { subject, content, type = 'newsletter' } = req.body;
+      
+      if (!subject || !content) {
+        return res.status(400).json({ error: "Subject and content are required" });
+      }
+
+      console.log(`📧 Admin sending marketing email: "${subject}" to all users`);
+      
+      // Create marketing email record
+      const marketingEmail = await storage.createMarketingEmail({
+        subject,
+        content,
+        sentBy: 'Wasper Media Admin',
+        targetTier: 'all'
+      });
+
+      console.log(`✅ Marketing email created with ID: ${marketingEmail.id}`);
+
+      // Get all users and create user_email_history entries for each
+      const allUsers = await storage.getUsersByTier('all');
+      console.log(`📧 Creating email history entries for ${allUsers.length} users`);
+
+      for (const user of allUsers) {
+        await storage.createUserMarketingEmail({
+          userId: user.id,
+          marketingEmailId: marketingEmail.id,
+          emailSent: true,
+          dashboardDelivered: true
+        });
+      }
+
+      console.log(`✅ Created ${allUsers.length} user email history entries`);
+      
+      res.json({ 
+        success: true, 
+        message: `Marketing email "${subject}" sent to all users`,
+        emailId: marketingEmail.id 
+      });
+    } catch (error) {
+      console.error('Admin marketing email error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to send marketing email'
       });
     }
   });
