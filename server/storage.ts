@@ -1,4 +1,4 @@
-import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, marketingEmails, userMarketingEmails, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks, type InsertUser, type InsertMarketingEmail, type InsertUserMarketingEmail } from "@shared/schema";
+import { conversations, contactSubmissions, rateLimits, chatSessions, betaSignups, notes, weeklyTasks, users, marketingEmails, userMarketingEmails, type Conversation, type Contact, type RateLimit, type ChatSession, type BetaSignup, type Note, type WeeklyTasks, type User, type InsertConversation, type InsertContact, type InsertRateLimit, type InsertChatSession, type InsertBetaSignup, type InsertNote, type InsertWeeklyTasks, type InsertUser, type MarketingEmail, type InsertMarketingEmail, type UserMarketingEmail, type InsertUserMarketingEmail } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql } from "drizzle-orm";
 
@@ -51,6 +51,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
   getUsersByTier(tier: string): Promise<User[]>;
+  getAllUsersWithStats(): Promise<User[]>;
 
   // Marketing email methods
   createMarketingEmail(email: InsertMarketingEmail): Promise<{ id: number; subject: string; content: string; sentAt: Date }>;
@@ -381,6 +382,52 @@ export class MemStorage implements IStorage {
     this.users.set(id, updatedUser);
     return updatedUser;
   }
+
+  async getUsersByTier(tier: string): Promise<User[]> {
+    return Array.from(this.users.values()).filter(user => user.subscriptionTier === tier);
+  }
+
+  async getAllUsersWithStats(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async createMarketingEmail(email: any): Promise<{ id: number; subject: string; content: string; sentAt: Date }> {
+    // Stub for memory storage
+    return { id: 1, subject: email.subject, content: email.content, sentAt: new Date() };
+  }
+
+  async createUserMarketingEmail(userEmail: any): Promise<void> {
+    // Stub for memory storage
+  }
+
+  async getUserMarketingEmails(userId: number): Promise<Array<{
+    id: number;
+    subject: string;
+    content: string;
+    sentAt: Date;
+    type: string;
+    emailSent: boolean;
+    readAt: Date | null;
+  }>> {
+    // Stub for memory storage
+    return [];
+  }
+
+  async updateUserMarketingEmailSent(userId: number, marketingEmailId: number, sent: boolean): Promise<void> {
+    // Stub for memory storage
+  }
+
+  async updateUserMarketingEmailError(userId: number, marketingEmailId: number, error: string): Promise<void> {
+    // Stub for memory storage
+  }
+
+  async updateMarketingEmailRecipientCount(marketingEmailId: number, count: number): Promise<void> {
+    // Stub for memory storage
+  }
+
+  async markMarketingEmailRead(userId: number, marketingEmailId: number): Promise<void> {
+    // Stub for memory storage
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -696,6 +743,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.subscriptionTier, tier));
   }
 
+  async getAllUsersWithStats(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.createdAt));
+  }
+
   // Marketing email methods
   async createMarketingEmail(email: InsertMarketingEmail): Promise<{ id: number; subject: string; content: string; sentAt: Date }> {
     const [marketingEmail] = await db
@@ -736,7 +790,8 @@ export class DatabaseStorage implements IStorage {
 
     return results.map(result => ({
       ...result,
-      type: 'Marketing Update' // Default type for marketing emails
+      type: 'Marketing Update', // Default type for marketing emails
+      emailSent: result.emailSent || false // Ensure boolean type
     }));
   }
 

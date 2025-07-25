@@ -234,6 +234,12 @@ export type InsertNote = z.infer<typeof insertNoteSchema>;
 export type WeeklyTasks = typeof weeklyTasks.$inferSelect;
 export type InsertWeeklyTasks = z.infer<typeof insertWeeklyTasksSchema>;
 
+export type MarketingEmail = typeof marketingEmails.$inferSelect;
+export type InsertMarketingEmail = z.infer<typeof insertMarketingEmailSchema>;
+
+export type UserMarketingEmail = typeof userMarketingEmails.$inferSelect;
+export type InsertUserMarketingEmail = z.infer<typeof insertUserMarketingEmailSchema>;
+
 // Marketing personas available in the system
 export const MARKETING_PERSONAS = {
   'human-centric-strategy': {

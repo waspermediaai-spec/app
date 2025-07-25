@@ -17,6 +17,8 @@ import ImpactDashboard from "@/pages/dashboard-impact";
 import CalendarBooking from "@/pages/calendar-booking";
 import CalendarBookingImpact from "@/pages/calendar-booking-impact";
 import AdminEmailTest from "@/pages/admin-email-test";
+import AdminLogin from "@/pages/admin-login";
+import AdminDashboard from "@/pages/admin-dashboard";
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
 import ContactPage from "@/pages/contact";
@@ -43,6 +45,8 @@ function Router() {
       <Route path="/calendar-booking" component={CalendarBooking} />
       <Route path="/calendar-booking-impact" component={CalendarBookingImpact} />
       <Route path="/admin-email-test" component={AdminEmailTest} />
+      <Route path="/admin-login" component={AdminLogin} />
+      <Route path="/admin-dashboard" component={AdminDashboard} />
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
       <Route path="/contact" component={ContactPage} />

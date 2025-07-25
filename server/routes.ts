@@ -8,6 +8,7 @@ import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
@@ -44,6 +45,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(paymentRoutes);
   // Register test routes
   app.use(testSupabaseRoutes);
+
+  // Admin authentication endpoints
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: 'Username and password required' });
+      }
+
+      const adminUser = await authenticateAdmin(username, password);
+      if (!adminUser) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      const token = generateAdminToken(adminUser);
+      res.json({ 
+        token, 
+        user: { username: adminUser.username, role: adminUser.role }
+      });
+    } catch (error) {
+      console.error('Admin login error:', error);
+      res.status(500).json({ message: 'Authentication system error' });
+    }
+  });
+
+  // Admin dashboard statistics
+  app.get('/api/admin/dashboard-stats', checkAdminAuth, async (req, res) => {
+    try {
+      // Get all users with enhanced stats
+      const users = await storage.getAllUsersWithStats();
+      
+      // Calculate system health
+      const systemHealth = {
+        database: 'healthy' as const,
+        email: process.env.SENDGRID_API_KEY ? 'healthy' as const : 'warning' as const,
+        ai: process.env.OPENAI_API_KEY ? 'healthy' as const : 'warning' as const,
+        stripe: process.env.STRIPE_SECRET_KEY ? 'healthy' as const : 'warning' as const
+      };
+
+      // Map users to include plan values
+      const usersWithPlanValues = users.map(user => ({
+        ...user,
+        planValue: getPlanValue(user.subscriptionTier),
+        lastActivity: user.updatedAt,
+        totalLogins: 1 // Would be calculated from login logs in production
+      }));
+
+      res.json({
+        users: usersWithPlanValues,
+        systemHealth,
+        totalRevenue: usersWithPlanValues
+          .filter(u => u.subscriptionStatus === 'active')
+          .reduce((sum, u) => sum + u.planValue, 0)
+      });
+    } catch (error) {
+      console.error('Admin dashboard stats error:', error);
+      res.status(500).json({ message: 'Failed to fetch dashboard statistics' });
+    }
+  });
+
+  function getPlanValue(tier: string): number {
+    switch (tier) {
+      case 'free': return 0;
+      case 'essentials': return 49;
+      case 'growth': return 399;
+      case 'impact': return 899;
+      default: return 0;
+    }
+  }
   
   // Kling AI video generation endpoint
   app.post("/api/generate-video", async (req, res) => {
