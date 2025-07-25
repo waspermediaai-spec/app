@@ -90,7 +90,7 @@ const AdminLogin = () => {
           <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
             Wasper Media Team
           </CardTitle>
-          <p className="text-gray-600">Admin & Staff Dashboard Access</p>
+          <p className="text-gray-600">Dashboard Access</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
