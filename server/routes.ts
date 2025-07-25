@@ -814,6 +814,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Support email endpoint
+  app.post("/api/support-email", async (req, res) => {
+    try {
+      const { subject, message, userEmail, userName, planType } = req.body;
+      
+      if (!subject || !message || !userEmail) {
+        return res.status(400).json({ error: "Subject, message, and user email are required" });
+      }
+
+      // Send support email using the existing email service
+      const supportEmailContent = `
+Support Request from ${planType || 'Wasper AI'}
+
+User: ${userName || 'Unknown User'}
+Email: ${userEmail}
+Plan: ${planType || 'Unknown Plan'}
+
+Subject: ${subject}
+
+Message:
+${message}
+
+---
+This is an automated support request from the Wasper AI dashboard.
+      `;
+
+      await sendAutoReply('support@waspermedia.ie', `Support Request: ${subject}`, supportEmailContent);
+
+      console.log('📧 Support email sent:', {
+        from: userEmail,
+        subject,
+        planType
+      });
+
+      res.json({ 
+        success: true, 
+        message: 'Support email sent successfully' 
+      });
+    } catch (error) {
+      console.error('Support email error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to send support email' 
+      });
+    }
+  });
+
   // Marketing Email System Routes
   
   // Send marketing email to users (Admin endpoint)

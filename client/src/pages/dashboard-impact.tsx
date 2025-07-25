@@ -107,6 +107,11 @@ const ImpactDashboard = () => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showBillingModal, setShowBillingModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [supportEmailData, setSupportEmailData] = useState({
+    subject: '',
+    message: ''
+  });
   const [emailHistory, setEmailHistory] = useState<any[]>([]);
   const [savedNotes, setSavedNotes] = useState<Array<{
     id: number;
@@ -913,6 +918,42 @@ const ImpactDashboard = () => {
   // Handle logout
   const handleLogout = () => {
     window.location.href = '/';
+  };
+
+  // Handle support email submission
+  const handleSendSupportEmail = async () => {
+    try {
+      const response = await fetch('/api/support-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subject: supportEmailData.subject,
+          message: supportEmailData.message,
+          userEmail: userProfile?.email || 'impact@wasper.ai',
+          userName: userProfile?.name || 'Impact Demo User',
+          planType: 'Impact Plan'
+        }),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Support Email Sent",
+          description: "Your message has been sent to our support team. We'll respond within 24 hours.",
+        });
+        setSupportEmailData({ subject: '', message: '' });
+        setShowSupportEmailForm(false);
+      } else {
+        throw new Error('Failed to send support email');
+      }
+    } catch (error) {
+      toast({
+        title: "Email Failed",
+        description: "Unable to send support email. Please try again or contact us directly.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Calculate completion stats
@@ -3464,6 +3505,58 @@ const ImpactDashboard = () => {
                     Schedule Call
                   </Button>
                 </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Support Email Form Modal */}
+        <Dialog open={showSupportEmailForm} onOpenChange={setShowSupportEmailForm}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Mail className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                Contact Wasper AI Support
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Subject</label>
+                <input
+                  type="text"
+                  placeholder="Brief description of your issue"
+                  value={supportEmailData.subject}
+                  onChange={(e) => setSupportEmailData({...supportEmailData, subject: e.target.value})}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Message</label>
+                <textarea
+                  placeholder="Describe your issue in detail..."
+                  rows={4}
+                  value={supportEmailData.message}
+                  onChange={(e) => setSupportEmailData({...supportEmailData, message: e.target.value})}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-wasper-gold"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowSupportEmailForm(false)}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  className="flex-1" 
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  onClick={handleSendSupportEmail}
+                  disabled={!supportEmailData.subject || !supportEmailData.message}
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  Send Email
+                </Button>
               </div>
             </div>
           </DialogContent>

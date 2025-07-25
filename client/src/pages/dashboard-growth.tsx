@@ -38,6 +38,11 @@ const GrowthDashboard = () => {
   const [showContactForm, setShowContactForm] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [supportEmailData, setSupportEmailData] = useState({
+    subject: '',
+    message: ''
+  });
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisInputs, setAnalysisInputs] = useState({
@@ -276,6 +281,42 @@ const GrowthDashboard = () => {
     window.location.href = '/';
   };
 
+  // Handle support email submission
+  const handleSendSupportEmail = async () => {
+    try {
+      const response = await fetch('/api/support-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          subject: supportEmailData.subject,
+          message: supportEmailData.message,
+          userEmail: userProfile?.email || 'growth@wasper.ai',
+          userName: userProfile?.name || 'Growth Demo User',
+          planType: 'Growth Plan'
+        }),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Support Email Sent",
+          description: "Your message has been sent to our support team. We'll respond within 24 hours.",
+        });
+        setSupportEmailData({ subject: '', message: '' });
+        setShowSupportEmailForm(false);
+      } else {
+        throw new Error('Failed to send support email');
+      }
+    } catch (error) {
+      toast({
+        title: "Email Failed",
+        description: "Unable to send support email. Please try again or contact us directly.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Calculate completion stats
   const totalTasks = currentWeekTasks.length;
   const completedTasksCount = currentWeekTasks.filter(task => task.completed).length;
@@ -318,7 +359,7 @@ const GrowthDashboard = () => {
                 onClick={() => setShowContactForm(true)}
               >
                 <Users className="w-4 h-4 mr-2" />
-                Get Support
+                Account Manager
               </Button>
               <Button
                 variant="outline"
@@ -629,6 +670,125 @@ const GrowthDashboard = () => {
           </TabsContent>
         </Tabs>
       </div>
+      
+      {/* Account Manager Support Modal */}
+      {showContactForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Contact Wasper AI Support</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowContactForm(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ×
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">Growth Plan Support</h4>
+                <div className="space-y-2 text-sm text-gray-600">
+                  <p><strong>Email:</strong> support@waspermedia.ie</p>
+                  <p><strong>Phone:</strong> +353-870-955-863</p>
+                  <p><strong>Hours:</strong> 9 a.m. to 6 p.m., Monday to Friday</p>
+                  <p className="text-xs text-gray-500 mt-2">Response within 24 hours</p>
+                </div>
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => setShowSupportEmailForm(true)}
+                  className="flex-1"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  Send Support Email
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowContactForm(false)}
+                  className="flex-1"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Support Email Form Modal */}
+      {showSupportEmailForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Send Support Email</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => {
+                  setShowSupportEmailForm(false);
+                  setSupportEmailData({ subject: '', message: '' });
+                }}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ×
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  value={supportEmailData.subject}
+                  onChange={(e) => setSupportEmailData(prev => ({ ...prev, subject: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Brief description of your issue"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Message
+                </label>
+                <textarea
+                  value={supportEmailData.message}
+                  onChange={(e) => setSupportEmailData(prev => ({ ...prev, message: e.target.value }))}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Please describe your issue in detail..."
+                />
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={handleSendSupportEmail}
+                  className="flex-1"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  disabled={!supportEmailData.subject || !supportEmailData.message}
+                >
+                  Send Email
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowSupportEmailForm(false);
+                    setSupportEmailData({ subject: '', message: '' });
+                  }}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
