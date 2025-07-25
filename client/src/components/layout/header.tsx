@@ -67,7 +67,7 @@ export default function Header() {
                 Pricing
               </button>
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/login')}
                 className="text-gray-700 hover:text-wasper-dark hover:bg-wasper-gold transition-all font-bold px-4 py-2 rounded-lg"
               >
                 Launch Wasper
@@ -117,7 +117,7 @@ export default function Header() {
                 Pricing
               </button>
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/login')}
                 className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
                 Launch Wasper
