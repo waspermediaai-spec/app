@@ -147,31 +147,10 @@ const AdminLogin = () => {
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t">
-            <div className="text-center text-sm text-gray-600 mb-4">
-              <strong>Admin Access:</strong>
-            </div>
-            <div className="grid grid-cols-1 gap-1 text-xs text-gray-500 mb-4">
-              <div>• admin / password (Master Dashboard)</div>
-              <div>• wasper / wasper2025 (Production Access)</div>
-            </div>
-            
-            <div className="text-center text-sm text-gray-600 mb-4">
-              <strong>Staff Access:</strong>
-            </div>
-            <div className="grid grid-cols-1 gap-1 text-xs text-gray-500">
-              <div>• sarah.connor / sarah2025 (Marketing Manager)</div>
-              <div>• john.smith / john2025 (Content Specialist)</div>
-              <div>• emma.watson / emma2025 (Social Media Manager)</div>
-              <div>• michael.brown / michael2025 (Analytics Specialist)</div>
-              <div>• lisa.jones / lisa2025 (Client Success Manager)</div>
-            </div>
-
-            <div className="mt-4 pt-4 border-t text-center">
-              <p className="text-xs text-gray-500">
-                Wasper Media authorized personnel only. All access is monitored.
-              </p>
-            </div>
+          <div className="mt-6 pt-4 border-t text-center">
+            <p className="text-xs text-gray-500">
+              Wasper Media authorized personnel only. All access is monitored.
+            </p>
           </div>
         </CardContent>
       </Card>
