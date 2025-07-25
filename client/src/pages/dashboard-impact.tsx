@@ -3311,7 +3311,7 @@ const ImpactDashboard = () => {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <HelpCircle className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                Contact SIDRA
+                Contact Sidra
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
@@ -3334,7 +3334,7 @@ const ImpactDashboard = () => {
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 onClick={() => setShowSupportEmailForm(true)}
               >
-                Contact SIDRA
+                Contact Sidra
               </Button>
             </div>
           </DialogContent>

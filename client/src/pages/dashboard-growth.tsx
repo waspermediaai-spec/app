@@ -677,7 +677,7 @@ const GrowthDashboard = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Contact SIDRA</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Contact Sidra</h3>
               <Button 
                 variant="ghost" 
                 size="sm"
@@ -692,7 +692,7 @@ const GrowthDashboard = () => {
               <div className="p-4 bg-gray-50 rounded-lg">
                 <h4 className="font-medium text-gray-900 mb-2">Account Manager Available</h4>
                 <div className="space-y-2 text-sm text-gray-600">
-                  <p><strong>Contact SIDRA</strong></p>
+                  <p><strong>Contact Sidra</strong></p>
                   <p><strong>Email:</strong> sidra@waspermedia.ie</p>
                   <p><strong>Hours:</strong> Growth plan includes 10 a.m. to 5 p.m. priority support, Monday to Friday</p>
                   <p className="text-xs text-gray-500 mt-2">Dedicated account management</p>
