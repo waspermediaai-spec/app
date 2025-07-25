@@ -249,6 +249,13 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Professional Interface**: Wasper-branded interface with clear credential examples for all team members
 - **Credential Display**: Shows both admin and staff login credentials directly on the main login page
 
+#### 🚀 Production Database Architecture Planning
+- **Customer Users**: Supabase Auth + Database tables for profiles, subscriptions, usage tracking
+- **Staff Members**: Database-stored with role-based permissions, department management
+- **Super Admin**: Highest privilege Supabase users with MFA recommended
+- **Current Status**: Demo hardcoded credentials ready for migration to database-driven authentication
+- **Migration Path**: Replace hardcoded auth with Supabase queries, maintain existing UI/UX
+
 #### ✅ Staff Dashboard System Implementation (July 25, 2025)
 - **Complete Staff Authentication System**: JWT-based staff login at `/staff-login` with individual account management
 - **Five Staff Member Accounts**: Marketing Manager (sarah.connor), Content Specialist (john.smith), Social Media Manager (emma.watson), Analytics Specialist (michael.brown), Client Success Manager (lisa.jones)
