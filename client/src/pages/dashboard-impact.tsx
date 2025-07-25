@@ -3145,13 +3145,6 @@ const ImpactDashboard = () => {
             <div className="flex gap-4">
               <Button 
                 variant="outline"
-                onClick={() => setShowContactForm(true)}
-              >
-                <Mail className="w-4 h-4 mr-2" />
-                Dedicated Support
-              </Button>
-              <Button 
-                variant="outline"
                 onClick={() => setShowBillingModal(true)}
               >
                 <CreditCard className="w-4 h-4 mr-2" />
