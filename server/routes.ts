@@ -1387,21 +1387,75 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return lastLogin > thirtyDaysAgo;
       }).length;
 
-      // Calculate revenue by subscription tier
-      const tierPricing = {
-        'essential': 49,
-        'growth': 399,
-        'impact': 899
+      // Enhanced revenue calculation with VAT and custom pricing
+      const getRevenueForUser = (user: any) => {
+        let basePrice = 0;
+        let integrationFee = user.integrationAccess ? 79 : 0;
+        
+        // Base pricing by tier (use custom pricing if available)
+        switch (user.subscriptionTier?.toLowerCase()) {
+          case 'essential':
+          case 'essentials':
+            basePrice = 49; // Fixed price for Essential
+            break;
+          case 'growth':
+            basePrice = user.customPricing ? (user.customPricing / 100) : 399;
+            break;
+          case 'impact':
+            basePrice = user.customPricing ? (user.customPricing / 100) : 899;
+            break;
+          default:
+            basePrice = 0;
+        }
+        
+        const subtotal = basePrice + integrationFee;
+        const vatRate = user.vatExempt ? 0 : 0.23; // 23% VAT for Ireland
+        const vatAmount = subtotal * vatRate;
+        const totalAmount = subtotal + vatAmount;
+        
+        return {
+          basePrice,
+          integrationFee,
+          subtotal,
+          vatAmount,
+          totalAmount,
+          vatExempt: user.vatExempt || false,
+          vatNumber: user.vatNumber || null
+        };
       };
 
-      let monthlyRevenue = 0;
-      const tierCounts = { essential: 0, growth: 0, impact: 0 };
+      // Calculate detailed revenue analytics
+      let totalRevenue = 0;
+      let totalVAT = 0;
+      let totalSubtotal = 0;
+      let integrationRevenue = 0;
+      
+      const tierBreakdown = {
+        essential: { count: 0, revenue: 0, vat: 0, integrations: 0 },
+        growth: { count: 0, revenue: 0, vat: 0, integrations: 0 },
+        impact: { count: 0, revenue: 0, vat: 0, integrations: 0 }
+      };
 
       usersData.forEach(user => {
-        const tier = user.subscriptionTier?.toLowerCase() as keyof typeof tierPricing;
-        if (tier && tierPricing[tier]) {
-          monthlyRevenue += tierPricing[tier];
-          tierCounts[tier]++;
+        if (user.subscriptionTier && user.subscriptionTier !== 'free') {
+          const revenue = getRevenueForUser(user);
+          const tier = user.subscriptionTier.toLowerCase();
+          
+          if (tierBreakdown[tier as keyof typeof tierBreakdown]) {
+            tierBreakdown[tier as keyof typeof tierBreakdown].count++;
+            tierBreakdown[tier as keyof typeof tierBreakdown].revenue += revenue.totalAmount;
+            tierBreakdown[tier as keyof typeof tierBreakdown].vat += revenue.vatAmount;
+            if (user.integrationAccess) {
+              tierBreakdown[tier as keyof typeof tierBreakdown].integrations++;
+            }
+          }
+          
+          totalRevenue += revenue.totalAmount;
+          totalVAT += revenue.vatAmount;
+          totalSubtotal += revenue.subtotal;
+          if (user.integrationAccess) {
+            integrationRevenue += 79;
+          }
         }
       });
 
@@ -1421,9 +1475,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       res.json({
         totalUsers,
         activeUsers,
-        monthlyRevenue,
+        monthlyRevenue: Math.round(totalRevenue * 100) / 100,
+        monthlySubtotal: Math.round(totalSubtotal * 100) / 100,
+        monthlyVAT: Math.round(totalVAT * 100) / 100,
+        integrationRevenue: Math.round(integrationRevenue * 100) / 100,
         growthRate: Math.round(growthRate * 10) / 10,
-        tierCounts,
+        tierBreakdown,
         newUsersThisMonth: thisMonthUsers,
         bankPaymentIssues
       });

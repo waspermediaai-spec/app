@@ -32,7 +32,8 @@ import {
   Key,
   CheckCircle2,
   Camera,
-  Send
+  Send,
+  FileText
 } from 'lucide-react';
 
 interface UserStats {
@@ -1091,40 +1092,187 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="revenue">
-            <Card>
-              <CardHeader>
-                <CardTitle>Revenue Analytics</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="text-center p-6 bg-green-50 rounded-lg">
+            <div className="space-y-6">
+              {/* Revenue Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card>
+                  <CardContent className="p-6 text-center">
                     <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-xl">€</div>
                     <p className="text-2xl font-bold text-green-600">
-                      €{subscriptionRevenue.toLocaleString()}
+                      €{adminStats?.monthlyRevenue?.toLocaleString() || 0}
                     </p>
-                    <p className="text-sm text-green-700">Monthly Recurring Revenue</p>
-                  </div>
-                  
-                  <div className="text-center p-6 bg-blue-50 rounded-lg">
-                    <Users className="w-8 h-8 mx-auto mb-2 text-blue-600" />
+                    <p className="text-sm text-green-700">Total Monthly Revenue</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">€</div>
                     <p className="text-2xl font-bold text-blue-600">
-                      {users.filter(u => u.subscriptionStatus === 'active').length}
+                      €{adminStats?.monthlySubtotal?.toLocaleString() || 0}
                     </p>
-                    <p className="text-sm text-blue-700">Active Subscribers</p>
+                    <p className="text-sm text-blue-700">Subtotal (Excl. VAT)</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-orange-600 font-bold text-xl">%</div>
+                    <p className="text-2xl font-bold text-orange-600">
+                      €{adminStats?.monthlyVAT?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-orange-700">VAT (23%)</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-xl">+</div>
+                    <p className="text-2xl font-bold text-purple-600">
+                      €{adminStats?.integrationRevenue?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-purple-700">Integration Add-ons</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Tier Breakdown */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Revenue by Subscription Tier
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Essential Plans */}
+                    <div className="p-4 bg-blue-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-blue-800">Essential Plans</span>
+                        <span className="text-sm text-blue-600">€49/mo base + integrations</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-blue-600">Subscribers: {adminStats?.tierBreakdown?.essential?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">Revenue: €{adminStats?.tierBreakdown?.essential?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">VAT: €{adminStats?.tierBreakdown?.essential?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">Integrations: {adminStats?.tierBreakdown?.essential?.integrations || 0}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Growth Plans */}
+                    <div className="p-4 bg-green-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-green-800">Growth Plans</span>
+                        <span className="text-sm text-green-600">€399+ (variable pricing)</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-green-600">Subscribers: {adminStats?.tierBreakdown?.growth?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">Revenue: €{adminStats?.tierBreakdown?.growth?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">VAT: €{adminStats?.tierBreakdown?.growth?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">Integrations: Included</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Impact Plans */}
+                    <div className="p-4 bg-purple-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-purple-800">Impact Plans</span>
+                        <span className="text-sm text-purple-600">€899+ (variable pricing)</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-purple-600">Subscribers: {adminStats?.tierBreakdown?.impact?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">Revenue: €{adminStats?.tierBreakdown?.impact?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">VAT: €{adminStats?.tierBreakdown?.impact?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">Integrations: Included</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Total Summary */}
+                    <div className="pt-4 border-t">
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm font-semibold">
+                        <div>
+                          <p>Total Subscribers: {(adminStats?.tierBreakdown?.essential?.count || 0) + (adminStats?.tierBreakdown?.growth?.count || 0) + (adminStats?.tierBreakdown?.impact?.count || 0)}</p>
+                        </div>
+                        <div>
+                          <p>Total Revenue: €{adminStats?.monthlyRevenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p>Total VAT: €{adminStats?.monthlyVAT?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p>Integration Revenue: €{adminStats?.integrationRevenue?.toLocaleString() || 0}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* VAT Information */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    VAT & Tax Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-4 bg-orange-50 rounded-lg">
+                      <h4 className="font-semibold text-orange-800 mb-2">Irish VAT (23%)</h4>
+                      <p className="text-sm text-orange-600 mb-2">
+                        Standard VAT rate applied to all subscription services
+                      </p>
+                      <p className="text-lg font-bold text-orange-800">
+                        €{adminStats?.monthlyVAT?.toLocaleString() || 0}/month
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-gray-50 rounded-lg">
+                      <h4 className="font-semibold text-gray-800 mb-2">VAT Exemptions</h4>
+                      <p className="text-sm text-gray-600 mb-2">
+                        EU businesses with valid VAT numbers are exempt
+                      </p>
+                      <p className="text-lg font-bold text-gray-800">
+                        {users.filter(u => u.vatExempt).length} exempt customers
+                      </p>
+                    </div>
                   </div>
                   
-                  <div className="text-center p-6 bg-purple-50 rounded-lg">
-                    <TrendingUp className="w-8 h-8 mx-auto mb-2 text-purple-600" />
-                    <p className="text-2xl font-bold text-purple-600">
-                      €{users.filter(u => u.subscriptionStatus === 'active').length > 0 
-                        ? Math.round(subscriptionRevenue / users.filter(u => u.subscriptionStatus === 'active').length)
-                        : 0}
+                  <div className="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                    <p className="text-sm text-yellow-800">
+                      <strong>Note:</strong> Stripe integration will automatically validate VAT numbers and apply exemptions. 
+                      Current calculations show projected revenue with standard 23% Irish VAT rate.
                     </p>
-                    <p className="text-sm text-purple-700">Average Revenue Per User</p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="system">
