@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { 
   Users, 
   TrendingUp, 
@@ -12,21 +14,35 @@ import {
   BarChart3,
   UserCheck,
   CreditCard,
-  Monitor
+  Monitor,
+  Mail,
+  Download,
+  RefreshCw
 } from 'lucide-react';
-
-// Demo data for admin overview
-const adminStats = {
-  totalUsers: 127,
-  monthlyRevenue: 15840,
-  activeUsers: 89,
-  growthRate: 23.5,
-  totalStaff: 5,
-  systemHealth: 'Healthy'
-};
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
+
+  // Fetch real admin statistics
+  const { data: adminStats, isLoading: statsLoading } = useQuery({
+    queryKey: ['/api/admin/stats'],
+    queryFn: () => apiRequest('GET', '/api/admin/stats').then(res => res.json()),
+    refetchInterval: 30000 // Refresh every 30 seconds
+  });
+
+  // Fetch real user data
+  const { data: users, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users'],
+    queryFn: () => apiRequest('GET', '/api/admin/users').then(res => res.json()),
+    refetchInterval: 60000 // Refresh every minute
+  });
+
+  // Fetch system health
+  const { data: systemHealth, isLoading: healthLoading } = useQuery({
+    queryKey: ['/api/admin/system-health'],
+    queryFn: () => apiRequest('GET', '/api/admin/system-health').then(res => res.json()),
+    refetchInterval: 15000 // Refresh every 15 seconds
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -67,8 +83,17 @@ const AdminDashboard = () => {
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{adminStats.totalUsers}</div>
-                  <p className="text-xs text-muted-foreground">+12% from last month</p>
+                  {statsLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Loading...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-2xl font-bold">{adminStats?.totalUsers || 0}</div>
+                      <p className="text-xs text-muted-foreground">+{adminStats?.newUsersThisMonth || 0} this month</p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
@@ -78,8 +103,17 @@ const AdminDashboard = () => {
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">€{adminStats.monthlyRevenue.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">+{adminStats.growthRate}% from last month</p>
+                  {statsLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Loading...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-2xl font-bold">€{adminStats?.monthlyRevenue?.toLocaleString() || 0}</div>
+                      <p className="text-xs text-muted-foreground">+{adminStats?.growthRate || 0}% growth rate</p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
@@ -89,8 +123,17 @@ const AdminDashboard = () => {
                   <Activity className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{adminStats.activeUsers}</div>
-                  <p className="text-xs text-muted-foreground">70% engagement rate</p>
+                  {statsLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Loading...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-2xl font-bold">{adminStats?.activeUsers || 0}</div>
+                      <p className="text-xs text-muted-foreground">{adminStats?.totalUsers ? Math.round((adminStats.activeUsers / adminStats.totalUsers) * 100) : 0}% engagement rate</p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
@@ -100,10 +143,19 @@ const AdminDashboard = () => {
                   <Monitor className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm font-medium text-green-700">All Systems Operational</span>
-                  </div>
+                  {healthLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Checking...</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${systemHealth?.database === 'healthy' ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                      <span className={`text-sm font-medium ${systemHealth?.database === 'healthy' ? 'text-green-700' : 'text-red-700'}`}>
+                        {systemHealth?.database === 'healthy' ? 'All Systems Operational' : 'System Issues Detected'}
+                      </span>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -118,11 +170,19 @@ const AdminDashboard = () => {
                   <p className="text-gray-600 mb-4">Dublin-based digital marketing agency serving small businesses across Ireland</p>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                     <div className="text-center">
-                      <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>127</div>
+                      {statsLoading ? (
+                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                      ) : (
+                        <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>{adminStats?.totalUsers || 0}</div>
+                      )}
                       <div className="text-sm text-gray-600">Active Clients</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>€15.8K</div>
+                      {statsLoading ? (
+                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                      ) : (
+                        <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>€{(adminStats?.monthlyRevenue || 0) >= 1000 ? `${Math.round((adminStats?.monthlyRevenue || 0) / 1000 * 10) / 10}K` : adminStats?.monthlyRevenue || 0}</div>
+                      )}
                       <div className="text-sm text-gray-600">Monthly Recurring Revenue</div>
                     </div>
                     <div className="text-center">
@@ -147,27 +207,42 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <div className="font-medium">Essential Plan Users</div>
-                        <div className="text-sm text-gray-600">€49/month subscribers</div>
+                    {statsLoading ? (
+                      <div className="text-center py-4">
+                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                        <span className="text-sm text-gray-600">Loading user data...</span>
                       </div>
-                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>78 users</Badge>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <div className="font-medium">Growth Plan Users</div>
-                        <div className="text-sm text-gray-600">€399/month subscribers</div>
-                      </div>
-                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>31 users</Badge>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <div className="font-medium">Impact Plan Users</div>
-                        <div className="text-sm text-gray-600">€899+/month subscribers</div>
-                      </div>
-                      <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>18 users</Badge>
-                    </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                          <div>
+                            <div className="font-medium">Essential Plan Users</div>
+                            <div className="text-sm text-gray-600">€49/month subscribers</div>
+                          </div>
+                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            {adminStats?.tierCounts?.essential || 0} users
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                          <div>
+                            <div className="font-medium">Growth Plan Users</div>
+                            <div className="text-sm text-gray-600">€399/month subscribers</div>
+                          </div>
+                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            {adminStats?.tierCounts?.growth || 0} users
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                          <div>
+                            <div className="font-medium">Impact Plan Users</div>
+                            <div className="text-sm text-gray-600">€899+/month subscribers</div>
+                          </div>
+                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            {adminStats?.tierCounts?.impact || 0} users
+                          </Badge>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -181,39 +256,54 @@ const AdminDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-sm font-medium">Essential Plans</span>
-                        <span className="text-sm">€3,822/mo</span>
+                    {statsLoading ? (
+                      <div className="text-center py-4">
+                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                        <span className="text-sm text-gray-600">Loading revenue data...</span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="bg-blue-500 h-2 rounded-full" style={{ width: '24%' }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-sm font-medium">Growth Plans</span>
-                        <span className="text-sm">€12,369/mo</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="bg-green-500 h-2 rounded-full" style={{ width: '78%' }}></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-2">
-                        <span className="text-sm font-medium">Impact Plans</span>
-                        <span className="text-sm">€16,182/mo</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '100%' }}></div>
-                      </div>
-                    </div>
-                    <div className="pt-2 border-t">
-                      <div className="flex justify-between font-bold">
-                        <span>Total MRR</span>
-                        <span>€32,373/mo</span>
-                      </div>
-                    </div>
+                    ) : (
+                      <>
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Essential Plans</span>
+                            <span className="text-sm">€{((adminStats?.tierCounts?.essential || 0) * 49).toLocaleString()}/mo</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-blue-500 h-2 rounded-full" style={{ 
+                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.essential || 0) * 49) / adminStats.monthlyRevenue * 100) : 0}%` 
+                            }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Growth Plans</span>
+                            <span className="text-sm">€{((adminStats?.tierCounts?.growth || 0) * 399).toLocaleString()}/mo</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-green-500 h-2 rounded-full" style={{ 
+                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.growth || 0) * 399) / adminStats.monthlyRevenue * 100) : 0}%` 
+                            }}></div>
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between mb-2">
+                            <span className="text-sm font-medium">Impact Plans</span>
+                            <span className="text-sm">€{((adminStats?.tierCounts?.impact || 0) * 899).toLocaleString()}/mo</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div className="bg-yellow-500 h-2 rounded-full" style={{ 
+                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.impact || 0) * 899) / adminStats.monthlyRevenue * 100) : 0}%` 
+                            }}></div>
+                          </div>
+                        </div>
+                        <div className="pt-2 border-t">
+                          <div className="flex justify-between font-bold">
+                            <span>Total MRR</span>
+                            <span>€{adminStats?.monthlyRevenue?.toLocaleString() || 0}/mo</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -259,36 +349,49 @@ const AdminDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">Database Connection</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-sm text-green-600">Healthy</span>
+                  {healthLoading ? (
+                    <div className="text-center py-4">
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                      <span className="text-sm text-gray-600">Checking system health...</span>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Database Connection</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.database === 'healthy' ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.database === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
+                            {systemHealth?.database === 'healthy' ? 'Healthy' : 'Error'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Email System (SendGrid)</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.email === 'operational' ? 'bg-green-500' : systemHealth?.email === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.email === 'operational' ? 'text-green-600' : systemHealth?.email === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.email === 'operational' ? 'Operational' : systemHealth?.email === 'not_configured' ? 'Not Configured' : 'Error'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">AI Services (OpenAI)</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.ai === 'running' ? 'bg-green-500' : systemHealth?.ai === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.ai === 'running' ? 'text-green-600' : systemHealth?.ai === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.ai === 'running' ? 'Running' : systemHealth?.ai === 'not_configured' ? 'Not Configured' : 'Error'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Payment System (Stripe)</span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm text-blue-600">Monitoring</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">Email System (SendGrid)</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-sm text-green-600">Operational</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">AI Services (OpenAI)</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-sm text-green-600">Running</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm">Payment System (Stripe)</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <span className="text-sm text-blue-600">Monitoring</span>
-                      </div>
-                    </div>
-                  </div>
+                  )}
                 </CardContent>
               </Card>
             </div>

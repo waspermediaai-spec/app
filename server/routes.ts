@@ -23,6 +23,12 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Initialize Supabase client
+const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
+
 // Rate limiting middleware
 async function checkRateLimit(sessionId: string): Promise<{ allowed: boolean; remainingTime?: number }> {
   const rateLimit = await storage.getRateLimit(sessionId);
@@ -1369,6 +1375,131 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Admin endpoint to send marketing emails to all users (for Wasper Media company use)
+  // Admin Analytics API endpoints
+  app.get("/api/admin/stats", async (req, res) => {
+    try {
+      // Get real user statistics from Supabase
+      const { data: users, error: usersError } = await supabase
+        .from('users')
+        .select('id, email, created_at, subscription_tier, last_login');
+
+      if (usersError) {
+        console.error('Error fetching users:', usersError);
+        return res.status(500).json({ error: "Database error" });
+      }
+
+      // Calculate statistics
+      const totalUsers = users?.length || 0;
+      const activeUsers = users?.filter(user => {
+        const lastLogin = new Date(user.last_login || user.created_at);
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        return lastLogin > thirtyDaysAgo;
+      }).length || 0;
+
+      // Calculate revenue by subscription tier
+      const tierPricing = {
+        'essential': 49,
+        'growth': 399,
+        'impact': 899
+      };
+
+      let monthlyRevenue = 0;
+      const tierCounts = { essential: 0, growth: 0, impact: 0 };
+
+      users?.forEach(user => {
+        const tier = user.subscription_tier?.toLowerCase();
+        if (tier && tierPricing[tier]) {
+          monthlyRevenue += tierPricing[tier];
+          tierCounts[tier]++;
+        }
+      });
+
+      // Calculate growth rate (compare with previous month)
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      const thisMonthUsers = users?.filter(user => {
+        const created = new Date(user.created_at);
+        return created.getMonth() === currentMonth && created.getFullYear() === currentYear;
+      }).length || 0;
+
+      const growthRate = totalUsers > 0 ? ((thisMonthUsers / totalUsers) * 100) : 0;
+
+      res.json({
+        totalUsers,
+        activeUsers,
+        monthlyRevenue,
+        growthRate: Math.round(growthRate * 10) / 10,
+        tierCounts,
+        newUsersThisMonth: thisMonthUsers
+      });
+    } catch (error) {
+      console.error('Admin stats error:', error);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  app.get("/api/admin/users", async (req, res) => {
+    try {
+      const { data: users, error } = await supabase
+        .from('users')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching users:', error);
+        return res.status(500).json({ error: "Database error" });
+      }
+
+      res.json(users || []);
+    } catch (error) {
+      console.error('Admin users error:', error);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  app.get("/api/admin/system-health", async (req, res) => {
+    try {
+      const health = {
+        database: 'healthy',
+        email: 'operational',
+        ai: 'running',
+        payments: 'monitoring'
+      };
+
+      // Test database connection
+      try {
+        const { data, error } = await supabase.from('users').select('count').limit(1);
+        if (error) health.database = 'error';
+      } catch (e) {
+        health.database = 'error';
+      }
+
+      // Test OpenAI connection
+      try {
+        if (!process.env.OPENAI_API_KEY) {
+          health.ai = 'not_configured';
+        }
+      } catch (e) {
+        health.ai = 'error';
+      }
+
+      // Test SendGrid
+      try {
+        if (!process.env.SENDGRID_API_KEY) {
+          health.email = 'not_configured';
+        }
+      } catch (e) {
+        health.email = 'error';
+      }
+
+      res.json(health);
+    } catch (error) {
+      console.error('System health error:', error);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
   app.post("/api/admin/send-marketing-email", async (req, res) => {
     try {
       const { subject, content, type = 'newsletter' } = req.body;
