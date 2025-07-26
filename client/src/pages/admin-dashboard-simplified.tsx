@@ -238,18 +238,28 @@ const AdminDashboard = () => {
         </div>
 
         {/* Main Navigation Tabs */}
-        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6 admin-tabs">
+        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger 
               value="wasper-ai" 
-              className="flex items-center gap-2 data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132] data-[state=active]:font-semibold"
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'wasper-ai' ? '#F5C72E' : '',
+                color: activeSection === 'wasper-ai' ? '#333132' : '',
+                fontWeight: activeSection === 'wasper-ai' ? '600' : ''
+              }}
             >
               <BarChart3 className="w-4 h-4" />
               Wasper AI Business
             </TabsTrigger>
             <TabsTrigger 
               value="other-services" 
-              className="flex items-center gap-2 data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132] data-[state=active]:font-semibold"
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'other-services' ? '#F5C72E' : '',
+                color: activeSection === 'other-services' ? '#333132' : '',
+                fontWeight: activeSection === 'other-services' ? '600' : ''
+              }}
             >
               <Calendar className="w-4 h-4" />
               Other Services
