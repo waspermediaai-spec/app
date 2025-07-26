@@ -443,8 +443,20 @@ export default function SocialMediaDashboard() {
             </Button>
             <Button 
               onClick={handleLogout}
-              variant="outline"
-              className="border-gray-400 text-gray-300 hover:bg-gray-700 hover:text-white font-semibold px-6 py-3"
+              className="hover:opacity-90 transition-all duration-200 font-semibold px-6 py-3 border-2"
+              style={{ 
+                backgroundColor: 'transparent', 
+                color: '#F5C72E',
+                borderColor: '#F5C72E'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#F5C72E';
+                e.currentTarget.style.color = '#333132';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+                e.currentTarget.style.color = '#F5C72E';
+              }}
             >
               <LogOut className="w-5 h-5 mr-2" />
               Logout
