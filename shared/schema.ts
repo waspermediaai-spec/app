@@ -292,6 +292,9 @@ export type Contact = typeof contactSubmissions.$inferSelect;
 export type ShootBooking = typeof shootBookings.$inferSelect;
 export type InsertShootBooking = z.infer<typeof insertShootBookingSchema>;
 
+// Calendar booking exports
+export * from "./calendar-schema";
+
 export type InsertRateLimit = z.infer<typeof insertRateLimitSchema>;
 export type RateLimit = typeof rateLimits.$inferSelect;
 

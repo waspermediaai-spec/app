@@ -32,9 +32,18 @@ import {
   LogOut,
   Move
 } from 'lucide-react';
+import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('wasper-ai');
+  const [availabilitySlots, setAvailabilitySlots] = useState([]);
+  const [planningCallBookings, setPlanningCallBookings] = useState([]);
+  const [newSlotData, setNewSlotData] = useState({
+    date: '',
+    startTime: '',
+    endTime: '',
+    duration: 20
+  });
   const [showAddUser, setShowAddUser] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [, setLocation] = useLocation();
@@ -350,7 +359,7 @@ const AdminDashboard = () => {
 
         {/* Main Navigation Tabs */}
         <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger 
               value="wasper-ai" 
               className="flex items-center gap-2"
@@ -364,6 +373,18 @@ const AdminDashboard = () => {
               Wasper AI Business
             </TabsTrigger>
             <TabsTrigger 
+              value="calendar" 
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'calendar' ? '#F5C72E' : '',
+                color: activeSection === 'calendar' ? '#333132' : '',
+                fontWeight: activeSection === 'calendar' ? '600' : ''
+              }}
+            >
+              <Calendar className="w-4 h-4" />
+              Planning Calls
+            </TabsTrigger>
+            <TabsTrigger 
               value="other-services" 
               className="flex items-center gap-2"
               style={{
@@ -372,7 +393,7 @@ const AdminDashboard = () => {
                 fontWeight: activeSection === 'other-services' ? '600' : ''
               }}
             >
-              <Calendar className="w-4 h-4" />
+              <Settings className="w-4 h-4" />
               Other Services
             </TabsTrigger>
           </TabsList>
@@ -883,6 +904,11 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Calendar Management Section */}
+          <TabsContent value="calendar">
+            <CalendarAvailabilityManager />
           </TabsContent>
 
           {/* Other Services Section */}

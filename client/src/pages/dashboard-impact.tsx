@@ -171,6 +171,9 @@ const ImpactDashboard = () => {
   const [noteContent, setNoteContent] = useState('');
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
   const [showShootBookingModal, setShowShootBookingModal] = useState(false);
+  const [showPlanningCallModal, setShowPlanningCallModal] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [selectedSlot, setSelectedSlot] = useState(null);
   const [shootBookingData, setShootBookingData] = useState({
     shootType: 'video',
     preferredDate1: '',
@@ -4059,7 +4062,26 @@ const ImpactDashboard = () => {
                   <Checkbox
                     id="scheduleCall"
                     checked={shootBookingData.scheduleCall}
-                    onCheckedChange={(checked) => setShootBookingData(prev => ({ ...prev, scheduleCall: checked as boolean }))}
+                    onCheckedChange={async (checked) => {
+                      setShootBookingData(prev => ({ ...prev, scheduleCall: checked as boolean }));
+                      
+                      if (checked) {
+                        // Fetch available slots when checkbox is checked
+                        try {
+                          const response = await fetch('/api/planning-calls/available-slots');
+                          const slots = await response.json();
+                          setAvailableSlots(slots);
+                          setShowPlanningCallModal(true);
+                        } catch (error) {
+                          console.error('Failed to fetch available slots:', error);
+                          toast({
+                            title: "Error",
+                            description: "Failed to load available planning call slots",
+                            variant: "destructive"
+                          });
+                        }
+                      }
+                    }}
                   />
                   <Label htmlFor="scheduleCall" className="flex items-center gap-2 cursor-pointer">
                     <Phone className="w-4 h-4" />
@@ -4223,6 +4245,172 @@ const ImpactDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* Planning Call Calendar Modal */}
+      <Dialog open={showPlanningCallModal} onOpenChange={setShowPlanningCallModal}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <DialogTitle className="text-xl font-bold" style={{ color: '#333132' }}>
+                Schedule Planning Call
+              </DialogTitle>
+              <p className="text-gray-600 mt-1">
+                Select a 20-minute slot for your pre-shoot planning discussion
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setShowPlanningCallModal(false);
+                setSelectedSlot(null);
+                // If user closes modal, uncheck the planning call checkbox
+                setShootBookingData(prev => ({ ...prev, scheduleCall: false }));
+              }}
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            {availableSlots.length === 0 ? (
+              <div className="text-center py-8">
+                <Calendar className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No Available Slots</h3>
+                <p className="text-gray-600">
+                  Planning call slots are currently unavailable. Please proceed without a planning call for now.
+                </p>
+                <Button
+                  onClick={() => {
+                    setShowPlanningCallModal(false);
+                    toast({
+                      title: "Shoot Booking Updated",
+                      description: "You can always schedule a planning call later through support.",
+                    });
+                  }}
+                  className="mt-4"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  Continue Without Planning Call
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-3 max-h-60 overflow-y-auto">
+                  {availableSlots.map((slot: any) => (
+                    <div
+                      key={slot.id}
+                      className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                        selectedSlot?.id === slot.id 
+                          ? 'border-yellow-400 bg-yellow-50' 
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                      onClick={() => setSelectedSlot(slot)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Calendar className="w-5 h-5 text-gray-500" />
+                          <div>
+                            <p className="font-medium" style={{ color: '#333132' }}>
+                              {new Date(slot.date).toLocaleDateString('en-IE', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                              })}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              {slot.startTime} - {slot.endTime} ({slot.duration} minutes)
+                            </p>
+                          </div>
+                        </div>
+                        {selectedSlot?.id === slot.id && (
+                          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowPlanningCallModal(false);
+                      setSelectedSlot(null);
+                      setShootBookingData(prev => ({ ...prev, scheduleCall: false }));
+                    }}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={async () => {
+                      if (!selectedSlot) {
+                        toast({
+                          title: "Please Select a Time Slot",
+                          description: "Choose a time slot from the available options above.",
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+
+                      try {
+                        const response = await fetch('/api/planning-calls/book', {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                          },
+                          body: JSON.stringify({
+                            slotId: selectedSlot.id,
+                            userId: userProfile?.id || 4,
+                            userEmail: userProfile?.email || 'impact@wasper.ai',
+                            userName: userProfile?.name || 'Impact Demo User',
+                            notes: 'Pre-shoot planning discussion for video/photo shoot'
+                          })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                          toast({
+                            title: "Planning Call Scheduled!",
+                            description: `Your call is booked for ${selectedSlot.date} at ${selectedSlot.startTime}. Meeting details will be sent via email.`,
+                          });
+                          
+                          setShowPlanningCallModal(false);
+                          setSelectedSlot(null);
+                        } else {
+                          toast({
+                            title: "Booking Failed",
+                            description: result.error || "Please try a different time slot.",
+                            variant: "destructive"
+                          });
+                        }
+                      } catch (error) {
+                        console.error('Planning call booking error:', error);
+                        toast({
+                          title: "Booking Failed",
+                          description: "Please try again or contact support.",
+                          variant: "destructive"
+                        });
+                      }
+                    }}
+                    disabled={!selectedSlot}
+                    className="flex-1"
+                    style={{ 
+                      backgroundColor: selectedSlot ? '#F5C72E' : '#gray-300',
+                      color: '#333132'
+                    }}
+                  >
+                    Book Planning Call
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

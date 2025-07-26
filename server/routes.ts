@@ -9,14 +9,16 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
+import { sendPlanningCallConfirmation, sendPlanningCallAdminNotification } from "./services/planning-call-emails";
 import { z } from "zod";
 import { db } from "./db";
+import { eq } from "drizzle-orm";
 import { supabaseAdmin, testSupabaseConnection } from "./lib/supabase";
 import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
@@ -1527,6 +1529,176 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         success: false,
         error: error.message
       });
+    }
+  });
+
+  // Calendar availability management endpoints
+  
+  // Get available planning call slots
+  app.get("/api/planning-calls/available-slots", async (req, res) => {
+    try {
+      const { date } = req.query;
+      
+      let query = db.select().from(availabilitySlots).where(eq(availabilitySlots.isBooked, false));
+      
+      if (date) {
+        query = query.where(eq(availabilitySlots.date, date as string));
+      }
+      
+      const availableSlots = await query.orderBy(availabilitySlots.date, availabilitySlots.startTime);
+      
+      res.json(availableSlots);
+    } catch (error) {
+      console.error('Get available slots error:', error);
+      res.status(500).json({ error: 'Failed to fetch available slots' });
+    }
+  });
+
+  // Book a planning call slot
+  app.post("/api/planning-calls/book", async (req, res) => {
+    try {
+      const { slotId, userId, userEmail, userName, shootBookingId, notes } = req.body;
+      
+      if (!slotId || !userId || !userEmail || !userName) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Check if slot is still available
+      const slot = await db.select().from(availabilitySlots)
+        .where(eq(availabilitySlots.id, slotId))
+        .limit(1);
+      
+      if (!slot.length || slot[0].isBooked) {
+        return res.status(400).json({ error: 'Selected time slot is no longer available' });
+      }
+
+      // Create booking
+      const [booking] = await db.insert(planningCallBookings)
+        .values({
+          userId: parseInt(userId),
+          slotId: parseInt(slotId),
+          userEmail,
+          userName,
+          shootBookingId,
+          notes: notes || 'Pre-shoot planning discussion',
+          meetingLink: 'https://meet.google.com/wasper-planning-' + Date.now()
+        })
+        .returning();
+
+      // Mark slot as booked
+      await db.update(availabilitySlots)
+        .set({ isBooked: true, updatedAt: new Date() })
+        .where(eq(availabilitySlots.id, slotId));
+
+      console.log('📅 Planning call booked:', {
+        bookingId: booking.id,
+        slot: slot[0],
+        user: userName
+      });
+
+      // Send email notifications
+      const emailData = {
+        userEmail,
+        userName,
+        callDate: slot[0].date,
+        callTime: slot[0].startTime,
+        meetingLink: booking.meetingLink || 'https://meet.google.com/wasper-planning-' + booking.id,
+        bookingId: booking.id,
+        shootBookingId
+      };
+
+      // Send confirmation email to user
+      try {
+        await sendPlanningCallConfirmation(emailData);
+        console.log('✅ Planning call confirmation email sent to user');
+      } catch (error) {
+        console.error('❌ Failed to send user confirmation email:', error);
+      }
+
+      // Send notification email to admin
+      try {
+        await sendPlanningCallAdminNotification(emailData);
+        console.log('✅ Planning call admin notification sent');
+      } catch (error) {
+        console.error('❌ Failed to send admin notification email:', error);
+      }
+
+      res.json({
+        success: true,
+        booking,
+        slot: slot[0],
+        message: 'Planning call scheduled successfully'
+      });
+    } catch (error) {
+      console.error('Book planning call error:', error);
+      res.status(500).json({ error: 'Failed to book planning call' });
+    }
+  });
+
+  // Admin: Add availability slots
+  app.post("/api/admin/availability-slots", async (req, res) => {
+    try {
+      const { date, startTime, endTime, duration = 20 } = req.body;
+      
+      if (!date || !startTime || !endTime) {
+        return res.status(400).json({ error: 'Date, start time, and end time are required' });
+      }
+
+      const [slot] = await db.insert(availabilitySlots)
+        .values({ date, startTime, endTime, duration })
+        .returning();
+
+      console.log('📅 New availability slot added:', slot);
+      
+      res.json({ success: true, slot });
+    } catch (error) {
+      console.error('Add availability slot error:', error);
+      res.status(500).json({ error: 'Failed to add availability slot' });
+    }
+  });
+
+  // Admin: Get all availability slots (booked and available)
+  app.get("/api/admin/availability-slots", async (req, res) => {
+    try {
+      const slots = await db.select().from(availabilitySlots)
+        .orderBy(availabilitySlots.date, availabilitySlots.startTime);
+      
+      res.json(slots);
+    } catch (error) {
+      console.error('Get admin slots error:', error);
+      res.status(500).json({ error: 'Failed to fetch availability slots' });
+    }
+  });
+
+  // Admin: Get all planning call bookings
+  app.get("/api/admin/planning-call-bookings", async (req, res) => {
+    try {
+      const bookings = await db.select({
+        id: planningCallBookings.id,
+        userId: planningCallBookings.userId,
+        userEmail: planningCallBookings.userEmail,
+        userName: planningCallBookings.userName,
+        shootBookingId: planningCallBookings.shootBookingId,
+        callPurpose: planningCallBookings.callPurpose,
+        status: planningCallBookings.status,
+        meetingLink: planningCallBookings.meetingLink,
+        notes: planningCallBookings.notes,
+        createdAt: planningCallBookings.createdAt,
+        slot: {
+          date: availabilitySlots.date,
+          startTime: availabilitySlots.startTime,
+          endTime: availabilitySlots.endTime,
+          duration: availabilitySlots.duration
+        }
+      })
+      .from(planningCallBookings)
+      .innerJoin(availabilitySlots, eq(planningCallBookings.slotId, availabilitySlots.id))
+      .orderBy(availabilitySlots.date, availabilitySlots.startTime);
+      
+      res.json(bookings);
+    } catch (error) {
+      console.error('Get planning call bookings error:', error);
+      res.status(500).json({ error: 'Failed to fetch planning call bookings' });
     }
   });
 
