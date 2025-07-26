@@ -97,30 +97,24 @@ const AdminLogin = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
-            <svg width="32" height="32" viewBox="0 0 100 100" className="text-white">
-              {/* Your exact star design */}
+            <svg width="24" height="24" viewBox="0 0 100 100">
+              {/* Simple star with radiating lines */}
               <g transform="translate(50, 50)">
-                {/* Outer dark rays */}
-                <g fill="#333132">
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(0)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(45)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(90)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(135)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(180)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(225)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(270)" />
-                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(315)" />
+                {/* Radiating lines */}
+                <g stroke="#333132" strokeWidth="3" strokeLinecap="round">
+                  <line x1="0" y1="-25" x2="0" y2="-15" />
+                  <line x1="18" y1="-18" x2="11" y2="-11" />
+                  <line x1="25" y1="0" x2="15" y2="0" />
+                  <line x1="18" y1="18" x2="11" y2="11" />
+                  <line x1="0" y1="25" x2="0" y2="15" />
+                  <line x1="-18" y1="18" x2="-11" y2="11" />
+                  <line x1="-25" y1="0" x2="-15" y2="0" />
+                  <line x1="-18" y1="-18" x2="-11" y2="-11" />
                 </g>
                 
-                {/* Yellow star */}
+                {/* Center star */}
                 <polygon 
-                  points="0,-20 6,-6 20,0 6,6 0,20 -6,6 -20,0 -6,-6" 
-                  fill="#F5C72E"
-                />
-                
-                {/* Dark triangle center */}
-                <polygon 
-                  points="0,-12 10.4,8 -10.4,8" 
+                  points="0,-12 3.5,-3.5 12,0 3.5,3.5 0,12 -3.5,3.5 -12,0 -3.5,-3.5" 
                   fill="#333132"
                 />
               </g>
