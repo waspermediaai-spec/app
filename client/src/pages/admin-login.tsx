@@ -96,34 +96,34 @@ const AdminLogin = () => {
       
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex items-center justify-center">
-            <svg width="120" height="60" viewBox="0 0 240 120" className="text-gray-700">
+          <div className="mx-auto mb-6 flex items-center justify-center">
+            <svg width="160" height="80" viewBox="0 0 160 80" className="drop-shadow-sm">
               {/* Wasper text */}
-              <text x="20" y="45" fontSize="28" fontWeight="bold" fill="#333132" fontFamily="Arial, sans-serif">
+              <text x="10" y="35" fontSize="24" fontWeight="bold" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
                 Wasp
               </text>
               
               {/* Yellow star logo */}
-              <g transform="translate(110, 25)">
+              <g transform="translate(85, 20)">
                 <polygon 
-                  points="0,-15 4.5,-4.5 15,0 4.5,4.5 0,15 -4.5,4.5 -15,0 -4.5,-4.5" 
+                  points="0,-12 3.6,-3.6 12,0 3.6,3.6 0,12 -3.6,3.6 -12,0 -3.6,-3.6" 
                   fill="#F5C72E" 
                   stroke="#333132" 
-                  strokeWidth="1"
+                  strokeWidth="1.5"
                 />
                 <polygon 
-                  points="0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3" 
+                  points="0,-8 2.4,-2.4 8,0 2.4,2.4 0,8 -2.4,2.4 -8,0 -2.4,-2.4" 
                   fill="#333132"
                 />
               </g>
               
               {/* er text */}
-              <text x="130" y="45" fontSize="28" fontWeight="bold" fill="#333132" fontFamily="Arial, sans-serif">
+              <text x="100" y="35" fontSize="24" fontWeight="bold" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
                 er
               </text>
               
               {/* media text */}
-              <text x="20" y="80" fontSize="24" fontWeight="normal" fill="#333132" fontFamily="Arial, sans-serif">
+              <text x="10" y="60" fontSize="20" fontWeight="400" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
                 media
               </text>
             </svg>
