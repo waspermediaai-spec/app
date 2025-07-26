@@ -39,10 +39,31 @@ export const revenueRecords = pgTable("revenue_records", {
   vatNumber: text("vat_number"), // Optional VAT number for record-keeping only
   totalAmountEur: integer("total_amount_eur").notNull(), // Total amount in cents
   stripePaymentId: text("stripe_payment_id"),
+  bankPaymentId: text("bank_payment_id"), // Reference to bank payment record
+  paymentMethod: text("payment_method").default("stripe"), // stripe, bank_transfer
   billingPeriod: text("billing_period").default("monthly"), // monthly, annual
   recordedAt: timestamp("recorded_at").defaultNow().notNull(),
   periodStart: timestamp("period_start").notNull(),
   periodEnd: timestamp("period_end").notNull(),
+});
+
+// Bank payment tracking for existing clients
+export const bankPayments = pgTable("bank_payments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  clientName: text("client_name").notNull(),
+  clientEmail: text("client_email").notNull(),
+  subscriptionTier: text("subscription_tier").notNull(), // essentials, growth, impact
+  amountReceived: integer("amount_received").notNull(), // Amount in cents
+  expectedAmount: integer("expected_amount").notNull(), // Expected amount in cents
+  vatIncluded: boolean("vat_included").default(true),
+  bankReference: text("bank_reference"), // Bank transaction reference
+  paymentDate: timestamp("payment_date").notNull(),
+  reconciled: boolean("reconciled").default(false), // Whether payment has been matched
+  notes: text("notes"), // Admin notes
+  processedBy: text("processed_by"), // Admin who processed the payment
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const accountSeats = pgTable("account_seats", {
@@ -370,6 +391,10 @@ export type InsertStaffInvoice = z.infer<typeof insertStaffInvoiceSchema>;
 export const insertStaffActivitySchema = createInsertSchema(staffActivity);
 export type StaffActivity = typeof staffActivity.$inferSelect;
 export type InsertStaffActivity = z.infer<typeof insertStaffActivitySchema>;
+
+export const insertBankPaymentSchema = createInsertSchema(bankPayments);
+export type BankPayment = typeof bankPayments.$inferSelect;
+export type InsertBankPayment = z.infer<typeof insertBankPaymentSchema>;
 
 // Calendar booking exports
 export * from "./calendar-schema";

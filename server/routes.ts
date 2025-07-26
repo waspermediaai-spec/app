@@ -9,7 +9,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -2013,12 +2013,148 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         integrationRevenue: Math.round(integrationRevenue * 100) / 100,
         growthRate: Math.round(growthRate * 10) / 10,
         tierBreakdown,
+        tierCounts: {
+          essential: tierBreakdown.essential?.count || 0,
+          growth: tierBreakdown.growth?.count || 0,
+          impact: tierBreakdown.impact?.count || 0
+        },
         newUsersThisMonth: thisMonthUsers,
         bankPaymentIssues
       });
     } catch (error) {
       console.error('Admin stats error:', error);
       res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  // Bank payments API endpoints
+  app.post('/api/admin/bank-payments', checkAdminAuth, async (req, res) => {
+    try {
+      const bankPaymentData = insertBankPaymentSchema.parse(req.body);
+      
+      const [newBankPayment] = await db.insert(bankPayments).values({
+        ...bankPaymentData,
+        processedBy: 'admin', // In production, get from JWT token
+        reconciled: false
+      }).returning();
+
+      res.json(newBankPayment);
+    } catch (error) {
+      console.error('Bank payment creation error:', error);
+      res.status(500).json({ error: "Failed to create bank payment record" });
+    }
+  });
+
+  app.get('/api/admin/bank-payments', checkAdminAuth, async (req, res) => {
+    try {
+      const bankPaymentRecords = await db.select().from(bankPayments).orderBy(bankPayments.createdAt);
+      res.json(bankPaymentRecords);
+    } catch (error) {
+      console.error('Bank payments fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch bank payments" });
+    }
+  });
+
+  app.patch('/api/admin/bank-payments/:id/reconcile', checkAdminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { reconciled, notes } = req.body;
+
+      const [updatedPayment] = await db
+        .update(bankPayments)
+        .set({
+          reconciled: reconciled,
+          notes: notes,
+          updatedAt: new Date()
+        })
+        .where(eq(bankPayments.id, parseInt(id)))
+        .returning();
+
+      res.json(updatedPayment);
+    } catch (error) {
+      console.error('Bank payment reconciliation error:', error);
+      res.status(500).json({ error: "Failed to reconcile bank payment" });
+    }
+  });
+
+  // Real-time revenue data endpoint
+  app.get('/api/admin/revenue-data', checkAdminAuth, async (req, res) => {
+    try {
+      // Get all users and calculate real revenue data
+      const usersData = await db.select().from(users);
+      const bankPaymentData = await db.select().from(bankPayments);
+      
+      // Calculate actual staff costs
+      const IRELAND_STAFF_COUNT = 8;
+      const PAKISTAN_STAFF_COUNT = 5;
+      const EXCHANGE_RATE = 280; // 1 EUR = 280 PKR
+      const IRELAND_GROSS_SALARY = 25000;
+      const IRELAND_TAX_RATE = 0.23;
+      const PAKISTAN_TOTAL_PKR = 580000;
+      
+      const irelandTotalCost = IRELAND_GROSS_SALARY * (1 + IRELAND_TAX_RATE);
+      const pakistanTotalEur = PAKISTAN_TOTAL_PKR / EXCHANGE_RATE;
+      const totalStaffCosts = irelandTotalCost + pakistanTotalEur;
+
+      // Calculate actual revenue from users
+      let totalRevenue = 0;
+      let tierCounts = { essential: 0, growth: 0, impact: 0 };
+      
+      usersData.forEach(user => {
+        if (user.subscriptionStatus === 'active') {
+          const tier = user.subscriptionTier;
+          if (tier === 'essential') {
+            tierCounts.essential++;
+            totalRevenue += 49 * 1.23; // Base price + 23% VAT
+            if (user.integrationAccess) {
+              totalRevenue += 79 * 1.23; // Integration fee + VAT
+            }
+          } else if (tier === 'growth') {
+            tierCounts.growth++;
+            totalRevenue += (user.customPricing ? user.customPricing / 100 : 399) * 1.23;
+          } else if (tier === 'impact') {
+            tierCounts.impact++;
+            totalRevenue += (user.customPricing ? user.customPricing / 100 : 899) * 1.23;
+          }
+        }
+      });
+
+      // Add bank payment revenue
+      const bankPaymentRevenue = bankPaymentData
+        .filter(payment => payment.reconciled)
+        .reduce((sum, payment) => sum + (payment.amountReceived / 100), 0);
+
+      totalRevenue += bankPaymentRevenue;
+
+      // Operating expenses (fixed)
+      const operatingExpenses = 2500; // €1200 rent + €800 software + €300 cloud + €200 marketing
+
+      res.json({
+        monthlyRevenue: Math.round(totalRevenue * 100) / 100,
+        staffCosts: Math.round(totalStaffCosts * 100) / 100,
+        operatingCosts: operatingExpenses,
+        netProfit: Math.round((totalRevenue - totalStaffCosts - operatingExpenses) * 100) / 100,
+        tierCounts,
+        bankPayments: bankPaymentData.length,
+        reconciledBankPayments: bankPaymentData.filter(p => p.reconciled).length,
+        staffBreakdown: {
+          ireland: {
+            count: IRELAND_STAFF_COUNT,
+            grossSalary: IRELAND_GROSS_SALARY,
+            taxAmount: IRELAND_GROSS_SALARY * IRELAND_TAX_RATE,
+            totalCost: irelandTotalCost
+          },
+          pakistan: {
+            count: PAKISTAN_STAFF_COUNT,
+            totalPkr: PAKISTAN_TOTAL_PKR,
+            totalEur: pakistanTotalEur,
+            exchangeRate: EXCHANGE_RATE
+          }
+        }
+      });
+    } catch (error) {
+      console.error('Revenue data error:', error);
+      res.status(500).json({ error: "Failed to fetch revenue data" });
     }
   });
 
