@@ -135,9 +135,14 @@ const StaffDashboard: React.FC = () => {
     try {
       const user = JSON.parse(userData);
       
-      // Redirect Video Production staff to specialized dashboard
+      // Redirect staff to specialized dashboards
       if (user.role === 'Video Production' || user.department === 'Video Production') {
         setLocation('/video-production-dashboard');
+        return;
+      }
+      
+      if (user.role === 'Social Media Manager' || user.department === 'Social Media') {
+        setLocation('/social-media-dashboard');
         return;
       }
       
