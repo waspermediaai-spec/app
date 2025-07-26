@@ -28,7 +28,88 @@ interface StaffUser {
   role: string;
   department: string;
   email: string;
+  permissions?: string;
 }
+
+// Access level definitions (mirror from backend)
+const ACCESS_LEVELS = {
+  standard: {
+    level: 1,
+    name: 'Standard Access',
+    description: 'Basic dashboard access with limited functionality',
+    permissions: {
+      viewOwnTasks: true,
+      editOwnTasks: true,
+      viewBasicMetrics: true,
+      viewClientList: false,
+      editClientData: false,
+      viewRevenue: false,
+      viewSystemHealth: false,
+      manageTeam: false,
+      accessAnalytics: false,
+      sendEmails: false,
+      viewAllProjects: false,
+      createProjects: false,
+      deleteProjects: false
+    }
+  },
+  advanced: {
+    level: 2,
+    name: 'Advanced Access',
+    description: 'Enhanced access with analytics and client management',
+    permissions: {
+      viewOwnTasks: true,
+      editOwnTasks: true,
+      viewBasicMetrics: true,
+      viewClientList: true,
+      editClientData: true,
+      viewRevenue: false,
+      viewSystemHealth: false,
+      manageTeam: false,
+      accessAnalytics: true,
+      sendEmails: true,
+      viewAllProjects: true,
+      createProjects: true,
+      deleteProjects: false
+    }
+  },
+  manager: {
+    level: 3,
+    name: 'Manager Access',
+    description: 'Full access including team management and revenue data',
+    permissions: {
+      viewOwnTasks: true,
+      editOwnTasks: true,
+      viewBasicMetrics: true,
+      viewClientList: true,
+      editClientData: true,
+      viewRevenue: true,
+      viewSystemHealth: true,
+      manageTeam: true,
+      accessAnalytics: true,
+      sendEmails: true,
+      viewAllProjects: true,
+      createProjects: true,
+      deleteProjects: true
+    }
+  }
+};
+
+// Permission checking utilities
+const hasPermission = (userPermissions: string | undefined, permission: string): boolean => {
+  if (!userPermissions) return false;
+  const accessLevel = ACCESS_LEVELS[userPermissions as keyof typeof ACCESS_LEVELS];
+  if (!accessLevel) return false;
+  
+  return accessLevel.permissions[permission as keyof typeof accessLevel.permissions] || false;
+};
+
+const getAccessLevel = (permissions?: string) => {
+  if (!permissions) return ACCESS_LEVELS.standard;
+  return ACCESS_LEVELS[permissions as keyof typeof ACCESS_LEVELS] || ACCESS_LEVELS.standard;
+};
+
+
 
 const StaffDashboard: React.FC = () => {
   const [, setLocation] = useLocation();
@@ -127,6 +208,13 @@ const StaffDashboard: React.FC = () => {
   const completedTasks = tasks.filter(task => task.completed).length;
   const completionRate = tasks.length > 0 ? (completedTasks / tasks.length) * 100 : 0;
 
+  const getVisibleTabsCount = () => {
+    let count = 4; // overview, tasks, calendar, settings are always visible
+    if (hasPermission(staffUser?.permissions, 'viewAllProjects')) count++;
+    if (hasPermission(staffUser?.permissions, 'sendEmails')) count++;
+    return count;
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -144,7 +232,22 @@ const StaffDashboard: React.FC = () => {
                 <h1 className="text-xl font-bold" style={{ color: '#333132' }}>
                   {staffUser.name}
                 </h1>
-                <p className="text-sm text-gray-600">{staffUser.role} • {staffUser.department}</p>
+                <div className="flex items-center space-x-2">
+                  <p className="text-sm text-gray-600">
+                    {staffUser.role} • {staffUser.department}
+                  </p>
+                  <Badge 
+                    variant="outline" 
+                    className="text-xs"
+                    style={{ 
+                      borderColor: '#F5C72E', 
+                      color: '#333132',
+                      backgroundColor: 'rgba(245, 199, 46, 0.1)'
+                    }}
+                  >
+                    {getAccessLevel(staffUser.permissions).name}
+                  </Badge>
+                </div>
               </div>
             </div>
             <div className="flex items-center space-x-3">
@@ -163,7 +266,7 @@ const StaffDashboard: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${getVisibleTabsCount()}, 1fr)` }}>
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart3 className="w-4 h-4" />
               <span>Overview</span>
@@ -172,18 +275,22 @@ const StaffDashboard: React.FC = () => {
               <CheckCircle2 className="w-4 h-4" />
               <span>Tasks</span>
             </TabsTrigger>
-            <TabsTrigger value="projects" className="flex items-center space-x-2">
-              <FileText className="w-4 h-4" />
-              <span>Projects</span>
-            </TabsTrigger>
+            {hasPermission(staffUser.permissions, 'viewAllProjects') && (
+              <TabsTrigger value="projects" className="flex items-center space-x-2">
+                <FileText className="w-4 h-4" />
+                <span>Projects</span>
+              </TabsTrigger>
+            )}
             <TabsTrigger value="calendar" className="flex items-center space-x-2">
               <Calendar className="w-4 h-4" />
               <span>Calendar</span>
             </TabsTrigger>
-            <TabsTrigger value="messages" className="flex items-center space-x-2">
-              <MessageSquare className="w-4 h-4" />
-              <span>Messages</span>
-            </TabsTrigger>
+            {hasPermission(staffUser.permissions, 'sendEmails') && (
+              <TabsTrigger value="messages" className="flex items-center space-x-2">
+                <MessageSquare className="w-4 h-4" />
+                <span>Messages</span>
+              </TabsTrigger>
+            )}
             <TabsTrigger value="settings" className="flex items-center space-x-2">
               <Settings className="w-4 h-4" />
               <span>Settings</span>
@@ -191,7 +298,25 @@ const StaffDashboard: React.FC = () => {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
+            {/* Access Level Notice */}
+            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                  <div>
+                    <p className="font-medium text-sm" style={{ color: '#333132' }}>
+                      Current Access Level: {getAccessLevel(staffUser.permissions).name}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {getAccessLevel(staffUser.permissions).description}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Always visible - Task Completion */}
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
@@ -207,6 +332,7 @@ const StaffDashboard: React.FC = () => {
                 </CardContent>
               </Card>
 
+              {/* Always visible - Weekly Tasks */}
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
@@ -222,34 +348,108 @@ const StaffDashboard: React.FC = () => {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Performance</p>
-                      <p className="text-2xl font-bold text-green-600">Excellent</p>
+              {/* Advanced+ only - Team Performance */}
+              {hasPermission(staffUser.permissions, 'accessAnalytics') ? (
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Team Performance</p>
+                        <p className="text-2xl font-bold text-green-600">Excellent</p>
+                      </div>
+                      <TrendingUp className="w-8 h-8 text-green-500" />
                     </div>
-                    <TrendingUp className="w-8 h-8 text-green-500" />
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2">Above team average</p>
-                </CardContent>
-              </Card>
+                    <p className="text-xs text-gray-500 mt-2">Above team average</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card className="opacity-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-400">Team Performance</p>
+                        <p className="text-2xl font-bold text-gray-400">Locked</p>
+                      </div>
+                      <TrendingUp className="w-8 h-8 text-gray-300" />
+                    </div>
+                    <p className="text-xs text-gray-400 mt-2">Requires Advanced Access</p>
+                  </CardContent>
+                </Card>
+              )}
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Messages</p>
-                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>
-                        3 New
-                      </p>
+              {/* Advanced+ only - Messages */}
+              {hasPermission(staffUser.permissions, 'sendEmails') ? (
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Messages</p>
+                        <p className="text-2xl font-bold" style={{ color: '#333132' }}>
+                          3 New
+                        </p>
+                      </div>
+                      <MessageSquare className="w-8 h-8 text-gray-400" />
                     </div>
-                    <MessageSquare className="w-8 h-8 text-gray-400" />
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2">1 urgent</p>
-                </CardContent>
-              </Card>
+                    <p className="text-xs text-gray-500 mt-2">1 urgent</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card className="opacity-50">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-gray-400">Messages</p>
+                        <p className="text-2xl font-bold text-gray-400">Locked</p>
+                      </div>
+                      <MessageSquare className="w-8 h-8 text-gray-300" />
+                    </div>
+                    <p className="text-xs text-gray-400 mt-2">Requires Advanced Access</p>
+                  </CardContent>
+                </Card>
+              )}
             </div>
+
+            {/* Manager only - Revenue Card */}
+            {hasPermission(staffUser.permissions, 'viewRevenue') && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-green-700">Monthly Revenue</p>
+                        <p className="text-2xl font-bold text-green-800">€25,847</p>
+                      </div>
+                      <TrendingUp className="w-8 h-8 text-green-600" />
+                    </div>
+                    <p className="text-xs text-green-600 mt-2">+12% from last month</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-blue-700">Active Clients</p>
+                        <p className="text-2xl font-bold text-blue-800">47</p>
+                      </div>
+                      <Users className="w-8 h-8 text-blue-600" />
+                    </div>
+                    <p className="text-xs text-blue-600 mt-2">3 new this month</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-purple-700">Team Size</p>
+                        <p className="text-2xl font-bold text-purple-800">12</p>
+                      </div>
+                      <Users className="w-8 h-8 text-purple-600" />
+                    </div>
+                    <p className="text-xs text-purple-600 mt-2">2 positions open</p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
             <Card>
               <CardHeader>
@@ -280,11 +480,20 @@ const StaffDashboard: React.FC = () => {
           <TabsContent value="tasks" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Your Tasks</CardTitle>
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <span>{completedTasks} completed</span>
-                  <span>•</span>
-                  <span>{tasks.length - completedTasks} remaining</span>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Your Tasks</CardTitle>
+                    <div className="flex items-center space-x-2 text-sm text-gray-600">
+                      <span>{completedTasks} completed</span>
+                      <span>•</span>
+                      <span>{tasks.length - completedTasks} remaining</span>
+                    </div>
+                  </div>
+                  {hasPermission(staffUser.permissions, 'editOwnTasks') && (
+                    <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
+                      Can Edit Tasks
+                    </Badge>
+                  )}
                 </div>
               </CardHeader>
               <CardContent>
@@ -305,26 +514,56 @@ const StaffDashboard: React.FC = () => {
                       }>
                         {task.priority}
                       </Badge>
+                      {hasPermission(staffUser.permissions, 'editOwnTasks') && !task.completed && (
+                        <Button size="sm" variant="outline" className="ml-2">
+                          Complete
+                        </Button>
+                      )}
                     </div>
                   ))}
                 </div>
+                
+                {!hasPermission(staffUser.permissions, 'editOwnTasks') && (
+                  <div className="mt-4 p-3 bg-gray-100 rounded-lg">
+                    <p className="text-sm text-gray-600">
+                      <AlertCircle className="w-4 h-4 inline mr-1" />
+                      Task editing requires Standard Access or higher
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="projects" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Department Projects</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Project management features coming soon...</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+          {hasPermission(staffUser.permissions, 'viewAllProjects') && (
+            <TabsContent value="projects" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>Department Projects</CardTitle>
+                    <div className="flex items-center space-x-2">
+                      {hasPermission(staffUser.permissions, 'createProjects') && (
+                        <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
+                          Can Create Projects
+                        </Badge>
+                      )}
+                      {hasPermission(staffUser.permissions, 'deleteProjects') && (
+                        <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
+                          Can Delete Projects
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-gray-500">
+                    <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Project management features coming soon...</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
 
           <TabsContent value="calendar" className="space-y-6">
             <Card>
