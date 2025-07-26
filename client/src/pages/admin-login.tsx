@@ -90,7 +90,7 @@ const AdminLogin = () => {
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 hover:bg-white/50"
         >
           <ArrowLeft className="w-4 h-4" />
-          Home
+          Back to Home
         </Button>
       </div>
       
