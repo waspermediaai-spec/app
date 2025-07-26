@@ -149,13 +149,13 @@ const ShootBookingSchedule: React.FC = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending_video_team':
-        return <Badge className="bg-yellow-100 text-yellow-800">Awaiting Your Response</Badge>;
+        return <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>Awaiting Your Response</Badge>;
       case 'pending_admin_approval':
-        return <Badge className="bg-blue-100 text-blue-800">Pending Admin Approval</Badge>;
+        return <Badge className="bg-orange-100 text-orange-800">Pending Admin Approval</Badge>;
       case 'approved':
         return <Badge className="bg-green-100 text-green-800">Approved</Badge>;
       case 'scheduled':
-        return <Badge className="bg-purple-100 text-purple-800">Scheduled</Badge>;
+        return <Badge style={{ backgroundColor: '#333132', color: '#F5C72E' }}>Scheduled</Badge>;
       default:
         return <Badge className="bg-gray-100 text-gray-800">Unknown</Badge>;
     }
@@ -189,13 +189,13 @@ const ShootBookingSchedule: React.FC = () => {
               <p className="text-gray-600">Impact plan clients haven't booked any shoots yet.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {shootBookings.map((booking: ShootBooking) => (
-                <div key={booking.id} className="border rounded-lg p-4 hover:bg-gray-50">
-                  <div className="flex items-start justify-between mb-3">
+                <div key={booking.id} className="border rounded-xl p-6 bg-white shadow-sm hover:shadow-md transition-shadow border-gray-200">
+                  <div className="flex items-start justify-between mb-4">
                     <div>
-                      <h3 className="font-semibold text-lg">{booking.clientName}</h3>
-                      <p className="text-gray-600">{booking.company}</p>
+                      <h3 className="font-bold text-xl" style={{ color: '#333132' }}>{booking.clientName}</h3>
+                      <p className="text-lg font-medium text-gray-700">{booking.company}</p>
                       <p className="text-sm text-gray-500">{booking.clientEmail}</p>
                     </div>
                     {getStatusBadge(booking.status)}
@@ -211,17 +211,23 @@ const ShootBookingSchedule: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-medium mb-2">Preferred Dates</h4>
-                      <div className="space-y-1 text-sm">
-                        <p className="text-blue-600 font-medium">Option 1: {formatDate(booking.preferredDate1)}</p>
-                        <p className="text-blue-600 font-medium">Option 2: {formatDate(booking.preferredDate2)}</p>
+                      <h4 className="font-semibold mb-3" style={{ color: '#333132' }}>Preferred Dates</h4>
+                      <div className="space-y-2">
+                        <div className="p-3 rounded-lg border-2 border-yellow-200 bg-yellow-50">
+                          <p className="font-semibold" style={{ color: '#333132' }}>Option 1: {formatDate(booking.preferredDate1)}</p>
+                        </div>
+                        <div className="p-3 rounded-lg border-2 border-yellow-200 bg-yellow-50">
+                          <p className="font-semibold" style={{ color: '#333132' }}>Option 2: {formatDate(booking.preferredDate2)}</p>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mb-4">
-                    <h4 className="font-medium mb-2">Client Notes</h4>
-                    <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded">{booking.clientNotes}</p>
+                  <div className="mb-6">
+                    <h4 className="font-semibold mb-3" style={{ color: '#333132' }}>Client Notes</h4>
+                    <div className="bg-gray-50 border-l-4 p-4 rounded-r-lg" style={{ borderLeftColor: '#F5C72E' }}>
+                      <p className="text-gray-700 leading-relaxed">{booking.clientNotes}</p>
+                    </div>
                   </div>
 
                   {booking.videoTeamNotes && (
@@ -237,11 +243,23 @@ const ShootBookingSchedule: React.FC = () => {
                   {booking.status === 'pending_video_team' && (
                     <Button
                       onClick={() => setSelectedBooking(booking)}
-                      className="w-full"
-                      style={{ backgroundColor: '#9333EA', color: 'white' }}
+                      className="w-full py-3 font-semibold text-lg transition-all hover:shadow-md"
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                     >
+                      <Clock className="w-5 h-5 mr-3" />
                       Respond to Booking Request
                     </Button>
+                  )}
+
+                  {booking.status === 'pending_admin_approval' && (
+                    <div className="text-center py-6">
+                      <div className="inline-flex items-center px-6 py-3 rounded-full text-base font-medium" style={{ backgroundColor: '#333132', color: '#F5C72E' }}>
+                        <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        Your response submitted - Awaiting admin approval
+                      </div>
+                    </div>
                   )}
                 </div>
               ))}
@@ -264,27 +282,29 @@ const ShootBookingSchedule: React.FC = () => {
               <div>
                 <Label className="text-sm font-medium">Select Preferred Date</Label>
                 <div className="mt-2 space-y-2">
-                  <label className="flex items-center space-x-3">
+                  <label className="flex items-center space-x-3 p-3 rounded-lg border-2 hover:border-yellow-400 cursor-pointer" style={{ borderColor: selectedDate === selectedBooking.preferredDate1 ? '#F5C72E' : '#e5e7eb', backgroundColor: selectedDate === selectedBooking.preferredDate1 ? '#fef3c7' : 'transparent' }}>
                     <input
                       type="radio"
                       name="selectedDate"
                       value={selectedBooking.preferredDate1}
                       checked={selectedDate === selectedBooking.preferredDate1}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      className="text-purple-600"
+                      className="w-4 h-4"
+                      style={{ accentColor: '#F5C72E' }}
                     />
-                    <span>{formatDate(selectedBooking.preferredDate1)}</span>
+                    <span className="font-medium">{formatDate(selectedBooking.preferredDate1)}</span>
                   </label>
-                  <label className="flex items-center space-x-3">
+                  <label className="flex items-center space-x-3 p-3 rounded-lg border-2 hover:border-yellow-400 cursor-pointer" style={{ borderColor: selectedDate === selectedBooking.preferredDate2 ? '#F5C72E' : '#e5e7eb', backgroundColor: selectedDate === selectedBooking.preferredDate2 ? '#fef3c7' : 'transparent' }}>
                     <input
                       type="radio"
                       name="selectedDate"
                       value={selectedBooking.preferredDate2}
                       checked={selectedDate === selectedBooking.preferredDate2}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      className="text-purple-600"
+                      className="w-4 h-4"
+                      style={{ accentColor: '#F5C72E' }}
                     />
-                    <span>{formatDate(selectedBooking.preferredDate2)}</span>
+                    <span className="font-medium">{formatDate(selectedBooking.preferredDate2)}</span>
                   </label>
                 </div>
               </div>
@@ -301,12 +321,12 @@ const ShootBookingSchedule: React.FC = () => {
                 />
               </div>
 
-              <div className="flex space-x-3">
+              <div className="flex space-x-4 pt-4">
                 <Button
                   onClick={handleSubmitResponse}
                   disabled={submitResponseMutation.isPending}
-                  className="flex-1"
-                  style={{ backgroundColor: '#9333EA', color: 'white' }}
+                  className="flex-1 py-3 font-semibold"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 >
                   {submitResponseMutation.isPending ? 'Submitting...' : 'Submit Response'}
                 </Button>
@@ -317,7 +337,7 @@ const ShootBookingSchedule: React.FC = () => {
                     setVideoTeamNotes('');
                     setSelectedDate('');
                   }}
-                  className="flex-1"
+                  className="flex-1 py-3 font-semibold border-gray-300 text-gray-700 hover:bg-gray-50"
                 >
                   Cancel
                 </Button>
@@ -456,24 +476,24 @@ const VideoProductionDashboard: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: '#f8f9fa' }}>
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="shadow-sm border-b" style={{ backgroundColor: '#333132' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-purple-600 flex items-center justify-center">
-                <Video className="w-6 h-6 text-white" />
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                <Video className="w-7 h-7" style={{ color: '#333132' }} />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Video Production Dashboard</h1>
-                <p className="text-sm text-gray-500">Welcome back, {staffUser.name}</p>
+                <h1 className="text-2xl font-bold" style={{ color: '#F5C72E' }}>Video Production Dashboard</h1>
+                <p className="text-sm text-gray-300">Welcome back, {staffUser.name}</p>
               </div>
             </div>
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 border-gray-500 text-gray-300 hover:bg-gray-700 hover:text-white"
             >
               <LogOut className="w-4 h-4" />
               <span>Logout</span>
@@ -485,28 +505,52 @@ const VideoProductionDashboard: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="overview" className="flex items-center space-x-2">
+          <TabsList className="grid w-full grid-cols-6 bg-white border border-gray-200 rounded-lg p-1">
+            <TabsTrigger 
+              value="overview" 
+              className="flex items-center space-x-2 data-[state=active]:bg-yellow-500 data-[state=active]:text-gray-900 transition-colors"
+              style={{ '--tw-bg-opacity': activeTab === 'overview' ? '1' : '0', backgroundColor: activeTab === 'overview' ? '#F5C72E' : 'transparent', color: activeTab === 'overview' ? '#333132' : '' }}
+            >
               <BarChart3 className="w-4 h-4" />
               <span>Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="projects" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="projects" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'projects' ? '#F5C72E' : 'transparent', color: activeTab === 'projects' ? '#333132' : '' }}
+            >
               <FileVideo className="w-4 h-4" />
               <span>Projects</span>
             </TabsTrigger>
-            <TabsTrigger value="equipment" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="equipment" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'equipment' ? '#F5C72E' : 'transparent', color: activeTab === 'equipment' ? '#333132' : '' }}
+            >
               <Camera className="w-4 h-4" />
               <span>Equipment</span>
             </TabsTrigger>
-            <TabsTrigger value="calendar" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="calendar" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'calendar' ? '#F5C72E' : 'transparent', color: activeTab === 'calendar' ? '#333132' : '' }}
+            >
               <Calendar className="w-4 h-4" />
               <span>Schedule</span>
             </TabsTrigger>
-            <TabsTrigger value="library" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="library" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'library' ? '#F5C72E' : 'transparent', color: activeTab === 'library' ? '#333132' : '' }}
+            >
               <Folder className="w-4 h-4" />
               <span>Media Library</span>
             </TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="settings" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'settings' ? '#F5C72E' : 'transparent', color: activeTab === 'settings' ? '#333132' : '' }}
+            >
               <Settings className="w-4 h-4" />
               <span>Settings</span>
             </TabsTrigger>
