@@ -30,7 +30,9 @@ import {
   Edit,
   Trash2,
   Key,
-  CheckCircle2
+  CheckCircle2,
+  Camera,
+  Send
 } from 'lucide-react';
 
 interface UserStats {
@@ -70,6 +72,7 @@ interface StaffMember {
 }
 
 const AdminDashboard = () => {
+  const [activeTab, setActiveTab] = useState('overview');
   const [users, setUsers] = useState<UserStats[]>([]);
   const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
   const [systemHealth, setSystemHealth] = useState<SystemHealth>({
@@ -299,7 +302,8 @@ const AdminDashboard = () => {
           businessType: '',
           subscriptionTier: 'essentials',
           password: '',
-          integrationAccess: false
+          integrationAccess: false,
+          maxSeats: 1
         });
         
         // Refresh user list
@@ -520,16 +524,97 @@ const AdminDashboard = () => {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="users">User Management</TabsTrigger>
-            <TabsTrigger value="staff">Staff Management</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="revenue">Revenue</TabsTrigger>
-            <TabsTrigger value="system">System Logs</TabsTrigger>
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="overview">Dashboard Overview</TabsTrigger>
+            <TabsTrigger value="wasper-ai">Wasper AI Business</TabsTrigger>
+            <TabsTrigger value="other-services">Other Services</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="users">
+          <TabsContent value="overview">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <MessageSquare className="w-12 h-12 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                  <h3 className="text-lg font-semibold mb-2">Wasper AI</h3>
+                  <p className="text-gray-600 text-sm mb-4">AI Marketing Platform Operations</p>
+                  <Button 
+                    onClick={() => setActiveTab('wasper-ai')}
+                    className="w-full"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  >
+                    Access Dashboard
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Calendar className="w-12 h-12 mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-lg font-semibold mb-2">Growth Inquiries</h3>
+                  <p className="text-gray-600 text-sm mb-4">Consultation bookings & leads</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Camera className="w-12 h-12 mx-auto mb-4 text-purple-600" />
+                  <h3 className="text-lg font-semibold mb-2">Impact Shoots</h3>
+                  <p className="text-gray-600 text-sm mb-4">Photography & video schedules</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <BarChart3 className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                  <h3 className="text-lg font-semibold mb-2">Business Intel</h3>
+                  <p className="text-gray-600 text-sm mb-4">Cross-platform analytics</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="wasper-ai">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Wasper AI Business Dashboard
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Tabs defaultValue="users" className="space-y-6">
+                    <TabsList className="grid w-full grid-cols-5">
+                      <TabsTrigger value="users">User Management</TabsTrigger>
+                      <TabsTrigger value="staff">Staff Management</TabsTrigger>
+                      <TabsTrigger value="analytics">Analytics</TabsTrigger>
+                      <TabsTrigger value="revenue">Revenue</TabsTrigger>
+                      <TabsTrigger value="system">System Logs</TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="users">
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -1214,6 +1299,36 @@ const AdminDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+                    </TabsContent>
+                  </Tabs>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="other-services">
+            <Card>
+              <CardHeader>
+                <CardTitle>Other Business Services</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <div className="mb-6">
+                    <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Future Services</h3>
+                  <p className="text-gray-600 mb-4">
+                    Growth inquiries, Impact shooting schedules, and other business streams will be added here.
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    This section will expand as your business grows with additional service offerings.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
