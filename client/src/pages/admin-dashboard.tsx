@@ -19,7 +19,8 @@ import {
   Download,
   TrendingUp,
   DollarSign,
-  Target
+  Target,
+  X
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -72,6 +73,7 @@ const AdminDashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [showAddUser, setShowAddUser] = useState(false);
   const [showSeatManager, setShowSeatManager] = useState(false);
+  const [showCollaboration, setShowCollaboration] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   
   // Data state
@@ -560,91 +562,76 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="staff">
-            <Card>
-              <CardHeader>
-                <CardTitle>Wasper Media Staff - 13 Departments</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {(() => {
-                  const [staffActiveTab, setStaffActiveTab] = useState('overview');
-                  
-                  return (
-                    <div className="space-y-6">
-                      <div className="mb-4 flex justify-between items-center">
-                        <h3 className="text-lg font-semibold">Staff Overview</h3>
-                        <button 
-                          onClick={() => setStaffActiveTab('collaboration')}
-                          className="px-4 py-2 text-sm rounded-md flex items-center gap-2 font-medium"
-                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        >
-                          <Target className="w-4 h-4" />
-                          Department Collaboration Tracker
-                        </button>
-                      </div>
+            <div className="space-y-6">
+              {/* Large Prominent Button */}
+              <Card className="border-4 border-yellow-400">
+                <CardContent className="p-6">
+                  <div className="text-center">
+                    <button 
+                      onClick={() => setShowCollaboration(true)}
+                      className="px-8 py-4 text-lg font-bold rounded-lg flex items-center gap-3 mx-auto"
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    >
+                      <Target className="w-6 h-6" />
+                      OPEN DEPARTMENT COLLABORATION TRACKER
+                    </button>
+                    <p className="mt-2 text-gray-600">Click to access gamified department progress tracking</p>
+                  </div>
+                </CardContent>
+              </Card>
 
-                      {staffActiveTab === 'overview' && (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                          {[
-                            'Account Management',
-                            'Social Media',
-                            'Creative Design',
-                            'Video Production',
-                            'Post Production',
-                            'SEO',
-                            'Lead Generation',
-                            'Content Creation',
-                            'Analytics',
-                            'Caption Writing',
-                            'Irish Insider Writing',
-                            'Irish Insider Publishing',
-                            'Business Intelligence'
-                          ].map((dept, index) => (
-                            <Card key={index} className="border-yellow-200 hover:border-yellow-300 transition-colors">
-                              <CardContent className="p-4 text-center">
-                                <div className="text-sm font-medium text-yellow-700">
-                                  {dept}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      )}
+              {/* Staff Overview */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Wasper Media Staff - 13 Departments</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+                    {[
+                      'Account Management',
+                      'Social Media',
+                      'Creative Design',
+                      'Video Production',
+                      'Post Production',
+                      'SEO',
+                      'Lead Generation',
+                      'Content Creation',
+                      'Analytics',
+                      'Caption Writing',
+                      'Irish Insider Writing',
+                      'Irish Insider Publishing',
+                      'Business Intelligence'
+                    ].map((dept, index) => (
+                      <Card key={index} className="border-yellow-200 hover:border-yellow-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-yellow-700">
+                            {dept}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
-                      {staffActiveTab === 'activity' && (
-                        <Card>
-                          <CardContent className="p-6 text-center">
-                            <h3 className="text-lg font-medium mb-2">Activity Logs</h3>
-                            <p className="text-gray-500">Staff activity tracking coming soon...</p>
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {staffActiveTab === 'invoicing' && (
-                        <Card>
-                          <CardContent className="p-6 text-center">
-                            <h3 className="text-lg font-medium mb-2">Invoicing</h3>
-                            <p className="text-gray-500">Staff invoicing system coming soon...</p>
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {staffActiveTab === 'management' && (
-                        <Card>
-                          <CardContent className="p-6 text-center">
-                            <h3 className="text-lg font-medium mb-2">Management</h3>
-                            <p className="text-gray-500">Staff management tools coming soon...</p>
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {staffActiveTab === 'collaboration' && (
-                        <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
-                      )}
-                    </div>
-                  );
-                })()}
-              </CardContent>
-            </Card>
+            {/* Collaboration Tracker Modal */}
+            {showCollaboration && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white rounded-lg p-6 max-w-6xl max-h-[90vh] overflow-auto">
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-bold">Department Collaboration Tracker</h2>
+                    <button 
+                      onClick={() => setShowCollaboration(false)}
+                      className="text-gray-500 hover:text-gray-700"
+                    >
+                      <X className="w-6 h-6" />
+                    </button>
+                  </div>
+                  <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
+                </div>
+              </div>
+            )}
           </TabsContent>
 
         </Tabs>
