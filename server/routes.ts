@@ -1553,6 +1553,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   app.get("/api/admin/system-health", async (req, res) => {
+    const startTime = Date.now();
+    console.log('🔍 Starting comprehensive system health check...');
+    
     try {
       const health = {
         database: 'healthy',
@@ -1561,7 +1564,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         stripe: 'operational',
         auth: 'active',
         storage: 'healthy',
-        apis: 'stable'
+        apis: 'stable',
+        lastChecked: new Date().toISOString(),
+        responseTime: 0
       };
 
       // Test database connection
@@ -1572,47 +1577,93 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         health.database = 'error';
       }
 
-      // Test OpenAI connection
+      // Test OpenAI connection with actual API call
       try {
         if (!process.env.OPENAI_API_KEY) {
           health.ai = 'not_configured';
         } else {
-          // Could add actual API test here
-          health.ai = 'running';
+          const openaiResponse = await fetch('https://api.openai.com/v1/models', {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            signal: AbortSignal.timeout(5000) // 5 second timeout
+          });
+          
+          if (openaiResponse.ok) {
+            health.ai = 'running';
+          } else {
+            health.ai = 'error';
+          }
         }
       } catch (e) {
-        health.ai = 'error';
+        console.log('OpenAI health check failed:', e.message);
+        health.ai = process.env.OPENAI_API_KEY ? 'error' : 'not_configured';
       }
 
-      // Test SendGrid
+      // Test SendGrid with actual API verification
       try {
         if (!process.env.SENDGRID_API_KEY) {
           health.email = 'not_configured';
         } else {
-          health.email = 'operational';
+          const sendgridResponse = await fetch('https://api.sendgrid.com/v3/user/account', {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            signal: AbortSignal.timeout(5000) // 5 second timeout
+          });
+          
+          if (sendgridResponse.ok) {
+            health.email = 'operational';
+          } else {
+            health.email = 'error';
+          }
         }
       } catch (e) {
-        health.email = 'error';
+        console.log('SendGrid health check failed:', e.message);
+        health.email = process.env.SENDGRID_API_KEY ? 'error' : 'not_configured';
       }
 
-      // Test Stripe connection
+      // Test Stripe connection with balance check
       try {
         if (!process.env.STRIPE_SECRET_KEY) {
           health.stripe = 'not_configured';
         } else {
-          health.stripe = 'operational';
+          const stripeResponse = await fetch('https://api.stripe.com/v1/balance', {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            signal: AbortSignal.timeout(5000) // 5 second timeout
+          });
+          
+          if (stripeResponse.ok) {
+            health.stripe = 'operational';
+          } else {
+            health.stripe = 'error';
+          }
         }
       } catch (e) {
-        health.stripe = 'error';
+        console.log('Stripe health check failed:', e.message);
+        health.stripe = process.env.STRIPE_SECRET_KEY ? 'error' : 'not_configured';
       }
 
-      // Test Supabase Auth
+      // Test Supabase Auth with timeout protection
       try {
         if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
           health.auth = 'degraded';
         } else {
-          // Test auth service with a simple call
-          const { data, error } = await supabase.auth.admin.listUsers();
+          // Test auth service with timeout
+          const authPromise = supabase.auth.admin.listUsers({ page: 1, perPage: 1 });
+          const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Auth timeout')), 3000);
+          });
+          
+          const { data, error } = await Promise.race([authPromise, timeoutPromise]);
           if (error) {
             health.auth = 'degraded';
           } else {
@@ -1620,40 +1671,80 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         }
       } catch (e) {
+        console.log('Auth health check failed:', e.message);
         health.auth = 'down';
       }
 
-      // Test File Storage (using Supabase storage)
+      // Test File Storage with actual Supabase storage check
       try {
-        health.storage = 'healthy';
+        if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+          health.storage = 'warning';
+        } else {
+          // Test storage by listing buckets (lightweight operation)
+          const storagePromise = supabase.storage.listBuckets();
+          const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Storage timeout')), 3000);
+          });
+          
+          const { data, error } = await Promise.race([storagePromise, timeoutPromise]);
+          if (error) {
+            health.storage = 'warning';
+          } else {
+            health.storage = 'healthy';
+          }
+        }
       } catch (e) {
+        console.log('Storage health check failed:', e.message);
         health.storage = 'critical';
       }
 
-      // Test External APIs availability
+      // Test External APIs with actual status summary
       try {
-        const criticalServices = [
-          process.env.OPENAI_API_KEY,
-          process.env.SENDGRID_API_KEY,
-          process.env.STRIPE_SECRET_KEY
+        const serviceStatuses = [
+          health.ai === 'running',
+          health.email === 'operational', 
+          health.stripe === 'operational'
         ];
-        const configuredServices = criticalServices.filter(Boolean).length;
         
-        if (configuredServices === 3) {
+        const operationalCount = serviceStatuses.filter(Boolean).length;
+        
+        if (operationalCount === 3) {
           health.apis = 'stable';
-        } else if (configuredServices >= 2) {
+        } else if (operationalCount >= 2) {
           health.apis = 'unstable';
         } else {
           health.apis = 'failed';
         }
       } catch (e) {
+        console.log('External APIs health summary failed:', e.message);
         health.apis = 'failed';
       }
 
+      // Calculate total response time
+      health.responseTime = Date.now() - startTime;
+      
+      console.log('✅ System health check completed:', {
+        duration: `${health.responseTime}ms`,
+        status: {
+          database: health.database,
+          email: health.email,
+          ai: health.ai,
+          stripe: health.stripe,
+          auth: health.auth,
+          storage: health.storage,
+          apis: health.apis
+        }
+      });
+
       res.json(health);
     } catch (error) {
-      console.error('System health error:', error);
-      res.status(500).json({ error: "Server error" });
+      const responseTime = Date.now() - startTime;
+      console.error('❌ System health check failed:', error, `(${responseTime}ms)`);
+      res.status(500).json({ 
+        error: "Server error",
+        responseTime,
+        lastChecked: new Date().toISOString()
+      });
     }
   });
 

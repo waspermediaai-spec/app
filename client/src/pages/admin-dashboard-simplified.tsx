@@ -467,9 +467,16 @@ const AdminDashboard = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Monitor className="w-5 h-5" />
-                    System Health
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Monitor className="w-5 h-5" />
+                      System Health
+                    </div>
+                    {systemHealth?.responseTime && (
+                      <span className="text-xs text-gray-500">
+                        {systemHealth.responseTime}ms
+                      </span>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -543,6 +550,13 @@ const AdminDashboard = () => {
                           </span>
                         </div>
                       </div>
+                      {systemHealth?.lastChecked && (
+                        <div className="pt-2 border-t">
+                          <div className="text-xs text-gray-500 text-center">
+                            Last checked: {new Date(systemHealth.lastChecked).toLocaleTimeString()}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </CardContent>
