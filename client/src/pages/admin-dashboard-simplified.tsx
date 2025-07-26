@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -34,7 +35,10 @@ const AdminDashboard = () => {
     businessName: '',
     subscriptionTier: 'essential',
     seats: 1,
-    hasIntegrations: false
+    hasIntegrations: false,
+    paymentMethod: 'stripe',
+    bankPaymentAmount: '',
+    bankPaymentDate: new Date().toISOString().split('T')[0]
   });
   const [userCreated, setUserCreated] = useState<any>(null);
   
@@ -93,13 +97,43 @@ const AdminDashboard = () => {
       });
       return;
     }
+
+    // Validate bank payment fields if bank payment is selected
+    if (newUser.paymentMethod === 'bank') {
+      if (!newUser.bankPaymentAmount || parseFloat(newUser.bankPaymentAmount) <= 0) {
+        toast({
+          title: "Bank Payment Amount Required",
+          description: "Please enter the exact amount paid via bank transfer.",
+          variant: "destructive"
+        });
+        return;
+      }
+      if (!newUser.bankPaymentDate) {
+        toast({
+          title: "Payment Date Required",
+          description: "Please specify when the bank payment was received.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+
     addUserMutation.mutate(newUser);
   };
 
   const handleCloseModal = () => {
     setShowAddUser(false);
     setUserCreated(null);
-    setNewUser({ email: '', businessName: '', subscriptionTier: 'essential', seats: 1, hasIntegrations: false });
+    setNewUser({ 
+      email: '', 
+      businessName: '', 
+      subscriptionTier: 'essential', 
+      seats: 1, 
+      hasIntegrations: false,
+      paymentMethod: 'stripe',
+      bankPaymentAmount: '',
+      bankPaymentDate: new Date().toISOString().split('T')[0]
+    });
   };
 
   // Handle subscription tier changes to set appropriate seat limits
@@ -253,7 +287,14 @@ const AdminDashboard = () => {
                       {statsLoading ? (
                         <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
                       ) : (
-                        <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>€{(adminStats?.monthlyRevenue || 0) >= 1000 ? `${Math.round((adminStats?.monthlyRevenue || 0) / 1000 * 10) / 10}K` : adminStats?.monthlyRevenue || 0}</div>
+                        <>
+                          <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>€{(adminStats?.monthlyRevenue || 0) >= 1000 ? `${Math.round((adminStats?.monthlyRevenue || 0) / 1000 * 10) / 10}K` : adminStats?.monthlyRevenue || 0}</div>
+                          {adminStats?.bankPaymentIssues > 0 && (
+                            <div className="mt-1 text-xs text-amber-600 font-medium">
+                              ⚠️ {adminStats.bankPaymentIssues} bank payments need verification
+                            </div>
+                          )}
+                        </>
                       )}
                       <div className="text-sm text-gray-600">Monthly Recurring Revenue</div>
                     </div>
@@ -579,12 +620,38 @@ const AdminDashboard = () => {
                       )}
                     </div>
                   </div>
+                  <div>
+                    <Label className="text-gray-600">Payment Method</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {userCreated.paymentMethod === 'stripe' ? 'Stripe Payment' : 'Direct Bank Transfer'}
+                    </div>
+                  </div>
+                  {userCreated.paymentMethod === 'bank' && (
+                    <div>
+                      <Label className="text-gray-600">Bank Amount</Label>
+                      <div className="font-mono text-sm bg-green-50 p-2 rounded border border-green-200">
+                        €{userCreated.bankPaymentAmount}
+                      </div>
+                    </div>
+                  )}
                   <div className="col-span-2">
                     <Label className="text-gray-600">Temp Password</Label>
                     <div className="font-mono text-sm bg-yellow-50 p-2 rounded border border-yellow-200">
                       {userCreated.temporaryPassword}
                     </div>
                   </div>
+                  {userCreated.paymentMethod === 'bank' && (
+                    <div className="col-span-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                        <span className="text-sm font-medium text-amber-800">⚠️ Bank Payment Tracking Required</span>
+                      </div>
+                      <p className="text-xs text-amber-700">
+                        Revenue dashboard will flag this account until payment amount is verified. 
+                        Amount: €{userCreated.bankPaymentAmount} on {userCreated.bankPaymentDate}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
@@ -699,6 +766,58 @@ const AdminDashboard = () => {
                     <p className="text-xs text-green-700 mt-1">
                       All integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp) are included at no extra cost
                     </p>
+                  </div>
+                )}
+
+                <div>
+                  <Label>Payment Method</Label>
+                  <RadioGroup 
+                    value={newUser.paymentMethod} 
+                    onValueChange={(value) => setNewUser({...newUser, paymentMethod: value})}
+                    className="flex flex-col space-y-2 mt-2"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="stripe" id="stripe" />
+                      <Label htmlFor="stripe" className="text-sm">Stripe Payment</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="bank" id="bank" />
+                      <Label htmlFor="bank" className="text-sm">Direct Bank Transfer</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {newUser.paymentMethod === 'bank' && (
+                  <div className="space-y-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-blue-800">Bank Payment Details</span>
+                    </div>
+                    <div>
+                      <Label htmlFor="bankAmount">Amount Received (€)</Label>
+                      <Input
+                        id="bankAmount"
+                        type="number"
+                        step="0.01"
+                        placeholder="Enter exact amount received"
+                        value={newUser.bankPaymentAmount}
+                        onChange={(e) => setNewUser({...newUser, bankPaymentAmount: e.target.value})}
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-blue-600 mt-1">
+                        Enter the exact amount transferred to prevent revenue tracking issues
+                      </p>
+                    </div>
+                    <div>
+                      <Label htmlFor="bankDate">Payment Date</Label>
+                      <Input
+                        id="bankDate"
+                        type="date"
+                        value={newUser.bankPaymentDate}
+                        onChange={(e) => setNewUser({...newUser, bankPaymentDate: e.target.value})}
+                        className="mt-1"
+                      />
+                    </div>
                   </div>
                 )}
                 

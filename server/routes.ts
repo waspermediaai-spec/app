@@ -1381,7 +1381,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Get real user statistics from Supabase
       const { data: users, error: usersError } = await supabase
         .from('users')
-        .select('id, email, created_at, subscription_tier, last_login');
+        .select('id, email, created_at, subscription_tier, last_login, payment_method, bank_payment_amount, bank_payment_date');
 
       if (usersError) {
         console.error('Error fetching users:', usersError);
@@ -1423,6 +1423,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return created.getMonth() === currentMonth && created.getFullYear() === currentYear;
       }).length || 0;
 
+      // Count bank payment issues (bank payment method without proper amount/date)
+      const bankPaymentIssues = users?.filter(user => 
+        user.payment_method === 'bank' && 
+        (!user.bank_payment_amount || user.bank_payment_amount <= 0 || !user.bank_payment_date)
+      ).length || 0;
+
       const growthRate = totalUsers > 0 ? ((thisMonthUsers / totalUsers) * 100) : 0;
 
       res.json({
@@ -1431,7 +1437,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         monthlyRevenue,
         growthRate: Math.round(growthRate * 10) / 10,
         tierCounts,
-        newUsersThisMonth: thisMonthUsers
+        newUsersThisMonth: thisMonthUsers,
+        bankPaymentIssues
       });
     } catch (error) {
       console.error('Admin stats error:', error);
@@ -1466,7 +1473,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         businessName, 
         subscriptionTier = 'essential', 
         seats = 1, 
-        hasIntegrations = false 
+        hasIntegrations = false,
+        paymentMethod = 'stripe',
+        bankPaymentAmount = null,
+        bankPaymentDate = null
       } = req.body;
 
       if (!email || !businessName) {
@@ -1505,6 +1515,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           subscription_tier: subscriptionTier,
           seats: actualSeats,
           has_integrations: integrations,
+          payment_method: paymentMethod,
+          bank_payment_amount: paymentMethod === 'bank' ? parseFloat(bankPaymentAmount) : null,
+          bank_payment_date: paymentMethod === 'bank' ? bankPaymentDate : null,
           created_at: new Date().toISOString(),
           last_login: new Date().toISOString()
         })
@@ -1516,7 +1529,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: userError.message });
       }
 
-      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan (${actualSeats} seats, integrations: ${integrations})`);
+      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan (${actualSeats} seats, integrations: ${integrations}, payment: ${paymentMethod})`);
 
       res.json({
         success: true,
@@ -1527,6 +1540,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           subscriptionTier: user.subscription_tier,
           seats: user.seats,
           hasIntegrations: user.has_integrations,
+          paymentMethod: user.payment_method,
+          bankPaymentAmount: user.bank_payment_amount,
+          bankPaymentDate: user.bank_payment_date,
           temporaryPassword: randomPassword
         }
       });
