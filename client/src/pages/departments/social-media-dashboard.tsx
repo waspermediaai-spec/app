@@ -29,7 +29,20 @@ import {
   Send,
   Image,
   Video,
-  Users
+  Users,
+  FolderOpen,
+  ExternalLink,
+  Check,
+  Bell,
+  Grid3X3,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  AlertCircle,
+  Upload,
+  FileImage,
+  Play,
+  Download
 } from 'lucide-react';
 
 // Mock social media data
@@ -58,7 +71,16 @@ const mockImpactClients = [
     lastCampaign: 'Enterprise Solutions Launch',
     engagement: 12.4,
     roi: '+185%',
-    joinDate: '2024-03-15'
+    joinDate: '2024-03-15',
+    googleDriveUrl: 'https://drive.google.com/drive/folders/1TechCorp_Ireland_2025',
+    socialLinks: {
+      Facebook: 'https://facebook.com/techcorp',
+      Instagram: 'https://instagram.com/techcorp_ie',
+      LinkedIn: 'https://linkedin.com/company/techcorp',
+      Twitter: 'https://twitter.com/techcorp_ie',
+      YouTube: '',
+      Pinterest: ''
+    }
   },
   { 
     id: 2, 
@@ -71,7 +93,16 @@ const mockImpactClients = [
     lastCampaign: 'Sustainability Awareness',
     engagement: 9.8,
     roi: '+142%',
-    joinDate: '2024-01-22'
+    joinDate: '2024-01-22',
+    googleDriveUrl: 'https://drive.google.com/drive/folders/1Green_Energy_Dublin_2025',
+    socialLinks: {
+      Facebook: 'https://facebook.com/greenenergydublin',
+      Instagram: '',
+      LinkedIn: 'https://linkedin.com/company/green-energy-dublin',
+      Twitter: '',
+      YouTube: 'https://youtube.com/@greenenergydublin',
+      Pinterest: ''
+    }
   },
   { 
     id: 3, 
@@ -84,7 +115,16 @@ const mockImpactClients = [
     lastCampaign: 'Mental Health Awareness',
     engagement: 15.2,
     roi: '+201%',
-    joinDate: '2023-11-08'
+    joinDate: '2023-11-08',
+    googleDriveUrl: 'https://drive.google.com/drive/folders/1Healthcare_Plus_2025',
+    socialLinks: {
+      Facebook: 'https://facebook.com/healthcareplus',
+      Instagram: 'https://instagram.com/healthcareplus_ie',
+      LinkedIn: '',
+      Twitter: '',
+      YouTube: '',
+      Pinterest: 'https://pinterest.com/healthcareplus'
+    }
   },
   { 
     id: 4, 
@@ -97,7 +137,68 @@ const mockImpactClients = [
     lastCampaign: 'Investment Solutions',
     engagement: 8.7,
     roi: '+156%',
-    joinDate: '2023-09-12'
+    joinDate: '2023-09-12',
+    googleDriveUrl: 'https://drive.google.com/drive/folders/1Financial_Services_Ltd_2025',
+    socialLinks: {
+      Facebook: '',
+      Instagram: '',
+      LinkedIn: 'https://linkedin.com/company/financial-services-ltd',
+      Twitter: 'https://twitter.com/financialservices_ie',
+      YouTube: '',
+      Pinterest: ''
+    }
+  }
+];
+
+// Mock content calendar data
+const mockContentCalendar = [
+  {
+    id: 1,
+    clientId: 1,
+    clientName: 'TechCorp Ireland',
+    date: '2025-07-27',
+    platform: 'Instagram',
+    contentType: 'image',
+    thumbnail: 'https://via.placeholder.com/300x300/F5C72E/333132?text=Tech+Post',
+    caption: 'Excited to announce our latest AI innovation! 🚀 Revolutionizing how businesses approach digital transformation. #TechCorp #AI #Innovation #Dublin',
+    status: 'scheduled',
+    scheduledTime: '10:00'
+  },
+  {
+    id: 2,
+    clientId: 2,
+    clientName: 'Green Energy Dublin',
+    date: '2025-07-27',
+    platform: 'Facebook',
+    contentType: 'video',
+    thumbnail: 'https://via.placeholder.com/300x300/22c55e/ffffff?text=Green+Video',
+    caption: 'Solar power is the future! ☀️ Join us in making Dublin greener, one rooftop at a time. #SolarPower #GreenEnergy #Dublin #Environment',
+    status: 'posted',
+    postedTime: '09:30'
+  },
+  {
+    id: 3,
+    clientId: 3,
+    clientName: 'Healthcare Plus',
+    date: '2025-07-28',
+    platform: 'Instagram',
+    contentType: 'carousel',
+    thumbnail: 'https://via.placeholder.com/300x300/3b82f6/ffffff?text=Health+Tips',
+    caption: 'Mental Health Monday: 5 simple tips to boost your wellbeing 💙 Swipe to learn more! #MentalHealth #Wellness #HealthcarePlus #MondayMotivation',
+    status: 'pending_review',
+    reviewDeadline: '2025-07-27'
+  },
+  {
+    id: 4,
+    clientId: 4,
+    clientName: 'Financial Services Ltd',
+    date: '2025-07-29',
+    platform: 'LinkedIn',
+    contentType: 'image',
+    thumbnail: 'https://via.placeholder.com/300x300/8B5CF6/ffffff?text=Finance+Tips',
+    caption: 'Investment wisdom: Diversification is key to building lasting wealth. Our experts share insights on portfolio management. #Investment #Finance #WealthManagement',
+    status: 'draft',
+    draftNotes: 'Needs approval from compliance team'
   }
 ];
 
@@ -195,7 +296,7 @@ export default function SocialMediaDashboard() {
       {/* Main Content */}
       <div className="p-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-7 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+          <TabsList className="grid w-full grid-cols-8 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
             <TabsTrigger 
               value="overview"
               className="transition-all duration-200 font-medium"
@@ -250,6 +351,17 @@ export default function SocialMediaDashboard() {
             >
               <Calendar className="w-4 h-4 mr-2" />
               Calendar
+            </TabsTrigger>
+            <TabsTrigger 
+              value="content-calendar"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'content-calendar' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'content-calendar' ? '#333132' : '#666666'
+              }}
+            >
+              <Grid3X3 className="w-4 h-4 mr-2" />
+              Content Calendar
             </TabsTrigger>
             <TabsTrigger 
               value="impact"
@@ -669,26 +781,302 @@ export default function SocialMediaDashboard() {
                             </div>
                           </div>
 
-                          <div className="mt-4">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Platforms</p>
-                                <div className="flex gap-2">
-                                  {client.platforms.map((platform) => (
-                                    <div key={platform} className="flex items-center gap-1 px-2 py-1 rounded-md" style={{ backgroundColor: '#F5C72E' }}>
-                                      {getPlatformIcon(platform)}
-                                      <span className="text-xs font-medium" style={{ color: '#333132' }}>{platform}</span>
-                                    </div>
-                                  ))}
+                          <div className="mt-6 space-y-4">
+                            {/* Google Drive Access */}
+                            <div className="flex items-center justify-between p-4 rounded-lg border-2 border-dashed" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                              <div className="flex items-center gap-3">
+                                <FolderOpen className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                                <div>
+                                  <p className="font-semibold" style={{ color: '#333132' }}>Google Drive Folder</p>
+                                  <p className="text-xs text-gray-600">All client assets & content</p>
                                 </div>
                               </div>
-                              <div className="text-right">
+                              <Button
+                                onClick={() => window.open(client.googleDriveUrl, '_blank')}
+                                className="hover:opacity-80 transition-all duration-200 font-medium"
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              >
+                                <ExternalLink className="w-4 h-4 mr-2" />
+                                Open Drive
+                              </Button>
+                            </div>
+
+                            {/* Social Platform Links */}
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-semibold mb-3">Social Platform Access</p>
+                              <div className="grid grid-cols-3 gap-3">
+                                {Object.entries(client.socialLinks).map(([platform, url]) => (
+                                  <div 
+                                    key={platform}
+                                    className={`flex items-center gap-2 p-3 rounded-lg border transition-all duration-200 ${
+                                      url ? 'border-green-200 bg-green-50 hover:bg-green-100 cursor-pointer' : 'border-gray-200 bg-gray-50'
+                                    }`}
+                                    onClick={() => url && window.open(url, '_blank')}
+                                  >
+                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                                      url ? 'bg-green-500' : 'bg-gray-400'
+                                    }`}>
+                                      {getPlatformIcon(platform)}
+                                    </div>
+                                    <div className="flex-1">
+                                      <p className="text-xs font-medium" style={{ color: '#333132' }}>{platform}</p>
+                                      <div className="flex items-center gap-1">
+                                        {url ? (
+                                          <>
+                                            <CheckCircle2 className="w-3 h-3 text-green-500" />
+                                            <span className="text-xs text-green-600">Linked</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <AlertCircle className="w-3 h-3 text-gray-400" />
+                                            <span className="text-xs text-gray-500">Not linked</span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Last Campaign Info */}
+                            <div className="flex items-center justify-between pt-2 border-t" style={{ borderTopColor: '#F5C72E', borderTopWidth: '1px' }}>
+                              <div>
                                 <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Last Campaign</p>
                                 <p className="text-sm font-medium" style={{ color: '#333132' }}>{client.lastCampaign}</p>
-                                <p className="text-xs text-gray-500">Client since {new Date(client.joinDate).toLocaleDateString('en-IE')}</p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Client Since</p>
+                                <p className="text-sm font-medium" style={{ color: '#333132' }}>{new Date(client.joinDate).toLocaleDateString('en-IE')}</p>
                               </div>
                             </div>
                           </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Content Calendar Tab */}
+          <TabsContent value="content-calendar" className="space-y-8">
+            {/* Calendar Header */}
+            <div className="flex items-center justify-between">
+              <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+                <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                  <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Grid3X3 className="w-4 h-4" style={{ color: '#333132' }} />
+                    </div>
+                    Monthly Content Calendar - July 2025
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+              
+              <div className="flex gap-4">
+                <Button
+                  onClick={() => window.open('https://drive.google.com/drive/folders/monthly-content-calendar-2025', '_blank')}
+                  className="hover:opacity-80 transition-all duration-200 font-medium"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  <FolderOpen className="w-4 h-4 mr-2" />
+                  Google Drive
+                </Button>
+                <Button
+                  onClick={() => window.open('/caption-writing-dashboard', '_blank')}
+                  className="hover:opacity-80 transition-all duration-200 font-medium border-2"
+                  style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Caption Manager
+                </Button>
+              </div>
+            </div>
+
+            {/* Status Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #22c55e' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Posted</CardTitle>
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockContentCalendar.filter(item => item.status === 'posted').length}
+                  </div>
+                  <p className="text-xs text-green-600">Live content</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #3b82f6' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Scheduled</CardTitle>
+                  <Clock className="h-4 w-4 text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockContentCalendar.filter(item => item.status === 'scheduled').length}
+                  </div>
+                  <p className="text-xs text-blue-600">Ready to post</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #f59e0b' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Pending Review</CardTitle>
+                  <AlertCircle className="h-4 w-4 text-amber-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockContentCalendar.filter(item => item.status === 'pending_review').length}
+                  </div>
+                  <p className="text-xs text-amber-600">Awaiting approval</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #6b7280' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Drafts</CardTitle>
+                  <Edit className="h-4 w-4 text-gray-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockContentCalendar.filter(item => item.status === 'draft').length}
+                  </div>
+                  <p className="text-xs text-gray-600">In progress</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Instagram-Style Visual Calendar */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Calendar className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Visual Content Feed
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {mockContentCalendar.map((content) => (
+                    <div 
+                      key={content.id}
+                      className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                      onClick={() => {
+                        // Open content details modal
+                        alert(`Caption: ${content.caption}\n\nClient: ${content.clientName}\nPlatform: ${content.platform}\nStatus: ${content.status}`);
+                      }}
+                    >
+                      {/* Thumbnail */}
+                      <div className="aspect-square relative">
+                        <img 
+                          src={content.thumbnail} 
+                          alt={`${content.clientName} content`}
+                          className="w-full h-full object-cover"
+                        />
+                        
+                        {/* Content Type Indicator */}
+                        <div className="absolute top-3 right-3">
+                          {content.contentType === 'video' && (
+                            <div className="w-8 h-8 rounded-full bg-black bg-opacity-60 flex items-center justify-center">
+                              <Play className="w-4 h-4 text-white" />
+                            </div>
+                          )}
+                          {content.contentType === 'carousel' && (
+                            <div className="w-8 h-8 rounded-full bg-black bg-opacity-60 flex items-center justify-center">
+                              <Grid3X3 className="w-4 h-4 text-white" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Status Badge */}
+                        <div className="absolute top-3 left-3">
+                          <Badge 
+                            className="font-semibold px-2 py-1 text-xs"
+                            style={{ 
+                              backgroundColor: 
+                                content.status === 'posted' ? '#22c55e' :
+                                content.status === 'scheduled' ? '#3b82f6' :
+                                content.status === 'pending_review' ? '#f59e0b' :
+                                '#6b7280',
+                              color: 'white'
+                            }}
+                          >
+                            {content.status === 'posted' ? 'POSTED' :
+                             content.status === 'scheduled' ? 'SCHEDULED' :
+                             content.status === 'pending_review' ? 'REVIEW' :
+                             'DRAFT'}
+                          </Badge>
+                        </div>
+
+                        {/* Hover Overlay */}
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
+                          <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 text-center text-white p-4">
+                            <Eye className="w-6 h-6 mx-auto mb-2" />
+                            <p className="text-sm font-medium">View Details</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Content Info */}
+                      <div className="p-4 bg-white">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                            {getPlatformIcon(content.platform)}
+                          </div>
+                          <span className="text-sm font-semibold" style={{ color: '#333132' }}>{content.platform}</span>
+                        </div>
+                        
+                        <h4 className="font-bold text-sm mb-1" style={{ color: '#333132' }}>{content.clientName}</h4>
+                        <p className="text-xs text-gray-600 line-clamp-2 mb-2">{content.caption}</p>
+                        
+                        <div className="flex items-center justify-between text-xs text-gray-500">
+                          <span>{content.date}</span>
+                          {content.status === 'scheduled' && (
+                            <span className="text-blue-600 font-medium">{content.scheduledTime}</span>
+                          )}
+                          {content.status === 'posted' && (
+                            <span className="text-green-600 font-medium">{content.postedTime}</span>
+                          )}
+                          {content.status === 'pending_review' && (
+                            <span className="text-amber-600 font-medium">Due: {content.reviewDeadline}</span>
+                          )}
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2 mt-3">
+                          {content.status === 'pending_review' && (
+                            <Button
+                              size="sm"
+                              className="flex-1 text-xs font-medium"
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                alert(`Review notification sent to ${content.clientName}`);
+                              }}
+                            >
+                              <Bell className="w-3 h-3 mr-1" />
+                              Notify Client
+                            </Button>
+                          )}
+                          {content.status === 'scheduled' && (
+                            <Button
+                              size="sm"
+                              className="flex-1 text-xs font-medium"
+                              style={{ backgroundColor: '#22c55e', color: 'white' }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                alert(`Posted to ${content.platform} for ${content.clientName}`);
+                              }}
+                            >
+                              <CheckCircle2 className="w-3 h-3 mr-1" />
+                              Mark Posted
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
