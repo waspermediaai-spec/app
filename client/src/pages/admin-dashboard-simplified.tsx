@@ -567,8 +567,8 @@ const AdminDashboard = () => {
                           {/* VAT Information */}
                           <div className="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
                             <p className="text-xs text-yellow-800">
-                              <strong>VAT Compliance:</strong> 23% Irish VAT applied. EU businesses with valid VAT numbers are exempt. 
-                              Current: {users?.filter(u => u.vatExempt).length || 0} exempt customers.
+                              <strong>VAT Compliance:</strong> 23% Irish VAT applied to all customers. 
+                              VAT numbers collected for record-keeping purposes only.
                             </p>
                           </div>
                         </div>

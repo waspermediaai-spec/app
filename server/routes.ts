@@ -1409,7 +1409,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
         
         const subtotal = basePrice + integrationFee;
-        const vatRate = user.vatExempt ? 0 : 0.23; // 23% VAT for Ireland
+        const vatRate = 0.23; // 23% VAT for everyone (Ireland)
         const vatAmount = subtotal * vatRate;
         const totalAmount = subtotal + vatAmount;
         
@@ -1419,7 +1419,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           subtotal,
           vatAmount,
           totalAmount,
-          vatExempt: user.vatExempt || false,
           vatNumber: user.vatNumber || null
         };
       };

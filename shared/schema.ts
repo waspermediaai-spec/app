@@ -14,8 +14,7 @@ export const users = pgTable("users", {
   subscriptionTier: text("subscription_tier").default("free"), // free, essentials, growth, impact
   customPricing: integer("custom_pricing"), // Custom pricing for Growth/Impact plans (in cents)
   integrationAccess: boolean("integration_access").default(false), // Platform integrations add-on (+€79/mo)
-  vatNumber: text("vat_number"), // EU VAT number for tax exemption
-  vatExempt: boolean("vat_exempt").default(false), // VAT exemption status
+  vatNumber: text("vat_number"), // Optional VAT number for record-keeping (does not affect pricing)
   countryCode: text("country_code").default("IE"), // Customer country for VAT calculation
   stripeCustomerId: text("stripe_customer_id"),
   subscriptionId: text("subscription_id"),
@@ -37,8 +36,7 @@ export const revenueRecords = pgTable("revenue_records", {
   integrationFeeEur: integer("integration_fee_eur").default(0), // €79 integration fee in cents
   vatRate: integer("vat_rate").default(2300), // VAT rate in basis points (23% = 2300)
   vatAmountEur: integer("vat_amount_eur").default(0), // VAT amount in cents
-  vatExempt: boolean("vat_exempt").default(false),
-  vatNumber: text("vat_number"),
+  vatNumber: text("vat_number"), // Optional VAT number for record-keeping only
   totalAmountEur: integer("total_amount_eur").notNull(), // Total amount in cents
   stripePaymentId: text("stripe_payment_id"),
   billingPeriod: text("billing_period").default("monthly"), // monthly, annual

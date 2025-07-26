@@ -1254,20 +1254,20 @@ const AdminDashboard = () => {
                     </div>
                     
                     <div className="p-4 bg-gray-50 rounded-lg">
-                      <h4 className="font-semibold text-gray-800 mb-2">VAT Exemptions</h4>
+                      <h4 className="font-semibold text-gray-800 mb-2">VAT Numbers</h4>
                       <p className="text-sm text-gray-600 mb-2">
-                        EU businesses with valid VAT numbers are exempt
+                        Customer VAT numbers collected for records
                       </p>
                       <p className="text-lg font-bold text-gray-800">
-                        {users.filter(u => u.vatExempt).length} exempt customers
+                        {users.filter(u => u.vatNumber && u.vatNumber.trim() !== '').length} customers with VAT numbers
                       </p>
                     </div>
                   </div>
                   
                   <div className="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
                     <p className="text-sm text-yellow-800">
-                      <strong>Note:</strong> Stripe integration will automatically validate VAT numbers and apply exemptions. 
-                      Current calculations show projected revenue with standard 23% Irish VAT rate.
+                      <strong>Note:</strong> Standard 23% Irish VAT rate applied to all customers. 
+                      VAT numbers are collected for record-keeping purposes only and do not affect pricing.
                     </p>
                   </div>
                 </CardContent>
