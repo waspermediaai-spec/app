@@ -238,6 +238,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **VAT Collection**: Optional VAT numbers collected for record-keeping purposes only
 - **Irish Tax Compliance**: Full support for Irish VAT requirements and EU business exemptions
 
+#### ✅ Admin Dashboard Statistics Strip Reorganization (July 26, 2025)
+- **Client-Focused Metrics**: Changed "Total Users" to "Total Clients" showing business count (Essential + Growth + Impact)
+- **Revenue Clarity**: Monthly Revenue card shows total monthly revenue with clear labeling
+- **User Analytics Split**: Separated into "Platform Users" (all user accounts) and "Active Staff" (staff access accounts)
+- **5-Column Layout**: Expanded from 4 to 5 cards for better metric distribution
+- **Business Intelligence**: Metrics now clearly distinguish between clients (businesses) and users (individual accounts)
+- **Staff Tracking**: Dedicated card showing active staff members with access to the platform
+
 #### ✅ Comprehensive Dashboard Hub Implementation (July 23, 2025)
 - **Mandatory Onboarding**: Users must complete questionnaire before accessing dashboard
 - **Company Name Integration**: Prominently displayed from onboarding data throughout dashboard

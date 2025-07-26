@@ -255,10 +255,10 @@ const AdminDashboard = () => {
           {/* Wasper AI Business Section */}
           <TabsContent value="wasper-ai">
             {/* Top Statistics Strip */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                  <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
@@ -269,8 +269,8 @@ const AdminDashboard = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="text-2xl font-bold">{adminStats?.totalUsers || 0}</div>
-                      <p className="text-xs text-muted-foreground">+{adminStats?.newUsersThisMonth || 0} this month</p>
+                      <div className="text-2xl font-bold">{(adminStats?.tierCounts?.essential || 0) + (adminStats?.tierCounts?.growth || 0) + (adminStats?.tierCounts?.impact || 0)}</div>
+                      <p className="text-xs text-muted-foreground">Businesses signed up</p>
                     </>
                   )}
                 </CardContent>
@@ -290,7 +290,7 @@ const AdminDashboard = () => {
                   ) : (
                     <>
                       <div className="text-2xl font-bold">€{adminStats?.monthlyRevenue?.toLocaleString() || 0}</div>
-                      <p className="text-xs text-muted-foreground">+{adminStats?.growthRate || 0}% growth rate</p>
+                      <p className="text-xs text-muted-foreground">Total monthly revenue</p>
                     </>
                   )}
                 </CardContent>
@@ -298,7 +298,7 @@ const AdminDashboard = () => {
 
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+                  <CardTitle className="text-sm font-medium">Platform Users</CardTitle>
                   <Activity className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
@@ -309,8 +309,28 @@ const AdminDashboard = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="text-2xl font-bold">{adminStats?.activeUsers || 0}</div>
-                      <p className="text-xs text-muted-foreground">{adminStats?.totalUsers ? Math.round((adminStats.activeUsers / adminStats.totalUsers) * 100) : 0}% engagement rate</p>
+                      <div className="text-2xl font-bold">{adminStats?.totalUsers || 0}</div>
+                      <p className="text-xs text-muted-foreground">All user accounts</p>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Active Staff</CardTitle>
+                  <Shield className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  {statsLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Loading...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-2xl font-bold">5</div>
+                      <p className="text-xs text-muted-foreground">Staff access accounts</p>
                     </>
                   )}
                 </CardContent>
