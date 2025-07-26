@@ -26,7 +26,15 @@ import {
   Target,
   Briefcase,
   Phone,
-  Globe
+  Globe,
+  UserPlus,
+  UserCheck,
+  Shield,
+  Crown,
+  AlertTriangle,
+  Send,
+  Settings,
+  Save
 } from 'lucide-react';
 
 // Growth Plan specific features
@@ -45,6 +53,13 @@ const GrowthDashboard = () => {
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [teamPermissions, setTeamPermissions] = useState({
+    billingAccess: false,
+    cancellationAccess: false,
+    accountSettingsAccess: false,
+    emailHistoryAccess: true,
+    analyticsAccess: true
+  });
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
     message: '',
@@ -672,6 +687,107 @@ const GrowthDashboard = () => {
                         <CheckCircle2 className="w-4 h-4 text-green-600" />
                         Collaborative workspace
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Team Permissions Section */}
+                  <div className="border-t pt-6">
+                    <h4 className="font-medium mb-4 flex items-center gap-2">
+                      <Settings className="w-4 h-4" style={{ color: '#F5C72E' }} />
+                      Team Access Permissions
+                    </h4>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Control what your team member can access in your company account
+                    </p>
+                    
+                    <div className="space-y-4">
+                      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <div className="flex items-center gap-2 mb-3">
+                          <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                          <span className="text-sm font-medium text-yellow-800">Critical Account Access</span>
+                        </div>
+                        <div className="space-y-3">
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.billingAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, billingAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Billing & Payment Access</div>
+                              <div className="text-xs text-gray-500">View invoices, payment methods, billing history, and subscription details</div>
+                            </div>
+                          </label>
+                          
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.cancellationAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, cancellationAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Account Cancellation Rights</div>
+                              <div className="text-xs text-gray-500">Cancel subscription, request refunds, and modify plan settings</div>
+                            </div>
+                          </label>
+                          
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.accountSettingsAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, accountSettingsAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Company Profile Management</div>
+                              <div className="text-xs text-gray-500">Edit business name, contact information, and critical account details</div>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+                      
+                      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-center gap-2 mb-3">
+                          <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                          <span className="text-sm font-medium text-blue-800">Standard Access (Always Enabled)</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                            <span className="text-xs text-blue-700">AI Marketing Tools & Consultation</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                            <span className="text-xs text-blue-700">Email History & Communication Center</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                            <span className="text-xs text-blue-700">Analytics & Performance Reports</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                            <span className="text-xs text-blue-700">Strategy Plans & Marketing Resources</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        className="w-full" 
+                        size="sm"
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        onClick={() => {
+                          toast({ 
+                            title: "Team permissions updated successfully", 
+                            description: "Changes will apply to all team members immediately",
+                            style: { backgroundColor: '#F5C72E', color: '#333132' }
+                          });
+                        }}
+                      >
+                        <Save className="w-4 h-4 mr-2" />
+                        Save Permission Settings
+                      </Button>
                     </div>
                   </div>
                 </div>

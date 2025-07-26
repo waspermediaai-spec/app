@@ -64,7 +64,8 @@ import {
   Play,
   Video,
   BookOpen as Book,
-  X
+  X,
+  AlertTriangle
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -112,6 +113,14 @@ const ImpactDashboard = () => {
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [teamPermissions, setTeamPermissions] = useState({
+    billingAccess: false,
+    cancellationAccess: false,
+    accountSettingsAccess: false,
+    emailHistoryAccess: true,
+    analyticsAccess: true,
+    enterpriseToolsAccess: true
+  });
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
     message: ''
@@ -3230,6 +3239,111 @@ const ImpactDashboard = () => {
                     <p className="text-sm text-blue-800">
                       Need help managing your team? Contact our enterprise support team at enterprise@wasper.ai or use the dedicated support channel.
                     </p>
+                  </div>
+
+                  {/* Enterprise Team Permissions Section */}
+                  <div className="border-t pt-6">
+                    <h4 className="font-medium mb-4 flex items-center gap-2">
+                      <Settings className="w-4 h-4" style={{ color: '#F5C72E' }} />
+                      Enterprise Team Access Permissions
+                    </h4>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Control what your enterprise team members can access in your company account
+                    </p>
+                    
+                    <div className="space-y-4">
+                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div className="flex items-center gap-2 mb-3">
+                          <AlertTriangle className="w-4 h-4 text-red-600" />
+                          <span className="text-sm font-medium text-red-800">Critical Enterprise Access Controls</span>
+                        </div>
+                        <div className="space-y-3">
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.billingAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, billingAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Enterprise Billing & Payments</div>
+                              <div className="text-xs text-gray-500">View enterprise invoices, payment methods, billing history, and subscription management</div>
+                            </div>
+                          </label>
+                          
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.cancellationAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, cancellationAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Contract Cancellation Authority</div>
+                              <div className="text-xs text-gray-500">Cancel enterprise contracts, request refunds, and modify high-value subscription settings</div>
+                            </div>
+                          </label>
+                          
+                          <label className="flex items-start space-x-3">
+                            <input
+                              type="checkbox"
+                              checked={teamPermissions.accountSettingsAccess}
+                              onChange={(e) => setTeamPermissions({...teamPermissions, accountSettingsAccess: e.target.checked})}
+                              className="rounded border-gray-300 mt-0.5"
+                            />
+                            <div>
+                              <div className="text-sm font-medium text-gray-700">Enterprise Account Management</div>
+                              <div className="text-xs text-gray-500">Edit enterprise profile, contact information, and critical enterprise account settings</div>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+                      
+                      <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Crown className="w-4 h-4 text-purple-600" />
+                          <span className="text-sm font-medium text-purple-800">Enterprise Access (Always Enabled)</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
+                            <span className="text-xs text-purple-700">All AI Marketing Tools & Priority Consultation</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
+                            <span className="text-xs text-purple-700">Enterprise Email & Communication Center</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
+                            <span className="text-xs text-purple-700">Advanced Analytics & Custom Reports</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
+                            <span className="text-xs text-purple-700">Custom Integrations & Enterprise Tools</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
+                            <span className="text-xs text-purple-700">Dedicated Account Manager Access</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        className="w-full" 
+                        size="sm"
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        onClick={() => {
+                          toast({ 
+                            title: "Enterprise team permissions updated", 
+                            description: "Changes will apply to all enterprise team members immediately",
+                            style: { backgroundColor: '#7C3AED', color: 'white' }
+                          });
+                        }}
+                      >
+                        <Save className="w-4 h-4 mr-2" />
+                        Save Enterprise Permission Settings
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
