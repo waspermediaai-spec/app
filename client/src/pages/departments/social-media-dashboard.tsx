@@ -1749,10 +1749,18 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                     <Button
                       className="w-full mt-2 font-medium border-2"
                       style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
-                      onClick={() => window.open('https://drive.google.com/drive/u/3/my-drive', '_blank')}
+                      onClick={() => {
+                        // Force open account 3 with explicit URL parameters
+                        const targetUrl = 'https://accounts.google.com/AccountChooser?continue=https://drive.google.com/drive/u/3/my-drive';
+                        // Open in new tab with explicit focus on account 3
+                        const newWindow = window.open(targetUrl, '_blank');
+                        if (newWindow) {
+                          newWindow.focus();
+                        }
+                      }}
                     >
                       <FolderOpen className="w-4 h-4 mr-2" />
-                      Main Google Drive
+                      Main Google Drive (Account 3)
                     </Button>
 
                     <Button
