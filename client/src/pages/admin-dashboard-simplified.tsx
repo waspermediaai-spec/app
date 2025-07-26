@@ -64,7 +64,9 @@ const AdminDashboard = () => {
     name: '',
     email: '',
     role: 'Account Manager',
-    department: 'Core Management'
+    department: 'Core Management',
+    location: 'ireland' as 'ireland' | 'pakistan',
+    currency: 'EUR' as 'EUR' | 'PKR'
   });
   const [userCreated, setUserCreated] = useState<any>(null);
   const [staffCreated, setStaffCreated] = useState<any>(null);
@@ -294,7 +296,8 @@ const AdminDashboard = () => {
         email: '', 
         role: 'Account Manager', 
         department: 'Core Management', 
-        permissions: 'standard' 
+        location: 'ireland' as 'ireland' | 'pakistan',
+        currency: 'EUR' as 'EUR' | 'PKR'
       });
       toast({
         title: "Staff Member Added Successfully",
@@ -379,7 +382,8 @@ const AdminDashboard = () => {
       email: '', 
       role: 'Account Manager', 
       department: 'Core Management', 
-      permissions: 'standard' 
+      location: 'ireland' as 'ireland' | 'pakistan',
+      currency: 'EUR' as 'EUR' | 'PKR'
     });
     setModalPosition({ x: 0, y: 0 });
     setIsDragging(false);
@@ -1661,6 +1665,18 @@ const AdminDashboard = () => {
                       {staffCreated.department}
                     </div>
                   </div>
+                  <div>
+                    <Label className="text-gray-600">Location</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.location === 'ireland' ? '🇮🇪 Ireland' : '🇵🇰 Pakistan'}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Currency</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.currency === 'EUR' ? '€ Euro (EUR)' : '₨ Pakistani Rupee (PKR)'}
+                    </div>
+                  </div>
                   <div className="col-span-2">
                     <Label className="text-gray-600">Dashboard Access</Label>
                     <div className="font-mono text-sm bg-blue-50 p-2 rounded border border-blue-200">
@@ -1766,7 +1782,34 @@ const AdminDashboard = () => {
                   </Select>
                 </div>
 
+                <div>
+                  <Label htmlFor="staffLocation">Location</Label>
+                  <Select value={newStaff.location} onValueChange={(value) => {
+                    const location = value as 'ireland' | 'pakistan';
+                    const currency = location === 'ireland' ? 'EUR' : 'PKR';
+                    setNewStaff({...newStaff, location, currency});
+                  }}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
+                      <SelectItem value="pakistan">🇵🇰 Pakistan</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
+                <div>
+                  <Label htmlFor="staffCurrency">Currency</Label>
+                  <div className="p-2 bg-gray-100 rounded border text-sm text-gray-600">
+                    {newStaff.currency === 'EUR' ? '€ Euro (EUR)' : 
+                     newStaff.currency === 'PKR' ? '₨ Pakistani Rupee (PKR)' : 
+                     'Select location first'}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Currency is automatically set based on location
+                  </p>
+                </div>
                 
                 <div className="flex gap-2 pt-4">
                   <Button

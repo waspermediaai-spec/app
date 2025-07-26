@@ -2129,7 +2129,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         email, 
         role = 'Marketing Manager', 
         department = 'Marketing', 
-        permissions = 'standard' 
+        permissions = 'standard',
+        location = 'ireland',
+        currency = 'EUR'
       } = req.body;
 
       if (!name || !email) {
@@ -2147,6 +2149,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       console.log(`   Username: ${username}`);
       console.log(`   Temporary password: ${temporaryPassword}`);
       console.log(`   Department: ${department}`);
+      console.log(`   Location: ${location}`);
+      console.log(`   Currency: ${currency}`);
       console.log(`   Permissions: ${permissions}`);
 
       res.json({
@@ -2158,7 +2162,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           department,
           username,
           permissions,
-          temporaryPassword
+          temporaryPassword,
+          location,
+          currency
         }
       });
     } catch (error) {
