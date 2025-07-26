@@ -73,6 +73,57 @@ export const accountSeats = pgTable("account_seats", {
   seatNumber: integer("seat_number").notNull(), // 1, 2, 3
   isActive: boolean("is_active").default(true),
   inviteEmail: text("invite_email"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Gamified Department Collaboration System
+export const collaborationTasks = pgTable("collaboration_tasks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  departments: jsonb("departments").notNull(), // Array of department names
+  status: text("status").default("pending").notNull(), // pending, in_progress, completed
+  priority: text("priority").default("medium").notNull(), // low, medium, high
+  points: integer("points").default(10).notNull(),
+  deadline: timestamp("deadline").notNull(),
+  assignedTo: jsonb("assigned_to").notNull(), // Array of user IDs/emails
+  createdBy: text("created_by").notNull(),
+  completedAt: timestamp("completed_at"),
+  progress: integer("progress").default(0).notNull(), // 0-100
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const departmentStats = pgTable("department_stats", {
+  id: serial("id").primaryKey(),
+  departmentName: text("department_name").notNull().unique(),
+  totalPoints: integer("total_points").default(0).notNull(),
+  completedTasks: integer("completed_tasks").default(0).notNull(),
+  pendingTasks: integer("pending_tasks").default(0).notNull(),
+  collaborationRating: integer("collaboration_rating").default(0).notNull(), // 0-100
+  badges: jsonb("badges").default([]).notNull(), // Array of achievement badges
+  level: integer("level").default(1).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const collaborationProgress = pgTable("collaboration_progress", {
+  id: serial("id").primaryKey(),
+  taskId: integer("task_id").references(() => collaborationTasks.id).notNull(),
+  userId: text("user_id").notNull(),
+  departmentName: text("department_name").notNull(),
+  progressUpdate: integer("progress_update").notNull(), // Progress delta
+  comment: text("comment"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Complete the accountSeats table properly
+export const accountSeatsComplete = pgTable("account_seats_complete", {
+  id: serial("id").primaryKey(),
+  mainUserId: integer("main_user_id").references(() => users.id).notNull(),
+  seatUserId: integer("seat_user_id").references(() => users.id).notNull(),
+  seatNumber: integer("seat_number").notNull(),
+  isActive: boolean("is_active").default(true),
+  inviteEmail: text("invite_email"),
   inviteToken: text("invite_token"),
   invitedAt: timestamp("invited_at"),
   acceptedAt: timestamp("accepted_at"),

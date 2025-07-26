@@ -18,7 +18,8 @@ import {
   Trash2,
   Download,
   TrendingUp,
-  DollarSign
+  DollarSign,
+  Target
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -30,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import GamifiedTracker from '@/components/gamified-tracker';
 
 interface UserStats {
   id: number;
@@ -336,9 +338,13 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Dashboard Overview</TabsTrigger>
             <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI Business</TabsTrigger>
+            <TabsTrigger value="collaboration">
+              <Target className="w-4 h-4 mr-2" />
+              Collaboration Tracker
+            </TabsTrigger>
             <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
             <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
           </TabsList>
@@ -590,6 +596,10 @@ const AdminDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="collaboration">
+            <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
           </TabsContent>
         </Tabs>
       </div>

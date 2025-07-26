@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import paymentRoutes from './routes/payment';
 import testSupabaseRoutes from './routes/test-supabase';
+import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import OpenAI from "openai";
@@ -2943,6 +2944,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       res.status(500).json({ error: error.message });
     }
   });
+
+  // Register collaboration routes
+  registerCollaborationRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
