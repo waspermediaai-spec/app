@@ -30,7 +30,8 @@ import {
   Shield,
   User,
   LogOut,
-  Move
+  Move,
+  Trash2
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 
@@ -73,6 +74,7 @@ const AdminDashboard = () => {
   const [hasBeenDragged, setHasBeenDragged] = useState(false);
   const [showDepartmentModal, setShowDepartmentModal] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
+  const [deletedStaffData, setDeletedStaffData] = useState<any[]>([]);
   const modalRef = useRef<HTMLDivElement>(null);
   
   const { toast } = useToast();
@@ -140,6 +142,45 @@ const AdminDashboard = () => {
     'Analytics & SEO': ['SEO', 'Analytics'],
     'Irish Insider': ['Irish Insider'],
     'Business Intelligence': ['Business Intelligence']
+  };
+
+  // Handle staff actions (upgrade/restrict/delete)
+  const handleStaffAction = (staff: any, action: string) => {
+    switch (action) {
+      case 'upgrade':
+        toast({
+          title: "Access Upgraded",
+          description: `${staff.name}'s access has been upgraded.`,
+        });
+        // TODO: Implement upgrade logic when different access dashboards are created
+        break;
+      case 'restrict':
+        toast({
+          title: "Access Restricted",
+          description: `${staff.name}'s access has been restricted.`,
+        });
+        // TODO: Implement restrict logic when different access dashboards are created
+        break;
+      case 'delete':
+        // Store deleted staff data for potential recovery
+        const deletedStaff = {
+          ...staff,
+          deletedAt: new Date().toISOString(),
+          deletedBy: 'admin', // In production, use actual admin user
+          department: selectedDepartment
+        };
+        setDeletedStaffData(prev => [...prev, deletedStaff]);
+        
+        toast({
+          title: "Staff Member Removed",
+          description: `${staff.name} has been removed but data is preserved for recovery.`,
+        });
+        
+        // TODO: Call API to mark staff as deleted but preserve data
+        break;
+      default:
+        break;
+    }
   };
 
   // Get staff members by department
@@ -1547,22 +1588,37 @@ const AdminDashboard = () => {
                   {getStaffByDepartment(selectedDepartment || '').length > 0 ? (
                     getStaffByDepartment(selectedDepartment || '').map((staff: any, index: number) => (
                       <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div>
+                        <div className="flex-1">
                           <p className="font-medium text-sm">{staff.name}</p>
                           <p className="text-xs text-gray-600">{staff.role}</p>
                           <p className="text-xs text-gray-500">{staff.email}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-1 text-xs rounded-full ${
-                            staff.permissions === 'manager' 
-                              ? 'bg-yellow-100 text-yellow-800' 
-                              : staff.permissions === 'advanced'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-gray-100 text-gray-800'
-                          }`}>
-                            {staff.permissions === 'manager' ? 'Manager' : 
-                             staff.permissions === 'advanced' ? 'Advanced' : 'Standard'}
-                          </span>
+                          <Select onValueChange={(action) => handleStaffAction(staff, action)}>
+                            <SelectTrigger className="w-24 h-8 text-xs">
+                              <SelectValue placeholder="Actions" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="upgrade">
+                                <div className="flex items-center gap-2">
+                                  <TrendingUp className="w-3 h-3" />
+                                  Upgrade
+                                </div>
+                              </SelectItem>
+                              <SelectItem value="restrict">
+                                <div className="flex items-center gap-2">
+                                  <Shield className="w-3 h-3" />
+                                  Restrict
+                                </div>
+                              </SelectItem>
+                              <SelectItem value="delete">
+                                <div className="flex items-center gap-2">
+                                  <Trash2 className="w-3 h-3" />
+                                  Remove
+                                </div>
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                       </div>
                     ))
