@@ -752,7 +752,9 @@ const AdminDashboard = () => {
                         <h4 className="font-semibold text-sm">Content & Marketing</h4>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Social Media Manager, Content Specialist, Caption Specialist</div>
+                        <div>• Social Media Manager</div>
+                        <div>• Content Specialist</div>
+                        <div>• Caption Specialist</div>
                       </div>
                     </div>
 
