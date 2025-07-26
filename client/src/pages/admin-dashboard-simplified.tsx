@@ -37,6 +37,31 @@ import {
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 import FinancialManagementSystem from '@/components/FinancialManagementSystem';
 
+// Department-Role mappings for staff management
+const DEPARTMENT_ROLES = {
+  'Account Management': ['Account Manager', 'Senior Account Manager', 'Account Executive'],
+  'Social Media': ['Social Media Manager', 'Social Media Specialist', 'Content Creator'],
+  'Creative Design': ['Creative Design Manager', 'Graphic Designer', 'UI/UX Designer'],
+  'Video Production': ['Video Production Manager', 'Video Editor', 'Videographer'],
+  'Post Production': ['Post Production Manager', 'Video Editor', 'Motion Graphics Designer'],
+  'SEO': ['SEO Manager', 'SEO Specialist', 'Content SEO Writer'],
+  'Lead Generation': ['Business Leads Manager', 'Lead Generation Specialist', 'Sales Representative'],
+  'Content Creation': ['Content Specialist', 'Content Writer', 'Blog Writer'],
+  'Analytics': ['Analytics Specialist', 'Data Analyst', 'Performance Manager'],
+  'Caption Writing': ['Caption Specialist', 'Social Media Writer', 'Copy Writer'],
+  'Irish Insider Writing': ['The Irish Insider Writer', 'Staff Writer', 'Reporter'],
+  'Irish Insider Publishing': ['The Irish Insider Publisher', 'Editor', 'Publishing Manager'],
+  'Business Intelligence': ['Wasper AI Business Dashboard Manager', 'Business Analyst', 'Operations Manager']
+};
+
+// Role-Department reverse mapping for efficient lookup
+const ROLE_DEPARTMENTS: Record<string, string> = {};
+Object.entries(DEPARTMENT_ROLES).forEach(([department, roles]) => {
+  roles.forEach(role => {
+    ROLE_DEPARTMENTS[role] = department;
+  });
+});
+
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('wasper-ai');
   const [availabilitySlots, setAvailabilitySlots] = useState([]);
@@ -65,7 +90,7 @@ const AdminDashboard = () => {
     name: '',
     email: '',
     role: 'Account Manager',
-    department: 'Core Management',
+    department: 'Account Management',
     location: 'ireland' as 'ireland' | 'pakistan',
     currency: 'EUR' as 'EUR' | 'PKR'
   });
@@ -303,7 +328,7 @@ const AdminDashboard = () => {
         name: '', 
         email: '', 
         role: 'Account Manager', 
-        department: 'Core Management', 
+        department: 'Account Management', 
         location: 'ireland' as 'ireland' | 'pakistan',
         currency: 'EUR' as 'EUR' | 'PKR'
       });
@@ -389,7 +414,7 @@ const AdminDashboard = () => {
       name: '', 
       email: '', 
       role: 'Account Manager', 
-      department: 'Core Management', 
+      department: 'Account Management', 
       location: 'ireland' as 'ireland' | 'pakistan',
       currency: 'EUR' as 'EUR' | 'PKR'
     });
@@ -1740,54 +1765,73 @@ const AdminDashboard = () => {
                 
                 <div>
                   <Label htmlFor="staffRole">Role</Label>
-                  <Select value={newStaff.role} onValueChange={(value) => setNewStaff({...newStaff, role: value})}>
+                  <Select 
+                    value={newStaff.role} 
+                    onValueChange={(value) => {
+                      const department = ROLE_DEPARTMENTS[value];
+                      setNewStaff({...newStaff, role: value, department: department || newStaff.department});
+                    }}
+                  >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
                     <SelectContent>
-                      {/* Core Management */}
-                      <SelectItem value="Account Manager">Account Manager</SelectItem>
-                      <SelectItem value="Business Leads Manager">Business Leads Manager</SelectItem>
-                      
-                      {/* Creative Services */}
-                      <SelectItem value="Creative Design">Creative Design</SelectItem>
-                      <SelectItem value="Video Production">Video Production</SelectItem>
-                      <SelectItem value="Post Production Manager">Post Production Manager</SelectItem>
-                      
-                      {/* Content & Marketing */}
-                      <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
-                      <SelectItem value="Content Specialist">Content Specialist</SelectItem>
-                      <SelectItem value="Caption Specialist">Caption Specialist</SelectItem>
-                      
-                      {/* Analytics & SEO */}
-                      <SelectItem value="SEO Manager">SEO Manager</SelectItem>
-                      <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
-                      
-                      {/* Irish Insider */}
-                      <SelectItem value="Irish Insider Writer">Irish Insider Writer</SelectItem>
-                      <SelectItem value="Irish Insider Publisher">Irish Insider Publisher</SelectItem>
-                      
-                      {/* Business Intelligence */}
-                      <SelectItem value="Wasper AI Dashboard">Wasper AI Dashboard</SelectItem>
+                      {newStaff.department ? (
+                        // Show only roles for selected department
+                        DEPARTMENT_ROLES[newStaff.department]?.map(role => (
+                          <SelectItem key={role} value={role}>{role}</SelectItem>
+                        ))
+                      ) : (
+                        // Show all roles grouped by department
+                        Object.entries(DEPARTMENT_ROLES).map(([department, roles]) =>
+                          roles.map(role => (
+                            <SelectItem key={role} value={role}>
+                              {role} ({department})
+                            </SelectItem>
+                          ))
+                        )
+                      )}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {newStaff.department 
+                      ? `Showing roles for ${newStaff.department} department` 
+                      : 'Select department first or choose any role to auto-select department'
+                    }
+                  </p>
                 </div>
 
                 <div>
                   <Label htmlFor="staffDepartment">Department</Label>
-                  <Select value={newStaff.department} onValueChange={(value) => setNewStaff({...newStaff, department: value})}>
+                  <Select 
+                    value={newStaff.department} 
+                    onValueChange={(value) => {
+                      const availableRoles = DEPARTMENT_ROLES[value] || [];
+                      const currentRoleInDept = availableRoles.includes(newStaff.role);
+                      setNewStaff({
+                        ...newStaff, 
+                        department: value, 
+                        role: currentRoleInDept ? newStaff.role : availableRoles[0] || ''
+                      });
+                    }}
+                  >
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select a department" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Core Management">Core Management</SelectItem>
-                      <SelectItem value="Creative Services">Creative Services</SelectItem>
-                      <SelectItem value="Content & Marketing">Content & Marketing</SelectItem>
-                      <SelectItem value="Analytics & SEO">Analytics & SEO</SelectItem>
-                      <SelectItem value="Irish Insider">Irish Insider</SelectItem>
-                      <SelectItem value="Business Intelligence">Business Intelligence</SelectItem>
+                      {Object.keys(DEPARTMENT_ROLES).map(department => (
+                        <SelectItem key={department} value={department}>
+                          {department}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {newStaff.department 
+                      ? `${DEPARTMENT_ROLES[newStaff.department]?.length || 0} roles available in this department`
+                      : 'Select department to see available roles'
+                    }
+                  </p>
                 </div>
 
                 <div>

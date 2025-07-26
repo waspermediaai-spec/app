@@ -36,6 +36,31 @@ import {
   FileText
 } from 'lucide-react';
 
+// Department-Role mappings for staff management
+const DEPARTMENT_ROLES = {
+  'Account Management': ['Account Manager', 'Senior Account Manager', 'Account Executive'],
+  'Social Media': ['Social Media Manager', 'Social Media Specialist', 'Content Creator'],
+  'Creative Design': ['Creative Design Manager', 'Graphic Designer', 'UI/UX Designer'],
+  'Video Production': ['Video Production Manager', 'Video Editor', 'Videographer'],
+  'Post Production': ['Post Production Manager', 'Video Editor', 'Motion Graphics Designer'],
+  'SEO': ['SEO Manager', 'SEO Specialist', 'Content SEO Writer'],
+  'Lead Generation': ['Business Leads Manager', 'Lead Generation Specialist', 'Sales Representative'],
+  'Content Creation': ['Content Specialist', 'Content Writer', 'Blog Writer'],
+  'Analytics': ['Analytics Specialist', 'Data Analyst', 'Performance Manager'],
+  'Caption Writing': ['Caption Specialist', 'Social Media Writer', 'Copy Writer'],
+  'Irish Insider Writing': ['The Irish Insider Writer', 'Staff Writer', 'Reporter'],
+  'Irish Insider Publishing': ['The Irish Insider Publisher', 'Editor', 'Publishing Manager'],
+  'Business Intelligence': ['Wasper AI Business Dashboard Manager', 'Business Analyst', 'Operations Manager']
+};
+
+// Role-Department reverse mapping for efficient lookup
+const ROLE_DEPARTMENTS: Record<string, string> = {};
+Object.entries(DEPARTMENT_ROLES).forEach(([department, roles]) => {
+  roles.forEach(role => {
+    ROLE_DEPARTMENTS[role] = department;
+  });
+});
+
 interface UserStats {
   id: number;
   email: string;
@@ -916,39 +941,73 @@ const AdminDashboard = () => {
                         <div className="grid grid-cols-2 gap-4">
                           <div>
                             <Label htmlFor="role">Role</Label>
-                            <Select value={newStaff.role} onValueChange={(value) => setNewStaff(prev => ({ ...prev, role: value }))}>
+                            <Select 
+                              value={newStaff.role} 
+                              onValueChange={(value) => {
+                                const department = ROLE_DEPARTMENTS[value];
+                                setNewStaff(prev => ({ ...prev, role: value, department: department || prev.department }));
+                              }}
+                            >
                               <SelectTrigger>
                                 <SelectValue placeholder="Select role" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Graphics Designer">Graphics Designer</SelectItem>
-                                <SelectItem value="Content Specialist">Content Specialist</SelectItem>
-                                <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
-                                <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
-                                <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
-                                <SelectItem value="Client Success Manager">Client Success Manager</SelectItem>
-                                <SelectItem value="Developer">Developer</SelectItem>
-                                <SelectItem value="Project Manager">Project Manager</SelectItem>
+                                {newStaff.department ? (
+                                  // Show only roles for selected department
+                                  DEPARTMENT_ROLES[newStaff.department]?.map(role => (
+                                    <SelectItem key={role} value={role}>{role}</SelectItem>
+                                  ))
+                                ) : (
+                                  // Show all roles grouped by department
+                                  Object.entries(DEPARTMENT_ROLES).map(([department, roles]) =>
+                                    roles.map(role => (
+                                      <SelectItem key={role} value={role}>
+                                        {role} ({department})
+                                      </SelectItem>
+                                    ))
+                                  )
+                                )}
                               </SelectContent>
                             </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {newStaff.department 
+                                ? `Showing roles for ${newStaff.department}` 
+                                : 'Select department first or choose any role'
+                              }
+                            </p>
                           </div>
                           
                           <div>
                             <Label htmlFor="department">Department</Label>
-                            <Select value={newStaff.department} onValueChange={(value) => setNewStaff(prev => ({ ...prev, department: value }))}>
+                            <Select 
+                              value={newStaff.department} 
+                              onValueChange={(value) => {
+                                const availableRoles = DEPARTMENT_ROLES[value] || [];
+                                const currentRoleInDept = availableRoles.includes(newStaff.role);
+                                setNewStaff(prev => ({
+                                  ...prev, 
+                                  department: value, 
+                                  role: currentRoleInDept ? prev.role : availableRoles[0] || ''
+                                }));
+                              }}
+                            >
                               <SelectTrigger>
                                 <SelectValue placeholder="Select department" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Design">Design</SelectItem>
-                                <SelectItem value="Content">Content</SelectItem>
-                                <SelectItem value="Marketing">Marketing</SelectItem>
-                                <SelectItem value="Social Media">Social Media</SelectItem>
-                                <SelectItem value="Analytics">Analytics</SelectItem>
-                                <SelectItem value="Development">Development</SelectItem>
-                                <SelectItem value="Management">Management</SelectItem>
+                                {Object.keys(DEPARTMENT_ROLES).map(department => (
+                                  <SelectItem key={department} value={department}>
+                                    {department}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {newStaff.department 
+                                ? `${DEPARTMENT_ROLES[newStaff.department]?.length || 0} roles available`
+                                : 'Select department to see roles'
+                              }
+                            </p>
                           </div>
                         </div>
                         
