@@ -104,23 +104,33 @@ export default function SocialMediaDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: '#FEFCF7' }}>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="border-b-2 px-6 py-6" style={{ 
+        backgroundColor: '#333132',
+        borderBottomColor: '#F5C72E' 
+      }}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Social Media Dashboard</h1>
-            <p className="text-gray-600">Manage content, campaigns, and social engagement</p>
+            <h1 className="text-3xl font-bold text-white">Social Media Dashboard</h1>
+            <p className="text-gray-300 mt-1">Manage content, campaigns, and social engagement</p>
           </div>
           <div className="flex items-center gap-4">
-            <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+            <Badge style={{ 
+              backgroundColor: '#F5C72E', 
+              color: '#333132',
+              fontSize: '14px',
+              padding: '8px 16px',
+              fontWeight: '600'
+            }}>
               Social Media Team
             </Badge>
             <Button 
               onClick={() => setShowNewPost(true)}
+              className="hover:opacity-90 transition-all duration-200 font-semibold px-6 py-3"
               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-5 h-5 mr-2" />
               Create Post
             </Button>
           </div>
@@ -128,81 +138,163 @@ export default function SocialMediaDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="p-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="content">Content</TabsTrigger>
-            <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="calendar">Calendar</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
+      <div className="p-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+          <TabsList className="grid w-full grid-cols-6 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+            <TabsTrigger 
+              value="overview"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'overview' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'overview' ? '#333132' : '#666666'
+              }}
+            >
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger 
+              value="content"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'content' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'content' ? '#333132' : '#666666'
+              }}
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              Content
+            </TabsTrigger>
+            <TabsTrigger 
+              value="campaigns"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'campaigns' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'campaigns' ? '#333132' : '#666666'
+              }}
+            >
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Campaigns
+            </TabsTrigger>
+            <TabsTrigger 
+              value="analytics"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'analytics' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'analytics' ? '#333132' : '#666666'
+              }}
+            >
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger 
+              value="calendar"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'calendar' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'calendar' ? '#333132' : '#666666'
+              }}
+            >
+              <Calendar className="w-4 h-4 mr-2" />
+              Calendar
+            </TabsTrigger>
+            <TabsTrigger 
+              value="settings"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'settings' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'settings' ? '#333132' : '#666666'
+              }}
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
+          <TabsContent value="overview" className="space-y-8">
             {/* Key Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Followers</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Total Followers</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Users className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{mockAnalytics.totalFollowers.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">+15% from last month</p>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>{mockAnalytics.totalFollowers.toLocaleString()}</div>
+                  <p className="text-sm font-medium text-green-600">+15% from last month</p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Monthly Reach</CardTitle>
-                  <Eye className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Monthly Reach</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Eye className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{mockAnalytics.monthlyReach.toLocaleString()}</div>
-                  <p className="text-xs text-muted-foreground">+22% from last month</p>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>{mockAnalytics.monthlyReach.toLocaleString()}</div>
+                  <p className="text-sm font-medium text-green-600">+22% from last month</p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Engagement Rate</CardTitle>
-                  <Heart className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Engagement Rate</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Heart className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{mockAnalytics.engagementRate}%</div>
-                  <p className="text-xs text-muted-foreground">+1.2% from last month</p>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>{mockAnalytics.engagementRate}%</div>
+                  <p className="text-sm font-medium text-green-600">+1.2% from last month</p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Posts This Week</CardTitle>
-                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Posts This Week</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <MessageSquare className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">18</div>
-                  <p className="text-xs text-muted-foreground">3 scheduled</p>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>18</div>
+                  <p className="text-sm font-medium text-blue-600">3 scheduled</p>
                 </CardContent>
               </Card>
             </div>
 
             {/* Platform Performance */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Platform Performance</CardTitle>
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <BarChart3 className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Platform Performance
+                </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                   {Object.entries(mockAnalytics.platformBreakdown).map(([platform, data]) => (
-                    <div key={platform} className="p-4 bg-gray-50 rounded-lg">
-                      <div className="flex items-center space-x-2 mb-2">
-                        {getPlatformIcon(platform)}
-                        <span className="font-medium">{platform}</span>
+                    <div 
+                      key={platform} 
+                      className="p-5 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border-l-4" 
+                      style={{ 
+                        backgroundColor: '#FFFBF0',
+                        borderLeftColor: '#F5C72E'
+                      }}
+                    >
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                          {getPlatformIcon(platform)}
+                        </div>
+                        <span className="font-semibold" style={{ color: '#333132' }}>{platform}</span>
                       </div>
-                      <p className="text-2xl font-bold">{data.followers.toLocaleString()}</p>
-                      <p className="text-sm text-green-600">{data.growth}</p>
+                      <p className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>{data.followers.toLocaleString()}</p>
+                      <p className="text-sm font-medium text-green-600">{data.growth}</p>
                     </div>
                   ))}
                 </div>
@@ -210,27 +302,57 @@ export default function SocialMediaDashboard() {
             </Card>
 
             {/* Recent Posts */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Recent Content</CardTitle>
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <MessageSquare className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Recent Content
+                </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="space-y-4">
                   {mockPosts.slice(0, 3).map((post) => (
-                    <div key={post.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div 
+                      key={post.id} 
+                      className="flex items-center justify-between p-5 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border-l-4" 
+                      style={{ 
+                        backgroundColor: '#FFFBF0',
+                        borderLeftColor: '#F5C72E'
+                      }}
+                    >
                       <div className="flex items-center space-x-4">
-                        {getPlatformIcon(post.platform)}
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                          {getPlatformIcon(post.platform)}
+                        </div>
                         <div>
-                          <p className="font-medium">{post.platform}</p>
-                          <p className="text-sm text-gray-600 max-w-md truncate">{post.content}</p>
-                          <div className="flex items-center space-x-4 mt-1 text-xs text-gray-500">
-                            <span className="flex items-center"><Heart className="w-3 h-3 mr-1" />{post.engagement.likes}</span>
-                            <span className="flex items-center"><MessageSquare className="w-3 h-3 mr-1" />{post.engagement.comments}</span>
-                            <span className="flex items-center"><Share2 className="w-3 h-3 mr-1" />{post.engagement.shares}</span>
+                          <p className="font-semibold" style={{ color: '#333132' }}>{post.platform}</p>
+                          <p className="text-sm text-gray-700 max-w-md truncate">{post.content}</p>
+                          <div className="flex items-center space-x-4 mt-2 text-xs text-gray-600">
+                            <span className="flex items-center font-medium">
+                              <Heart className="w-3 h-3 mr-1" style={{ color: '#F5C72E' }} />
+                              {post.engagement.likes}
+                            </span>
+                            <span className="flex items-center font-medium">
+                              <MessageSquare className="w-3 h-3 mr-1" style={{ color: '#F5C72E' }} />
+                              {post.engagement.comments}
+                            </span>
+                            <span className="flex items-center font-medium">
+                              <Share2 className="w-3 h-3 mr-1" style={{ color: '#F5C72E' }} />
+                              {post.engagement.shares}
+                            </span>
                           </div>
                         </div>
                       </div>
-                      <Badge className={getStatusColor(post.status)}>
+                      <Badge 
+                        className="font-semibold px-3 py-1"
+                        style={{ 
+                          backgroundColor: post.status === 'Published' ? '#22c55e' : 
+                                         post.status === 'Scheduled' ? '#3b82f6' : '#6b7280',
+                          color: 'white'
+                        }}
+                      >
                         {post.status}
                       </Badge>
                     </div>
@@ -241,12 +363,17 @@ export default function SocialMediaDashboard() {
           </TabsContent>
 
           {/* Content Tab */}
-          <TabsContent value="content" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Content Library</CardTitle>
+          <TabsContent value="content" className="space-y-8">
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <MessageSquare className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Content Library
+                </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 <div className="space-y-4">
                   {mockPosts.map((post) => (
                     <div key={post.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
@@ -407,11 +534,16 @@ export default function SocialMediaDashboard() {
 
       {/* Create Post Modal */}
       <Dialog open={showNewPost} onOpenChange={setShowNewPost}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Create New Post</DialogTitle>
+        <DialogContent className="sm:max-w-lg border-0 shadow-2xl" style={{ backgroundColor: 'white' }}>
+          <DialogHeader className="border-b pb-4" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+            <DialogTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                <Plus className="w-4 h-4" style={{ color: '#333132' }} />
+              </div>
+              Create New Post
+            </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-6 pt-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="postPlatform">Platform</Label>
@@ -470,11 +602,21 @@ export default function SocialMediaDashboard() {
                 onChange={(e) => setNewPost({...newPost, scheduledFor: e.target.value})}
               />
             </div>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setShowNewPost(false)}>
+            <div className="flex justify-end gap-3 pt-4 border-t" style={{ borderTopColor: '#F5C72E', borderTopWidth: '1px' }}>
+              <Button 
+                variant="outline" 
+                onClick={() => setShowNewPost(false)}
+                className="border-2 hover:bg-gray-50 font-medium px-6"
+                style={{ borderColor: '#333132', color: '#333132' }}
+              >
                 Cancel
               </Button>
-              <Button onClick={handleCreatePost} style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+              <Button 
+                onClick={handleCreatePost} 
+                className="hover:opacity-90 transition-all duration-200 font-semibold px-6"
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+              >
+                <Send className="w-4 h-4 mr-2" />
                 {newPost.scheduledFor ? 'Schedule Post' : 'Save Draft'}
               </Button>
             </div>
