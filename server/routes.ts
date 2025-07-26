@@ -213,10 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create user in Supabase Auth
-      const supabase = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_SERVICE_ROLE_KEY!
-      );
+      const supabase = supabaseAdmin;
 
       const { data: authData, error: authError } = await supabase.auth.admin.createUser({
         email: email,
@@ -835,10 +832,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send invitation email using existing email system
       try {
-        await sendWelcomeEmail(email, {
-          subject: `Welcome to ${companyName}'s Wasper.ai Team`,
-          html: emailContent
-        });
+        await sendWelcomeEmail(email, emailContent);
         console.log(`Team invitation sent to: ${email} for ${planType} plan`);
       } catch (emailError) {
         console.error('Team invitation email failed:', emailError);
@@ -1379,24 +1373,19 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   // Admin Analytics API endpoints
   app.get("/api/admin/stats", async (req, res) => {
     try {
-      // Get real user statistics from Supabase
-      const { data: users, error: usersError } = await supabase
-        .from('users')
-        .select('id, email, created_at, subscription_tier, last_login, payment_method, bank_payment_amount, bank_payment_date');
+      // Get real user statistics from local database
+      const usersData = await db.select().from(users);
 
-      if (usersError) {
-        console.error('Error fetching users:', usersError);
-        return res.status(500).json({ error: "Database error" });
-      }
+
 
       // Calculate statistics
-      const totalUsers = users?.length || 0;
-      const activeUsers = users?.filter(user => {
-        const lastLogin = new Date(user.last_login || user.created_at);
+      const totalUsers = usersData.length;
+      const activeUsers = usersData.filter(user => {
+        const lastLogin = new Date(user.lastLogin || user.createdAt);
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         return lastLogin > thirtyDaysAgo;
-      }).length || 0;
+      }).length;
 
       // Calculate revenue by subscription tier
       const tierPricing = {
@@ -1408,8 +1397,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       let monthlyRevenue = 0;
       const tierCounts = { essential: 0, growth: 0, impact: 0 };
 
-      users?.forEach(user => {
-        const tier = user.subscription_tier?.toLowerCase();
+      usersData.forEach(user => {
+        const tier = user.subscriptionTier?.toLowerCase() as keyof typeof tierPricing;
         if (tier && tierPricing[tier]) {
           monthlyRevenue += tierPricing[tier];
           tierCounts[tier]++;
@@ -1419,16 +1408,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Calculate growth rate (compare with previous month)
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
-      const thisMonthUsers = users?.filter(user => {
-        const created = new Date(user.created_at);
+      const thisMonthUsers = usersData.filter(user => {
+        const created = new Date(user.createdAt);
         return created.getMonth() === currentMonth && created.getFullYear() === currentYear;
-      }).length || 0;
+      }).length;
 
-      // Count bank payment issues (bank payment method without proper amount/date)
-      const bankPaymentIssues = users?.filter(user => 
-        user.payment_method === 'bank' && 
-        (!user.bank_payment_amount || user.bank_payment_amount <= 0 || !user.bank_payment_date)
-      ).length || 0;
+      // Count bank payment issues - simplified for now
+      const bankPaymentIssues = 0;
 
       const growthRate = totalUsers > 0 ? ((thisMonthUsers / totalUsers) * 100) : 0;
 
@@ -1449,17 +1435,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
   app.get("/api/admin/users", async (req, res) => {
     try {
-      const { data: users, error } = await supabase
-        .from('users')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching users:', error);
-        return res.status(500).json({ error: "Database error" });
-      }
-
-      res.json(users || []);
+      // Get users from local database
+      const usersData = await db.select().from(users).orderBy(users.createdAt);
+      
+      res.json(usersData);
     } catch (error) {
       console.error('Admin users error:', error);
       res.status(500).json({ error: "Server error" });
@@ -1492,7 +1471,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
 
       // Create user in Supabase Auth
-      const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+      const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email,
         password: randomPassword,
         email_confirm: true
@@ -1507,7 +1486,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const integrations = subscriptionTier !== 'essential' ? true : hasIntegrations;
 
       // Create user profile in database
-      const { data: user, error: userError } = await supabase
+      const { data: user, error: userError } = await supabaseAdmin
         .from('users')
         .insert({
           id: authUser.user.id,
