@@ -238,6 +238,16 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Security Features**: Private file storage with signed URL access, proper error handling, and graceful fallbacks
 - **Testing Verified**: Complete system tested with actual file uploads to Google Cloud Storage bucket
 
+#### ✅ Google Drive Access Solution Implementation (July 26, 2025)
+- **Account Redirection Issue Resolved**: Fixed persistent Google Drive account switching problems that redirected staff to wrong accounts
+- **Copy-Link Approach**: Replaced direct browser navigation with clipboard-based URL copying to bypass Google's account redirection
+- **Dual Implementation**: Created prominent copy-link section in File Transfers tab and updated Content Calendar tab button
+- **User-Friendly Interface**: Added visible URL display box with clear instructions for manual browser navigation
+- **Multiple Copy Methods**: Implemented both modern clipboard API and legacy text selection fallback for browser compatibility
+- **Company Folder Access**: All buttons now use correct shareable URL (https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing)
+- **Staff Training Solution**: Clear instructions tell staff to copy link and paste in new browser tab to access company files
+- **Consistent Implementation**: Updated all Google Drive buttons across social media dashboard to use copy-link approach
+
 #### ✅ Multi-Currency Staff Management System Implementation (July 26, 2025)
 - **Regional Staff Separation**: Added Ireland (EUR) and Pakistan (PKR) staff tracking with separate currency systems
 - **Dual-Currency Dashboard**: Staff Overview tab now features Ireland Staff (EUR) and Pakistan Staff (PKR) tabs

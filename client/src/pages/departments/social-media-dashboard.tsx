@@ -1046,12 +1046,19 @@ export default function SocialMediaDashboard() {
                   Calendar Drive
                 </Button>
                 <Button
-                  onClick={() => window.open('https://drive.google.com/drive/u/0/my-drive', '_blank')}
+                  onClick={() => {
+                    const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                    navigator.clipboard.writeText(driveUrl).then(() => {
+                      alert('Company Google Drive link copied!\n\nPaste this link in a new browser tab:\n' + driveUrl);
+                    }).catch(() => {
+                      alert('Company Google Drive Link:\n\n' + driveUrl + '\n\nCopy this link and paste it in a new browser tab.');
+                    });
+                  }}
                   className="hover:opacity-80 transition-all duration-200 font-medium"
                   style={{ backgroundColor: '#4285f4', color: 'white' }}
                 >
                   <FolderOpen className="w-4 h-4 mr-2" />
-                  Main Google Drive
+                  Copy Drive Link
                 </Button>
                 <Button
                   onClick={() => window.open('/caption-writing-dashboard', '_blank')}
