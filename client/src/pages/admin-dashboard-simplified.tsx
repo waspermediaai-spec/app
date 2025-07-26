@@ -636,7 +636,7 @@ const AdminDashboard = () => {
                   <CardTitle className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <UserCheck className="w-5 h-5" />
-                      Staff Management
+                      Staff Dashboards
                     </div>
                     <div className="flex gap-2">
                       <Button 
@@ -660,58 +660,78 @@ const AdminDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Account Manager</span>
-                      <Badge variant="outline">Active</Badge>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {/* Core Management */}
+                    <div className="p-3 border rounded-lg bg-yellow-50" style={{ borderColor: '#F5C72E' }}>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Core Management</h4>
+                        <Badge variant="secondary">2</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• Account Manager</div>
+                        <div>• Business Leads Manager</div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Social Media Manager</span>
-                      <Badge variant="outline">Active</Badge>
+
+                    {/* Creative Services */}
+                    <div className="p-3 border rounded-lg bg-purple-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Creative Services</h4>
+                        <Badge variant="secondary">3</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• Creative Design Manager</div>
+                        <div>• Video Production Manager</div>
+                        <div>• Post Production Manager</div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Creative Design Manager</span>
-                      <Badge variant="outline">Active</Badge>
+
+                    {/* Content & Marketing */}
+                    <div className="p-3 border rounded-lg bg-blue-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Content & Marketing</h4>
+                        <Badge variant="secondary">3</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• Social Media Manager</div>
+                        <div>• Content Specialist</div>
+                        <div>• Caption Specialist</div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Video Production Manager</span>
-                      <Badge variant="outline">Active</Badge>
+
+                    {/* Analytics & SEO */}
+                    <div className="p-3 border rounded-lg bg-green-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Analytics & SEO</h4>
+                        <Badge variant="secondary">2</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• SEO Manager</div>
+                        <div>• Analytics Specialist</div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Post Production Manager</span>
-                      <Badge variant="outline">Active</Badge>
+
+                    {/* Irish Insider */}
+                    <div className="p-3 border rounded-lg bg-orange-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Irish Insider</h4>
+                        <Badge variant="secondary">2</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• The Irish Insider Writer</div>
+                        <div>• The Irish Insider Publisher</div>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">SEO Manager</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Business Leads Manager</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Content Specialist</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Analytics Specialist</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Caption Specialist</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">The Irish Insider Writer</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">The Irish Insider Publisher</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Wasper AI Business Dashboard</span>
-                      <Badge variant="outline">Active</Badge>
+
+                    {/* Business Intelligence */}
+                    <div className="p-3 border rounded-lg bg-gray-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Business Intelligence</h4>
+                        <Badge variant="secondary">1</Badge>
+                      </div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div>• Wasper AI Business Dashboard</div>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
