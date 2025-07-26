@@ -61,6 +61,7 @@ const AdminDashboard = () => {
   const [modalPosition, setModalPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [hasBeenDragged, setHasBeenDragged] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   
   const { toast } = useToast();
@@ -267,6 +268,7 @@ const AdminDashboard = () => {
     });
     setModalPosition({ x: 0, y: 0 });
     setIsDragging(false);
+    setHasBeenDragged(false);
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -281,6 +283,7 @@ const AdminDashboard = () => {
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (isDragging) {
+      setHasBeenDragged(true);
       setModalPosition({
         x: e.clientX - dragStart.x,
         y: e.clientY - dragStart.y
@@ -1199,10 +1202,10 @@ const AdminDashboard = () => {
         <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
           <DialogContent 
             className="sm:max-w-md"
-            style={{
+            style={hasBeenDragged ? {
               transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
               position: 'fixed'
-            }}
+            } : {}}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             ref={modalRef}
