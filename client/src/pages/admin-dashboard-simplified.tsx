@@ -709,15 +709,7 @@ const AdminDashboard = () => {
                       Staff Dashboards
                     </div>
                     <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        onClick={() => window.open('/wasper-ai-business', '_blank')}
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        className="hover:opacity-90"
-                      >
-                        <BarChart3 className="w-4 h-4 mr-2" />
-                        AI Business Dashboard
-                      </Button>
+
                       <Button 
                         size="sm" 
                         onClick={() => setShowAddStaff(true)}
@@ -735,7 +727,6 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-yellow-50" style={{ borderColor: '#F5C72E' }}>
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Core Management</h4>
-                        <Badge variant="secondary">2</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
                         <div>• Account Manager</div>
@@ -747,11 +738,10 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-purple-50">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Creative Services</h4>
-                        <Badge variant="secondary">3</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Creative Design Manager</div>
-                        <div>• Video Production Manager</div>
+                        <div>• Creative Design</div>
+                        <div>• Video Production</div>
                         <div>• Post Production Manager</div>
                       </div>
                     </div>
@@ -760,12 +750,9 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-blue-50">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Content & Marketing</h4>
-                        <Badge variant="secondary">3</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Social Media Manager</div>
-                        <div>• Content Specialist</div>
-                        <div>• Caption Specialist</div>
+                        <div>• Social Media Manager, Content Specialist, Caption Specialist</div>
                       </div>
                     </div>
 
@@ -773,7 +760,6 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-green-50">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Analytics & SEO</h4>
-                        <Badge variant="secondary">2</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
                         <div>• SEO Manager</div>
@@ -785,11 +771,10 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-orange-50">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Irish Insider</h4>
-                        <Badge variant="secondary">2</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• The Irish Insider Writer</div>
-                        <div>• The Irish Insider Publisher</div>
+                        <div>• Irish Insider Writer</div>
+                        <div>• Irish Insider Publisher</div>
                       </div>
                     </div>
 
@@ -797,10 +782,9 @@ const AdminDashboard = () => {
                     <div className="p-3 border rounded-lg bg-gray-50">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Business Intelligence</h4>
-                        <Badge variant="secondary">1</Badge>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Wasper AI Business Dashboard</div>
+                        <div>• Wasper AI Dashboard</div>
                       </div>
                     </div>
                   </div>
