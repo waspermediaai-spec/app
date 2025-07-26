@@ -182,6 +182,15 @@ export default function LoginPage() {
           {/* Auth Form */}
           <Card>
             <CardHeader>
+              <div className="flex justify-center mb-4">
+                <div className="w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center">
+                  <img 
+                    src="/wasper-logo.png?v=2" 
+                    alt="Wasper Media Logo" 
+                    className="w-8 h-8 object-contain"
+                  />
+                </div>
+              </div>
               <CardTitle className="text-2xl font-bold text-center" style={{ color: '#333132' }}>
                 {isSignUp ? 'Create Your Account' : plan ? 'Welcome Back' : 'Sign In'}
               </CardTitle>
