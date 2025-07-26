@@ -510,8 +510,37 @@ const AdminDashboard = () => {
                       <div className="flex items-center justify-between">
                         <span className="text-sm">Payment System (Stripe)</span>
                         <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                          <span className="text-sm text-blue-600">Monitoring</span>
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.stripe === 'operational' ? 'bg-green-500' : systemHealth?.stripe === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.stripe === 'operational' ? 'text-green-600' : systemHealth?.stripe === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.stripe === 'operational' ? 'Operational' : systemHealth?.stripe === 'not_configured' ? 'Not Configured' : 'Error'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">Authentication (Supabase)</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.auth === 'active' ? 'bg-green-500' : systemHealth?.auth === 'degraded' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.auth === 'active' ? 'text-green-600' : systemHealth?.auth === 'degraded' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.auth === 'active' ? 'Active' : systemHealth?.auth === 'degraded' ? 'Degraded' : 'Down'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">File Storage</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.storage === 'healthy' ? 'bg-green-500' : systemHealth?.storage === 'warning' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.storage === 'healthy' ? 'text-green-600' : systemHealth?.storage === 'warning' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.storage === 'healthy' ? 'Healthy' : systemHealth?.storage === 'warning' ? 'Warning' : 'Critical'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">External APIs</span>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-2 h-2 rounded-full ${systemHealth?.apis === 'stable' ? 'bg-green-500' : systemHealth?.apis === 'unstable' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className={`text-sm ${systemHealth?.apis === 'stable' ? 'text-green-600' : systemHealth?.apis === 'unstable' ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {systemHealth?.apis === 'stable' ? 'Stable' : systemHealth?.apis === 'unstable' ? 'Unstable' : 'Failed'}
+                          </span>
                         </div>
                       </div>
                     </div>
