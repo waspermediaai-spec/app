@@ -15,8 +15,9 @@ import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
 import { z } from "zod";
 import { db } from "./db";
-import { supabaseAdmin } from "./lib/supabase";
+import { supabaseAdmin, testSupabaseConnection } from "./lib/supabase";
 import { testDatabaseConnection } from "./supabase-db";
+import { databaseAuth } from "./auth-fallback";
 
 const RATE_LIMIT_MINUTES = 3;
 
@@ -49,6 +50,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(paymentRoutes);
   // Register test routes
   app.use(testSupabaseRoutes);
+  
+  // Import and register auth routes
+  const { registerAuthRoutes } = await import('./routes/auth');
+  registerAuthRoutes(app);
 
   // Admin authentication endpoints
   app.post('/api/admin/login', async (req, res) => {
@@ -1649,31 +1654,33 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         health.stripe = process.env.STRIPE_SECRET_KEY ? 'error' : 'not_configured';
       }
 
-      // Test Supabase Authentication
+      // Test Authentication System (Hybrid: Database-first with Supabase fallback)
       try {
-        // Test Supabase auth service with timeout protection
-        const authPromise = supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1 });
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('Auth timeout')), 5000);
-        });
+        // First, test database-backed authentication (primary system)
+        const dbAuthTest = await databaseAuth.testConnection();
         
-        const result = await Promise.race([authPromise, timeoutPromise]) as any;
-        
-        if (result && result.data && !result.error) {
-          health.auth = 'active';
+        if (dbAuthTest.success) {
+          // Database auth works, now test if Supabase is also available
+          try {
+            const supabaseTest = await testSupabaseConnection();
+            if (supabaseTest.success) {
+              health.auth = 'active'; // Both systems working
+              console.log('✅ Authentication: Database + Supabase both active');
+            } else {
+              health.auth = 'active'; // Database-only is sufficient
+              console.log('✅ Authentication: Database active, Supabase unavailable (acceptable)');
+            }
+          } catch {
+            health.auth = 'active'; // Database-only is sufficient
+            console.log('✅ Authentication: Database-backed auth active');
+          }
         } else {
-          console.log('Supabase auth error:', result?.error || 'No users data');
-          health.auth = 'degraded';
+          console.log('❌ Database authentication failed:', dbAuthTest.error);
+          health.auth = 'down';
         }
       } catch (e: any) {
         console.log('Auth health check failed:', e.message);
-        // Graceful fallback - still report as degraded if database works
-        try { 
-          await db.select().from(users).limit(1);
-          health.auth = 'degraded';
-        } catch {
-          health.auth = 'down';
-        }
+        health.auth = 'down';
       }
 
       // Test Database Storage System

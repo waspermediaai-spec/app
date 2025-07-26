@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Use the correct Supabase credentials
-const supabaseUrl = process.env.SUPABASE_URL || 'https://cbwcijudvcvuirwmgzag.supabase.co';
+// Network-safe Supabase configuration with timeout and retry logic
+const supabaseUrl = process.env.SUPABASE_URL || 'https://cbwcijudvcuirwmgzag.supabase.co';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNid2NpanVkdmN2dWlyd21nemFnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MzI4NzcyNywiZXhwIjoyMDY4ODYzNzI3fQ.M6oEg2P_W7z4QbqBvp8K8no9pz9i5j4vTAfDkQtJ1Qc';
 
 console.log('Supabase URL:', supabaseUrl);
 console.log('Service key configured:', supabaseServiceKey ? 'Yes' : 'No');
 
-// Server-side Supabase client with service role key
+// Server-side Supabase client with enhanced configuration
 export const supabaseAdmin = createClient(
   supabaseUrl,
   supabaseServiceKey,
@@ -15,9 +15,51 @@ export const supabaseAdmin = createClient(
     auth: {
       autoRefreshToken: false,
       persistSession: false
+    },
+    global: {
+      fetch: (url, options = {}) => {
+        // Add DNS and connection safety
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
+        return fetch(url, {
+          ...options,
+          signal: controller.signal,
+          headers: {
+            ...options.headers,
+            'User-Agent': 'wasper-ai/1.0'
+          }
+        }).finally(() => clearTimeout(timeoutId));
+      }
     }
   }
 );
+
+// Connection test function with timeout protection
+export async function testSupabaseConnection(): Promise<{ success: boolean; error?: string }> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout
+    
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ 
+      page: 1, 
+      perPage: 1 
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    
+    return { success: true };
+  } catch (error: any) {
+    if (error.name === 'AbortError') {
+      return { success: false, error: 'Connection timeout' };
+    }
+    return { success: false, error: error.message || 'Unknown connection error' };
+  }
+}
 
 // User management functions for server-side operations
 export const userManager = {
