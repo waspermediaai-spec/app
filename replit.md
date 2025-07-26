@@ -299,17 +299,30 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Current Status**: Demo hardcoded credentials ready for migration to database-driven authentication
 - **Migration Path**: Replace hardcoded auth with Supabase queries, maintain existing UI/UX
 
-#### ✅ Staff Dashboard System Implementation (July 26, 2025)
-- **Complete Staff Authentication System**: JWT-based staff login at `/staff-login` with individual account management
+#### ✅ Department-Based Staff Dashboard Architecture (July 26, 2025)
+- **Department-Level Dashboard Design**: Staff dashboards organized by department (not individual roles) for operational efficiency
+- **Role-Based Permissions Within Departments**: Roles determine visibility, task access, and management capabilities within department dashboards
 - **Thirteen Staff Member Accounts**: Account Manager (sarah.connor), Social Media Manager (john.smith), Creative Design Manager (emma.watson), Video Production Manager (michael.brown), Post Production Manager (lisa.jones), SEO Manager (david.kim), Business Leads Manager (rachel.green), Content Specialist (mark.thompson), Analytics Specialist (alex.murphy), Caption Specialist (sophie.collins), The Irish Insider Writer (james.kelly), The Irish Insider Publisher (mary.oneill), Wasper AI Business Dashboard Manager (wasper.business)
-- **Individual Staff Dashboards**: Personalized dashboards at `/staff-dashboard` with role-specific tasks and department color coding
-- **Role-Based Task Management**: Custom task lists for each role with completion tracking and priority indicators
-- **Department Performance Metrics**: Individual performance tracking with completion rates and activity monitoring
-- **Six-Tab Interface**: Overview, Tasks, Projects, Calendar, Messages, Settings with role-specific content
-- **Admin Integration**: Staff management API endpoints for admin oversight and user listings
-- **Cross-Login Navigation**: Easy navigation between admin and staff login systems
-- **Professional UI**: Department-specific color coding and personalized avatars for staff identification
-- **Complete Department Coverage**: Account Management, Social Media, Creative Design, Video Production, Post Production, SEO, Lead Generation, Content Creation, Analytics, Caption Writing, Irish Insider Writing, Irish Insider Publishing, Wasper AI Business
+- **Department Dashboard Structure**: 
+  - Account Management Dashboard (Manager + Executive roles)
+  - Social Media Dashboard (Manager + Specialist + Creator roles)
+  - Creative Design Dashboard (Manager + Designer + UI/UX roles)
+  - Video Production Dashboard (Manager + Editor + Videographer roles)
+  - Post Production Dashboard (Manager + Editor + Motion Graphics roles)
+  - SEO Dashboard (Manager + Specialist + Content Writer roles)
+  - Lead Generation Dashboard (Manager + Specialist + Sales Rep roles)
+  - Content Creation Dashboard (Specialist + Writer + Blog Writer roles)
+  - Analytics Dashboard (Specialist + Analyst + Performance Manager roles)
+  - Caption Writing Dashboard (Specialist + Writer + Copy Writer roles)
+  - Irish Insider Writing Dashboard (Writer + Staff Writer + Reporter roles)
+  - Irish Insider Publishing Dashboard (Publisher + Editor + Manager roles)
+  - Business Intelligence Dashboard (AI Manager + Analyst + Operations roles)
+- **Role-Based Additional Visibility**: 
+  - **Managers**: Full department oversight, staff task assignment, performance metrics
+  - **Specialists**: Advanced features, cross-department collaboration tools
+  - **Standard Roles**: Core department functions, task completion, basic reporting
+- **Six-Tab Interface**: Overview, Tasks, Projects, Calendar, Messages, Settings with department-specific content
+- **Department Color Coding**: Each department has unique branding for visual identification
 - **Login Credentials**: account2025, social2025, design2025, video2025, post2025, seo2025, leads2025, content2025, analytics2025, caption2025, writer2025, publish2025, business2025
 
 #### ✅ Dedicated Wasper AI Business Dashboard Implementation (July 26, 2025)
