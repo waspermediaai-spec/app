@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -43,7 +44,8 @@ import {
   Upload,
   FileImage,
   Play,
-  Download
+  Download,
+  LogOut
 } from 'lucide-react';
 
 // Mock social media data
@@ -355,6 +357,7 @@ const mockAnalytics = {
 };
 
 export default function SocialMediaDashboard() {
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
   const [showNewPost, setShowNewPost] = useState(false);
   const [newPost, setNewPost] = useState({
@@ -365,6 +368,16 @@ export default function SocialMediaDashboard() {
     hashtags: ''
   });
   const { toast } = useToast();
+
+  const handleLogout = () => {
+    localStorage.removeItem('staff_token');
+    localStorage.removeItem('staff_user');
+    toast({
+      title: 'Logged Out',
+      description: 'You have been successfully logged out.',
+    });
+    setLocation('/staff-login');
+  };
 
   const getPlatformIcon = (platform: string) => {
     switch (platform) {
@@ -427,6 +440,14 @@ export default function SocialMediaDashboard() {
             >
               <Plus className="w-5 h-5 mr-2" />
               Create Post
+            </Button>
+            <Button 
+              onClick={handleLogout}
+              variant="outline"
+              className="border-gray-400 text-gray-300 hover:bg-gray-700 hover:text-white font-semibold px-6 py-3"
+            >
+              <LogOut className="w-5 h-5 mr-2" />
+              Logout
             </Button>
           </div>
         </div>
