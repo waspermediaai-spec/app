@@ -1055,7 +1055,7 @@ const AdminDashboard = () => {
                     <div className="mb-4">
                       <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
                         <Users className="w-5 h-5" />
-                        All 13 Departments - Individual Staff Display
+                        Staff by Department
                       </h3>
                     </div>
 
