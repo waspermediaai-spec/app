@@ -1299,7 +1299,37 @@ const AdminDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
-
+              </div>
+            </CardContent>
+          </Card>
+                    </TabsContent>
+                    
+                    <TabsContent value="staff">
+                      <div className="text-center py-12">
+                        <h3 className="text-lg font-semibold">Staff Management</h3>
+                        <p className="text-gray-600">Staff management features would go here</p>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="analytics">
+                      <div className="text-center py-12">
+                        <h3 className="text-lg font-semibold">Analytics</h3>
+                        <p className="text-gray-600">Analytics features would go here</p>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="revenue">
+                      <div className="text-center py-12">
+                        <h3 className="text-lg font-semibold">Revenue</h3>
+                        <p className="text-gray-600">Revenue tracking would go here</p>
+                      </div>
+                    </TabsContent>
+                    
+                    <TabsContent value="system">
+                      <div className="text-center py-12">
+                        <h3 className="text-lg font-semibold">System Logs</h3>
+                        <p className="text-gray-600">System logs would go here</p>
+                      </div>
                     </TabsContent>
                   </Tabs>
                 </CardContent>
