@@ -1751,7 +1751,7 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
                       onClick={() => {
                         // Use direct folder share link to bypass account switching
-                        const targetUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1';
+                        const targetUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
                         window.open(targetUrl, '_blank');
                       }}
                     >
