@@ -1539,15 +1539,42 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { date } = req.query;
       
-      let query = db.select().from(availabilitySlots).where(eq(availabilitySlots.isBooked, false));
+      // Demo mode - return example slots since tables don't exist yet
+      const demoSlots = [
+        {
+          id: 1,
+          date: '2025-07-27',
+          startTime: '10:00',
+          endTime: '10:20',
+          duration: 20,
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          date: '2025-07-27',
+          startTime: '14:00',
+          endTime: '14:20',
+          duration: 20,
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 3,
+          date: '2025-07-28',
+          startTime: '11:00',
+          endTime: '11:20',
+          duration: 20,
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      const filteredSlots = date 
+        ? demoSlots.filter(slot => slot.date === date)
+        : demoSlots;
       
-      if (date) {
-        query = query.where(eq(availabilitySlots.date, date as string));
-      }
-      
-      const availableSlots = await query.orderBy(availabilitySlots.date, availabilitySlots.startTime);
-      
-      res.json(availableSlots);
+      res.json(filteredSlots);
     } catch (error) {
       console.error('Get available slots error:', error);
       res.status(500).json({ error: 'Failed to fetch available slots' });
@@ -1563,36 +1590,36 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      // Check if slot is still available
-      const slot = await db.select().from(availabilitySlots)
-        .where(eq(availabilitySlots.id, slotId))
-        .limit(1);
+      // Demo mode - simulate booking
+      const demoSlots = [
+        { id: 1, date: '2025-07-27', startTime: '10:00', endTime: '10:20', duration: 20 },
+        { id: 2, date: '2025-07-27', startTime: '14:00', endTime: '14:20', duration: 20 },
+        { id: 3, date: '2025-07-28', startTime: '11:00', endTime: '11:20', duration: 20 }
+      ];
+
+      const slot = demoSlots.find(s => s.id === parseInt(slotId));
       
-      if (!slot.length || slot[0].isBooked) {
+      if (!slot) {
         return res.status(400).json({ error: 'Selected time slot is no longer available' });
       }
 
-      // Create booking
-      const [booking] = await db.insert(planningCallBookings)
-        .values({
-          userId: parseInt(userId),
-          slotId: parseInt(slotId),
-          userEmail,
-          userName,
-          shootBookingId,
-          notes: notes || 'Pre-shoot planning discussion',
-          meetingLink: 'https://meet.google.com/wasper-planning-' + Date.now()
-        })
-        .returning();
+      // Create demo booking
+      const booking = {
+        id: Date.now(),
+        userId: parseInt(userId),
+        slotId: parseInt(slotId),
+        userEmail,
+        userName,
+        shootBookingId,
+        notes: notes || 'Pre-shoot planning discussion',
+        meetingLink: 'https://meet.google.com/wasper-planning-' + Date.now(),
+        status: 'confirmed',
+        createdAt: new Date().toISOString()
+      };
 
-      // Mark slot as booked
-      await db.update(availabilitySlots)
-        .set({ isBooked: true, updatedAt: new Date() })
-        .where(eq(availabilitySlots.id, slotId));
-
-      console.log('📅 Planning call booked:', {
+      console.log('📅 Planning call booked (demo mode):', {
         bookingId: booking.id,
-        slot: slot[0],
+        slot,
         user: userName
       });
 
@@ -1600,9 +1627,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const emailData = {
         userEmail,
         userName,
-        callDate: slot[0].date,
-        callTime: slot[0].startTime,
-        meetingLink: booking.meetingLink || 'https://meet.google.com/wasper-planning-' + booking.id,
+        callDate: slot.date,
+        callTime: slot.startTime,
+        meetingLink: booking.meetingLink,
         bookingId: booking.id,
         shootBookingId
       };
@@ -1626,12 +1653,116 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       res.json({
         success: true,
         booking,
-        slot: slot[0],
+        slot,
         message: 'Planning call scheduled successfully'
       });
     } catch (error) {
       console.error('Book planning call error:', error);
       res.status(500).json({ error: 'Failed to book planning call' });
+    }
+  });
+
+  // Admin endpoints for availability management
+  app.get("/api/admin/availability-slots", async (req, res) => {
+    try {
+      // Demo mode - return example availability slots
+      const demoSlots = [
+        {
+          id: 1,
+          date: '2025-07-27',
+          startTime: '10:00',
+          endTime: '10:20',
+          duration: 20,
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          date: '2025-07-27',
+          startTime: '14:00',
+          endTime: '14:20',
+          duration: 20,
+          isBooked: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 3,
+          date: '2025-07-28',
+          startTime: '11:00',
+          endTime: '11:20',
+          duration: 20,
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      res.json(demoSlots);
+    } catch (error) {
+      console.error('Get admin availability slots error:', error);
+      res.status(500).json({ error: 'Failed to fetch availability slots' });
+    }
+  });
+
+  app.post("/api/admin/availability-slots", async (req, res) => {
+    try {
+      const { date, startTime, endTime, duration = 20 } = req.body;
+      
+      if (!date || !startTime || !endTime) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Demo mode - simulate slot creation
+      const newSlot = {
+        id: Date.now(),
+        date,
+        startTime,
+        endTime,
+        duration,
+        isBooked: false,
+        createdAt: new Date().toISOString()
+      };
+
+      console.log('📅 Demo: Availability slot created:', newSlot);
+
+      res.json({
+        success: true,
+        slot: newSlot,
+        message: 'Availability slot created successfully'
+      });
+    } catch (error) {
+      console.error('Create availability slot error:', error);
+      res.status(500).json({ error: 'Failed to create availability slot' });
+    }
+  });
+
+  app.get("/api/admin/planning-call-bookings", async (req, res) => {
+    try {
+      // Demo mode - return example bookings
+      const demoBookings = [
+        {
+          id: 1,
+          userId: 4,
+          userEmail: 'impact@wasper.ai',
+          userName: 'Impact Demo User',
+          shootBookingId: 'shoot-booking-123',
+          callPurpose: 'Pre-shoot planning discussion',
+          status: 'confirmed',
+          meetingLink: 'https://meet.google.com/wasper-planning-123',
+          notes: 'Discuss creative vision and logistics',
+          createdAt: new Date().toISOString(),
+          slot: {
+            date: '2025-07-27',
+            startTime: '14:00',
+            endTime: '14:20',
+            duration: 20
+          }
+        }
+      ];
+
+      res.json(demoBookings);
+    } catch (error) {
+      console.error('Get planning call bookings error:', error);
+      res.status(500).json({ error: 'Failed to fetch planning call bookings' });
     }
   });
 

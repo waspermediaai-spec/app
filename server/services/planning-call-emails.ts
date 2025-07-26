@@ -146,12 +146,12 @@ Need to reschedule or have questions? Contact our team:
   `;
 
   try {
-    const success = await sendBulkMarketingEmail(
+    const result = await sendBulkMarketingEmail(
       [data.userEmail],
       subject,
-      htmlContent,
-      textContent
+      htmlContent
     );
+    const success = result?.sent > 0;
 
     console.log('📧 Planning call confirmation email sent:', {
       to: data.userEmail,
@@ -274,12 +274,12 @@ This notification was sent to the admin team for planning call #${data.bookingId
   `;
 
   try {
-    const success = await sendBulkMarketingEmail(
+    const result = await sendBulkMarketingEmail(
       [adminEmail],
       subject,
-      htmlContent,
-      textContent
+      htmlContent
     );
+    const success = result?.sent > 0;
 
     console.log('📧 Planning call admin notification sent:', {
       to: adminEmail,
