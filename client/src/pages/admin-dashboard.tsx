@@ -1059,198 +1059,120 @@ const AdminDashboard = () => {
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                       {/* Account Management */}
-                      <Card className="border-yellow-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                      <Card className="border-yellow-200 hover:border-yellow-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-yellow-700">
                             Account Management
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Sarah Connor - Account Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Social Media */}
-                      <Card className="border-pink-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-pink-700 uppercase tracking-wide">
+                      <Card className="border-pink-200 hover:border-pink-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-pink-700">
                             Social Media
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">John Smith - Social Media Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Creative Design */}
-                      <Card className="border-red-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-red-700 uppercase tracking-wide">
+                      <Card className="border-red-200 hover:border-red-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-red-700">
                             Creative Design
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Emma Watson - Creative Design Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Video Production */}
-                      <Card className="border-blue-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-blue-700 uppercase tracking-wide">
+                      <Card className="border-blue-200 hover:border-blue-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-blue-700">
                             Video Production
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Michael Brown - Video Production Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Post Production */}
-                      <Card className="border-cyan-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-cyan-700 uppercase tracking-wide">
+                      <Card className="border-cyan-200 hover:border-cyan-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-cyan-700">
                             Post Production
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Lisa Jones - Post Production Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* SEO */}
-                      <Card className="border-green-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-green-700 uppercase tracking-wide">
+                      <Card className="border-green-200 hover:border-green-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-green-700">
                             SEO
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">David Kim - SEO Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Lead Generation */}
-                      <Card className="border-orange-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-orange-700 uppercase tracking-wide">
+                      <Card className="border-orange-200 hover:border-orange-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-orange-700">
                             Lead Generation
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Rachel Green - Business Leads Manager</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Content Creation */}
-                      <Card className="border-indigo-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-indigo-700 uppercase tracking-wide">
+                      <Card className="border-indigo-200 hover:border-indigo-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-indigo-700">
                             Content Creation
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Mark Thompson - Content Specialist</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Analytics */}
-                      <Card className="border-teal-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-teal-700 uppercase tracking-wide">
+                      <Card className="border-teal-200 hover:border-teal-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-teal-700">
                             Analytics
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Alex Murphy - Analytics Specialist</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Caption Writing */}
-                      <Card className="border-purple-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-purple-700 uppercase tracking-wide">
+                      <Card className="border-purple-200 hover:border-purple-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-purple-700">
                             Caption Writing
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Sophie Collins - Caption Specialist</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Irish Insider Writing */}
-                      <Card className="border-emerald-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-emerald-700 uppercase tracking-wide">
+                      <Card className="border-emerald-200 hover:border-emerald-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-emerald-700">
                             Irish Insider Writing
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">James Kelly - Writer</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Irish Insider Publishing */}
-                      <Card className="border-rose-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-rose-700 uppercase tracking-wide">
+                      <Card className="border-rose-200 hover:border-rose-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-rose-700">
                             Irish Insider Publishing
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">Mary O'Neill - Publisher</p>
                           </div>
                         </CardContent>
                       </Card>
 
                       {/* Business Intelligence */}
-                      <Card className="border-yellow-200">
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                      <Card className="border-yellow-200 hover:border-yellow-300 transition-colors">
+                        <CardContent className="p-4 text-center">
+                          <div className="text-sm font-medium text-yellow-700">
                             Business Intelligence
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                          <div className="text-sm">
-                            <p className="font-medium">• Wasper AI Dashboard Manager</p>
-                          </div>
-                          <div className="text-sm text-gray-600 bg-green-50 p-3 rounded-lg border border-green-200">
-                            <p className="text-xs font-medium">
-                              Access the dedicated Wasper AI Business Dashboard for comprehensive 
-                              business metrics and analytics.
-                            </p>
-                            <Button 
-                              className="mt-2 w-full"
-                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                              onClick={() => window.open('/wasper-ai-business', '_blank')}
-                            >
-                              Open Dashboard
-                            </Button>
                           </div>
                         </CardContent>
                       </Card>
