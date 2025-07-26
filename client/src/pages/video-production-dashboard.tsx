@@ -133,7 +133,7 @@ const VideoProductionDashboard: React.FC = () => {
 
     try {
       const user = JSON.parse(userData);
-      if (user.role !== 'Video Production') {
+      if (user.role !== 'Video Production' && user.department !== 'Video Production') {
         toast({
           title: 'Access Denied',
           description: 'This dashboard is only for Video Production staff.',

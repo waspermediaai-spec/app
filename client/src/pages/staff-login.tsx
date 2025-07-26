@@ -32,8 +32,8 @@ const StaffLogin: React.FC = () => {
           description: `Welcome back, ${data.staff.name}!`,
         });
 
-        // Redirect to specialized dashboard based on role
-        if (data.staff.role === 'Video Production Manager') {
+        // Redirect to specialized dashboard based on role or department
+        if (data.staff.role === 'Video Production' || data.staff.department === 'Video Production') {
           setLocation('/video-production-dashboard');
         } else {
           setLocation('/staff-dashboard');
