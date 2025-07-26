@@ -46,6 +46,61 @@ const mockCampaigns = [
   { id: 3, name: 'Customer Stories', platforms: ['Instagram', 'Facebook', 'LinkedIn'], status: 'Completed', reach: 23650, engagement: 12.1, budget: 300, spent: 295 }
 ];
 
+const mockImpactClients = [
+  { 
+    id: 1, 
+    name: 'TechCorp Ireland', 
+    industry: 'Technology', 
+    monthlySpend: '€2,500', 
+    accountManager: 'Sarah Connor',
+    platforms: ['LinkedIn', 'Twitter', 'Instagram'],
+    status: 'Active',
+    lastCampaign: 'Enterprise Solutions Launch',
+    engagement: 12.4,
+    roi: '+185%',
+    joinDate: '2024-03-15'
+  },
+  { 
+    id: 2, 
+    name: 'Green Energy Dublin', 
+    industry: 'Renewable Energy', 
+    monthlySpend: '€1,800', 
+    accountManager: 'John Smith',
+    platforms: ['Facebook', 'LinkedIn', 'YouTube'],
+    status: 'Active',
+    lastCampaign: 'Sustainability Awareness',
+    engagement: 9.8,
+    roi: '+142%',
+    joinDate: '2024-01-22'
+  },
+  { 
+    id: 3, 
+    name: 'Healthcare Plus', 
+    industry: 'Healthcare', 
+    monthlySpend: '€3,200', 
+    accountManager: 'Emma Watson',
+    platforms: ['Instagram', 'Facebook', 'TikTok'],
+    status: 'Active',
+    lastCampaign: 'Mental Health Awareness',
+    engagement: 15.2,
+    roi: '+201%',
+    joinDate: '2023-11-08'
+  },
+  { 
+    id: 4, 
+    name: 'Financial Services Ltd', 
+    industry: 'Finance', 
+    monthlySpend: '€4,100', 
+    accountManager: 'Michael Brown',
+    platforms: ['LinkedIn', 'Twitter'],
+    status: 'Premium',
+    lastCampaign: 'Investment Solutions',
+    engagement: 8.7,
+    roi: '+156%',
+    joinDate: '2023-09-12'
+  }
+];
+
 const mockAnalytics = {
   totalFollowers: 12847,
   monthlyReach: 45230,
@@ -140,7 +195,7 @@ export default function SocialMediaDashboard() {
       {/* Main Content */}
       <div className="p-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-6 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+          <TabsList className="grid w-full grid-cols-7 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
             <TabsTrigger 
               value="overview"
               className="transition-all duration-200 font-medium"
@@ -195,6 +250,17 @@ export default function SocialMediaDashboard() {
             >
               <Calendar className="w-4 h-4 mr-2" />
               Calendar
+            </TabsTrigger>
+            <TabsTrigger 
+              value="impact"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'impact' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'impact' ? '#333132' : '#666666'
+              }}
+            >
+              <Users className="w-4 h-4 mr-2" />
+              Impact Clients
             </TabsTrigger>
             <TabsTrigger 
               value="settings"
@@ -493,6 +559,140 @@ export default function SocialMediaDashboard() {
                   <Calendar className="w-12 h-12 mx-auto text-gray-400 mb-4" />
                   <p className="text-gray-500">Content calendar coming soon</p>
                   <p className="text-sm text-gray-400">Visual timeline for all scheduled content</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Impact Clients Tab */}
+          <TabsContent value="impact" className="space-y-8">
+            {/* Impact Clients Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Total Impact Clients</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Users className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>{mockImpactClients.length}</div>
+                  <p className="text-sm font-medium text-green-600">Premium Tier Clients</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Monthly Revenue</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <TrendingUp className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>€11,600</div>
+                  <p className="text-sm font-medium text-green-600">+18% from last month</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #F5C72E' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Avg. ROI</CardTitle>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <BarChart3 className="h-4 w-4" style={{ color: '#333132' }} />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold mb-1" style={{ color: '#333132' }}>+171%</div>
+                  <p className="text-sm font-medium text-green-600">Above industry avg</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Client List */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Users className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Impact Client Portfolio
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {mockImpactClients.map((client) => (
+                    <div 
+                      key={client.id} 
+                      className="p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 border-l-4" 
+                      style={{ 
+                        backgroundColor: '#FFFBF0',
+                        borderLeftColor: '#F5C72E'
+                      }}
+                    >
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-4 mb-3">
+                            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                              <Users className="w-6 h-6" style={{ color: '#333132' }} />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-bold" style={{ color: '#333132' }}>{client.name}</h3>
+                              <p className="text-sm text-gray-600">{client.industry}</p>
+                            </div>
+                            <Badge 
+                              className="font-semibold px-3 py-1"
+                              style={{ 
+                                backgroundColor: client.status === 'Premium' ? '#8B5CF6' : '#22c55e',
+                                color: 'white'
+                              }}
+                            >
+                              {client.status}
+                            </Badge>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Monthly Spend</p>
+                              <p className="text-lg font-bold" style={{ color: '#333132' }}>{client.monthlySpend}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Account Manager</p>
+                              <p className="text-sm font-medium" style={{ color: '#333132' }}>{client.accountManager}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Engagement Rate</p>
+                              <p className="text-lg font-bold text-green-600">{client.engagement}%</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-semibold mb-1">ROI</p>
+                              <p className="text-lg font-bold text-green-600">{client.roi}</p>
+                            </div>
+                          </div>
+
+                          <div className="mt-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Platforms</p>
+                                <div className="flex gap-2">
+                                  {client.platforms.map((platform) => (
+                                    <div key={platform} className="flex items-center gap-1 px-2 py-1 rounded-md" style={{ backgroundColor: '#F5C72E' }}>
+                                      {getPlatformIcon(platform)}
+                                      <span className="text-xs font-medium" style={{ color: '#333132' }}>{platform}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Last Campaign</p>
+                                <p className="text-sm font-medium" style={{ color: '#333132' }}>{client.lastCampaign}</p>
+                                <p className="text-xs text-gray-500">Client since {new Date(client.joinDate).toLocaleDateString('en-IE')}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
