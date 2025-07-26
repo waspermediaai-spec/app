@@ -1090,7 +1090,7 @@ const ImpactDashboard = () => {
                   onClick={() => window.open('/calendar-booking-impact', '_blank')}
                 >
                   <Video className="w-4 h-4 mr-2" />
-                  Book a Filming Shoot
+                  Schedule a Shoot
                 </Button>
                 <Button 
                   className="w-full"
