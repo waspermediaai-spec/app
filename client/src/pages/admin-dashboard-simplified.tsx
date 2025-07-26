@@ -3,8 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useQuery } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Users, 
   TrendingUp, 
@@ -22,6 +27,16 @@ import {
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUser, setNewUser] = useState({
+    email: '',
+    businessName: '',
+    subscriptionTier: 'essential'
+  });
+  const [userCreated, setUserCreated] = useState<any>(null);
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Fetch real admin statistics
   const { data: adminStats, isLoading: statsLoading } = useQuery({
@@ -43,6 +58,46 @@ const AdminDashboard = () => {
     queryFn: () => apiRequest('GET', '/api/admin/system-health').then(res => res.json()),
     refetchInterval: 15000 // Refresh every 15 seconds
   });
+
+  // Add user mutation
+  const addUserMutation = useMutation({
+    mutationFn: (userData: any) => apiRequest('POST', '/api/admin/add-user', userData).then(res => res.json()),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setUserCreated(data.user);
+      setNewUser({ email: '', businessName: '', subscriptionTier: 'essential' });
+      toast({
+        title: "User Added Successfully",
+        description: "The new user has been created with login credentials."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error Adding User",
+        description: error.message || "Failed to add user. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleAddUser = () => {
+    if (!newUser.email || !newUser.businessName) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+    addUserMutation.mutate(newUser);
+  };
+
+  const handleCloseModal = () => {
+    setShowAddUser(false);
+    setUserCreated(null);
+    setNewUser({ email: '', businessName: '', subscriptionTier: 'essential' });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -200,9 +255,20 @@ const AdminDashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="w-5 h-5" />
-                    Wasper AI Users
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Wasper AI Users
+                    </div>
+                    <Button 
+                      size="sm" 
+                      onClick={() => setShowAddUser(true)}
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      className="hover:opacity-90"
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Add User
+                    </Button>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -438,6 +504,137 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Add User Modal */}
+        <Dialog open={showAddUser} onOpenChange={handleCloseModal}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {userCreated ? 'User Created Successfully' : 'Add New User'}
+              </DialogTitle>
+            </DialogHeader>
+            
+            {userCreated ? (
+              // Success state - show user credentials
+              <div className="space-y-4">
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="font-medium text-green-800">Account Created</span>
+                  </div>
+                  <p className="text-sm text-green-700">
+                    The user account has been successfully created with login credentials.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <Label className="text-gray-600">Email</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {userCreated.email}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Business</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {userCreated.businessName}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Plan</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {userCreated.subscriptionTier}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Temp Password</Label>
+                    <div className="font-mono text-sm bg-yellow-50 p-2 rounded border border-yellow-200">
+                      {userCreated.temporaryPassword}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <strong>Next Steps:</strong> Share the email and temporary password with the user. 
+                    They should change their password after first login.
+                  </p>
+                </div>
+
+                <Button
+                  onClick={handleCloseModal}
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  className="w-full hover:opacity-90"
+                >
+                  Done
+                </Button>
+              </div>
+            ) : (
+              // Add user form
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="user@example.com"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="businessName">Business Name *</Label>
+                  <Input
+                    id="businessName"
+                    placeholder="Company Ltd"
+                    value={newUser.businessName}
+                    onChange={(e) => setNewUser({...newUser, businessName: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="subscriptionTier">Subscription Plan</Label>
+                  <Select value={newUser.subscriptionTier} onValueChange={(value) => setNewUser({...newUser, subscriptionTier: value})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="essential">Essential (€49/mo)</SelectItem>
+                      <SelectItem value="growth">Growth (€399/mo)</SelectItem>
+                      <SelectItem value="impact">Impact (€899+/mo)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex gap-2 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={handleCloseModal}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleAddUser}
+                    disabled={addUserMutation.isPending}
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    className="flex-1 hover:opacity-90"
+                  >
+                    {addUserMutation.isPending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Adding...
+                      </>
+                    ) : (
+                      'Add User'
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

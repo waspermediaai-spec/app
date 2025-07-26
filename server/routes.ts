@@ -1458,6 +1458,67 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Add new user endpoint for admin
+  app.post("/api/admin/add-user", async (req, res) => {
+    try {
+      const { email, businessName, subscriptionTier = 'essential' } = req.body;
+
+      if (!email || !businessName) {
+        return res.status(400).json({ error: "Email and business name are required" });
+      }
+
+      // Generate random password
+      const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
+
+      // Create user in Supabase Auth
+      const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
+        email,
+        password: randomPassword,
+        email_confirm: true
+      });
+
+      if (authError) {
+        console.error('Auth user creation error:', authError);
+        return res.status(400).json({ error: authError.message });
+      }
+
+      // Create user profile in database
+      const { data: user, error: userError } = await supabase
+        .from('users')
+        .insert({
+          id: authUser.user.id,
+          email,
+          business_name: businessName,
+          subscription_tier: subscriptionTier,
+          created_at: new Date().toISOString(),
+          last_login: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (userError) {
+        console.error('User profile creation error:', userError);
+        return res.status(400).json({ error: userError.message });
+      }
+
+      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan`);
+
+      res.json({
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          businessName: user.business_name,
+          subscriptionTier: user.subscription_tier,
+          temporaryPassword: randomPassword
+        }
+      });
+    } catch (error) {
+      console.error('Add user error:', error);
+      res.status(500).json({ error: "Failed to create user" });
+    }
+  });
+
   app.get("/api/admin/system-health", async (req, res) => {
     try {
       const health = {
