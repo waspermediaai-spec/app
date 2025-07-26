@@ -876,10 +876,11 @@ const AdminDashboard = () => {
                         <div>
                           <p className="font-semibold" style={{ color: '#333132' }}>Total Monthly Payroll</p>
                           <p className="text-sm text-gray-600">Pakistan ₨580k + Ireland €30,750</p>
+                          <p className="text-xs text-gray-500">Exchange rate: 1 EUR = 280 PKR</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€48,000</p>
-                          <p className="text-xs text-gray-500">Approximate EUR equivalent</p>
+                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€32,821</p>
+                          <p className="text-xs text-gray-500">₨580k ≈ €2,071 + €30,750</p>
                         </div>
                       </div>
                     </div>
