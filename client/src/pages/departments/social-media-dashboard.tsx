@@ -1514,7 +1514,7 @@ Best Post: ${metrics.bestPerformingPost}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #22c55e' }}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Delivered</CardTitle>
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Received</CardTitle>
                   <CheckCircle2 className="h-4 w-4 text-green-500" />
                 </CardHeader>
                 <CardContent>
@@ -1601,7 +1601,7 @@ Best Post: ${metrics.bestPerformingPost}
                               color: 'white'
                             }}
                           >
-                            {transfer.status.toUpperCase()}
+                            {transfer.status === 'delivered' ? 'RECEIVED' : transfer.status.toUpperCase()}
                           </Badge>
                           <div className="text-xs text-gray-500">
                             <div>Sent: {transfer.sentAt}</div>
