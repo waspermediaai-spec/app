@@ -97,33 +97,33 @@ const AdminLogin = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-6 flex items-center justify-center">
-            <svg width="160" height="80" viewBox="0 0 160 80" className="drop-shadow-sm">
-              {/* Wasper text */}
-              <text x="10" y="35" fontSize="24" fontWeight="bold" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
+            <svg width="140" height="50" viewBox="0 0 280 100" className="drop-shadow-sm">
+              {/* Wasp text */}
+              <text x="0" y="50" fontSize="36" fontWeight="800" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="-1px">
                 Wasp
               </text>
               
-              {/* Yellow star logo */}
-              <g transform="translate(85, 20)">
+              {/* Yellow star with black center - positioned between 'p' and 'e' */}
+              <g transform="translate(150, 25)">
+                {/* Outer yellow star */}
                 <polygon 
-                  points="0,-12 3.6,-3.6 12,0 3.6,3.6 0,12 -3.6,3.6 -12,0 -3.6,-3.6" 
-                  fill="#F5C72E" 
-                  stroke="#333132" 
-                  strokeWidth="1.5"
+                  points="0,-20 6,-6 20,0 6,6 0,20 -6,6 -20,0 -6,-6" 
+                  fill="#F5C72E"
                 />
+                {/* Inner black star */}
                 <polygon 
-                  points="0,-8 2.4,-2.4 8,0 2.4,2.4 0,8 -2.4,2.4 -8,0 -2.4,-2.4" 
-                  fill="#333132"
+                  points="0,-14 4.2,-4.2 14,0 4.2,4.2 0,14 -4.2,4.2 -14,0 -4.2,-4.2" 
+                  fill="#4A4A4A"
                 />
               </g>
               
               {/* er text */}
-              <text x="100" y="35" fontSize="24" fontWeight="bold" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
+              <text x="175" y="50" fontSize="36" fontWeight="800" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="-1px">
                 er
               </text>
               
               {/* media text */}
-              <text x="10" y="60" fontSize="20" fontWeight="400" fill="#333132" fontFamily="system-ui, -apple-system, sans-serif">
+              <text x="0" y="85" fontSize="28" fontWeight="400" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="0px">
                 media
               </text>
             </svg>
