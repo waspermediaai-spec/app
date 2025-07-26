@@ -3364,6 +3364,36 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // WeTransfer API endpoints for Social Media Dashboard
+  app.get('/api/wetransfer/transfers', async (req, res) => {
+    try {
+      const notifications = await db.select()
+        .from(wetransferNotifications)
+        .orderBy(desc(wetransferNotifications.notifiedAt))
+        .limit(50);
+      
+      res.json(notifications);
+    } catch (error) {
+      console.error('WeTransfer transfers fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch transfers' });
+    }
+  });
+
+  // WhatsApp sessions API for Social Media Dashboard  
+  app.get('/api/whatsapp/sessions', async (req, res) => {
+    try {
+      const sessions = await db.select()
+        .from(whatsappSessions)
+        .orderBy(desc(whatsappSessions.lastActivity))
+        .limit(50);
+      
+      res.json(sessions);
+    } catch (error) {
+      console.error('WhatsApp sessions fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch sessions' });
+    }
+  });
+
   // Register collaboration routes
   registerCollaborationRoutes(app);
 

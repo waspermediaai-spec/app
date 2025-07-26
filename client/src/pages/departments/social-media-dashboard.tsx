@@ -1058,7 +1058,7 @@ export default function SocialMediaDashboard() {
                   />
                   <Button
                     onClick={() => {
-                      const input = document.querySelector('input[type="text"]');
+                      const input = document.querySelector('input[type="text"]') as HTMLInputElement;
                       if (input) {
                         input.select();
                         document.execCommand('copy');
