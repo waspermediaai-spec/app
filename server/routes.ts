@@ -7,14 +7,14 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
 import { z } from "zod";
-import { createClient } from '@supabase/supabase-js';
+import { db } from "./db";
 
 const RATE_LIMIT_MINUTES = 3;
 
@@ -22,12 +22,6 @@ const RATE_LIMIT_MINUTES = 3;
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
-
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
 
 // Rate limiting middleware
 async function checkRateLimit(sessionId: string): Promise<{ allowed: boolean; remainingTime?: number }> {
@@ -1571,9 +1565,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       // Test database connection
       try {
-        const { data, error } = await supabase.from('users').select('count').limit(1);
-        if (error) health.database = 'error';
+        await db.select().from(users).limit(1);
+        health.database = 'healthy';
       } catch (e) {
+        console.log('Database health check failed:', e.message);
         health.database = 'error';
       }
 
@@ -1652,47 +1647,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         health.stripe = process.env.STRIPE_SECRET_KEY ? 'error' : 'not_configured';
       }
 
-      // Test Supabase Auth with timeout protection
+      // Test Database-backed Authentication
       try {
-        if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          health.auth = 'degraded';
-        } else {
-          // Test auth service with timeout
-          const authPromise = supabase.auth.admin.listUsers({ page: 1, perPage: 1 });
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Auth timeout')), 3000);
-          });
-          
-          const { data, error } = await Promise.race([authPromise, timeoutPromise]);
-          if (error) {
-            health.auth = 'degraded';
-          } else {
-            health.auth = 'active';
-          }
-        }
+        // Since we're using database-backed auth, test if we can access user records
+        const userCount = await db.select().from(users).limit(1);
+        health.auth = 'active';
       } catch (e) {
         console.log('Auth health check failed:', e.message);
         health.auth = 'down';
       }
 
-      // Test File Storage with actual Supabase storage check
+      // Test Database Storage System
       try {
-        if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          health.storage = 'warning';
-        } else {
-          // Test storage by listing buckets (lightweight operation)
-          const storagePromise = supabase.storage.listBuckets();
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('Storage timeout')), 3000);
-          });
-          
-          const { data, error } = await Promise.race([storagePromise, timeoutPromise]);
-          if (error) {
-            health.storage = 'warning';
-          } else {
-            health.storage = 'healthy';
-          }
-        }
+        // Test storage by checking if we can access database tables
+        await db.select().from(users).limit(1);
+        health.storage = 'healthy';
       } catch (e) {
         console.log('Storage health check failed:', e.message);
         health.storage = 'critical';
