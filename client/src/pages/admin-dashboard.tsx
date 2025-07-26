@@ -32,6 +32,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Textarea } from '@/components/ui/textarea';
 import GamifiedTracker from '@/components/gamified-tracker';
 
 interface UserStats {
@@ -62,6 +64,251 @@ interface AdminStats {
   subscriptionRevenue: number;
   growthRate: number;
 }
+
+interface ShootBooking {
+  id: string;
+  clientName: string;
+  clientEmail: string;
+  company: string;
+  shootType: 'video' | 'still' | 'both';
+  preferredDate1: string;
+  preferredDate2: string;
+  timeRequirement: string;
+  preShootCall: boolean;
+  clientNotes: string;
+  status: 'pending_video_team' | 'pending_admin_approval' | 'approved' | 'scheduled';
+  videoTeamNotes?: string;
+  selectedDate?: string;
+  videoTeamMember?: string;
+  submittedAt: string;
+}
+
+// Shoot Booking Approvals Component for Admin
+const ShootBookingApprovals: React.FC = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedBooking, setSelectedBooking] = useState<ShootBooking | null>(null);
+  const [adminNotes, setAdminNotes] = useState('');
+
+  // Fetch shoot bookings that need admin approval
+  const { data: pendingBookings = [], isLoading } = useQuery({
+    queryKey: ['/api/admin/shoot-bookings'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/admin/shoot-bookings');
+      if (!response.ok) throw new Error('Failed to fetch shoot bookings');
+      const bookings = await response.json();
+      return bookings.filter((booking: ShootBooking) => booking.status === 'pending_admin_approval');
+    }
+  });
+
+  // Approve/reject booking mutation
+  const approvalMutation = useMutation({
+    mutationFn: async (data: { bookingId: string; approved: boolean; adminNotes: string }) => {
+      const response = await apiRequest('POST', '/api/admin/approve-shoot-booking', data);
+      if (!response.ok) throw new Error('Failed to process approval');
+      return response.json();
+    },
+    onSuccess: (data, variables) => {
+      toast({
+        title: variables.approved ? 'Booking Approved' : 'Booking Rejected',
+        description: variables.approved 
+          ? 'The shoot booking has been approved and client will be notified.'
+          : 'The booking has been rejected.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shoot-bookings'] });
+      setSelectedBooking(null);
+      setAdminNotes('');
+    }
+  });
+
+  const handleApproval = (approved: boolean) => {
+    if (!selectedBooking) return;
+
+    approvalMutation.mutate({
+      bookingId: selectedBooking.id,
+      approved,
+      adminNotes: adminNotes.trim()
+    });
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-IE', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-yellow-500 border-t-transparent rounded-full mx-auto" />
+          <p className="mt-2 text-gray-600">Loading pending approvals...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Camera className="w-5 h-5" />
+            <span>Shoot Booking Approvals</span>
+            <Badge className="bg-yellow-100 text-yellow-800">{pendingBookings.length} Pending</Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {pendingBookings.length === 0 ? (
+            <div className="text-center py-8">
+              <Camera className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+              <h3 className="text-lg font-medium mb-2">No Pending Approvals</h3>
+              <p className="text-gray-600">All shoot bookings have been processed.</p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {pendingBookings.map((booking: ShootBooking) => (
+                <div key={booking.id} className="border rounded-lg p-6 bg-yellow-50 border-yellow-200">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="font-semibold text-xl">{booking.clientName}</h3>
+                      <p className="text-gray-600 font-medium">{booking.company}</p>
+                      <p className="text-sm text-gray-500">{booking.clientEmail}</p>
+                    </div>
+                    <Badge className="bg-blue-100 text-blue-800">Awaiting Admin Approval</Badge>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                    <div>
+                      <h4 className="font-medium mb-3">Shoot Requirements</h4>
+                      <div className="space-y-2 text-sm">
+                        <p><span className="text-gray-500">Type:</span> <span className="font-medium">{booking.shootType.charAt(0).toUpperCase() + booking.shootType.slice(1)}</span></p>
+                        <p><span className="text-gray-500">Duration:</span> <span className="font-medium">{booking.timeRequirement}</span></p>
+                        <p><span className="text-gray-500">Pre-shoot Call:</span> <span className="font-medium">{booking.preShootCall ? 'Required' : 'Not needed'}</span></p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="font-medium mb-3">Video Team Response</h4>
+                      <div className="space-y-2 text-sm">
+                        <p><span className="text-gray-500">Selected Date:</span> <span className="font-medium text-green-600">{booking.selectedDate ? formatDate(booking.selectedDate) : 'Not selected'}</span></p>
+                        <p><span className="text-gray-500">Team Member:</span> <span className="font-medium">{booking.videoTeamMember || 'Not assigned'}</span></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <h4 className="font-medium mb-2">Client Notes</h4>
+                    <p className="text-sm text-gray-700 bg-white p-3 rounded border">{booking.clientNotes}</p>
+                  </div>
+
+                  {booking.videoTeamNotes && (
+                    <div className="mb-4">
+                      <h4 className="font-medium mb-2">Video Team Notes</h4>
+                      <p className="text-sm text-gray-700 bg-purple-50 p-3 rounded border border-purple-200">{booking.videoTeamNotes}</p>
+                    </div>
+                  )}
+
+                  <div className="flex space-x-3">
+                    <Button
+                      onClick={() => setSelectedBooking(booking)}
+                      className="flex-1"
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    >
+                      Review & Approve/Reject
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Admin Approval Modal */}
+      {selectedBooking && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <Card className="w-full max-w-3xl max-h-[90vh] overflow-auto">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Camera className="w-5 h-5" />
+                <span>Admin Approval Required</span>
+              </CardTitle>
+              <p className="text-gray-600">{selectedBooking.clientName} - {selectedBooking.company}</p>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <h4 className="font-medium mb-2">Client Request Summary</h4>
+                  <div className="space-y-2 text-sm bg-gray-50 p-4 rounded">
+                    <p><span className="font-medium">Type:</span> {selectedBooking.shootType}</p>
+                    <p><span className="font-medium">Duration:</span> {selectedBooking.timeRequirement}</p>
+                    <p><span className="font-medium">Original Dates:</span></p>
+                    <ul className="ml-4 space-y-1">
+                      <li>• {formatDate(selectedBooking.preferredDate1)}</li>
+                      <li>• {formatDate(selectedBooking.preferredDate2)}</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-medium mb-2">Video Team Response</h4>
+                  <div className="space-y-2 text-sm bg-purple-50 p-4 rounded">
+                    <p><span className="font-medium">Selected Date:</span> {selectedBooking.selectedDate ? formatDate(selectedBooking.selectedDate) : 'Not specified'}</p>
+                    <p><span className="font-medium">Team Notes:</span> {selectedBooking.videoTeamNotes}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="adminNotes">Admin Notes (Optional)</Label>
+                <Textarea
+                  id="adminNotes"
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  placeholder="Add any additional notes or instructions for the client or video team..."
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+
+              <div className="flex space-x-3">
+                <Button
+                  onClick={() => handleApproval(true)}
+                  disabled={approvalMutation.isPending}
+                  className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                >
+                  {approvalMutation.isPending ? 'Processing...' : 'Approve Booking'}
+                </Button>
+                <Button
+                  onClick={() => handleApproval(false)}
+                  disabled={approvalMutation.isPending}
+                  variant="destructive"
+                  className="flex-1"
+                >
+                  {approvalMutation.isPending ? 'Processing...' : 'Reject Booking'}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedBooking(null);
+                    setAdminNotes('');
+                  }}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -340,11 +587,12 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
             <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
             <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
+            <TabsTrigger value="shoot-approvals" style={{ backgroundColor: activeTab === 'shoot-approvals' ? '#F5C72E' : '', color: activeTab === 'shoot-approvals' ? '#333132' : '' }}>Shoot Approvals</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -616,6 +864,11 @@ const AdminDashboard = () => {
             </div>
 
 
+          </TabsContent>
+
+          {/* Shoot Approvals Tab */}
+          <TabsContent value="shoot-approvals">
+            <ShootBookingApprovals />
           </TabsContent>
 
         </Tabs>

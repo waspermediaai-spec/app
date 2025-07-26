@@ -38,6 +38,8 @@ import {
   Share2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface StaffUser {
   id: string;
@@ -62,6 +64,271 @@ interface VideoProject {
   videoLength: string;
   format: 'vertical' | 'horizontal' | 'square';
 }
+
+interface ShootBooking {
+  id: string;
+  clientName: string;
+  clientEmail: string;
+  company: string;
+  shootType: 'video' | 'still' | 'both';
+  preferredDate1: string;
+  preferredDate2: string;
+  timeRequirement: string;
+  preShootCall: boolean;
+  clientNotes: string;
+  status: 'pending_video_team' | 'pending_admin_approval' | 'approved' | 'scheduled';
+  videoTeamNotes?: string;
+  selectedDate?: string;
+  videoTeamMember?: string;
+  submittedAt: string;
+}
+
+// Shoot Booking Schedule Component
+const ShootBookingSchedule: React.FC = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedBooking, setSelectedBooking] = useState<ShootBooking | null>(null);
+  const [videoTeamNotes, setVideoTeamNotes] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+
+  // Fetch shoot bookings
+  const { data: shootBookings = [], isLoading } = useQuery({
+    queryKey: ['/api/admin/shoot-bookings'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/admin/shoot-bookings');
+      if (!response.ok) throw new Error('Failed to fetch shoot bookings');
+      return response.json();
+    }
+  });
+
+  // Submit video team response
+  const submitResponseMutation = useMutation({
+    mutationFn: async (data: { bookingId: string; selectedDate: string; notes: string }) => {
+      const response = await apiRequest('POST', '/api/video-team/respond-booking', data);
+      if (!response.ok) throw new Error('Failed to submit response');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Response Submitted',
+        description: 'Your response has been sent to admin for approval.',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shoot-bookings'] });
+      setSelectedBooking(null);
+      setVideoTeamNotes('');
+      setSelectedDate('');
+    }
+  });
+
+  const handleSubmitResponse = () => {
+    if (!selectedBooking || !selectedDate.trim() || !videoTeamNotes.trim()) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select a date and add your notes.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    submitResponseMutation.mutate({
+      bookingId: selectedBooking.id,
+      selectedDate: selectedDate,
+      notes: videoTeamNotes
+    });
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-IE', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'pending_video_team':
+        return <Badge className="bg-yellow-100 text-yellow-800">Awaiting Your Response</Badge>;
+      case 'pending_admin_approval':
+        return <Badge className="bg-blue-100 text-blue-800">Pending Admin Approval</Badge>;
+      case 'approved':
+        return <Badge className="bg-green-100 text-green-800">Approved</Badge>;
+      case 'scheduled':
+        return <Badge className="bg-purple-100 text-purple-800">Scheduled</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-800">Unknown</Badge>;
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full mx-auto" />
+          <p className="mt-2 text-gray-600">Loading shoot bookings...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Calendar className="w-5 h-5" />
+            <span>Impact Plan Shoot Bookings</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {shootBookings.length === 0 ? (
+            <div className="text-center py-8">
+              <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+              <h3 className="text-lg font-medium mb-2">No Shoot Bookings</h3>
+              <p className="text-gray-600">Impact plan clients haven't booked any shoots yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {shootBookings.map((booking: ShootBooking) => (
+                <div key={booking.id} className="border rounded-lg p-4 hover:bg-gray-50">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-lg">{booking.clientName}</h3>
+                      <p className="text-gray-600">{booking.company}</p>
+                      <p className="text-sm text-gray-500">{booking.clientEmail}</p>
+                    </div>
+                    {getStatusBadge(booking.status)}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <h4 className="font-medium mb-2">Shoot Details</h4>
+                      <div className="space-y-1 text-sm">
+                        <p><span className="text-gray-500">Type:</span> {booking.shootType.charAt(0).toUpperCase() + booking.shootType.slice(1)}</p>
+                        <p><span className="text-gray-500">Time Required:</span> {booking.timeRequirement}</p>
+                        <p><span className="text-gray-500">Pre-shoot Call:</span> {booking.preShootCall ? 'Yes' : 'No'}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-2">Preferred Dates</h4>
+                      <div className="space-y-1 text-sm">
+                        <p className="text-blue-600 font-medium">Option 1: {formatDate(booking.preferredDate1)}</p>
+                        <p className="text-blue-600 font-medium">Option 2: {formatDate(booking.preferredDate2)}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <h4 className="font-medium mb-2">Client Notes</h4>
+                    <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded">{booking.clientNotes}</p>
+                  </div>
+
+                  {booking.videoTeamNotes && (
+                    <div className="mb-4">
+                      <h4 className="font-medium mb-2">Video Team Response</h4>
+                      <p className="text-sm text-gray-700 bg-purple-50 p-3 rounded">{booking.videoTeamNotes}</p>
+                      {booking.selectedDate && (
+                        <p className="text-sm mt-2"><span className="font-medium">Selected Date:</span> {formatDate(booking.selectedDate)}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {booking.status === 'pending_video_team' && (
+                    <Button
+                      onClick={() => setSelectedBooking(booking)}
+                      className="w-full"
+                      style={{ backgroundColor: '#9333EA', color: 'white' }}
+                    >
+                      Respond to Booking Request
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Response Modal */}
+      {selectedBooking && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <Card className="w-full max-w-2xl max-h-[90vh] overflow-auto">
+            <CardHeader>
+              <CardTitle>Respond to Shoot Booking</CardTitle>
+              <CardDescription>
+                {selectedBooking.clientName} - {selectedBooking.company}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label className="text-sm font-medium">Select Preferred Date</Label>
+                <div className="mt-2 space-y-2">
+                  <label className="flex items-center space-x-3">
+                    <input
+                      type="radio"
+                      name="selectedDate"
+                      value={selectedBooking.preferredDate1}
+                      checked={selectedDate === selectedBooking.preferredDate1}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="text-purple-600"
+                    />
+                    <span>{formatDate(selectedBooking.preferredDate1)}</span>
+                  </label>
+                  <label className="flex items-center space-x-3">
+                    <input
+                      type="radio"
+                      name="selectedDate"
+                      value={selectedBooking.preferredDate2}
+                      checked={selectedDate === selectedBooking.preferredDate2}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="text-purple-600"
+                    />
+                    <span>{formatDate(selectedBooking.preferredDate2)}</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="videoTeamNotes">Your Notes & Requirements</Label>
+                <Textarea
+                  id="videoTeamNotes"
+                  value={videoTeamNotes}
+                  onChange={(e) => setVideoTeamNotes(e.target.value)}
+                  placeholder="Add any notes about equipment needs, location requirements, crew size, or other considerations..."
+                  className="mt-1"
+                  rows={4}
+                />
+              </div>
+
+              <div className="flex space-x-3">
+                <Button
+                  onClick={handleSubmitResponse}
+                  disabled={submitResponseMutation.isPending}
+                  className="flex-1"
+                  style={{ backgroundColor: '#9333EA', color: 'white' }}
+                >
+                  {submitResponseMutation.isPending ? 'Submitting...' : 'Submit Response'}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedBooking(null);
+                    setVideoTeamNotes('');
+                    setSelectedDate('');
+                  }}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const VideoProductionDashboard: React.FC = () => {
   const [, setLocation] = useLocation();
@@ -455,33 +722,7 @@ const VideoProductionDashboard: React.FC = () => {
 
           {/* Calendar Tab */}
           <TabsContent value="calendar" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Calendar className="w-5 h-5" />
-                  <span>Production Schedule</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                  <h3 className="text-xl font-semibold mb-2">Production Calendar</h3>
-                  <p className="text-gray-600 mb-6">
-                    Integrated calendar for shooting schedules, equipment bookings, and project deadlines.
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-                    <div className="p-4 border rounded-lg bg-purple-50">
-                      <h4 className="font-medium mb-2">Today's Schedule</h4>
-                      <p className="text-sm text-gray-600">Studio filming for Wasper.ai demo</p>
-                    </div>
-                    <div className="p-4 border rounded-lg bg-blue-50">
-                      <h4 className="font-medium mb-2">Equipment Bookings</h4>
-                      <p className="text-sm text-gray-600">Camera B reserved until 6 PM</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <ShootBookingSchedule />
           </TabsContent>
 
           {/* Media Library Tab */}

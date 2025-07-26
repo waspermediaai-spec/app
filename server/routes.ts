@@ -2945,6 +2945,89 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Shoot booking endpoints
+  app.get('/api/admin/shoot-bookings', async (req, res) => {
+    try {
+      // Mock data for now - in production this would come from database
+      const shootBookings = [
+        {
+          id: 'sb001',
+          clientName: 'John Smith',
+          clientEmail: 'john@techcorp.ie',
+          company: 'Tech Corp Ireland',
+          shootType: 'video',
+          preferredDate1: '2025-07-30',
+          preferredDate2: '2025-08-02',
+          timeRequirement: '4-6 hours',
+          preShootCall: true,
+          clientNotes: 'Need to showcase our new office space and team. Would prefer morning shots for better lighting. We have a conference room that can be used for interviews.',
+          status: 'pending_video_team',
+          submittedAt: '2025-07-26T10:30:00Z'
+        },
+        {
+          id: 'sb002',
+          clientName: 'Sarah O\'Connor',
+          clientEmail: 'sarah@greentech.ie',
+          company: 'Green Energy Solutions',
+          shootType: 'both',
+          preferredDate1: '2025-08-05',
+          preferredDate2: '2025-08-08',
+          timeRequirement: '6-8 hours',
+          preShootCall: true,
+          clientNotes: 'Product launch campaign - need both video testimonials and still photography for website. Outdoor location preferred to show solar panels in action.',
+          status: 'pending_admin_approval',
+          videoTeamNotes: 'Great project! August 5th works perfectly. We\'ll need drone equipment for aerial shots of the solar installation. Crew of 3 recommended.',
+          selectedDate: '2025-08-05',
+          videoTeamMember: 'michael.brown',
+          submittedAt: '2025-07-25T14:15:00Z'
+        }
+      ];
+      
+      res.json(shootBookings);
+    } catch (error) {
+      console.error('Shoot bookings error:', error);
+      res.status(500).json({ message: 'Failed to fetch shoot bookings' });
+    }
+  });
+
+  app.post('/api/video-team/respond-booking', async (req, res) => {
+    try {
+      const { bookingId, selectedDate, notes } = req.body;
+      
+      // In production, update the booking in database
+      console.log('Video team response:', { bookingId, selectedDate, notes });
+      
+      res.json({ 
+        success: true, 
+        message: 'Response submitted successfully',
+        bookingId,
+        status: 'pending_admin_approval'
+      });
+    } catch (error) {
+      console.error('Video team response error:', error);
+      res.status(500).json({ message: 'Failed to submit response' });
+    }
+  });
+
+  app.post('/api/admin/approve-shoot-booking', checkAdminAuth, async (req, res) => {
+    try {
+      const { bookingId, approved, adminNotes } = req.body;
+      
+      // In production, update the booking status in database
+      console.log('Admin approval:', { bookingId, approved, adminNotes });
+      
+      res.json({ 
+        success: true, 
+        message: approved ? 'Booking approved successfully' : 'Booking rejected',
+        bookingId,
+        status: approved ? 'approved' : 'rejected'
+      });
+    } catch (error) {
+      console.error('Admin approval error:', error);
+      res.status(500).json({ message: 'Failed to process approval' });
+    }
+  });
+
   // Register collaboration routes
   registerCollaborationRoutes(app);
 
