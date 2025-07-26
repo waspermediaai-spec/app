@@ -570,30 +570,16 @@ const AdminDashboard = () => {
                   
                   return (
                     <div className="space-y-6">
-                      <div className="mb-4">
-                        <div className="flex flex-wrap gap-2 p-1 bg-gray-100 rounded-lg">
-                          {[
-                            { value: 'overview', label: 'Staff Overview' },
-                            { value: 'activity', label: 'Activity Logs' },
-                            { value: 'invoicing', label: 'Invoicing' },
-                            { value: 'management', label: 'Management' },
-                            { value: 'collaboration', label: 'Collaboration', icon: <Target className="w-4 h-4" /> }
-                          ].map(tab => (
-                            <button 
-                              key={tab.value}
-                              onClick={() => setStaffActiveTab(tab.value)}
-                              className={`px-3 py-2 text-sm rounded-md flex items-center gap-1 ${
-                                staffActiveTab === tab.value 
-                                  ? 'bg-white border border-gray-200' 
-                                  : 'hover:bg-gray-50'
-                              }`}
-                              style={tab.value === 'collaboration' ? { backgroundColor: '#F5C72E', color: '#333132' } : {}}
-                            >
-                              {tab.icon}
-                              {tab.label}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="mb-4 flex justify-between items-center">
+                        <h3 className="text-lg font-semibold">Staff Overview</h3>
+                        <button 
+                          onClick={() => setStaffActiveTab('collaboration')}
+                          className="px-4 py-2 text-sm rounded-md flex items-center gap-2 font-medium"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Target className="w-4 h-4" />
+                          Department Collaboration Tracker
+                        </button>
                       </div>
 
                       {staffActiveTab === 'overview' && (
