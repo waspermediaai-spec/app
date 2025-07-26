@@ -339,14 +339,14 @@ const AdminDashboard = () => {
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="overview">Dashboard Overview</TabsTrigger>
-            <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI Business</TabsTrigger>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
             <TabsTrigger value="collaboration">
-              <Target className="w-4 h-4 mr-2" />
-              Collaboration Tracker
+              <Target className="w-4 h-4 mr-1" />
+              Collaboration
             </TabsTrigger>
-            <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
-            <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
+            <TabsTrigger value="revenue">Revenue</TabsTrigger>
+            <TabsTrigger value="staff">Staff</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
