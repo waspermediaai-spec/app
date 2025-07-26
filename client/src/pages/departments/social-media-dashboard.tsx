@@ -1750,17 +1750,13 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       className="w-full mt-2 font-medium border-2"
                       style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
                       onClick={() => {
-                        // Force open account 3 with explicit URL parameters
-                        const targetUrl = 'https://drive.google.com/drive/u/3/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1';
-                        // Open in new tab with explicit focus on account 3
-                        const newWindow = window.open(targetUrl, '_blank');
-                        if (newWindow) {
-                          newWindow.focus();
-                        }
+                        // Use direct folder share link to bypass account switching
+                        const targetUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1';
+                        window.open(targetUrl, '_blank');
                       }}
                     >
                       <FolderOpen className="w-4 h-4 mr-2" />
-                      Main Google Drive (Account 3)
+                      Company Google Drive
                     </Button>
 
                     <Button
