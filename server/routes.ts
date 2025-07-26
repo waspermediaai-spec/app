@@ -15,6 +15,8 @@ import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
 import { z } from "zod";
 import { db } from "./db";
+import { supabaseAdmin } from "./lib/supabase";
+import { testDatabaseConnection } from "./supabase-db";
 
 const RATE_LIMIT_MINUTES = 3;
 
@@ -1567,7 +1569,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       try {
         await db.select().from(users).limit(1);
         health.database = 'healthy';
-      } catch (e) {
+      } catch (e: any) {
         console.log('Database health check failed:', e.message);
         health.database = 'error';
       }
@@ -1647,14 +1649,31 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         health.stripe = process.env.STRIPE_SECRET_KEY ? 'error' : 'not_configured';
       }
 
-      // Test Database-backed Authentication
+      // Test Supabase Authentication
       try {
-        // Since we're using database-backed auth, test if we can access user records
-        const userCount = await db.select().from(users).limit(1);
-        health.auth = 'active';
-      } catch (e) {
+        // Test Supabase auth service with timeout protection
+        const authPromise = supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1 });
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Auth timeout')), 5000);
+        });
+        
+        const result = await Promise.race([authPromise, timeoutPromise]) as any;
+        
+        if (result && result.data && !result.error) {
+          health.auth = 'active';
+        } else {
+          console.log('Supabase auth error:', result?.error || 'No users data');
+          health.auth = 'degraded';
+        }
+      } catch (e: any) {
         console.log('Auth health check failed:', e.message);
-        health.auth = 'down';
+        // Graceful fallback - still report as degraded if database works
+        try { 
+          await db.select().from(users).limit(1);
+          health.auth = 'degraded';
+        } catch {
+          health.auth = 'down';
+        }
       }
 
       // Test Database Storage System
@@ -1662,7 +1681,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         // Test storage by checking if we can access database tables
         await db.select().from(users).limit(1);
         health.storage = 'healthy';
-      } catch (e) {
+      } catch (e: any) {
         console.log('Storage health check failed:', e.message);
         health.storage = 'critical';
       }
