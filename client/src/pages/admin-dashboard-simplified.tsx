@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
 import { 
   Users, 
   TrendingUp, 
@@ -27,13 +28,16 @@ import {
   RefreshCw,
   UserPlus,
   Shield,
-  User
+  User,
+  LogOut
 } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('wasper-ai');
   const [showAddUser, setShowAddUser] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [, setLocation] = useLocation();
+  const [lastActivity, setLastActivity] = useState(Date.now());
   const [newUser, setNewUser] = useState({
     email: '',
     businessName: '',
@@ -56,6 +60,54 @@ const AdminDashboard = () => {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Auto logout after 5 minutes of inactivity
+  useEffect(() => {
+    const checkInactivity = () => {
+      const now = Date.now();
+      const inactiveTime = now - lastActivity;
+      const fiveMinutes = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+      if (inactiveTime >= fiveMinutes) {
+        toast({
+          title: "Session Expired",
+          description: "You've been logged out due to inactivity.",
+          variant: "destructive"
+        });
+        setLocation('/admin-login');
+      }
+    };
+
+    const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+    
+    const resetActivity = () => {
+      setLastActivity(Date.now());
+    };
+
+    // Add event listeners for user activity
+    activityEvents.forEach(event => {
+      document.addEventListener(event, resetActivity, true);
+    });
+
+    // Check for inactivity every minute
+    const inactivityInterval = setInterval(checkInactivity, 60000);
+
+    return () => {
+      activityEvents.forEach(event => {
+        document.removeEventListener(event, resetActivity, true);
+      });
+      clearInterval(inactivityInterval);
+    };
+  }, [lastActivity, setLocation, toast]);
+
+  // Manual logout function
+  const handleLogout = () => {
+    toast({
+      title: "Logged Out",
+      description: "You have been successfully logged out.",
+    });
+    setLocation('/admin-login');
+  };
 
   // Fetch real admin statistics
   const { data: adminStats, isLoading: statsLoading } = useQuery({
@@ -228,13 +280,23 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Master Admin Dashboard
-          </h1>
-          <p className="text-gray-600">
-            Wasper Media Company - Dublin Operations Center
-          </p>
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Master Admin Dashboard
+            </h1>
+            <p className="text-gray-600">
+              Wasper Media Company - Dublin Operations Center
+            </p>
+          </div>
+          <Button 
+            onClick={handleLogout}
+            variant="outline"
+            className="flex items-center gap-2 hover:bg-red-50 hover:border-red-200 hover:text-red-600"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </Button>
         </div>
 
         {/* Main Navigation Tabs */}

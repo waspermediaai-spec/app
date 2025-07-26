@@ -245,6 +245,8 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **5-Column Layout**: Expanded from 4 to 5 cards for better metric distribution
 - **Business Intelligence**: Metrics now clearly distinguish between clients (businesses) and users (individual accounts)
 - **Staff Tracking**: Dedicated card showing active staff members with access to the platform
+- **Security Enhancements**: Added logout button and automatic 5-minute inactivity timeout for admin security
+- **Tab Styling**: Applied Wasper brand yellow (#F5C72E) to active tab buttons for clear navigation visibility
 
 #### ✅ Comprehensive Dashboard Hub Implementation (July 23, 2025)
 - **Mandatory Onboarding**: Users must complete questionnaire before accessing dashboard
