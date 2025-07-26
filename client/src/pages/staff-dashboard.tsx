@@ -776,7 +776,7 @@ const StaffDashboard: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium text-blue-800">July 2025 Invoice</p>
-                          <p className="text-sm text-blue-600">Status: Ready to Submit</p>
+                          <p className="text-sm text-blue-600">Status: Ready to Submit (Specify Location & Currency)</p>
                         </div>
                         <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
                           Due July 31st
@@ -789,9 +789,16 @@ const StaffDashboard: React.FC = () => {
                   <div className="space-y-4">
                     <h4 className="font-medium">Submit Your Invoice</h4>
                     
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-sm font-medium mb-2">Invoice Amount (€)</label>
+                        <label className="block text-sm font-medium mb-2">Staff Location</label>
+                        <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                          <option value="ireland">🇮🇪 Ireland (EUR)</option>
+                          <option value="pakistan">🇵🇰 Pakistan (PKR)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Invoice Amount</label>
                         <input 
                           type="number" 
                           className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
@@ -884,8 +891,8 @@ const StaffDashboard: React.FC = () => {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div>
-                          <p className="font-medium text-sm">June 2025</p>
-                          <p className="text-xs text-gray-600">€2,500.00</p>
+                          <p className="font-medium text-sm">June 2025 - 🇮🇪 Ireland</p>
+                          <p className="text-xs text-gray-600">€2,500.00 EUR</p>
                         </div>
                         <Badge variant="outline" style={{ borderColor: '#059669', color: '#059669' }}>
                           Paid
@@ -893,8 +900,8 @@ const StaffDashboard: React.FC = () => {
                       </div>
                       <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div>
-                          <p className="font-medium text-sm">May 2025</p>
-                          <p className="text-xs text-gray-600">€2,300.00</p>
+                          <p className="font-medium text-sm">May 2025 - 🇵🇰 Pakistan</p>
+                          <p className="text-xs text-gray-600">₨580,000 PKR</p>
                         </div>
                         <Badge variant="outline" style={{ borderColor: '#059669', color: '#059669' }}>
                           Paid

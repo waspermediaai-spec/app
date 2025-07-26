@@ -1035,44 +1035,101 @@ const AdminDashboard = () => {
 
                 {/* Staff Overview Tab */}
                 <TabsContent value="overview" className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-blue-700">13</div>
-                        <div className="text-xs text-blue-600">Total Staff</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-green-700">13</div>
-                        <div className="text-xs text-green-600">Active Today</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-yellow-700">6</div>
-                        <div className="text-xs text-yellow-600">Departments</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-purple-700">0</div>
-                        <div className="text-xs text-purple-600">Pending Invoices</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-red-700">€0</div>
-                        <div className="text-xs text-red-600">Monthly Total</div>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-2xl font-bold text-indigo-700">0h</div>
-                        <div className="text-xs text-indigo-600">Avg Daily</div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                  {/* Currency/Region Tabs */}
+                  <Tabs defaultValue="ireland" className="space-y-4">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="ireland" className="flex items-center gap-2">
+                        🇮🇪 Ireland Staff (EUR)
+                      </TabsTrigger>
+                      <TabsTrigger value="pakistan" className="flex items-center gap-2">
+                        🇵🇰 Pakistan Staff (PKR)
+                      </TabsTrigger>
+                    </TabsList>
+
+                    {/* Ireland Staff Statistics */}
+                    <TabsContent value="ireland" className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-blue-700">8</div>
+                            <div className="text-xs text-blue-600">Ireland Staff</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-green-700">8</div>
+                            <div className="text-xs text-green-600">Active Today</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-yellow-700">5</div>
+                            <div className="text-xs text-yellow-600">Departments</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-purple-700">0</div>
+                            <div className="text-xs text-purple-600">Pending Invoices</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-red-700">€0</div>
+                            <div className="text-xs text-red-600">Monthly Total</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-indigo-700">0h</div>
+                            <div className="text-xs text-indigo-600">Avg Daily</div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </TabsContent>
+
+                    {/* Pakistan Staff Statistics */}
+                    <TabsContent value="pakistan" className="space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-blue-700">5</div>
+                            <div className="text-xs text-blue-600">Pakistan Staff</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-green-700">5</div>
+                            <div className="text-xs text-green-600">Active Today</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-yellow-700">4</div>
+                            <div className="text-xs text-yellow-600">Departments</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-purple-700">0</div>
+                            <div className="text-xs text-purple-600">Pending Invoices</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-red-700">₨0</div>
+                            <div className="text-xs text-red-600">Monthly Total</div>
+                          </CardContent>
+                        </Card>
+                        <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-2xl font-bold text-indigo-700">0h</div>
+                            <div className="text-xs text-indigo-600">Avg Daily</div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
                   
 
 
