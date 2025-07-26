@@ -18,6 +18,9 @@ const AdminLogin = () => {
     e.preventDefault();
     setIsLoading(true);
 
+    // Debug logging
+    console.log('Login attempt with:', { username: credentials.username, password: credentials.password ? '***masked***' : 'empty' });
+
     try {
       // First try admin login
       const adminResponse = await fetch('/api/admin/login', {
@@ -25,6 +28,8 @@ const AdminLogin = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       });
+      
+      console.log('Admin response status:', adminResponse.status);
       
       if (adminResponse.ok) {
         const adminData = await adminResponse.json();
@@ -40,11 +45,15 @@ const AdminLogin = () => {
       }
 
       // If admin login fails, try staff login
+      console.log('Trying staff login with:', credentials);
       const staffResponse = await fetch('/api/staff/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
       });
+      
+      console.log('Staff response status:', staffResponse.status);
+      console.log('Staff response headers:', Object.fromEntries(staffResponse.headers.entries()));
       
       if (staffResponse.ok) {
         const staffData = await staffResponse.json();
