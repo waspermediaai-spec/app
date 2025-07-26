@@ -284,9 +284,11 @@ const AdminDashboard = () => {
     if (isDragging) {
       e.preventDefault();
       setHasBeenDragged(true);
-      setModalPosition({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y
+      requestAnimationFrame(() => {
+        setModalPosition({
+          x: e.clientX - dragStart.x,
+          y: e.clientY - dragStart.y
+        });
       });
     }
   };
@@ -1216,7 +1218,8 @@ const AdminDashboard = () => {
             className="sm:max-w-md"
             style={hasBeenDragged ? {
               transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
-              position: 'fixed'
+              position: 'fixed',
+              transition: isDragging ? 'none' : 'transform 0.2s ease-out'
             } : {}}
             ref={modalRef}
           >
@@ -1224,9 +1227,13 @@ const AdminDashboard = () => {
               <DialogTitle className="flex items-center gap-2">
                 <UserPlus className="w-5 h-5" />
                 <span 
-                  className="cursor-move select-none"
+                  className="cursor-move select-none px-3 py-1 rounded-md"
                   onMouseDown={handleMouseDown}
-                  style={{ color: '#F5C72E' }}
+                  style={{ 
+                    backgroundColor: '#F5C72E', 
+                    color: '#333132',
+                    fontWeight: '500'
+                  }}
                 >
                   Add New Staff Member
                 </span>
