@@ -12,6 +12,8 @@ export interface StaffUser {
   department: string;
   email: string;
   permissions?: string;
+  location: 'ireland' | 'pakistan';
+  currency: 'EUR' | 'PKR';
 }
 
 // Staff members database (in production, this would be in the database)
@@ -22,6 +24,8 @@ const staffUsers: Record<string, {
   department: string;
   email: string;
   permissions: string;
+  location: 'ireland' | 'pakistan';
+  currency: 'EUR' | 'PKR';
 }> = {
   'sarah.connor': {
     password: bcrypt.hashSync('account2025', 10),
@@ -29,7 +33,9 @@ const staffUsers: Record<string, {
     role: 'Account Manager',
     department: 'Account Management',
     email: 'sarah@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'john.smith': {
     password: bcrypt.hashSync('social2025', 10),
@@ -37,7 +43,9 @@ const staffUsers: Record<string, {
     role: 'Social Media Manager',
     department: 'Social Media',
     email: 'john@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'pakistan',
+    currency: 'PKR'
   },
   'emma.watson': {
     password: bcrypt.hashSync('design2025', 10),
@@ -45,7 +53,9 @@ const staffUsers: Record<string, {
     role: 'Creative Design Manager',
     department: 'Creative Design',
     email: 'emma@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'michael.brown': {
     password: bcrypt.hashSync('video2025', 10),
@@ -53,7 +63,9 @@ const staffUsers: Record<string, {
     role: 'Video Production', 
     department: 'Video Production',
     email: 'michael@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'lisa.jones': {
     password: bcrypt.hashSync('post2025', 10),
@@ -61,7 +73,9 @@ const staffUsers: Record<string, {
     role: 'Post Production Manager',
     department: 'Post Production',
     email: 'lisa@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'pakistan',
+    currency: 'PKR'
   },
   'david.kim': {
     password: bcrypt.hashSync('seo2025', 10),
@@ -69,7 +83,9 @@ const staffUsers: Record<string, {
     role: 'SEO Manager',
     department: 'SEO',
     email: 'david@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'rachel.green': {
     password: bcrypt.hashSync('leads2025', 10),
@@ -77,7 +93,9 @@ const staffUsers: Record<string, {
     role: 'Business Leads Manager',
     department: 'Lead Generation',
     email: 'rachel@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'mark.thompson': {
     password: bcrypt.hashSync('content2025', 10),
@@ -85,7 +103,9 @@ const staffUsers: Record<string, {
     role: 'Content Specialist',
     department: 'Content Creation',
     email: 'mark@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'pakistan',
+    currency: 'PKR'
   },
   'alex.murphy': {
     password: bcrypt.hashSync('analytics2025', 10),
@@ -93,7 +113,9 @@ const staffUsers: Record<string, {
     role: 'Analytics Specialist',
     department: 'Analytics',
     email: 'alex@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'sophie.collins': {
     password: bcrypt.hashSync('caption2025', 10),
@@ -101,7 +123,9 @@ const staffUsers: Record<string, {
     role: 'Caption Specialist',
     department: 'Caption Writing',
     email: 'sophie@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'pakistan',
+    currency: 'PKR'
   },
   'james.kelly': {
     password: bcrypt.hashSync('writer2025', 10),
@@ -109,7 +133,9 @@ const staffUsers: Record<string, {
     role: 'The Irish Insider Writer',
     department: 'Irish Insider Writing',
     email: 'james@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'mary.oneill': {
     password: bcrypt.hashSync('publish2025', 10),
@@ -117,7 +143,9 @@ const staffUsers: Record<string, {
     role: 'The Irish Insider Publisher',
     department: 'Irish Insider Publishing',
     email: 'mary@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   },
   'wasper.business': {
     password: bcrypt.hashSync('business2025', 10),
@@ -125,7 +153,9 @@ const staffUsers: Record<string, {
     role: 'Business Dashboard Manager',
     department: 'Wasper AI Business',
     email: 'business@wasper.ai',
-    permissions: 'manager'
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   }
 };
 
@@ -143,7 +173,9 @@ export const authenticateStaff = async (username: string, password: string): Pro
     role: staff.role,
     department: staff.department,
     email: staff.email,
-    permissions: staff.permissions
+    permissions: staff.permissions,
+    location: staff.location,
+    currency: staff.currency
   };
 };
 
@@ -197,7 +229,9 @@ export const getAllStaffMembers = (): StaffUser[] => {
     role: data.role,
     department: data.department,
     email: data.email,
-    permissions: data.permissions
+    permissions: data.permissions,
+    location: data.location,
+    currency: data.currency
   }));
 };
 
@@ -291,11 +325,17 @@ export const createStaffMember = async (staffData: {
   role: string;
   department: string;
   password: string;
+  location?: 'ireland' | 'pakistan';
+  currency?: 'EUR' | 'PKR';
 }): Promise<StaffUser> => {
   // Check if username already exists
   if (staffUsers[staffData.username]) {
     throw new Error('Staff member with this username already exists');
   }
+
+  // Default to Ireland location and EUR currency if not specified
+  const location = staffData.location || 'ireland';
+  const currency = staffData.currency || 'EUR';
 
   // Create new staff member
   staffUsers[staffData.username] = {
@@ -304,7 +344,9 @@ export const createStaffMember = async (staffData: {
     role: staffData.role,
     department: staffData.department,
     email: staffData.email,
-    permissions: 'standard'
+    permissions: 'standard',
+    location: location,
+    currency: currency
   };
 
   console.log(`✅ Created staff member: ${staffData.name} (@${staffData.username})`);
@@ -315,6 +357,9 @@ export const createStaffMember = async (staffData: {
     name: staffData.name,
     role: staffData.role,
     department: staffData.department,
-    email: staffData.email
+    email: staffData.email,
+    permissions: 'standard',
+    location: location,
+    currency: currency
   };
 };

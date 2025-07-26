@@ -33,6 +33,8 @@ interface StaffUser {
   department: string;
   email: string;
   permissions?: string;
+  location: 'ireland' | 'pakistan';
+  currency: 'EUR' | 'PKR';
 }
 
 // Access level definitions (mirror from backend)
@@ -791,18 +793,20 @@ const StaffDashboard: React.FC = () => {
                     
                     <div className="grid grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-sm font-medium mb-2">Staff Location</label>
-                        <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                          <option value="ireland">🇮🇪 Ireland (EUR)</option>
-                          <option value="pakistan">🇵🇰 Pakistan (PKR)</option>
-                        </select>
+                        <label className="block text-sm font-medium mb-2">Your Location</label>
+                        <div className="w-full px-3 py-2 border rounded-lg bg-gray-50 text-gray-700">
+                          {staffUser?.location === 'ireland' ? '🇮🇪 Ireland (EUR)' : '🇵🇰 Pakistan (PKR)'}
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">Location set during account setup</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium mb-2">Invoice Amount</label>
+                        <label className="block text-sm font-medium mb-2">
+                          Invoice Amount ({staffUser?.currency || 'EUR'})
+                        </label>
                         <input 
                           type="number" 
                           className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                          placeholder="Enter amount"
+                          placeholder={`Enter amount in ${staffUser?.currency || 'EUR'}`}
                         />
                       </div>
                       <div>
