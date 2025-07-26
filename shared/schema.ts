@@ -179,6 +179,24 @@ export const userMarketingEmails = pgTable("user_marketing_emails", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Shoot booking requests from Impact plan users
+export const shootBookings = pgTable("shoot_bookings", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  shootType: text("shoot_type").notNull(), // 'video', 'still', 'both'
+  preferredDate1: text("preferred_date_1").notNull(), // First choice date
+  preferredDate2: text("preferred_date_2").notNull(), // Second choice date
+  timePreferences: text("time_preferences"), // User notes about timing
+  scheduleCall: boolean("schedule_call").default(false), // Want pre-shoot call
+  notes: text("notes"), // Additional notes/requirements
+  referenceFiles: jsonb("reference_files"), // Array of file references/URLs
+  status: text("status").default("pending"), // pending, confirmed, completed, cancelled
+  confirmedDate: text("confirmed_date"), // Final confirmed date
+  assignedStaffId: text("assigned_staff_id"), // Staff member assigned
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Schema validations for new tables
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -246,6 +264,12 @@ export const insertUserMarketingEmailSchema = createInsertSchema(userMarketingEm
   createdAt: true,
 });
 
+export const insertShootBookingSchema = createInsertSchema(shootBookings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -264,6 +288,9 @@ export type Conversation = typeof conversations.$inferSelect;
 
 export type InsertContact = z.infer<typeof insertContactSchema>;
 export type Contact = typeof contactSubmissions.$inferSelect;
+
+export type ShootBooking = typeof shootBookings.$inferSelect;
+export type InsertShootBooking = z.infer<typeof insertShootBookingSchema>;
 
 export type InsertRateLimit = z.infer<typeof insertRateLimitSchema>;
 export type RateLimit = typeof rateLimits.$inferSelect;

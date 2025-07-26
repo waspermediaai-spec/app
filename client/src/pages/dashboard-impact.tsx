@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import { useToast } from '@/hooks/use-toast';
@@ -65,7 +67,10 @@ import {
   Video,
   BookOpen as Book,
   X,
-  AlertTriangle
+  AlertTriangle,
+  Upload,
+  Camera,
+  Image as ImageIcon
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -165,6 +170,16 @@ const ImpactDashboard = () => {
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
+  const [showShootBookingModal, setShowShootBookingModal] = useState(false);
+  const [shootBookingData, setShootBookingData] = useState({
+    shootType: 'video',
+    preferredDate1: '',
+    preferredDate2: '',
+    timePreferences: '',
+    scheduleCall: false,
+    notes: '',
+    referenceFiles: [] as File[]
+  });
   const { toast } = useToast();
 
   // Calculate if user is eligible for refund (within 3 months)
@@ -1087,7 +1102,7 @@ const ImpactDashboard = () => {
                 <Button 
                   className="w-full"
                   style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                  onClick={() => window.open('/calendar-booking-impact', '_blank')}
+                  onClick={() => setShowShootBookingModal(true)}
                 >
                   <Video className="w-4 h-4 mr-2" />
                   Schedule a Shoot
@@ -3926,6 +3941,272 @@ const ImpactDashboard = () => {
                     onClick={() => {
                       setShowInviteModal(false);
                       setInviteEmail('');
+                    }}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Schedule Shoot Modal */}
+        {showShootBookingModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Schedule Your Shoot
+                </h2>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setShowShootBookingModal(false);
+                    setShootBookingData({
+                      shootType: 'video',
+                      preferredDate1: '',
+                      preferredDate2: '',
+                      timePreferences: '',
+                      scheduleCall: false,
+                      notes: '',
+                      referenceFiles: []
+                    });
+                  }}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+
+              <div className="space-y-6">
+                {/* Shoot Type Selection */}
+                <div>
+                  <Label className="text-base font-medium mb-3 block" style={{ color: '#333132' }}>
+                    What type of shoot do you need?
+                  </Label>
+                  <RadioGroup
+                    value={shootBookingData.shootType}
+                    onValueChange={(value) => setShootBookingData(prev => ({ ...prev, shootType: value }))}
+                    className="grid grid-cols-3 gap-4"
+                  >
+                    <div className="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                      <RadioGroupItem value="video" id="video" />
+                      <Label htmlFor="video" className="flex items-center gap-2 cursor-pointer">
+                        <Video className="w-4 h-4" />
+                        Video
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                      <RadioGroupItem value="still" id="still" />
+                      <Label htmlFor="still" className="flex items-center gap-2 cursor-pointer">
+                        <Camera className="w-4 h-4" />
+                        Still Photos
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                      <RadioGroupItem value="both" id="both" />
+                      <Label htmlFor="both" className="flex items-center gap-2 cursor-pointer">
+                        <ImageIcon className="w-4 h-4" />
+                        Both
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Date Selection */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="date1" className="text-base font-medium">First Choice Date</Label>
+                    <Input
+                      id="date1"
+                      type="date"
+                      value={shootBookingData.preferredDate1}
+                      onChange={(e) => setShootBookingData(prev => ({ ...prev, preferredDate1: e.target.value }))}
+                      className="mt-2"
+                      min={new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="date2" className="text-base font-medium">Second Choice Date</Label>
+                    <Input
+                      id="date2"
+                      type="date"
+                      value={shootBookingData.preferredDate2}
+                      onChange={(e) => setShootBookingData(prev => ({ ...prev, preferredDate2: e.target.value }))}
+                      className="mt-2"
+                      min={new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+                </div>
+
+                {/* Time Preferences */}
+                <div>
+                  <Label htmlFor="timePrefs" className="text-base font-medium">Time Preferences & Notes</Label>
+                  <Textarea
+                    id="timePrefs"
+                    placeholder="e.g., 'Morning sessions work best', 'Avoid 2-4 PM due to meetings', 'Flexible with timing'"
+                    value={shootBookingData.timePreferences}
+                    onChange={(e) => setShootBookingData(prev => ({ ...prev, timePreferences: e.target.value }))}
+                    className="mt-2"
+                    rows={3}
+                  />
+                </div>
+
+                {/* Pre-shoot Call Option */}
+                <div className="flex items-center space-x-3 p-4 border rounded-lg">
+                  <Checkbox
+                    id="scheduleCall"
+                    checked={shootBookingData.scheduleCall}
+                    onCheckedChange={(checked) => setShootBookingData(prev => ({ ...prev, scheduleCall: checked as boolean }))}
+                  />
+                  <Label htmlFor="scheduleCall" className="flex items-center gap-2 cursor-pointer">
+                    <Phone className="w-4 h-4" />
+                    Schedule a planning call before the shoot
+                  </Label>
+                </div>
+
+                {/* Additional Notes */}
+                <div>
+                  <Label htmlFor="notes" className="text-base font-medium">Additional Requirements & Notes</Label>
+                  <Textarea
+                    id="notes"
+                    placeholder="Describe your vision, specific requirements, team size, location preferences, etc."
+                    value={shootBookingData.notes}
+                    onChange={(e) => setShootBookingData(prev => ({ ...prev, notes: e.target.value }))}
+                    className="mt-2"
+                    rows={4}
+                  />
+                </div>
+
+                {/* Reference Files */}
+                <div>
+                  <Label className="text-base font-medium mb-2 block">Reference Files</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                    <p className="text-sm text-gray-600 mb-2">
+                      Upload inspiration images, mood boards, or examples
+                    </p>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,.pdf"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        setShootBookingData(prev => ({ ...prev, referenceFiles: files }));
+                      }}
+                      className="hidden"
+                      id="referenceFiles"
+                    />
+                    <Label 
+                      htmlFor="referenceFiles" 
+                      className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+                    >
+                      <Upload className="w-4 h-4" />
+                      Choose Files
+                    </Label>
+                    {shootBookingData.referenceFiles.length > 0 && (
+                      <div className="mt-3 text-left">
+                        <p className="text-sm font-medium text-gray-700 mb-2">Selected files:</p>
+                        <div className="space-y-1">
+                          {shootBookingData.referenceFiles.map((file, index) => (
+                            <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
+                              <ImageIcon className="w-4 h-4" />
+                              {file.name}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Submit Buttons */}
+                <div className="flex gap-3 pt-4">
+                  <Button
+                    onClick={async () => {
+                      if (!shootBookingData.preferredDate1 || !shootBookingData.preferredDate2) {
+                        toast({
+                          title: "Missing Information",
+                          description: "Please select both preferred dates",
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+
+                      try {
+                        // Submit to API
+                        const response = await fetch('/api/shoot-booking', {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                          },
+                          body: JSON.stringify({
+                            userId: userProfile?.id || 4, // Impact demo user ID
+                            shootType: shootBookingData.shootType,
+                            preferredDate1: shootBookingData.preferredDate1,
+                            preferredDate2: shootBookingData.preferredDate2,
+                            timePreferences: shootBookingData.timePreferences,
+                            scheduleCall: shootBookingData.scheduleCall,
+                            notes: shootBookingData.notes,
+                            referenceFiles: shootBookingData.referenceFiles?.map(f => f.name) || []
+                          })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                          toast({
+                            title: "Shoot Booking Submitted!",
+                            description: result.nextSteps,
+                          });
+                          
+                          setShowShootBookingModal(false);
+                          setShootBookingData({
+                            shootType: 'video',
+                            preferredDate1: '',
+                            preferredDate2: '',
+                            timePreferences: '',
+                            scheduleCall: false,
+                            notes: '',
+                            referenceFiles: []
+                          });
+                        } else {
+                          toast({
+                            title: "Submission Failed",
+                            description: result.error || "Please try again or contact support",
+                            variant: "destructive"
+                          });
+                        }
+                      } catch (error) {
+                        console.error('Shoot booking error:', error);
+                        toast({
+                          title: "Submission Failed",
+                          description: "Please try again or contact support",
+                          variant: "destructive"
+                        });
+                      }
+                    }}
+                    className="flex-1"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Submit Shoot Request
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowShootBookingModal(false);
+                      setShootBookingData({
+                        shootType: 'video',
+                        preferredDate1: '',
+                        preferredDate2: '',
+                        timePreferences: '',
+                        scheduleCall: false,
+                        notes: '',
+                        referenceFiles: []
+                      });
                     }}
                     className="flex-1"
                   >

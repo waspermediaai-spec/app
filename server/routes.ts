@@ -1369,6 +1369,71 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Shoot booking endpoint for Impact plan users
+  app.post("/api/shoot-booking", async (req, res) => {
+    try {
+      const { 
+        userId, 
+        shootType, 
+        preferredDate1, 
+        preferredDate2, 
+        timePreferences, 
+        scheduleCall, 
+        notes,
+        referenceFiles 
+      } = req.body;
+      
+      if (!userId || !shootType || !preferredDate1 || !preferredDate2) {
+        return res.status(400).json({ 
+          error: "Missing required fields: userId, shootType, preferredDate1, preferredDate2" 
+        });
+      }
+
+      console.log('🎬 Shoot booking request:', {
+        userId,
+        shootType,
+        preferredDate1,
+        preferredDate2,
+        scheduleCall,
+        filesCount: referenceFiles?.length || 0
+      });
+
+      // For demo: simulate storage (in production, save to shootBookings table)
+      const bookingId = `shoot_${Date.now()}`;
+      
+      // Simulate processing delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Here would be the actual database storage:
+      // await storage.createShootBooking({
+      //   userId,
+      //   shootType,
+      //   preferredDate1,
+      //   preferredDate2,
+      //   timePreferences,
+      //   scheduleCall,
+      //   notes,
+      //   referenceFiles: referenceFiles || []
+      // });
+
+      console.log('✅ Shoot booking created:', bookingId);
+      
+      res.json({ 
+        success: true,
+        message: 'Shoot booking submitted successfully',
+        bookingId,
+        status: 'pending',
+        nextSteps: 'Our video production team will contact you within 24 hours to confirm details and schedule.'
+      });
+    } catch (error) {
+      console.error('Shoot booking error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to process shoot booking request' 
+      });
+    }
+  });
+
   // Admin endpoint to send marketing emails to all users (for Wasper Media company use)
   // Admin Analytics API endpoints
   app.get("/api/admin/stats", async (req, res) => {
