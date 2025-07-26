@@ -813,109 +813,72 @@ const AdminDashboard = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <UserCheck className="w-5 h-5" />
-                      Wasper Media Staff
-                    </div>
-                    <div className="flex gap-2">
-
-                      <Button 
-                        size="sm" 
-                        onClick={() => setShowAddStaff(true)}
-                        variant="outline"
-                      >
-                        <UserPlus className="w-4 h-4 mr-2" />
-                        Add Staff
-                      </Button>
-                    </div>
+                  <CardTitle className="flex items-center gap-2">
+                    <CreditCard className="w-5 h-5" />
+                    Staff Payment Overview
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {/* Core Management */}
-                    <div 
-                      className="p-3 border rounded-lg bg-yellow-50 cursor-pointer hover:shadow-md transition-shadow" 
-                      style={{ borderColor: '#F5C72E' }}
-                      onClick={() => handleDepartmentClick('Core Management')}
-                    >
+                  <div className="space-y-4">
+                    {/* Pakistan Staff Payments */}
+                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
                       <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Core Management</h4>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">🇵🇰</span>
+                          <span className="font-semibold text-green-800">Pakistan Staff</span>
+                        </div>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">5 Staff</Badge>
                       </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Account Manager</div>
-                        <div>• Business Leads Manager</div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <p className="text-green-600">Monthly Total:</p>
+                          <p className="text-lg font-bold text-green-800">₨580,000</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">Departments:</p>
+                          <p className="text-sm text-green-700">Creative, Analytics, Content, Writing</p>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Creative Services */}
-                    <div 
-                      className="p-3 border rounded-lg bg-purple-50 cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => handleDepartmentClick('Creative Services')}
-                    >
+                    {/* Ireland Staff Payments */}
+                    <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
                       <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Creative Services</h4>
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">🇮🇪</span>
+                          <span className="font-semibold text-blue-800">Ireland Staff</span>
+                        </div>
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">8 Staff</Badge>
                       </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Creative Design Manager</div>
-                        <div>• Video Production</div>
-                        <div>• Post Production Manager</div>
+                      <div className="grid grid-cols-2 gap-4 text-sm mb-3">
+                        <div>
+                          <p className="text-blue-600">Base Salary:</p>
+                          <p className="text-lg font-bold text-blue-800">€12,500</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">Tax (USC + PRSI):</p>
+                          <p className="text-lg font-bold text-blue-800">€2,875</p>
+                        </div>
+                      </div>
+                      <div className="pt-2 border-t border-blue-200">
+                        <div className="flex justify-between items-center">
+                          <span className="text-blue-600">Total with Tax:</span>
+                          <span className="text-xl font-bold text-blue-800">€15,375</span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Content & Marketing */}
-                    <div 
-                      className="p-3 border rounded-lg bg-blue-50 cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => handleDepartmentClick('Content & Marketing')}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Content & Marketing</h4>
-                      </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Social Media Manager</div>
-                        <div>• Content Specialist</div>
-                        <div>• Caption Specialist</div>
-                      </div>
-                    </div>
-
-                    {/* Analytics & SEO */}
-                    <div 
-                      className="p-3 border rounded-lg bg-green-50 cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => handleDepartmentClick('Analytics & SEO')}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Analytics & SEO</h4>
-                      </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• SEO Manager</div>
-                        <div>• Analytics Specialist</div>
-                      </div>
-                    </div>
-
-                    {/* Irish Insider */}
-                    <div 
-                      className="p-3 border rounded-lg bg-orange-50 cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => handleDepartmentClick('Irish Insider')}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Irish Insider</h4>
-                      </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Irish Insider Writer</div>
-                        <div>• Irish Insider Publisher</div>
-                      </div>
-                    </div>
-
-                    {/* Business Intelligence */}
-                    <div 
-                      className="p-3 border rounded-lg bg-gray-50 cursor-pointer hover:shadow-md transition-shadow"
-                      onClick={() => handleDepartmentClick('Business Intelligence')}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-sm">Business Intelligence</h4>
-                      </div>
-                      <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Wasper AI Dashboard Manager</div>
+                    {/* Total Combined Payment */}
+                    <div className="p-4 bg-yellow-50 rounded-lg border-l-4" style={{ borderLeftColor: '#F5C72E' }}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-semibold" style={{ color: '#333132' }}>Total Monthly Payroll</p>
+                          <p className="text-sm text-gray-600">Including all taxes and regional payments</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€40,000</p>
+                          <p className="text-xs text-gray-500">Approximate combined</p>
+                        </div>
                       </div>
                     </div>
                   </div>
