@@ -150,7 +150,7 @@ const mockImpactClients = [
   }
 ];
 
-// Mock content calendar data
+// Mock content calendar data with enhanced client metrics
 const mockContentCalendar = [
   {
     id: 1,
@@ -162,7 +162,10 @@ const mockContentCalendar = [
     thumbnail: 'https://via.placeholder.com/300x300/F5C72E/333132?text=Tech+Post',
     caption: 'Excited to announce our latest AI innovation! 🚀 Revolutionizing how businesses approach digital transformation. #TechCorp #AI #Innovation #Dublin',
     status: 'scheduled',
-    scheduledTime: '10:00'
+    scheduledTime: '10:00',
+    engagement: { likes: 0, comments: 0, shares: 0, reach: 0 },
+    performance: { ctr: 0, engagement_rate: 0 },
+    audience: { target: 'Tech professionals 25-45', demographics: '65% Male, 35% Female' }
   },
   {
     id: 2,
@@ -174,7 +177,10 @@ const mockContentCalendar = [
     thumbnail: 'https://via.placeholder.com/300x300/22c55e/ffffff?text=Green+Video',
     caption: 'Solar power is the future! ☀️ Join us in making Dublin greener, one rooftop at a time. #SolarPower #GreenEnergy #Dublin #Environment',
     status: 'posted',
-    postedTime: '09:30'
+    postedTime: '09:30',
+    engagement: { likes: 342, comments: 28, shares: 67, reach: 15420 },
+    performance: { ctr: 4.2, engagement_rate: 8.7 },
+    audience: { target: 'Environmentally conscious homeowners', demographics: '52% Female, 48% Male' }
   },
   {
     id: 3,
@@ -186,7 +192,10 @@ const mockContentCalendar = [
     thumbnail: 'https://via.placeholder.com/300x300/3b82f6/ffffff?text=Health+Tips',
     caption: 'Mental Health Monday: 5 simple tips to boost your wellbeing 💙 Swipe to learn more! #MentalHealth #Wellness #HealthcarePlus #MondayMotivation',
     status: 'pending_review',
-    reviewDeadline: '2025-07-27'
+    reviewDeadline: '2025-07-27',
+    engagement: { likes: 0, comments: 0, shares: 0, reach: 0 },
+    performance: { ctr: 0, engagement_rate: 0 },
+    audience: { target: 'Health-conscious individuals 30-55', demographics: '68% Female, 32% Male' }
   },
   {
     id: 4,
@@ -198,9 +207,95 @@ const mockContentCalendar = [
     thumbnail: 'https://via.placeholder.com/300x300/8B5CF6/ffffff?text=Finance+Tips',
     caption: 'Investment wisdom: Diversification is key to building lasting wealth. Our experts share insights on portfolio management. #Investment #Finance #WealthManagement',
     status: 'draft',
-    draftNotes: 'Needs approval from compliance team'
+    draftNotes: 'Needs approval from compliance team',
+    engagement: { likes: 0, comments: 0, shares: 0, reach: 0 },
+    performance: { ctr: 0, engagement_rate: 0 },
+    audience: { target: 'Business owners & investors', demographics: '58% Male, 42% Female' }
+  },
+  {
+    id: 5,
+    clientId: 1,
+    clientName: 'TechCorp Ireland',
+    date: '2025-07-25',
+    platform: 'LinkedIn',
+    contentType: 'video',
+    thumbnail: 'https://via.placeholder.com/300x300/F5C72E/333132?text=Tech+Video',
+    caption: 'Behind the scenes: How our Dublin team develops cutting-edge AI solutions for Irish businesses. #TechCorp #Dublin #AI #TeamWork',
+    status: 'posted',
+    postedTime: '14:30',
+    engagement: { likes: 289, comments: 15, shares: 43, reach: 8750 },
+    performance: { ctr: 3.8, engagement_rate: 6.2 },
+    audience: { target: 'Tech professionals 25-45', demographics: '65% Male, 35% Female' }
+  },
+  {
+    id: 6,
+    clientId: 3,
+    clientName: 'Healthcare Plus',
+    date: '2025-07-24',
+    platform: 'Facebook',
+    contentType: 'image',
+    thumbnail: 'https://via.placeholder.com/300x300/3b82f6/ffffff?text=Health+Care',
+    caption: 'Did you know? Regular check-ups can prevent 80% of serious health issues. Book your appointment today! #HealthcarePlus #Prevention #Health',
+    status: 'posted',
+    postedTime: '11:15',
+    engagement: { likes: 156, comments: 12, shares: 21, reach: 5680 },
+    performance: { ctr: 2.9, engagement_rate: 4.8 },
+    audience: { target: 'Health-conscious individuals 30-55', demographics: '68% Female, 32% Male' }
   }
 ];
+
+// Client performance analytics
+const clientPerformanceMetrics: Record<number, {
+  monthlyReach: number;
+  avgEngagement: number;
+  totalPosts: number;
+  bestPerformingPost: string;
+  growthRate: string;
+  audienceGrowth: number;
+  topHashtags: string[];
+  peakTimes: string[];
+}> = {
+  1: { // TechCorp Ireland
+    monthlyReach: 45820,
+    avgEngagement: 7.2,
+    totalPosts: 12,
+    bestPerformingPost: 'AI Innovation Announcement',
+    growthRate: '+23%',
+    audienceGrowth: 1250,
+    topHashtags: ['#TechCorp', '#AI', '#Innovation', '#Dublin'],
+    peakTimes: ['9:00 AM', '2:00 PM', '6:00 PM']
+  },
+  2: { // Green Energy Dublin
+    monthlyReach: 38960,
+    avgEngagement: 9.1,
+    totalPosts: 8,
+    bestPerformingPost: 'Solar Installation Time-lapse',
+    growthRate: '+31%',
+    audienceGrowth: 890,
+    topHashtags: ['#SolarPower', '#GreenEnergy', '#Dublin', '#Environment'],
+    peakTimes: ['8:00 AM', '12:00 PM', '7:00 PM']
+  },
+  3: { // Healthcare Plus
+    monthlyReach: 52340,
+    avgEngagement: 6.8,
+    totalPosts: 15,
+    bestPerformingPost: 'Mental Health Awareness Campaign',
+    growthRate: '+18%',
+    audienceGrowth: 2100,
+    topHashtags: ['#MentalHealth', '#Wellness', '#HealthcarePlus', '#Health'],
+    peakTimes: ['7:00 AM', '1:00 PM', '8:00 PM']
+  },
+  4: { // Financial Services Ltd
+    monthlyReach: 29750,
+    avgEngagement: 5.4,
+    totalPosts: 10,
+    bestPerformingPost: 'Investment Strategy Webinar',
+    growthRate: '+15%',
+    audienceGrowth: 650,
+    topHashtags: ['#Investment', '#Finance', '#WealthManagement', '#Dublin'],
+    peakTimes: ['9:00 AM', '3:00 PM', '5:00 PM']
+  }
+};
 
 const mockAnalytics = {
   totalFollowers: 12847,
@@ -296,7 +391,7 @@ export default function SocialMediaDashboard() {
       {/* Main Content */}
       <div className="p-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-8 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+          <TabsList className="grid w-full grid-cols-9 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
             <TabsTrigger 
               value="overview"
               className="transition-all duration-200 font-medium"
@@ -362,6 +457,17 @@ export default function SocialMediaDashboard() {
             >
               <Grid3X3 className="w-4 h-4 mr-2" />
               Content Calendar
+            </TabsTrigger>
+            <TabsTrigger 
+              value="client-analytics"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'client-analytics' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'client-analytics' ? '#333132' : '#666666'
+              }}
+            >
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Client Analytics
             </TabsTrigger>
             <TabsTrigger 
               value="impact"
@@ -967,8 +1073,39 @@ export default function SocialMediaDashboard() {
                       key={content.id}
                       className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
                       onClick={() => {
-                        // Open content details modal
-                        alert(`Caption: ${content.caption}\n\nClient: ${content.clientName}\nPlatform: ${content.platform}\nStatus: ${content.status}`);
+                        // Show enhanced content details
+                        const metrics = clientPerformanceMetrics[content.clientId];
+                        const details = `
+📱 CONTENT DETAILS
+Client: ${content.clientName}
+Platform: ${content.platform}
+Status: ${content.status.replace('_', ' ').toUpperCase()}
+${content.status === 'posted' ? `Posted: ${content.postedTime}` : ''}
+${content.status === 'scheduled' ? `Scheduled: ${content.scheduledTime}` : ''}
+
+📝 CAPTION
+${content.caption}
+
+📊 PERFORMANCE (This Post)
+${content.status === 'posted' ? `
+Likes: ${content.engagement.likes}
+Comments: ${content.engagement.comments} 
+Shares: ${content.engagement.shares}
+Reach: ${content.engagement.reach}
+Engagement Rate: ${content.performance.engagement_rate}%
+` : 'Performance data available after posting'}
+
+🎯 TARGET AUDIENCE
+${content.audience.target}
+Demographics: ${content.audience.demographics}
+
+📈 CLIENT OVERVIEW
+Monthly Reach: ${metrics.monthlyReach.toLocaleString()}
+Avg Engagement: ${metrics.avgEngagement}%
+Growth Rate: ${metrics.growthRate}
+Best Post: ${metrics.bestPerformingPost}
+                        `;
+                        alert(details);
                       }}
                     >
                       {/* Thumbnail */}
@@ -1081,6 +1218,189 @@ export default function SocialMediaDashboard() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Client Analytics Tab */}
+          <TabsContent value="client-analytics" className="space-y-8">
+            {/* Analytics Header */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <BarChart3 className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Client Performance Analytics - July 2025
+                </CardTitle>
+              </CardHeader>
+            </Card>
+
+            {/* Client Performance Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {mockImpactClients.map((client) => {
+                const metrics = clientPerformanceMetrics[client.id];
+                return (
+                  <Card key={client.id} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white' }}>
+                    <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '1px' }}>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-lg font-bold" style={{ color: '#333132' }}>
+                          {client.name}
+                        </CardTitle>
+                        <Badge 
+                          className="font-semibold px-3 py-1"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          {client.monthlySpend}/month
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-gray-600">{client.industry} • {client.accountManager}</p>
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                      {/* Key Performance Metrics */}
+                      <div className="grid grid-cols-2 gap-4 mb-6">
+                        <div className="text-center p-4 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                          <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                            {metrics.monthlyReach.toLocaleString()}
+                          </div>
+                          <p className="text-xs text-gray-600 uppercase font-medium">Monthly Reach</p>
+                        </div>
+                        <div className="text-center p-4 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                          <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                            {metrics.avgEngagement}%
+                          </div>
+                          <p className="text-xs text-gray-600 uppercase font-medium">Avg Engagement</p>
+                        </div>
+                        <div className="text-center p-4 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                          <div className="text-2xl font-bold mb-1 text-green-600">
+                            {metrics.growthRate}
+                          </div>
+                          <p className="text-xs text-gray-600 uppercase font-medium">Growth Rate</p>
+                        </div>
+                        <div className="text-center p-4 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                          <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                            +{metrics.audienceGrowth.toLocaleString()}
+                          </div>
+                          <p className="text-xs text-gray-600 uppercase font-medium">New Followers</p>
+                        </div>
+                      </div>
+
+                      {/* Content Performance */}
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-sm font-semibold" style={{ color: '#333132' }}>Total Posts This Month</p>
+                            <span className="text-lg font-bold" style={{ color: '#F5C72E' }}>{metrics.totalPosts}</span>
+                          </div>
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-sm font-semibold" style={{ color: '#333132' }}>Best Performing Post</p>
+                            <span className="text-sm text-gray-600">{metrics.bestPerformingPost}</span>
+                          </div>
+                        </div>
+
+                        {/* Top Hashtags */}
+                        <div>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>Top Hashtags</p>
+                          <div className="flex flex-wrap gap-2">
+                            {metrics.topHashtags.map((hashtag: string, index: number) => (
+                              <span 
+                                key={index}
+                                className="px-2 py-1 rounded-full text-xs font-medium"
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              >
+                                {hashtag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Optimal Posting Times */}
+                        <div>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>Peak Engagement Times</p>
+                          <div className="flex gap-2">
+                            {metrics.peakTimes.map((time: string, index: number) => (
+                              <div 
+                                key={index}
+                                className="flex-1 text-center py-2 px-3 rounded-lg border"
+                                style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}
+                              >
+                                <div className="text-sm font-bold" style={{ color: '#333132' }}>{time}</div>
+                                <div className="text-xs text-gray-600">High Engagement</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div className="flex gap-2 pt-4 border-t" style={{ borderTopColor: '#F5C72E', borderTopWidth: '1px' }}>
+                          <Button
+                            size="sm"
+                            className="flex-1 font-medium"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            onClick={() => window.open(client.googleDriveUrl, '_blank')}
+                          >
+                            <FolderOpen className="w-3 h-3 mr-1" />
+                            View Drive
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="flex-1 font-medium"
+                            style={{ borderColor: '#F5C72E', color: '#F5C72E' }}
+                            onClick={() => alert(`Detailed monthly report for ${client.name} will be generated and sent to their email.`)}
+                          >
+                            <Download className="w-3 h-3 mr-1" />
+                            Send Report
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {/* Overall Performance Summary */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <TrendingUp className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Overall Client Performance Summary
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <div className="text-center p-6 rounded-xl" style={{ backgroundColor: '#FFFBF0' }}>
+                    <div className="text-3xl font-bold mb-2" style={{ color: '#333132' }}>
+                      {Object.values(clientPerformanceMetrics).reduce((sum, client) => sum + client.monthlyReach, 0).toLocaleString()}
+                    </div>
+                    <p className="text-sm font-semibold text-gray-600">Total Monthly Reach</p>
+                    <p className="text-xs text-gray-500 mt-1">Across all Impact clients</p>
+                  </div>
+                  <div className="text-center p-6 rounded-xl" style={{ backgroundColor: '#FFFBF0' }}>
+                    <div className="text-3xl font-bold mb-2" style={{ color: '#333132' }}>
+                      {(Object.values(clientPerformanceMetrics).reduce((sum, client) => sum + client.avgEngagement, 0) / Object.values(clientPerformanceMetrics).length).toFixed(1)}%
+                    </div>
+                    <p className="text-sm font-semibold text-gray-600">Average Engagement</p>
+                    <p className="text-xs text-gray-500 mt-1">Cross-platform average</p>
+                  </div>
+                  <div className="text-center p-6 rounded-xl" style={{ backgroundColor: '#FFFBF0' }}>
+                    <div className="text-3xl font-bold mb-2" style={{ color: '#333132' }}>
+                      {Object.values(clientPerformanceMetrics).reduce((sum, client) => sum + client.totalPosts, 0)}
+                    </div>
+                    <p className="text-sm font-semibold text-gray-600">Total Posts</p>
+                    <p className="text-xs text-gray-500 mt-1">Published this month</p>
+                  </div>
+                  <div className="text-center p-6 rounded-xl" style={{ backgroundColor: '#FFFBF0' }}>
+                    <div className="text-3xl font-bold mb-2 text-green-600">
+                      +{Object.values(clientPerformanceMetrics).reduce((sum, client) => sum + client.audienceGrowth, 0).toLocaleString()}
+                    </div>
+                    <p className="text-sm font-semibold text-gray-600">New Followers</p>
+                    <p className="text-xs text-gray-500 mt-1">Combined growth</p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
