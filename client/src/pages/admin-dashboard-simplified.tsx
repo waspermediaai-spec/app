@@ -272,17 +272,17 @@ const AdminDashboard = () => {
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      setIsDragging(true);
-      setDragStart({
-        x: e.clientX - modalPosition.x,
-        y: e.clientY - modalPosition.y
-      });
-    }
+    e.preventDefault();
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - modalPosition.x,
+      y: e.clientY - modalPosition.y
+    });
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleMouseMove = (e: MouseEvent) => {
     if (isDragging) {
+      e.preventDefault();
       setHasBeenDragged(true);
       setModalPosition({
         x: e.clientX - dragStart.x,
@@ -294,6 +294,18 @@ const AdminDashboard = () => {
   const handleMouseUp = () => {
     setIsDragging(false);
   };
+
+  // Add global mouse event listeners for dragging
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragStart]);
 
   // Handle subscription tier changes to set appropriate seat limits
   const handleTierChange = (tier: string) => {
@@ -1206,27 +1218,18 @@ const AdminDashboard = () => {
               transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
               position: 'fixed'
             } : {}}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
             ref={modalRef}
           >
             <DialogHeader>
-              <DialogTitle 
-                className="flex items-center justify-between gap-2 cursor-move select-none"
-                onMouseDown={handleMouseDown}
-                style={{ backgroundColor: '#F5C72E', color: '#333132', padding: '8px 12px', borderRadius: '6px 6px 0 0', margin: '-20px -20px 16px -20px' }}
-              >
-                <div className="flex items-center gap-2">
-                  <UserPlus className="w-5 h-5" />
+              <DialogTitle className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5" />
+                <span 
+                  className="cursor-move select-none"
+                  onMouseDown={handleMouseDown}
+                  style={{ color: '#F5C72E' }}
+                >
                   Add New Staff Member
-                </div>
-                <div className="flex items-center gap-1 text-xs opacity-70">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 9l3 3 3-3"/>
-                    <path d="M9 15l3-3 3 3"/>
-                  </svg>
-                  Drag to move
-                </div>
+                </span>
               </DialogTitle>
             </DialogHeader>
             
