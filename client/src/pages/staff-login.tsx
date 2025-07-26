@@ -32,7 +32,12 @@ const StaffLogin: React.FC = () => {
           description: `Welcome back, ${data.staff.name}!`,
         });
 
-        setLocation('/staff-dashboard');
+        // Redirect to specialized dashboard based on role
+        if (data.staff.role === 'Video Production Manager') {
+          setLocation('/video-production-dashboard');
+        } else {
+          setLocation('/staff-dashboard');
+        }
       } else {
         toast({
           title: 'Login Failed',
