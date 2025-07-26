@@ -63,6 +63,30 @@ interface MonthlySummary {
   clientCount: number;
 }
 
+interface RevenueData {
+  monthlyRevenue: number;
+  staffCosts: number;
+  operatingCosts: number;
+  netProfit: number;
+  tierCounts: {
+    essential: number;
+    growth: number;
+    impact: number;
+  };
+}
+
+interface StaffInvoice {
+  id: number;
+  staffUsername: string;
+  staffName: string;
+  staffRole: string;
+  staffDepartment: string;
+  invoiceMonth: string;
+  amountEur: number;
+  status: string;
+  submittedAt: string;
+}
+
 export default function FinancialManagementSystem() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -88,33 +112,39 @@ export default function FinancialManagementSystem() {
   });
 
   // Fetch revenue data
-  const { data: revenueData, isLoading: revenueLoading } = useQuery({
+  const { data: revenueData, isLoading: revenueLoading } = useQuery<RevenueData>({
     queryKey: ['/api/admin/revenue-data'],
     refetchInterval: 30000 // Auto-refresh every 30 seconds
   });
 
   // Fetch operating expenses
-  const { data: expenses, isLoading: expensesLoading } = useQuery({
+  const { data: expenses, isLoading: expensesLoading } = useQuery<OperatingExpense[]>({
     queryKey: ['/api/admin/operating-expenses', selectedMonth],
     queryFn: () => apiRequest('GET', `/api/admin/operating-expenses?month=${selectedMonth}`)
   });
 
   // Fetch payment due records
-  const { data: paymentsDue, isLoading: paymentsLoading } = useQuery({
+  const { data: paymentsDue, isLoading: paymentsLoading } = useQuery<ClientPaymentDue[]>({
     queryKey: ['/api/admin/client-payment-due'],
     queryFn: () => apiRequest('GET', '/api/admin/client-payment-due')
   });
 
   // Fetch upcoming payments (within 7 days)
-  const { data: upcomingPayments } = useQuery({
+  const { data: upcomingPayments } = useQuery<ClientPaymentDue[]>({
     queryKey: ['/api/admin/client-payment-due', 'upcoming'],
     queryFn: () => apiRequest('GET', '/api/admin/client-payment-due?upcoming=true')
   });
 
   // Fetch monthly summaries
-  const { data: monthlySummaries, isLoading: summariesLoading } = useQuery({
+  const { data: monthlySummaries, isLoading: summariesLoading } = useQuery<MonthlySummary[]>({
     queryKey: ['/api/admin/monthly-summary'],
     queryFn: () => apiRequest('GET', '/api/admin/monthly-summary?months=6')
+  });
+
+  // Fetch staff invoices
+  const { data: staffInvoices, isLoading: staffInvoicesLoading } = useQuery<StaffInvoice[]>({
+    queryKey: ['/api/admin/staff-invoices'],
+    queryFn: () => apiRequest('GET', '/api/admin/staff-invoices')
   });
 
   // Add expense mutation
@@ -332,6 +362,82 @@ export default function FinancialManagementSystem() {
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Staff Payments Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5" />
+                Staff Payments & Invoices
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {staffInvoicesLoading ? (
+                <div className="text-center py-4">
+                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
+                  <span className="text-sm text-gray-600">Loading staff invoices...</span>
+                </div>
+              ) : !staffInvoices || staffInvoices.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                  <p>No staff invoices submitted yet</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Staff Payments Summary */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div className="p-4 bg-blue-50 rounded-lg">
+                      <div className="text-sm text-blue-600">Total Pending</div>
+                      <div className="text-2xl font-bold text-blue-800">
+                        €{((staffInvoices?.filter(inv => inv.status === 'pending').reduce((sum, inv) => sum + inv.amountEur, 0) || 0) / 100).toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="p-4 bg-green-50 rounded-lg">
+                      <div className="text-sm text-green-600">This Month Paid</div>
+                      <div className="text-2xl font-bold text-green-800">
+                        €{((staffInvoices?.filter(inv => 
+                          inv.status === 'paid' && 
+                          new Date(inv.submittedAt).getMonth() === new Date().getMonth()
+                        ).reduce((sum, inv) => sum + inv.amountEur, 0) || 0) / 100).toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="p-4 bg-orange-50 rounded-lg">
+                      <div className="text-sm text-orange-600">Staff Members</div>
+                      <div className="text-2xl font-bold text-orange-800">
+                        {new Set(staffInvoices?.map(inv => inv.staffUsername)).size}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Recent Staff Invoices */}
+                  <div>
+                    <h4 className="font-semibold mb-3">Recent Staff Invoices</h4>
+                    <div className="space-y-2">
+                      {staffInvoices?.slice(0, 5).map((invoice: StaffInvoice) => (
+                        <div key={invoice.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                          <div className="flex-1">
+                            <div className="font-medium">{invoice.staffName}</div>
+                            <div className="text-sm text-gray-600">
+                              {invoice.staffRole} • {invoice.staffDepartment}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="font-bold">€{(invoice.amountEur / 100).toFixed(2)}</div>
+                            <Badge 
+                              variant={invoice.status === 'paid' ? 'default' : invoice.status === 'pending' ? 'secondary' : 'destructive'}
+                              className="mt-1"
+                            >
+                              {invoice.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

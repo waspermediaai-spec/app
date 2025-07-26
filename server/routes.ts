@@ -9,7 +9,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -2294,6 +2294,18 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('Client payment due update error:', error);
       res.status(500).json({ error: "Failed to update payment due record" });
+    }
+  });
+
+  // Staff Invoices for Financial Management
+  app.get('/api/admin/staff-invoices', checkAdminAuth, async (req, res) => {
+    try {
+      const invoices = await db.select().from(staffInvoices)
+        .orderBy(desc(staffInvoices.submittedAt));
+      res.json(invoices);
+    } catch (error) {
+      console.error('Staff invoices fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch staff invoices" });
     }
   });
 
