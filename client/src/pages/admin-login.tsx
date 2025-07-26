@@ -98,7 +98,7 @@ const AdminLogin = () => {
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
             <img 
-              src="/wasper-logo.png" 
+              src="/wasper-logo.png?v=2" 
               alt="Wasper Media Logo" 
               className="w-8 h-8 object-contain"
             />
