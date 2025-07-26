@@ -61,8 +61,8 @@ const AdminDashboard = () => {
   const [newStaff, setNewStaff] = useState({
     name: '',
     email: '',
-    role: 'Marketing Manager',
-    department: 'Marketing',
+    role: 'Account Manager',
+    department: 'Core Management',
     permissions: 'standard'
   });
   const [userCreated, setUserCreated] = useState<any>(null);
@@ -186,8 +186,8 @@ const AdminDashboard = () => {
       setNewStaff({ 
         name: '', 
         email: '', 
-        role: 'Marketing Manager', 
-        department: 'Marketing', 
+        role: 'Account Manager', 
+        department: 'Core Management', 
         permissions: 'standard' 
       });
       toast({
@@ -271,8 +271,8 @@ const AdminDashboard = () => {
     setNewStaff({ 
       name: '', 
       email: '', 
-      role: 'Marketing Manager', 
-      department: 'Marketing', 
+      role: 'Account Manager', 
+      department: 'Core Management', 
       permissions: 'standard' 
     });
     setModalPosition({ x: 0, y: 0 });
@@ -1350,14 +1350,30 @@ const AdminDashboard = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
-                      <SelectItem value="Content Specialist">Content Specialist</SelectItem>
-                      <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
-                      <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
-                      <SelectItem value="Client Success Manager">Client Success Manager</SelectItem>
-                      <SelectItem value="Graphic Designer">Graphic Designer</SelectItem>
-                      <SelectItem value="SEO Specialist">SEO Specialist</SelectItem>
+                      {/* Core Management */}
                       <SelectItem value="Account Manager">Account Manager</SelectItem>
+                      <SelectItem value="Business Leads Manager">Business Leads Manager</SelectItem>
+                      
+                      {/* Creative Services */}
+                      <SelectItem value="Creative Design">Creative Design</SelectItem>
+                      <SelectItem value="Video Production">Video Production</SelectItem>
+                      <SelectItem value="Post Production Manager">Post Production Manager</SelectItem>
+                      
+                      {/* Content & Marketing */}
+                      <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
+                      <SelectItem value="Content Specialist">Content Specialist</SelectItem>
+                      <SelectItem value="Caption Specialist">Caption Specialist</SelectItem>
+                      
+                      {/* Analytics & SEO */}
+                      <SelectItem value="SEO Manager">SEO Manager</SelectItem>
+                      <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
+                      
+                      {/* Irish Insider */}
+                      <SelectItem value="Irish Insider Writer">Irish Insider Writer</SelectItem>
+                      <SelectItem value="Irish Insider Publisher">Irish Insider Publisher</SelectItem>
+                      
+                      {/* Business Intelligence */}
+                      <SelectItem value="Wasper AI Dashboard">Wasper AI Dashboard</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1369,13 +1385,12 @@ const AdminDashboard = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Marketing">Marketing</SelectItem>
-                      <SelectItem value="Content">Content</SelectItem>
-                      <SelectItem value="Social Media">Social Media</SelectItem>
-                      <SelectItem value="Analytics">Analytics</SelectItem>
-                      <SelectItem value="Design">Design</SelectItem>
-                      <SelectItem value="Client Success">Client Success</SelectItem>
-                      <SelectItem value="Management">Management</SelectItem>
+                      <SelectItem value="Core Management">Core Management</SelectItem>
+                      <SelectItem value="Creative Services">Creative Services</SelectItem>
+                      <SelectItem value="Content & Marketing">Content & Marketing</SelectItem>
+                      <SelectItem value="Analytics & SEO">Analytics & SEO</SelectItem>
+                      <SelectItem value="Irish Insider">Irish Insider</SelectItem>
+                      <SelectItem value="Business Intelligence">Business Intelligence</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
