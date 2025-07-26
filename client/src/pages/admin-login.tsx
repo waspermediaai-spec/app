@@ -97,41 +97,11 @@ const AdminLogin = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
-            <svg width="28" height="28" viewBox="0 0 100 100">
-              <g transform="translate(50, 50)">
-                {/* Dark radiating beams - thick trapezoid shapes */}
-                <g fill="#333132">
-                  {/* Top beam */}
-                  <polygon points="-4,-45 4,-45 3,-20 -3,-20" />
-                  {/* Top-right beam */}
-                  <polygon points="32,-32 45,-19 25,-11 18,-18" transform="rotate(45)" />
-                  {/* Right beam */}
-                  <polygon points="20,-3 45,-4 45,4 20,3" />
-                  {/* Bottom-right beam */}
-                  <polygon points="18,18 25,11 45,19 32,32" transform="rotate(45)" />
-                  {/* Bottom beam */}
-                  <polygon points="-3,20 3,20 4,45 -4,45" />
-                  {/* Bottom-left beam */}
-                  <polygon points="-18,18 -25,11 -45,19 -32,32" transform="rotate(45)" />
-                  {/* Left beam */}
-                  <polygon points="-20,-3 -45,-4 -45,4 -20,3" />
-                  {/* Top-left beam */}
-                  <polygon points="-32,-32 -45,-19 -25,-11 -18,-18" transform="rotate(45)" />
-                </g>
-                
-                {/* Yellow star */}
-                <polygon 
-                  points="0,-18 5.4,-5.4 18,0 5.4,5.4 0,18 -5.4,5.4 -18,0 -5.4,-5.4" 
-                  fill="#F5C72E"
-                />
-                
-                {/* Dark center triangle */}
-                <polygon 
-                  points="0,-10 8.7,5 -8.7,5" 
-                  fill="#333132"
-                />
-              </g>
-            </svg>
+            <img 
+              src="@assets/Screenshot 2025-07-26 at 15.44.12_1753541055297.png" 
+              alt="Wasper Logo" 
+              className="w-8 h-8 object-contain"
+            />
           </div>
           <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
             Wasper Media Team
