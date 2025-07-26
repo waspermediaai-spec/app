@@ -270,3 +270,35 @@ export async function sendBulkMarketingEmail(
   console.log(`📧 Bulk email complete: ${sent} sent, ${failed} failed`);
   return { sent, failed };
 }
+
+// Send payment due notification email
+export async function sendPaymentDueEmail(email: string, paymentDetails: {
+  invoiceNumber: string;
+  amount: number;
+  dueDate: Date;
+  businessName: string;
+}): Promise<boolean> {
+  return await sendSystemEmail({
+    to: email,
+    subject: `Payment Due - Invoice ${paymentDetails.invoiceNumber}`,
+    content: `Hello ${paymentDetails.businessName},
+
+This is a friendly reminder that your payment is due for our marketing services.
+
+**Payment Details:**
+- Invoice Number: ${paymentDetails.invoiceNumber}
+- Amount Due: €${paymentDetails.amount}
+- Due Date: ${paymentDetails.dueDate.toLocaleDateString()}
+
+Please ensure payment is made by the due date to avoid any service interruptions.
+
+If you have any questions about this payment or need to discuss payment arrangements, please don't hesitate to contact our billing team.
+
+Thank you for choosing Wasper Media for your marketing needs.`,
+    type: 'system',
+    cta: {
+      text: 'Contact Billing Team',
+      url: 'mailto:billing@wasper.ai'
+    }
+  });
+}

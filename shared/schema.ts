@@ -393,6 +393,60 @@ export type StaffActivity = typeof staffActivity.$inferSelect;
 export type InsertStaffActivity = z.infer<typeof insertStaffActivitySchema>;
 
 export const insertBankPaymentSchema = createInsertSchema(bankPayments);
+
+// Operating Expenses table
+export const operatingExpenses = pgTable('operating_expenses', {
+  id: serial('id').primaryKey(),
+  category: text('category').notNull(), // 'rent', 'software', 'cloud', 'marketing', 'utilities', etc.
+  description: text('description').notNull(),
+  amount: integer('amount').notNull(), // Amount in cents
+  month: text('month').notNull(), // Format: 2025-01
+  isRecurring: boolean('is_recurring').default(false),
+  addedBy: text('added_by').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull()
+});
+
+export const insertOperatingExpenseSchema = createInsertSchema(operatingExpenses);
+export type InsertOperatingExpense = z.infer<typeof insertOperatingExpenseSchema>;
+export type OperatingExpense = typeof operatingExpenses.$inferSelect;
+
+// Client Payment Due System
+export const clientPaymentDue = pgTable('client_payment_due', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id).notNull(),
+  amount: integer('amount').notNull(), // Amount in cents
+  dueDate: timestamp('due_date').notNull(),
+  status: text('status').default('pending').notNull(), // 'pending', 'paid', 'overdue', 'cancelled'
+  invoiceNumber: text('invoice_number').notNull(),
+  description: text('description'),
+  emailSent: boolean('email_sent').default(false),
+  emailSentAt: timestamp('email_sent_at'),
+  paidAt: timestamp('paid_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull()
+});
+
+export const insertClientPaymentDueSchema = createInsertSchema(clientPaymentDue);
+export type InsertClientPaymentDue = z.infer<typeof insertClientPaymentDueSchema>;
+export type ClientPaymentDue = typeof clientPaymentDue.$inferSelect;
+
+// Monthly Financial Summary
+export const monthlyFinancialSummary = pgTable('monthly_financial_summary', {
+  id: serial('id').primaryKey(),
+  month: text('month').notNull(), // Format: 2025-01
+  totalRevenue: integer('total_revenue').notNull(), // Amount in cents
+  totalStaffCosts: integer('total_staff_costs').notNull(),
+  totalOperatingExpenses: integer('total_operating_expenses').notNull(),
+  netProfit: integer('net_profit').notNull(),
+  clientCount: integer('client_count').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull()
+});
+
+export const insertMonthlyFinancialSummarySchema = createInsertSchema(monthlyFinancialSummary);
+export type InsertMonthlyFinancialSummary = z.infer<typeof insertMonthlyFinancialSummarySchema>;
+export type MonthlyFinancialSummary = typeof monthlyFinancialSummary.$inferSelect;
 export type BankPayment = typeof bankPayments.$inferSelect;
 export type InsertBankPayment = z.infer<typeof insertBankPaymentSchema>;
 

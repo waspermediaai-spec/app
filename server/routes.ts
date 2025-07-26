@@ -6,10 +6,10 @@ import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
+import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -18,7 +18,7 @@ import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyR
 import { sendPlanningCallConfirmation, sendPlanningCallAdminNotification } from "./services/planning-call-emails";
 import { z } from "zod";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc, asc, and, gte, or, isNull, count, sum, lte } from "drizzle-orm";
 import { supabaseAdmin, testSupabaseConnection } from "./lib/supabase";
 import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
@@ -2155,6 +2155,203 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('Revenue data error:', error);
       res.status(500).json({ error: "Failed to fetch revenue data" });
+    }
+  });
+
+  // Operating Expenses Management
+  app.post('/api/admin/operating-expenses', checkAdminAuth, async (req, res) => {
+    try {
+      const expenseData = insertOperatingExpenseSchema.parse(req.body);
+      
+      const [newExpense] = await db.insert(operatingExpenses).values({
+        ...expenseData,
+        addedBy: 'admin' // In production, get from JWT token
+      }).returning();
+
+      res.json(newExpense);
+    } catch (error) {
+      console.error('Operating expense creation error:', error);
+      res.status(500).json({ error: "Failed to create operating expense" });
+    }
+  });
+
+  app.get('/api/admin/operating-expenses', checkAdminAuth, async (req, res) => {
+    try {
+      const { month } = req.query;
+      let query = db.select().from(operatingExpenses);
+      
+      if (month) {
+        query = query.where(eq(operatingExpenses.month, month as string));
+      }
+      
+      const expenses = await query.orderBy(operatingExpenses.createdAt);
+      res.json(expenses);
+    } catch (error) {
+      console.error('Operating expenses fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch operating expenses" });
+    }
+  });
+
+  app.delete('/api/admin/operating-expenses/:id', checkAdminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await db.delete(operatingExpenses).where(eq(operatingExpenses.id, parseInt(id)));
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Operating expense deletion error:', error);
+      res.status(500).json({ error: "Failed to delete operating expense" });
+    }
+  });
+
+  // Client Payment Due System
+  app.post('/api/admin/client-payment-due', checkAdminAuth, async (req, res) => {
+    try {
+      const paymentData = insertClientPaymentDueSchema.parse(req.body);
+      
+      const [newPayment] = await db.insert(clientPaymentDue).values(paymentData).returning();
+
+      // Send payment due email notification
+      if (process.env.SENDGRID_API_KEY) {
+        try {
+          const user = await db.select().from(users).where(eq(users.id, paymentData.userId)).limit(1);
+          if (user[0]?.email) {
+            await sendPaymentDueEmail(user[0].email, {
+              invoiceNumber: paymentData.invoiceNumber,
+              amount: paymentData.amount / 100,
+              dueDate: paymentData.dueDate,
+              businessName: user[0].businessName || 'Your Business'
+            });
+            
+            // Mark email as sent
+            await db.update(clientPaymentDue)
+              .set({ emailSent: true, emailSentAt: new Date() })
+              .where(eq(clientPaymentDue.id, newPayment.id));
+          }
+        } catch (emailError) {
+          console.error('Payment due email error:', emailError);
+        }
+      }
+
+      res.json(newPayment);
+    } catch (error) {
+      console.error('Client payment due creation error:', error);
+      res.status(500).json({ error: "Failed to create payment due record" });
+    }
+  });
+
+  app.get('/api/admin/client-payment-due', checkAdminAuth, async (req, res) => {
+    try {
+      const { status, upcoming } = req.query;
+      let query = db.select({
+        id: clientPaymentDue.id,
+        userId: clientPaymentDue.userId,
+        amount: clientPaymentDue.amount,
+        dueDate: clientPaymentDue.dueDate,
+        status: clientPaymentDue.status,
+        invoiceNumber: clientPaymentDue.invoiceNumber,
+        description: clientPaymentDue.description,
+        emailSent: clientPaymentDue.emailSent,
+        businessName: users.businessName,
+        email: users.email
+      }).from(clientPaymentDue)
+      .leftJoin(users, eq(clientPaymentDue.userId, users.id));
+      
+      if (status) {
+        query = query.where(eq(clientPaymentDue.status, status as string));
+      }
+      
+      if (upcoming === 'true') {
+        const sevenDaysFromNow = new Date();
+        sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+        query = query.where(lte(clientPaymentDue.dueDate, sevenDaysFromNow));
+      }
+      
+      const payments = await query.orderBy(clientPaymentDue.dueDate);
+      res.json(payments);
+    } catch (error) {
+      console.error('Client payment due fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch payment due records" });
+    }
+  });
+
+  app.patch('/api/admin/client-payment-due/:id', checkAdminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+
+      const updateData: any = { status, updatedAt: new Date() };
+      if (status === 'paid') {
+        updateData.paidAt = new Date();
+      }
+
+      const [updatedPayment] = await db
+        .update(clientPaymentDue)
+        .set(updateData)
+        .where(eq(clientPaymentDue.id, parseInt(id)))
+        .returning();
+
+      res.json(updatedPayment);
+    } catch (error) {
+      console.error('Client payment due update error:', error);
+      res.status(500).json({ error: "Failed to update payment due record" });
+    }
+  });
+
+  // Monthly Financial Summary
+  app.get('/api/admin/monthly-summary', checkAdminAuth, async (req, res) => {
+    try {
+      const { months } = req.query;
+      const monthsToFetch = months ? parseInt(months as string) : 12;
+      
+      // Get last N months of data
+      const summaries = await db.select().from(monthlyFinancialSummary)
+        .orderBy(monthlyFinancialSummary.month)
+        .limit(monthsToFetch);
+      
+      // If no summaries exist, generate them for demonstration
+      if (summaries.length === 0) {
+        const currentDate = new Date();
+        const demoSummaries = [];
+        
+        for (let i = monthsToFetch - 1; i >= 0; i--) {
+          const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+          const monthString = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, '0')}`;
+          
+          // Calculate actual data for this month
+          const usersForMonth = await db.select().from(users);
+          const expensesForMonth = await db.select().from(operatingExpenses)
+            .where(eq(operatingExpenses.month, monthString));
+          
+          const revenue = usersForMonth
+            .filter(u => u.subscriptionStatus === 'active')
+            .reduce((sum, u) => {
+              const tier = u.subscriptionTier;
+              if (tier === 'essential') return sum + (49 * 123); // 49 + 23% VAT
+              if (tier === 'growth') return sum + (399 * 123);
+              if (tier === 'impact') return sum + (899 * 123);
+              return sum;
+            }, 0);
+          
+          const operatingExpensesTotal = expensesForMonth.reduce((sum, exp) => sum + exp.amount, 25000); // Default €250 if no expenses
+          const staffCosts = 3282100; // €32,821 in cents
+          
+          demoSummaries.push({
+            month: monthString,
+            totalRevenue: revenue,
+            totalStaffCosts: staffCosts,
+            totalOperatingExpenses: operatingExpensesTotal,
+            netProfit: revenue - staffCosts - operatingExpensesTotal,
+            clientCount: usersForMonth.filter(u => u.subscriptionStatus === 'active').length
+          });
+        }
+        
+        res.json(demoSummaries);
+      } else {
+        res.json(summaries);
+      }
+    } catch (error) {
+      console.error('Monthly summary fetch error:', error);
+      res.status(500).json({ error: "Failed to fetch monthly summaries" });
     }
   });
 
