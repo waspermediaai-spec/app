@@ -1461,11 +1461,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   // Add new user endpoint for admin
   app.post("/api/admin/add-user", async (req, res) => {
     try {
-      const { email, businessName, subscriptionTier = 'essential' } = req.body;
+      const { 
+        email, 
+        businessName, 
+        subscriptionTier = 'essential', 
+        seats = 1, 
+        hasIntegrations = false 
+      } = req.body;
 
       if (!email || !businessName) {
         return res.status(400).json({ error: "Email and business name are required" });
       }
+
+      // Validate seat limits based on subscription tier
+      const maxSeats = subscriptionTier === 'essential' ? 1 : subscriptionTier === 'growth' ? 2 : 3;
+      const actualSeats = Math.min(seats, maxSeats);
 
       // Generate random password
       const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
@@ -1482,6 +1492,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: authError.message });
       }
 
+      // For Growth and Impact plans, integrations are always included
+      const integrations = subscriptionTier !== 'essential' ? true : hasIntegrations;
+
       // Create user profile in database
       const { data: user, error: userError } = await supabase
         .from('users')
@@ -1490,6 +1503,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           email,
           business_name: businessName,
           subscription_tier: subscriptionTier,
+          seats: actualSeats,
+          has_integrations: integrations,
           created_at: new Date().toISOString(),
           last_login: new Date().toISOString()
         })
@@ -1501,7 +1516,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: userError.message });
       }
 
-      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan`);
+      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan (${actualSeats} seats, integrations: ${integrations})`);
 
       res.json({
         success: true,
@@ -1510,6 +1525,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           email: user.email,
           businessName: user.business_name,
           subscriptionTier: user.subscription_tier,
+          seats: user.seats,
+          hasIntegrations: user.has_integrations,
           temporaryPassword: randomPassword
         }
       });
