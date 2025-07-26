@@ -407,7 +407,7 @@ const AdminDashboard = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="text-2xl font-bold">12</div>
+                      <div className="text-2xl font-bold">13</div>
                       <p className="text-xs text-muted-foreground">Staff access accounts</p>
                     </>
                   )}
@@ -638,15 +638,25 @@ const AdminDashboard = () => {
                       <UserCheck className="w-5 h-5" />
                       Staff Management
                     </div>
-                    <Button 
-                      size="sm" 
-                      onClick={() => setShowAddStaff(true)}
-                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                      className="hover:opacity-90"
-                    >
-                      <UserPlus className="w-4 h-4 mr-2" />
-                      Add Staff
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        onClick={() => window.open('/wasper-ai-business', '_blank')}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90"
+                      >
+                        <BarChart3 className="w-4 h-4 mr-2" />
+                        AI Business Dashboard
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        onClick={() => setShowAddStaff(true)}
+                        variant="outline"
+                      >
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Add Staff
+                      </Button>
+                    </div>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -697,6 +707,10 @@ const AdminDashboard = () => {
                     </div>
                     <div className="flex items-center justify-between p-2 border rounded">
                       <span className="font-medium">The Irish Insider Publisher</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Wasper AI Business Dashboard</span>
                       <Badge variant="outline">Active</Badge>
                     </div>
                   </div>

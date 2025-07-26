@@ -165,7 +165,8 @@ const StaffDashboard: React.FC = () => {
       'Analytics': '#00BCD4',
       'Caption Writing': '#FF9800',
       'Irish Insider Writing': '#795548',
-      'Irish Insider Publishing': '#3F51B5'
+      'Irish Insider Publishing': '#3F51B5',
+      'Wasper AI Business': '#F5C72E'
     };
     return colors[department] || '#6B7280';
   };
@@ -255,6 +256,13 @@ const StaffDashboard: React.FC = () => {
         { task: 'Coordinate with writers and contributors', completed: false, priority: 'medium' },
         { task: 'Optimize content for Irish audience SEO', completed: true, priority: 'medium' },
         { task: 'Analyze content performance metrics', completed: false, priority: 'low' }
+      ],
+      'Business Dashboard Manager': [
+        { task: 'Monitor overall business performance metrics', completed: true, priority: 'high' },
+        { task: 'Analyze revenue trends and forecasting', completed: false, priority: 'high' },
+        { task: 'Review AI system performance and usage', completed: false, priority: 'medium' },
+        { task: 'Generate executive business reports', completed: true, priority: 'medium' },
+        { task: 'Optimize business intelligence dashboards', completed: false, priority: 'low' }
       ]
     };
     return roleTasks[role] || [];

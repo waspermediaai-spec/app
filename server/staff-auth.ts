@@ -118,6 +118,14 @@ const staffUsers: Record<string, {
     department: 'Irish Insider Publishing',
     email: 'mary@wasper.ai',
     permissions: 'manager'
+  },
+  'wasper.business': {
+    password: bcrypt.hashSync('business2025', 10),
+    name: 'Wasper AI Business',
+    role: 'Business Dashboard Manager',
+    department: 'Wasper AI Business',
+    email: 'business@wasper.ai',
+    permissions: 'manager'
   }
 };
 

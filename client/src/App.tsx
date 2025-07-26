@@ -21,6 +21,7 @@ import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard-simplified";
 import StaffLogin from "@/pages/staff-login";
 import StaffDashboard from "@/pages/staff-dashboard";
+import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/admin-email-test" component={AdminEmailTest} />
       <Route path="/admin-login" component={AdminLogin} />
       <Route path="/admin-dashboard" component={AdminDashboard} />
+      <Route path="/wasper-ai-business" component={WasperAIBusinessDashboard} />
       <Route path="/staff-login" component={StaffLogin} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
 
