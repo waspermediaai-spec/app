@@ -18,7 +18,7 @@ import CalendarBooking from "@/pages/calendar-booking";
 import CalendarBookingImpact from "@/pages/calendar-booking-impact";
 import AdminEmailTest from "@/pages/admin-email-test";
 import AdminLogin from "@/pages/admin-login";
-import AdminDashboard from "@/pages/admin-dashboard-clean";
+import AdminDashboard from "@/pages/admin-dashboard-simplified";
 import StaffLogin from "@/pages/staff-login";
 import StaffDashboard from "@/pages/staff-dashboard";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
