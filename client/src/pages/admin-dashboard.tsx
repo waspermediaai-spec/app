@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Users, 
- 
   Activity, 
   AlertTriangle,
   TrendingUp,
@@ -30,7 +29,8 @@ import {
   UserPlus,
   Edit,
   Trash2,
-  Key
+  Key,
+  CheckCircle2
 } from 'lucide-react';
 
 interface UserStats {
@@ -45,6 +45,10 @@ interface UserStats {
   totalLogins: number;
   lastActivity: string;
   planValue: number;
+  seatsUsed?: number;
+  maxSeats?: number;
+  isMainAccount?: boolean;
+  parentUserId?: number;
 }
 
 interface SystemHealth {
@@ -78,6 +82,9 @@ const AdminDashboard = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [showAddUser, setShowAddUser] = useState(false);
+  const [showSeatManager, setShowSeatManager] = useState(false);
+  const [selectedUserForSeats, setSelectedUserForSeats] = useState<UserStats | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
   const [newStaff, setNewStaff] = useState({
     name: '',
     username: '',
@@ -93,7 +100,8 @@ const AdminDashboard = () => {
     businessType: '',
     subscriptionTier: 'essentials',
     password: '',
-    integrationAccess: false
+    integrationAccess: false,
+    maxSeats: 1
   });
   const { toast } = useToast();
 
@@ -586,14 +594,20 @@ const AdminDashboard = () => {
                           
                           <div>
                             <Label htmlFor="dashboard-access">Dashboard Access Level</Label>
-                            <Select value={newUser.subscriptionTier} onValueChange={(value) => setNewUser(prev => ({ ...prev, subscriptionTier: value }))}>
+                            <Select value={newUser.subscriptionTier} onValueChange={(value) => {
+                              setNewUser(prev => ({ 
+                                ...prev, 
+                                subscriptionTier: value,
+                                maxSeats: value === 'essentials' ? 1 : value === 'growth' ? 2 : 3
+                              }))
+                            }}>
                               <SelectTrigger>
                                 <SelectValue placeholder="Choose dashboard" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="essentials">Essential Dashboard (€49/mo equivalent)</SelectItem>
-                                <SelectItem value="growth">Growth Dashboard (€399/mo equivalent)</SelectItem>
-                                <SelectItem value="impact">Impact Dashboard (€899/mo equivalent)</SelectItem>
+                                <SelectItem value="essentials">Essential Dashboard (€49/mo) - 1 seat</SelectItem>
+                                <SelectItem value="growth">Growth Dashboard (€399/mo) - 2 seats</SelectItem>
+                                <SelectItem value="impact">Impact Dashboard (€899/mo) - 3 seats</SelectItem>
                               </SelectContent>
                             </Select>
                             <p className="text-xs text-gray-500 mt-1">
@@ -647,6 +661,27 @@ const AdminDashboard = () => {
                               </p>
                             </div>
                           )}
+                          
+                          <div>
+                            <Label>Multi-Seat Access</Label>
+                            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm font-medium text-blue-900">
+                                  {newUser.subscriptionTier === 'essentials' ? 'Single User Account' : 
+                                   newUser.subscriptionTier === 'growth' ? 'Team Account (2 seats)' :
+                                   'Enterprise Account (3 seats)'}
+                                </span>
+                                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                                  {newUser.maxSeats} seat{newUser.maxSeats > 1 ? 's' : ''}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-blue-700 mt-1">
+                                {newUser.maxSeats === 1 ? 
+                                  'Main account holder gets full dashboard access' :
+                                  `Main account holder + ${newUser.maxSeats - 1} additional team member${newUser.maxSeats > 2 ? 's' : ''} with dashboard access`}
+                              </p>
+                            </div>
+                          </div>
                           
                           <div className="flex justify-end gap-3 pt-4">
                             <Button type="button" variant="outline" onClick={() => setShowAddUser(false)}>
@@ -713,10 +748,25 @@ const AdminDashboard = () => {
                           </p>
                         </div>
                         
-                        <Button variant="outline" size="sm">
-                          <Eye className="w-4 h-4 mr-2" />
-                          View
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                          {(user.subscriptionTier === 'growth' || user.subscriptionTier === 'impact') && (
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setSelectedUserForSeats(user);
+                                setShowSeatManager(true);
+                              }}
+                            >
+                              <Users className="w-4 h-4 mr-2" />
+                              Seats ({user.seatsUsed || 1}/{user.maxSeats || (user.subscriptionTier === 'growth' ? 2 : 3)})
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -1035,6 +1085,135 @@ const AdminDashboard = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Seat Management Modal */}
+        <Dialog open={showSeatManager} onOpenChange={setShowSeatManager}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>
+                Manage Seats - {selectedUserForSeats?.businessName}
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 rounded-lg border">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-blue-900">Plan Details</h4>
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    {selectedUserForSeats?.subscriptionTier}
+                  </Badge>
+                </div>
+                <div className="text-sm text-blue-800 space-y-1">
+                  <p><strong>Plan:</strong> {selectedUserForSeats?.subscriptionTier} (€{selectedUserForSeats?.planValue}/mo)</p>
+                  <p><strong>Available Seats:</strong> {selectedUserForSeats?.maxSeats || (selectedUserForSeats?.subscriptionTier === 'growth' ? 2 : 3)}</p>
+                  <p><strong>Used Seats:</strong> {selectedUserForSeats?.seatsUsed || 1}</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium">Team Members</h4>
+                
+                {/* Main Account */}
+                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Users className="w-4 h-4 text-green-600" />
+                    <div>
+                      <p className="font-medium text-green-900">{selectedUserForSeats?.name}</p>
+                      <p className="text-xs text-green-700">{selectedUserForSeats?.email}</p>
+                      <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#10B981', color: '#10B981' }}>
+                        Main Account
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Additional Seats */}
+                {Array.from({ length: (selectedUserForSeats?.maxSeats || 1) - 1 }, (_, index) => (
+                  <div key={index} className="p-3 border rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <UserPlus className="w-4 h-4 text-gray-400" />
+                        <div>
+                          <p className="font-medium text-gray-600">Seat {index + 2}</p>
+                          <p className="text-xs text-gray-500">Available for team member</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Enter email address"
+                        value={inviteEmail}
+                        onChange={(e) => setInviteEmail(e.target.value)}
+                        className="flex-1"
+                        type="email"
+                      />
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={async () => {
+                          if (!inviteEmail) {
+                            toast({ title: "Please enter an email address", variant: "destructive" });
+                            return;
+                          }
+                          
+                          try {
+                            const response = await fetch('/api/admin/invite-seat', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+                              },
+                              body: JSON.stringify({
+                                userId: selectedUserForSeats?.id,
+                                seatNumber: index + 2,
+                                inviteEmail
+                              })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                              toast({ 
+                                title: "Invitation Sent", 
+                                description: data.message,
+                                style: { backgroundColor: '#10B981', color: 'white' }
+                              });
+                              setInviteEmail('');
+                            } else {
+                              throw new Error(data.error || 'Failed to send invitation');
+                            }
+                          } catch (error: any) {
+                            toast({
+                              title: "Invitation Failed",
+                              description: error.message,
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                      >
+                        <Mail className="w-4 h-4 mr-2" />
+                        Invite
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t">
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setShowSeatManager(false);
+                    setInviteEmail('');
+                  }}
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

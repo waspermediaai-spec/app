@@ -1433,6 +1433,78 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Seat management endpoints
+  app.get('/api/admin/user-seats/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Mock data for seat management
+      // In real implementation, fetch from database
+      const seatData = {
+        userId: parseInt(userId),
+        mainAccount: {
+          id: parseInt(userId),
+          name: "John Doe",
+          email: "john@example.com",
+          isActive: true
+        },
+        seats: [
+          { seatNumber: 2, isOccupied: false, inviteEmail: null, invitedAt: null },
+          { seatNumber: 3, isOccupied: false, inviteEmail: null, invitedAt: null }
+        ],
+        maxSeats: 3,
+        usedSeats: 1
+      };
+      
+      res.json(seatData);
+    } catch (error: any) {
+      console.error('Get user seats error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/admin/invite-seat', async (req, res) => {
+    try {
+      const { userId, seatNumber, inviteEmail } = req.body;
+      
+      // Mock invitation process
+      // In real implementation:
+      // 1. Generate invite token
+      // 2. Create account seat record
+      // 3. Send invitation email
+      // 4. Return success
+      
+      res.json({ 
+        success: true, 
+        message: `Invitation sent to ${inviteEmail} for seat ${seatNumber}`,
+        inviteToken: `invite_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      });
+    } catch (error: any) {
+      console.error('Invite seat error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/admin/remove-seat', async (req, res) => {
+    try {
+      const { userId, seatNumber } = req.body;
+      
+      // Mock seat removal
+      // In real implementation:
+      // 1. Deactivate seat user account
+      // 2. Update account seats table
+      // 3. Send notification email
+      
+      res.json({ 
+        success: true, 
+        message: `Seat ${seatNumber} removed successfully` 
+      });
+    } catch (error: any) {
+      console.error('Remove seat error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
