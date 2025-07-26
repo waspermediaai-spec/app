@@ -568,7 +568,7 @@ const AdminDashboard = () => {
                 <CardContent className="p-6">
                   <div className="text-center">
                     <button 
-                      onClick={() => setShowCollaboration(true)}
+                      onClick={() => window.open('/collaboration-tracker', '_blank')}
                       className="px-8 py-4 text-lg font-bold rounded-lg flex items-center gap-3 mx-auto"
                       style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                     >
@@ -615,23 +615,7 @@ const AdminDashboard = () => {
               </Card>
             </div>
 
-            {/* Collaboration Tracker Modal */}
-            {showCollaboration && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white rounded-lg p-6 max-w-6xl max-h-[90vh] overflow-auto">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-bold">Department Collaboration Tracker</h2>
-                    <button 
-                      onClick={() => setShowCollaboration(false)}
-                      className="text-gray-500 hover:text-gray-700"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
-                  </div>
-                  <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
-                </div>
-              </div>
-            )}
+
           </TabsContent>
 
         </Tabs>
