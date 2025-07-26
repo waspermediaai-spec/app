@@ -1074,30 +1074,7 @@ const AdminDashboard = () => {
                     </Card>
                   </div>
                   
-                  {/* Quick Access to Business Intelligence */}
-                  <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                        Business Intelligence
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium" style={{ color: '#333132' }}>
-                            Access the dedicated Wasper AI Business Dashboard for comprehensive business metrics and analytics.
-                          </p>
-                        </div>
-                        <Button 
-                          onClick={() => window.open('/wasper-ai-business', '_blank')}
-                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        >
-                          Open Dashboard
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+
 
                   {/* Staff by Department */}
                   <Card>
@@ -1108,7 +1085,7 @@ const AdminDashboard = () => {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
                         <div className="p-4 border rounded-lg">
                           <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Core Management</h4>
                           <div className="space-y-1 text-sm">
@@ -1145,6 +1122,25 @@ const AdminDashboard = () => {
                           <div className="space-y-1 text-sm">
                             <div>James Kelly - Writer</div>
                             <div>Mary O'Neill - Publisher</div>
+                          </div>
+                        </div>
+                        <div className="p-4 border rounded-lg bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+                          <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Business Intelligence</h4>
+                          <div className="space-y-3">
+                            <div className="text-sm">
+                              <div>• Wasper AI Dashboard Manager</div>
+                            </div>
+                            <div className="text-xs text-gray-600 mb-2">
+                              Access the dedicated Wasper AI Business Dashboard for comprehensive business metrics and analytics.
+                            </div>
+                            <Button 
+                              size="sm"
+                              onClick={() => window.open('/wasper-ai-business', '_blank')}
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              className="w-full"
+                            >
+                              Open Dashboard
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -1245,27 +1241,7 @@ const AdminDashboard = () => {
                             </Button>
                           </div>
                         </div>
-                        <div className="space-y-4">
-                          <h4 className="font-semibold mb-3">Business Intelligence</h4>
-                          <div className="space-y-2">
-                            <Button 
-                              variant="outline" 
-                              className="w-full justify-start"
-                              onClick={() => window.open('/wasper-ai-business', '_blank')}
-                            >
-                              <BarChart3 className="w-4 h-4 mr-2" />
-                              Wasper AI Dashboard Manager
-                            </Button>
-                            <Button variant="outline" className="w-full justify-start">
-                              <TrendingUp className="w-4 h-4 mr-2" />
-                              Performance Analytics
-                            </Button>
-                            <Button variant="outline" className="w-full justify-start">
-                              <Target className="w-4 h-4 mr-2" />
-                              Business Metrics
-                            </Button>
-                          </div>
-                        </div>
+
                       </div>
                     </CardContent>
                   </Card>
