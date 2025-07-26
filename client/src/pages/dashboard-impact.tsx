@@ -4136,22 +4136,27 @@ const ImpactDashboard = () => {
                       }
 
                       try {
-                        // Submit to API
+                        // Create FormData for file upload
+                        const formData = new FormData();
+                        formData.append('userId', (userProfile?.id || 4).toString());
+                        formData.append('shootType', shootBookingData.shootType);
+                        formData.append('preferredDate1', shootBookingData.preferredDate1);
+                        formData.append('preferredDate2', shootBookingData.preferredDate2);
+                        formData.append('timePreferences', shootBookingData.timePreferences);
+                        formData.append('scheduleCall', shootBookingData.scheduleCall.toString());
+                        formData.append('notes', shootBookingData.notes);
+
+                        // Add reference files to FormData
+                        if (shootBookingData.referenceFiles) {
+                          shootBookingData.referenceFiles.forEach(file => {
+                            formData.append('referenceFiles', file);
+                          });
+                        }
+
+                        // Submit to API with FormData (no Content-Type header needed)
                         const response = await fetch('/api/shoot-booking', {
                           method: 'POST',
-                          headers: {
-                            'Content-Type': 'application/json',
-                          },
-                          body: JSON.stringify({
-                            userId: userProfile?.id || 4, // Impact demo user ID
-                            shootType: shootBookingData.shootType,
-                            preferredDate1: shootBookingData.preferredDate1,
-                            preferredDate2: shootBookingData.preferredDate2,
-                            timePreferences: shootBookingData.timePreferences,
-                            scheduleCall: shootBookingData.scheduleCall,
-                            notes: shootBookingData.notes,
-                            referenceFiles: shootBookingData.referenceFiles?.map(f => f.name) || []
-                          })
+                          body: formData
                         });
 
                         const result = await response.json();

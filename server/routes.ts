@@ -7,6 +7,8 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
+import multer from 'multer';
+import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
@@ -24,6 +26,34 @@ const RATE_LIMIT_MINUTES = 3;
 // Initialize OpenAI client
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+});
+
+// Configure multer for file uploads (store in memory for Google Cloud Storage)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit per file
+    files: 10 // Maximum 10 files per upload
+  },
+  fileFilter: (req, file, cb) => {
+    // Allow images, PDFs, and common document formats
+    const allowedMimes = [
+      'image/jpeg',
+      'image/jpg', 
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ];
+    
+    if (allowedMimes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error(`File type ${file.mimetype} not allowed. Please upload images, PDFs, or documents.`));
+    }
+  }
 });
 
 // Rate limiting middleware
@@ -1369,8 +1399,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Shoot booking endpoint for Impact plan users
-  app.post("/api/shoot-booking", async (req, res) => {
+  // Shoot booking endpoint for Impact plan users with file upload support
+  app.post("/api/shoot-booking", upload.array('referenceFiles', 10), async (req, res) => {
     try {
       const { 
         userId, 
@@ -1379,8 +1409,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         preferredDate2, 
         timePreferences, 
         scheduleCall, 
-        notes,
-        referenceFiles 
+        notes 
       } = req.body;
       
       if (!userId || !shootType || !preferredDate1 || !preferredDate2) {
@@ -1389,31 +1418,58 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         });
       }
 
+      const bookingId = `shoot_${Date.now()}`;
+      const files = req.files as Express.Multer.File[];
+
       console.log('🎬 Shoot booking request:', {
         userId,
         shootType,
         preferredDate1,
         preferredDate2,
         scheduleCall,
-        filesCount: referenceFiles?.length || 0
+        filesCount: files?.length || 0
       });
 
-      // For demo: simulate storage (in production, save to shootBookings table)
-      const bookingId = `shoot_${Date.now()}`;
-      
-      // Simulate processing delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      let uploadedFiles: any[] = [];
 
-      // Here would be the actual database storage:
+      // Handle file uploads to Google Cloud Storage
+      if (files && files.length > 0) {
+        try {
+          console.log(`📁 Uploading ${files.length} files to Google Cloud Storage...`);
+          
+          const fileUploads = files.map(file => ({
+            buffer: file.buffer,
+            originalName: file.originalname,
+            mimeType: file.mimetype
+          }));
+
+          uploadedFiles = await googleCloudStorage.uploadMultipleFiles(
+            fileUploads,
+            parseInt(userId),
+            bookingId
+          );
+
+          console.log(`✅ Successfully uploaded ${uploadedFiles.length} files`);
+        } catch (uploadError) {
+          console.error('File upload error:', uploadError);
+          return res.status(500).json({
+            success: false,
+            error: 'Failed to upload reference files'
+          });
+        }
+      }
+
+      // For demo: simulate database storage
+      // In production, save to shootBookings table:
       // await storage.createShootBooking({
-      //   userId,
+      //   userId: parseInt(userId),
       //   shootType,
       //   preferredDate1,
       //   preferredDate2,
       //   timePreferences,
-      //   scheduleCall,
+      //   scheduleCall: scheduleCall === 'true',
       //   notes,
-      //   referenceFiles: referenceFiles || []
+      //   referenceFiles: uploadedFiles
       // });
 
       console.log('✅ Shoot booking created:', bookingId);
@@ -1423,6 +1479,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Shoot booking submitted successfully',
         bookingId,
         status: 'pending',
+        uploadedFiles: uploadedFiles.length,
         nextSteps: 'Our video production team will contact you within 24 hours to confirm details and schedule.'
       });
     } catch (error) {
@@ -1430,6 +1487,45 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       res.status(500).json({ 
         success: false,
         error: 'Failed to process shoot booking request' 
+      });
+    }
+  });
+
+  // Google Cloud Storage health check endpoint
+  app.get("/api/storage/health", async (req, res) => {
+    try {
+      const healthCheck = await googleCloudStorage.testConnection();
+      
+      res.json({
+        service: 'Google Cloud Storage',
+        status: healthCheck.success ? 'healthy' : 'error',
+        message: healthCheck.success ? 'Connection successful' : healthCheck.error,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Storage health check error:', error);
+      res.status(500).json({
+        service: 'Google Cloud Storage',
+        status: 'error',
+        message: error.message,
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
+  // Initialize Google Cloud Storage bucket on startup
+  app.get("/api/storage/init", async (req, res) => {
+    try {
+      await googleCloudStorage.initializeBucket();
+      res.json({
+        success: true,
+        message: 'Google Cloud Storage bucket initialized successfully'
+      });
+    } catch (error) {
+      console.error('Bucket initialization error:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message
       });
     }
   });
