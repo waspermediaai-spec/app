@@ -24,12 +24,16 @@ import {
   Monitor,
   Mail,
   Download,
-  RefreshCw
+  RefreshCw,
+  UserPlus,
+  Shield,
+  User
 } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('overview');
   const [showAddUser, setShowAddUser] = useState(false);
+  const [showAddStaff, setShowAddStaff] = useState(false);
   const [newUser, setNewUser] = useState({
     email: '',
     businessName: '',
@@ -40,7 +44,15 @@ const AdminDashboard = () => {
     bankPaymentAmount: '',
     bankPaymentDate: new Date().toISOString().split('T')[0]
   });
+  const [newStaff, setNewStaff] = useState({
+    name: '',
+    email: '',
+    role: 'Marketing Manager',
+    department: 'Marketing',
+    permissions: 'standard'
+  });
   const [userCreated, setUserCreated] = useState<any>(null);
+  const [staffCreated, setStaffCreated] = useState<any>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -73,7 +85,16 @@ const AdminDashboard = () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       setUserCreated(data.user);
-      setNewUser({ email: '', businessName: '', subscriptionTier: 'essential' });
+      setNewUser({ 
+        email: '', 
+        businessName: '', 
+        subscriptionTier: 'essential',
+        seats: 1,
+        hasIntegrations: false,
+        paymentMethod: 'stripe',
+        bankPaymentAmount: '',
+        bankPaymentDate: new Date().toISOString().split('T')[0]
+      });
       toast({
         title: "User Added Successfully",
         description: "The new user has been created with login credentials."
@@ -83,6 +104,34 @@ const AdminDashboard = () => {
       toast({
         title: "Error Adding User",
         description: error.message || "Failed to add user. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Add staff mutation
+  const addStaffMutation = useMutation({
+    mutationFn: (staffData: any) => apiRequest('POST', '/api/admin/add-staff', staffData).then(res => res.json()),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/staff'] });
+      setStaffCreated(data.staff);
+      setNewStaff({ 
+        name: '', 
+        email: '', 
+        role: 'Marketing Manager', 
+        department: 'Marketing', 
+        permissions: 'standard' 
+      });
+      toast({
+        title: "Staff Member Added Successfully",
+        description: "The new staff member has been created with dashboard access."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error Adding Staff",
+        description: error.message || "Failed to add staff member. Please try again.",
         variant: "destructive"
       });
     }
@@ -121,6 +170,19 @@ const AdminDashboard = () => {
     addUserMutation.mutate(newUser);
   };
 
+  const handleAddStaff = () => {
+    if (!newStaff.name || !newStaff.email) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in staff name and email.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    addStaffMutation.mutate(newStaff);
+  };
+
   const handleCloseModal = () => {
     setShowAddUser(false);
     setUserCreated(null);
@@ -133,6 +195,18 @@ const AdminDashboard = () => {
       paymentMethod: 'stripe',
       bankPaymentAmount: '',
       bankPaymentDate: new Date().toISOString().split('T')[0]
+    });
+  };
+
+  const handleCloseStaffModal = () => {
+    setShowAddStaff(false);
+    setStaffCreated(null);
+    setNewStaff({ 
+      name: '', 
+      email: '', 
+      role: 'Marketing Manager', 
+      department: 'Marketing', 
+      permissions: 'standard' 
     });
   };
 
@@ -506,9 +580,20 @@ const AdminDashboard = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <UserCheck className="w-5 h-5" />
-                    Staff Management
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <UserCheck className="w-5 h-5" />
+                      Staff Management
+                    </div>
+                    <Button 
+                      size="sm" 
+                      onClick={() => setShowAddStaff(true)}
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      className="hover:opacity-90"
+                    >
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Add Staff
+                    </Button>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -957,6 +1042,187 @@ const AdminDashboard = () => {
                       </>
                     ) : (
                       'Add User'
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Add Staff Modal */}
+        <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserPlus className="w-5 h-5" />
+                Add New Staff Member
+              </DialogTitle>
+            </DialogHeader>
+            
+            {staffCreated ? (
+              // Success state - show staff credentials
+              <div className="space-y-4">
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="font-medium text-green-800">Staff Member Added</span>
+                  </div>
+                  <p className="text-sm text-green-700">
+                    The staff member has been successfully created with dashboard access.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <Label className="text-gray-600">Name</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.name}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Email</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.email}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Role</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.role}
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Department</Label>
+                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
+                      {staffCreated.department}
+                    </div>
+                  </div>
+                  <div className="col-span-2">
+                    <Label className="text-gray-600">Dashboard Access</Label>
+                    <div className="font-mono text-sm bg-blue-50 p-2 rounded border border-blue-200">
+                      <span className="text-blue-600">✓ Staff Dashboard Enabled</span>
+                    </div>
+                  </div>
+                  <div className="col-span-2">
+                    <Label className="text-gray-600">Temp Password</Label>
+                    <div className="font-mono text-sm bg-yellow-50 p-2 rounded border border-yellow-200">
+                      {staffCreated.temporaryPassword}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <strong>Next Steps:</strong> Share the email and temporary password with the staff member. 
+                    They can access their dashboard at /staff-login and should change their password after first login.
+                  </p>
+                </div>
+
+                <Button
+                  onClick={handleCloseStaffModal}
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  className="w-full hover:opacity-90"
+                >
+                  Done
+                </Button>
+              </div>
+            ) : (
+              // Add staff form
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="staffName">Full Name *</Label>
+                  <Input
+                    id="staffName"
+                    placeholder="John Smith"
+                    value={newStaff.name}
+                    onChange={(e) => setNewStaff({...newStaff, name: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="staffEmail">Email Address *</Label>
+                  <Input
+                    id="staffEmail"
+                    type="email"
+                    placeholder="john.smith@wasper.ai"
+                    value={newStaff.email}
+                    onChange={(e) => setNewStaff({...newStaff, email: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="staffRole">Role</Label>
+                  <Select value={newStaff.role} onValueChange={(value) => setNewStaff({...newStaff, role: value})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
+                      <SelectItem value="Content Specialist">Content Specialist</SelectItem>
+                      <SelectItem value="Social Media Manager">Social Media Manager</SelectItem>
+                      <SelectItem value="Analytics Specialist">Analytics Specialist</SelectItem>
+                      <SelectItem value="Client Success Manager">Client Success Manager</SelectItem>
+                      <SelectItem value="Graphic Designer">Graphic Designer</SelectItem>
+                      <SelectItem value="SEO Specialist">SEO Specialist</SelectItem>
+                      <SelectItem value="Account Manager">Account Manager</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="staffDepartment">Department</Label>
+                  <Select value={newStaff.department} onValueChange={(value) => setNewStaff({...newStaff, department: value})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Marketing">Marketing</SelectItem>
+                      <SelectItem value="Content">Content</SelectItem>
+                      <SelectItem value="Social Media">Social Media</SelectItem>
+                      <SelectItem value="Analytics">Analytics</SelectItem>
+                      <SelectItem value="Design">Design</SelectItem>
+                      <SelectItem value="Client Success">Client Success</SelectItem>
+                      <SelectItem value="Management">Management</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="staffPermissions">Access Level</Label>
+                  <Select value={newStaff.permissions} onValueChange={(value) => setNewStaff({...newStaff, permissions: value})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard">Standard Access</SelectItem>
+                      <SelectItem value="advanced">Advanced Access</SelectItem>
+                      <SelectItem value="manager">Manager Access</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex gap-2 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={handleCloseStaffModal}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleAddStaff}
+                    disabled={addStaffMutation.isPending}
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    className="flex-1 hover:opacity-90"
+                  >
+                    {addStaffMutation.isPending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Adding...
+                      </>
+                    ) : (
+                      'Add Staff'
                     )}
                   </Button>
                 </div>

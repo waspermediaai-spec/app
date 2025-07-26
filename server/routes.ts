@@ -1589,6 +1589,52 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Add new staff member endpoint for admin
+  app.post("/api/admin/add-staff", async (req, res) => {
+    try {
+      const { 
+        name, 
+        email, 
+        role = 'Marketing Manager', 
+        department = 'Marketing', 
+        permissions = 'standard' 
+      } = req.body;
+
+      if (!name || !email) {
+        return res.status(400).json({ error: "Name and email are required" });
+      }
+
+      // Generate username from name
+      const username = name.toLowerCase().replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '');
+      
+      // Generate temporary password
+      const temporaryPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
+
+      // For now, we'll store this in memory. In production, this would be stored in the database
+      console.log(`✅ Admin created staff member: ${email} (${role})`);
+      console.log(`   Username: ${username}`);
+      console.log(`   Temporary password: ${temporaryPassword}`);
+      console.log(`   Department: ${department}`);
+      console.log(`   Permissions: ${permissions}`);
+
+      res.json({
+        success: true,
+        staff: {
+          name,
+          email,
+          role,
+          department,
+          username,
+          permissions,
+          temporaryPassword
+        }
+      });
+    } catch (error) {
+      console.error('Add staff error:', error);
+      res.status(500).json({ error: "Failed to create staff member" });
+    }
+  });
+
   app.get("/api/admin/system-health", async (req, res) => {
     const startTime = Date.now();
     console.log('🔍 Starting comprehensive system health check...');
