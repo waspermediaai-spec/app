@@ -852,18 +852,20 @@ const AdminDashboard = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-4 text-sm mb-3">
                         <div>
-                          <p className="text-blue-600">Base Salary:</p>
-                          <p className="text-lg font-bold text-blue-800">€12,500</p>
+                          <p className="text-blue-600">Total Gross Salary:</p>
+                          <p className="text-lg font-bold text-blue-800">€25,000</p>
+                          <p className="text-xs text-blue-600">8 staff × €3,125 avg</p>
                         </div>
                         <div>
-                          <p className="text-blue-600">Tax (USC + PRSI):</p>
-                          <p className="text-lg font-bold text-blue-800">€2,875</p>
+                          <p className="text-blue-600">Irish Tax & PRSI:</p>
+                          <p className="text-lg font-bold text-blue-800">€5,750</p>
+                          <p className="text-xs text-blue-600">23% total rate</p>
                         </div>
                       </div>
                       <div className="pt-2 border-t border-blue-200">
                         <div className="flex justify-between items-center">
-                          <span className="text-blue-600">Total with Tax:</span>
-                          <span className="text-xl font-bold text-blue-800">€15,375</span>
+                          <span className="text-blue-600">Net Cost to Company:</span>
+                          <span className="text-xl font-bold text-blue-800">€30,750</span>
                         </div>
                       </div>
                     </div>
@@ -873,11 +875,11 @@ const AdminDashboard = () => {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold" style={{ color: '#333132' }}>Total Monthly Payroll</p>
-                          <p className="text-sm text-gray-600">Including all taxes and regional payments</p>
+                          <p className="text-sm text-gray-600">Pakistan ₨580k + Ireland €30,750</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€40,000</p>
-                          <p className="text-xs text-gray-500">Approximate combined</p>
+                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€48,000</p>
+                          <p className="text-xs text-gray-500">Approximate EUR equivalent</p>
                         </div>
                       </div>
                     </div>
