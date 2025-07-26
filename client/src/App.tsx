@@ -25,6 +25,20 @@ import StaffDashboard from "@/pages/staff-dashboard";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
 import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 
+// Department Dashboards
+import SocialMediaDashboard from "@/pages/departments/social-media-dashboard";
+import AccountManagementDashboard from "@/pages/departments/account-management-dashboard";
+import AnalyticsDashboard from "@/pages/departments/analytics-dashboard";
+import BusinessIntelligenceDashboard from "@/pages/departments/business-intelligence-dashboard";
+import CaptionWritingDashboard from "@/pages/departments/caption-writing-dashboard";
+import ContentCreationDashboard from "@/pages/departments/content-creation-dashboard";
+import CreativeDesignDashboard from "@/pages/departments/creative-design-dashboard";
+import IrishInsiderPublishingDashboard from "@/pages/departments/irish-insider-publishing-dashboard";
+import IrishInsiderWritingDashboard from "@/pages/departments/irish-insider-writing-dashboard";
+import LeadGenerationDashboard from "@/pages/departments/lead-generation-dashboard";
+import PostProductionDashboard from "@/pages/departments/post-production-dashboard";
+import SEODashboard from "@/pages/departments/seo-dashboard";
+
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
 import ContactPage from "@/pages/contact";
@@ -58,6 +72,20 @@ function Router() {
       <Route path="/staff-login" component={StaffLogin} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
       <Route path="/video-production-dashboard" component={VideoProductionDashboard} />
+      
+      {/* Department Dashboards */}
+      <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
+      <Route path="/account-management-dashboard" component={AccountManagementDashboard} />
+      <Route path="/analytics-dashboard" component={AnalyticsDashboard} />
+      <Route path="/business-intelligence-dashboard" component={BusinessIntelligenceDashboard} />
+      <Route path="/caption-writing-dashboard" component={CaptionWritingDashboard} />
+      <Route path="/content-creation-dashboard" component={ContentCreationDashboard} />
+      <Route path="/creative-design-dashboard" component={CreativeDesignDashboard} />
+      <Route path="/irish-insider-publishing-dashboard" component={IrishInsiderPublishingDashboard} />
+      <Route path="/irish-insider-writing-dashboard" component={IrishInsiderWritingDashboard} />
+      <Route path="/lead-generation-dashboard" component={LeadGenerationDashboard} />
+      <Route path="/post-production-dashboard" component={PostProductionDashboard} />
+      <Route path="/seo-dashboard" component={SEODashboard} />
 
       <Route path="/about" component={AboutPage} />
       <Route path="/how-it-works" component={HowItWorksPage} />
