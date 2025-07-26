@@ -97,33 +97,11 @@ const AdminLogin = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
-            <svg width="32" height="32" viewBox="0 0 200 200" className="drop-shadow-sm">
-              <g transform="translate(100, 100)">
-                {/* 8 thick radiating beams */}
-                <g fill="#333132">
-                  <path d="M -8,-80 L 8,-80 L 6,-40 L -6,-40 Z" />
-                  <path d="M 28,-75 L 75,-28 L 45,-15 L 15,-45 Z" />
-                  <path d="M 40,-6 L 80,-8 L 80,8 L 40,6 Z" />
-                  <path d="M 75,28 L 28,75 L 15,45 L 45,15 Z" />
-                  <path d="M 6,40 L -6,40 L -8,80 L 8,80 Z" />
-                  <path d="M -28,75 L -75,28 L -45,15 L -15,45 Z" />
-                  <path d="M -40,6 L -80,8 L -80,-8 L -40,-6 Z" />
-                  <path d="M -75,-28 L -28,-75 L -15,-45 L -45,-15 Z" />
-                </g>
-                
-                {/* Yellow star */}
-                <polygon 
-                  points="0,-35 10.5,-10.5 35,0 10.5,10.5 0,35 -10.5,10.5 -35,0 -10.5,-10.5" 
-                  fill="#F5C72E"
-                />
-                
-                {/* Dark triangle center */}
-                <polygon 
-                  points="0,-20 17,10 -17,10" 
-                  fill="#333132"
-                />
-              </g>
-            </svg>
+            <img 
+              src="/wasper-logo.png" 
+              alt="Wasper Media Logo" 
+              className="w-8 h-8 object-contain"
+            />
           </div>
           <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
             Wasper Media Team
