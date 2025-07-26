@@ -379,7 +379,7 @@ const AdminDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     {statsLoading ? (
                       <div className="text-center py-4">
                         <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
@@ -387,43 +387,115 @@ const AdminDashboard = () => {
                       </div>
                     ) : (
                       <>
-                        <div>
-                          <div className="flex justify-between mb-2">
-                            <span className="text-sm font-medium">Essential Plans</span>
-                            <span className="text-sm">€{((adminStats?.tierCounts?.essential || 0) * 49).toLocaleString()}/mo</span>
+                        {/* Revenue Overview */}
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                          <div className="text-center p-4 bg-green-50 rounded-lg">
+                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-lg">€</div>
+                            <p className="text-xl font-bold text-green-600">
+                              €{adminStats?.monthlyRevenue?.toLocaleString() || 0}
+                            </p>
+                            <p className="text-xs text-green-700">Total Monthly Revenue</p>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div className="bg-blue-500 h-2 rounded-full" style={{ 
-                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.essential || 0) * 49) / adminStats.monthlyRevenue * 100) : 0}%` 
-                            }}></div>
+                          
+                          <div className="text-center p-4 bg-blue-50 rounded-lg">
+                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-lg">€</div>
+                            <p className="text-xl font-bold text-blue-600">
+                              €{adminStats?.monthlySubtotal?.toLocaleString() || 0}
+                            </p>
+                            <p className="text-xs text-blue-700">Subtotal (Excl. VAT)</p>
+                          </div>
+                          
+                          <div className="text-center p-4 bg-orange-50 rounded-lg">
+                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-orange-600 font-bold text-lg">%</div>
+                            <p className="text-xl font-bold text-orange-600">
+                              €{adminStats?.monthlyVAT?.toLocaleString() || 0}
+                            </p>
+                            <p className="text-xs text-orange-700">VAT (23%)</p>
+                          </div>
+                          
+                          <div className="text-center p-4 bg-purple-50 rounded-lg">
+                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-lg">+</div>
+                            <p className="text-xl font-bold text-purple-600">
+                              €{adminStats?.integrationRevenue?.toLocaleString() || 0}
+                            </p>
+                            <p className="text-xs text-purple-700">Integration Add-ons</p>
                           </div>
                         </div>
-                        <div>
-                          <div className="flex justify-between mb-2">
-                            <span className="text-sm font-medium">Growth Plans</span>
-                            <span className="text-sm">€{((adminStats?.tierCounts?.growth || 0) * 399).toLocaleString()}/mo</span>
+
+                        {/* Tier Breakdown */}
+                        <div className="space-y-3">
+                          {/* Essential Plans */}
+                          <div className="p-3 bg-blue-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="font-semibold text-blue-800 text-sm">Essential Plans</span>
+                              <span className="text-xs text-blue-600">€49/mo base + integrations</span>
+                            </div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                              <div>
+                                <p className="text-blue-600">Users: {adminStats?.tierBreakdown?.essential?.count || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-blue-600">Revenue: €{adminStats?.tierBreakdown?.essential?.revenue?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-blue-600">VAT: €{adminStats?.tierBreakdown?.essential?.vat?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-blue-600">Integrations: {adminStats?.tierBreakdown?.essential?.integrations || 0}</p>
+                              </div>
+                            </div>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div className="bg-green-500 h-2 rounded-full" style={{ 
-                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.growth || 0) * 399) / adminStats.monthlyRevenue * 100) : 0}%` 
-                            }}></div>
+
+                          {/* Growth Plans */}
+                          <div className="p-3 bg-green-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="font-semibold text-green-800 text-sm">Growth Plans</span>
+                              <span className="text-xs text-green-600">€399+ (variable pricing)</span>
+                            </div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                              <div>
+                                <p className="text-green-600">Users: {adminStats?.tierBreakdown?.growth?.count || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-green-600">Revenue: €{adminStats?.tierBreakdown?.growth?.revenue?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-green-600">VAT: €{adminStats?.tierBreakdown?.growth?.vat?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-green-600">Integrations: Included</p>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <div>
-                          <div className="flex justify-between mb-2">
-                            <span className="text-sm font-medium">Impact Plans</span>
-                            <span className="text-sm">€{((adminStats?.tierCounts?.impact || 0) * 899).toLocaleString()}/mo</span>
+
+                          {/* Impact Plans */}
+                          <div className="p-3 bg-purple-50 rounded-lg">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="font-semibold text-purple-800 text-sm">Impact Plans</span>
+                              <span className="text-xs text-purple-600">€899+ (variable pricing)</span>
+                            </div>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                              <div>
+                                <p className="text-purple-600">Users: {adminStats?.tierBreakdown?.impact?.count || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-purple-600">Revenue: €{adminStats?.tierBreakdown?.impact?.revenue?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-purple-600">VAT: €{adminStats?.tierBreakdown?.impact?.vat?.toLocaleString() || 0}</p>
+                              </div>
+                              <div>
+                                <p className="text-purple-600">Integrations: Included</p>
+                              </div>
+                            </div>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div className="bg-yellow-500 h-2 rounded-full" style={{ 
-                              width: `${adminStats?.monthlyRevenue ? Math.round(((adminStats.tierCounts?.impact || 0) * 899) / adminStats.monthlyRevenue * 100) : 0}%` 
-                            }}></div>
-                          </div>
-                        </div>
-                        <div className="pt-2 border-t">
-                          <div className="flex justify-between font-bold">
-                            <span>Total MRR</span>
-                            <span>€{adminStats?.monthlyRevenue?.toLocaleString() || 0}/mo</span>
+
+                          {/* VAT Information */}
+                          <div className="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <p className="text-xs text-yellow-800">
+                              <strong>VAT Compliance:</strong> 23% Irish VAT applied. EU businesses with valid VAT numbers are exempt. 
+                              Current: {users?.filter(u => u.vatExempt).length || 0} exempt customers.
+                            </p>
                           </div>
                         </div>
                       </>
