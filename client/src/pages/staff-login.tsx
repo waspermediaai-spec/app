@@ -33,12 +33,12 @@ const StaffLogin: React.FC = () => {
         });
 
         // Redirect to specialized dashboard based on role or department
-        if (data.staff.role === 'Video Production' || data.staff.department === 'Video Production') {
-          setLocation('/video-production-dashboard');
-        } else if (data.staff.role === 'Social Media Manager' || data.staff.department === 'Social Media') {
+        if (data.staff.role === 'Social Media Manager' || data.staff.department === 'Social Media') {
           setLocation('/social-media-dashboard');
+        } else if (data.staff.role === 'Video Production' || data.staff.department === 'Video Production') {
+          setLocation('/video-production-dashboard');
         } else {
-          setLocation('/staff-dashboard');
+          setLocation('/social-media-dashboard'); // Default to social media dashboard
         }
       } else {
         toast({

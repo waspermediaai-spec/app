@@ -21,7 +21,6 @@ import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard-simplified";
 import CollaborationTracker from "@/pages/collaboration-tracker";
 import StaffLogin from "@/pages/staff-login";
-import StaffDashboard from "@/pages/staff-dashboard";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
 import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 
@@ -70,7 +69,7 @@ function Router() {
       <Route path="/collaboration-tracker" component={CollaborationTracker} />
       <Route path="/wasper-ai-business" component={WasperAIBusinessDashboard} />
       <Route path="/staff-login" component={StaffLogin} />
-      <Route path="/staff-dashboard" component={StaffDashboard} />
+      <Route path="/staff-dashboard" component={SocialMediaDashboard} />
       <Route path="/video-production-dashboard" component={VideoProductionDashboard} />
       
       {/* Department Dashboards */}

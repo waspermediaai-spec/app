@@ -57,12 +57,12 @@ const AdminLogin = () => {
         });
 
         // Redirect to specialized dashboard based on role or department
-        if (staffData.staff.role === 'Video Production' || staffData.staff.department === 'Video Production') {
-          setLocation('/video-production-dashboard');
-        } else if (staffData.staff.role === 'Social Media Manager' || staffData.staff.department === 'Social Media') {
+        if (staffData.staff.role === 'Social Media Manager' || staffData.staff.department === 'Social Media') {
           setLocation('/social-media-dashboard');
+        } else if (staffData.staff.role === 'Video Production' || staffData.staff.department === 'Video Production') {
+          setLocation('/video-production-dashboard');
         } else {
-          setLocation('/staff-dashboard');
+          setLocation('/social-media-dashboard'); // Default to social media dashboard
         }
         return;
       }
