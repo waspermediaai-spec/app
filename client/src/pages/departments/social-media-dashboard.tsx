@@ -297,6 +297,49 @@ const clientPerformanceMetrics: Record<number, {
   }
 };
 
+// WeTransfer mock data
+const mockWeTransferData = [
+  {
+    id: 1,
+    transferId: 'wt_tech_001',
+    clientName: 'TechCorp Ireland',
+    fileName: 'Tech_Social_Assets_July.zip',
+    fileSize: '47.2 MB',
+    sender: 'sarah.connor@wasper.ai',
+    recipient: 'marketing@techcorp.ie',
+    status: 'sent',
+    downloadUrl: 'https://wetransfer.com/downloads/tech_assets_001',
+    expiresAt: '2025-08-03',
+    sentAt: '2025-07-26 14:30'
+  },
+  {
+    id: 2,
+    transferId: 'wt_green_002',
+    clientName: 'Green Energy Dublin',
+    fileName: 'Solar_Campaign_Videos.zip',
+    fileSize: '156.8 MB',
+    sender: 'john.smith@wasper.ai',
+    recipient: 'content@greenenergy.ie',
+    status: 'delivered',
+    downloadUrl: 'https://wetransfer.com/downloads/green_videos_002',
+    expiresAt: '2025-08-02',
+    sentAt: '2025-07-25 11:15'
+  },
+  {
+    id: 3,
+    transferId: 'wt_health_003',
+    clientName: 'Healthcare Plus',
+    fileName: 'Mental_Health_Graphics.zip',
+    fileSize: '23.4 MB',
+    sender: 'emma.watson@wasper.ai',
+    recipient: 'team@healthcareplus.ie',
+    status: 'pending',
+    downloadUrl: '',
+    expiresAt: '2025-08-04',
+    sentAt: '2025-07-26 16:45'
+  }
+];
+
 const mockAnalytics = {
   totalFollowers: 12847,
   monthlyReach: 45230,
@@ -391,7 +434,7 @@ export default function SocialMediaDashboard() {
       {/* Main Content */}
       <div className="p-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-9 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+          <TabsList className="grid w-full grid-cols-10 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
             <TabsTrigger 
               value="overview"
               className="transition-all duration-200 font-medium"
@@ -468,6 +511,17 @@ export default function SocialMediaDashboard() {
             >
               <BarChart3 className="w-4 h-4 mr-2" />
               Client Analytics
+            </TabsTrigger>
+            <TabsTrigger 
+              value="file-transfers"
+              className="transition-all duration-200 font-medium"
+              style={{ 
+                backgroundColor: activeTab === 'file-transfers' ? '#F5C72E' : 'transparent',
+                color: activeTab === 'file-transfers' ? '#333132' : '#666666'
+              }}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              File Transfers
             </TabsTrigger>
             <TabsTrigger 
               value="impact"
@@ -988,7 +1042,15 @@ export default function SocialMediaDashboard() {
                   style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 >
                   <FolderOpen className="w-4 h-4 mr-2" />
-                  Google Drive
+                  Calendar Drive
+                </Button>
+                <Button
+                  onClick={() => window.open('https://drive.google.com/drive/u/0/my-drive', '_blank')}
+                  className="hover:opacity-80 transition-all duration-200 font-medium"
+                  style={{ backgroundColor: '#4285f4', color: 'white' }}
+                >
+                  <FolderOpen className="w-4 h-4 mr-2" />
+                  Main Google Drive
                 </Button>
                 <Button
                   onClick={() => window.open('/caption-writing-dashboard', '_blank')}
@@ -1400,6 +1462,260 @@ Best Post: ${metrics.bestPerformingPost}
                     </div>
                     <p className="text-sm font-semibold text-gray-600">New Followers</p>
                     <p className="text-xs text-gray-500 mt-1">Combined growth</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* File Transfers Tab */}
+          <TabsContent value="file-transfers" className="space-y-8">
+            {/* WeTransfer Header */}
+            <div className="flex items-center justify-between">
+              <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+                <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                  <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Upload className="w-4 h-4" style={{ color: '#333132' }} />
+                    </div>
+                    WeTransfer File Management
+                  </CardTitle>
+                </CardHeader>
+              </Card>
+              
+              <div className="flex gap-4">
+                <Button
+                  onClick={() => window.open('https://drive.google.com/drive/u/0/my-drive', '_blank')}
+                  className="hover:opacity-80 transition-all duration-200 font-medium"
+                  style={{ backgroundColor: '#4285f4', color: 'white' }}
+                >
+                  <FolderOpen className="w-4 h-4 mr-2" />
+                  Main Google Drive
+                </Button>
+                <Button
+                  onClick={() => {
+                    // Mock WeTransfer send functionality
+                    const formData = prompt('Enter recipient email and file description (format: email@domain.com | Description):');
+                    if (formData) {
+                      const [email, description] = formData.split(' | ');
+                      alert(`WeTransfer initiated!\n\nTo: ${email}\nDescription: ${description}\n\nYou'll receive a confirmation email with the upload link.`);
+                    }
+                  }}
+                  className="hover:opacity-80 transition-all duration-200 font-medium"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  Send Files
+                </Button>
+              </div>
+            </div>
+
+            {/* Transfer Status Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #22c55e' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Delivered</CardTitle>
+                  <CheckCircle2 className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockWeTransferData.filter(item => item.status === 'delivered').length}
+                  </div>
+                  <p className="text-xs text-green-600">Successfully received</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #3b82f6' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Sent</CardTitle>
+                  <Send className="h-4 w-4 text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockWeTransferData.filter(item => item.status === 'sent').length}
+                  </div>
+                  <p className="text-xs text-blue-600">Awaiting download</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all duration-300" style={{ backgroundColor: 'white', borderTop: '4px solid #f59e0b' }}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-semibold" style={{ color: '#333132' }}>Pending</CardTitle>
+                  <Clock className="h-4 w-4 text-amber-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold mb-1" style={{ color: '#333132' }}>
+                    {mockWeTransferData.filter(item => item.status === 'pending').length}
+                  </div>
+                  <p className="text-xs text-amber-600">Processing upload</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Active Transfers List */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <FileImage className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  Recent File Transfers
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {mockWeTransferData.map((transfer) => (
+                    <div 
+                      key={transfer.id}
+                      className="flex items-center justify-between p-4 rounded-lg border hover:shadow-md transition-all duration-200"
+                      style={{ backgroundColor: '#FFFBF0', borderColor: '#F5C72E' }}
+                    >
+                      {/* Transfer Info */}
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                          <FileImage className="w-6 h-6" style={{ color: '#333132' }} />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-sm mb-1" style={{ color: '#333132' }}>{transfer.fileName}</h4>
+                          <p className="text-xs text-gray-600 mb-1">
+                            {transfer.clientName} • {transfer.fileSize}
+                          </p>
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="text-gray-500">From: {transfer.sender}</span>
+                            <span className="text-gray-400">→</span>
+                            <span className="text-gray-500">To: {transfer.recipient}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Status & Actions */}
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <Badge 
+                            className="font-semibold px-2 py-1 text-xs mb-1"
+                            style={{ 
+                              backgroundColor: 
+                                transfer.status === 'delivered' ? '#22c55e' :
+                                transfer.status === 'sent' ? '#3b82f6' :
+                                '#f59e0b',
+                              color: 'white'
+                            }}
+                          >
+                            {transfer.status.toUpperCase()}
+                          </Badge>
+                          <div className="text-xs text-gray-500">
+                            <div>Sent: {transfer.sentAt}</div>
+                            <div>Expires: {transfer.expiresAt}</div>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2">
+                          {transfer.downloadUrl && (
+                            <Button
+                              size="sm"
+                              className="font-medium"
+                              style={{ backgroundColor: '#22c55e', color: 'white' }}
+                              onClick={() => window.open(transfer.downloadUrl, '_blank')}
+                            >
+                              <Download className="w-3 h-3 mr-1" />
+                              Download
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="font-medium"
+                            style={{ borderColor: '#F5C72E', color: '#F5C72E' }}
+                            onClick={() => {
+                              const details = `
+📂 TRANSFER DETAILS
+Transfer ID: ${transfer.transferId}
+File: ${transfer.fileName}
+Size: ${transfer.fileSize}
+Client: ${transfer.clientName}
+
+📧 DELIVERY INFO  
+From: ${transfer.sender}
+To: ${transfer.recipient}
+Status: ${transfer.status.toUpperCase()}
+Sent: ${transfer.sentAt}
+Expires: ${transfer.expiresAt}
+
+${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload in progress...'}
+                              `;
+                              alert(details);
+                            }}
+                          >
+                            <Eye className="w-3 h-3 mr-1" />
+                            Details
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* WeTransfer Integration Help */}
+            <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
+              <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
+                <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                    <Settings className="w-4 h-4" style={{ color: '#333132' }} />
+                  </div>
+                  WeTransfer API Integration
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>How to Set Up WeTransfer API</h4>
+                    <div className="space-y-2 text-sm text-gray-600">
+                      <div className="flex items-start gap-2">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>1</div>
+                        <p>Register for WeTransfer API at developers.wetransfer.com</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>2</div>
+                        <p>Get your API key and configure webhook endpoints</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>3</div>
+                        <p>Add WETRANSFER_API_KEY to environment variables</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>4</div>
+                        <p>Configure automatic file transfer notifications</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>Current Integration Status</h4>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>API Connection</span>
+                        <Badge style={{ backgroundColor: '#f59e0b', color: 'white' }}>Demo Mode</Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>File Upload</span>
+                        <Badge style={{ backgroundColor: '#22c55e', color: 'white' }}>Available</Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>Webhooks</span>
+                        <Badge style={{ backgroundColor: '#f59e0b', color: 'white' }}>Pending Setup</Badge>
+                      </div>
+                    </div>
+                    
+                    <Button
+                      className="w-full mt-4 font-medium"
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      onClick={() => alert('WeTransfer API setup guide will be sent to your email with detailed configuration instructions.')}
+                    >
+                      <Settings className="w-4 h-4 mr-2" />
+                      Request API Setup Guide
+                    </Button>
                   </div>
                 </div>
               </CardContent>
