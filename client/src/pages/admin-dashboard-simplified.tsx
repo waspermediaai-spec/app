@@ -1039,6 +1039,26 @@ const AdminDashboard = () => {
 
                 {/* Staff Overview Tab */}
                 <TabsContent value="overview" className="space-y-6">
+                  {/* Staff Overview Header */}
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                        Staff Overview
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        Monitor team performance and manage staff across regions
+                      </p>
+                    </div>
+                    <Button 
+                      onClick={() => setShowAddStaff(true)}
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      className="hover:opacity-90"
+                    >
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Add New Staff Member
+                    </Button>
+                  </div>
+
                   {/* Currency/Region Tabs */}
                   <Tabs defaultValue="ireland" className="space-y-4">
                     <TabsList className="grid w-full grid-cols-2">
@@ -1140,9 +1160,19 @@ const AdminDashboard = () => {
                   {/* Staff by Department */}
                   <Card>
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Users className="w-5 h-5" />
-                        Staff by Department
+                      <CardTitle className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-5 h-5" />
+                          Staff by Department
+                        </div>
+                        <Button 
+                          size="sm" 
+                          onClick={() => setShowAddStaff(true)}
+                          variant="outline"
+                        >
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          Add Staff
+                        </Button>
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -1271,7 +1301,11 @@ const AdminDashboard = () => {
                         <div className="space-y-4">
                           <h4 className="font-semibold mb-3">Department Actions</h4>
                           <div className="space-y-2">
-                            <Button variant="outline" className="w-full justify-start">
+                            <Button 
+                              variant="outline" 
+                              className="w-full justify-start"
+                              onClick={() => setShowAddStaff(true)}
+                            >
                               <UserPlus className="w-4 h-4 mr-2" />
                               Add New Staff Member
                             </Button>
