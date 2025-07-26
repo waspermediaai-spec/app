@@ -154,51 +154,67 @@ const StaffDashboard: React.FC = () => {
 
   const getDepartmentColor = (department: string) => {
     const colors: Record<string, string> = {
-      'Marketing': '#F5C72E',
-      'Content': '#4CAF50',
+      'Account Management': '#F5C72E',
       'Social Media': '#E91E63',
-      'Analytics': '#2196F3',
-      'Client Success': '#FF9800'
+      'Creative Design': '#9C27B0',
+      'Video Production': '#FF5722',
+      'Post Production': '#607D8B',
+      'SEO': '#4CAF50',
+      'Lead Generation': '#2196F3'
     };
     return colors[department] || '#6B7280';
   };
 
   const getTasksForRole = (role: string) => {
     const roleTasks: Record<string, Array<{ task: string; completed: boolean; priority: 'high' | 'medium' | 'low' }>> = {
-      'Marketing Manager': [
-        { task: 'Review quarterly marketing strategy', completed: true, priority: 'high' },
-        { task: 'Approve social media campaign assets', completed: false, priority: 'high' },
-        { task: 'Budget planning for Q2 campaigns', completed: false, priority: 'medium' },
-        { task: 'Team performance reviews', completed: true, priority: 'medium' },
-        { task: 'Client presentation preparation', completed: false, priority: 'high' }
-      ],
-      'Content Specialist': [
-        { task: 'Write blog post on AI marketing trends', completed: true, priority: 'high' },
-        { task: 'Create email newsletter content', completed: false, priority: 'medium' },
-        { task: 'Update website copy for new services', completed: false, priority: 'high' },
-        { task: 'Optimize existing content for SEO', completed: true, priority: 'low' },
-        { task: 'Develop case study templates', completed: false, priority: 'medium' }
+      'Account Manager': [
+        { task: 'Conduct weekly client check-ins and status updates', completed: true, priority: 'high' },
+        { task: 'Prepare quarterly business review presentations', completed: false, priority: 'high' },
+        { task: 'Develop client retention and growth strategies', completed: false, priority: 'medium' },
+        { task: 'Coordinate project timelines across departments', completed: true, priority: 'medium' },
+        { task: 'Handle client escalations and feedback', completed: false, priority: 'high' }
       ],
       'Social Media Manager': [
-        { task: 'Schedule Instagram posts for the week', completed: true, priority: 'high' },
-        { task: 'Respond to LinkedIn messages', completed: false, priority: 'medium' },
-        { task: 'Create TikTok video content', completed: false, priority: 'high' },
-        { task: 'Analyze social media metrics', completed: true, priority: 'medium' },
-        { task: 'Plan influencer collaboration', completed: false, priority: 'low' }
+        { task: 'Schedule and publish daily social media content', completed: true, priority: 'high' },
+        { task: 'Respond to customer comments and DMs', completed: false, priority: 'medium' },
+        { task: 'Create TikTok and Instagram Reels content', completed: false, priority: 'high' },
+        { task: 'Analyze social media engagement metrics', completed: true, priority: 'medium' },
+        { task: 'Plan influencer collaboration campaigns', completed: false, priority: 'low' }
       ],
-      'Analytics Specialist': [
-        { task: 'Generate monthly performance report', completed: true, priority: 'high' },
-        { task: 'Set up tracking for new campaigns', completed: false, priority: 'high' },
-        { task: 'Analyze website conversion funnel', completed: false, priority: 'medium' },
-        { task: 'Update Google Analytics dashboard', completed: true, priority: 'medium' },
-        { task: 'Review A/B test results', completed: false, priority: 'high' }
+      'Creative Design Manager': [
+        { task: 'Design brand assets for new client campaigns', completed: true, priority: 'high' },
+        { task: 'Review and approve design work from team', completed: false, priority: 'high' },
+        { task: 'Create visual guidelines for brand consistency', completed: false, priority: 'medium' },
+        { task: 'Develop creative concepts for ad campaigns', completed: true, priority: 'medium' },
+        { task: 'Coordinate with video team on motion graphics', completed: false, priority: 'low' }
       ],
-      'Client Success Manager': [
-        { task: 'Schedule quarterly client reviews', completed: true, priority: 'high' },
-        { task: 'Follow up on client feedback', completed: false, priority: 'high' },
-        { task: 'Prepare client success metrics', completed: false, priority: 'medium' },
-        { task: 'Update client onboarding process', completed: true, priority: 'low' },
-        { task: 'Plan client appreciation event', completed: false, priority: 'medium' }
+      'Video Production Manager': [
+        { task: 'Plan and schedule video shoots for clients', completed: true, priority: 'high' },
+        { task: 'Coordinate equipment and crew for productions', completed: false, priority: 'high' },
+        { task: 'Review video content and provide feedback', completed: false, priority: 'medium' },
+        { task: 'Manage video production timelines and budgets', completed: true, priority: 'medium' },
+        { task: 'Collaborate with creative team on concepts', completed: false, priority: 'low' }
+      ],
+      'Post Production Manager': [
+        { task: 'Edit and finalize video content for delivery', completed: true, priority: 'high' },
+        { task: 'Color grade and optimize video files', completed: false, priority: 'high' },
+        { task: 'Add motion graphics and visual effects', completed: false, priority: 'medium' },
+        { task: 'Ensure video content meets quality standards', completed: true, priority: 'medium' },
+        { task: 'Archive and organize completed projects', completed: false, priority: 'low' }
+      ],
+      'SEO Manager': [
+        { task: 'Conduct keyword research for client websites', completed: true, priority: 'high' },
+        { task: 'Optimize website content for search engines', completed: false, priority: 'high' },
+        { task: 'Monitor and report on search rankings', completed: false, priority: 'medium' },
+        { task: 'Perform technical SEO audits for clients', completed: true, priority: 'medium' },
+        { task: 'Develop link building strategies', completed: false, priority: 'low' }
+      ],
+      'Business Leads Manager': [
+        { task: 'Qualify and score incoming sales leads', completed: true, priority: 'high' },
+        { task: 'Follow up with prospects via email and calls', completed: false, priority: 'high' },
+        { task: 'Update CRM with lead interaction data', completed: false, priority: 'medium' },
+        { task: 'Create lead nurturing email sequences', completed: true, priority: 'medium' },
+        { task: 'Analyze lead conversion rates and optimize', completed: false, priority: 'low' }
       ]
     };
     return roleTasks[role] || [];

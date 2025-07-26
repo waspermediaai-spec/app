@@ -24,43 +24,59 @@ const staffUsers: Record<string, {
   permissions: string;
 }> = {
   'sarah.connor': {
-    password: bcrypt.hashSync('sarah2025', 10),
+    password: bcrypt.hashSync('account2025', 10),
     name: 'Sarah Connor',
-    role: 'Marketing Manager',
-    department: 'Marketing',
+    role: 'Account Manager',
+    department: 'Account Management',
     email: 'sarah@wasper.ai',
     permissions: 'manager'
   },
   'john.smith': {
-    password: bcrypt.hashSync('john2025', 10),
+    password: bcrypt.hashSync('social2025', 10),
     name: 'John Smith',
-    role: 'Content Specialist',
-    department: 'Content',
-    email: 'john@wasper.ai',
-    permissions: 'standard'
-  },
-  'emma.watson': {
-    password: bcrypt.hashSync('emma2025', 10),
-    name: 'Emma Watson',
     role: 'Social Media Manager',
     department: 'Social Media',
+    email: 'john@wasper.ai',
+    permissions: 'manager'
+  },
+  'emma.watson': {
+    password: bcrypt.hashSync('design2025', 10),
+    name: 'Emma Watson',
+    role: 'Creative Design Manager',
+    department: 'Creative Design',
     email: 'emma@wasper.ai',
-    permissions: 'advanced'
+    permissions: 'manager'
   },
   'michael.brown': {
-    password: bcrypt.hashSync('michael2025', 10),
+    password: bcrypt.hashSync('video2025', 10),
     name: 'Michael Brown',
-    role: 'Analytics Specialist', 
-    department: 'Analytics',
+    role: 'Video Production Manager', 
+    department: 'Video Production',
     email: 'michael@wasper.ai',
-    permissions: 'advanced'
+    permissions: 'manager'
   },
   'lisa.jones': {
-    password: bcrypt.hashSync('lisa2025', 10),
+    password: bcrypt.hashSync('post2025', 10),
     name: 'Lisa Jones',
-    role: 'Client Success Manager',
-    department: 'Client Success',
+    role: 'Post Production Manager',
+    department: 'Post Production',
     email: 'lisa@wasper.ai',
+    permissions: 'manager'
+  },
+  'david.kim': {
+    password: bcrypt.hashSync('seo2025', 10),
+    name: 'David Kim',
+    role: 'SEO Manager',
+    department: 'SEO',
+    email: 'david@wasper.ai',
+    permissions: 'manager'
+  },
+  'rachel.green': {
+    password: bcrypt.hashSync('leads2025', 10),
+    name: 'Rachel Green',
+    role: 'Business Leads Manager',
+    department: 'Lead Generation',
+    email: 'rachel@wasper.ai',
     permissions: 'manager'
   }
 };

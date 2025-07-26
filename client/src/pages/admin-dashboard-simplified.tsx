@@ -407,7 +407,7 @@ const AdminDashboard = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="text-2xl font-bold">5</div>
+                      <div className="text-2xl font-bold">7</div>
                       <p className="text-xs text-muted-foreground">Staff access accounts</p>
                     </>
                   )}
@@ -652,11 +652,7 @@ const AdminDashboard = () => {
                 <CardContent>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Marketing Manager</span>
-                      <Badge variant="outline">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Content Specialist</span>
+                      <span className="font-medium">Account Manager</span>
                       <Badge variant="outline">Active</Badge>
                     </div>
                     <div className="flex items-center justify-between p-2 border rounded">
@@ -664,11 +660,23 @@ const AdminDashboard = () => {
                       <Badge variant="outline">Active</Badge>
                     </div>
                     <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Analytics Specialist</span>
+                      <span className="font-medium">Creative Design Manager</span>
                       <Badge variant="outline">Active</Badge>
                     </div>
                     <div className="flex items-center justify-between p-2 border rounded">
-                      <span className="font-medium">Client Success Manager</span>
+                      <span className="font-medium">Video Production Manager</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Post Production Manager</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">SEO Manager</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Business Leads Manager</span>
                       <Badge variant="outline">Active</Badge>
                     </div>
                   </div>

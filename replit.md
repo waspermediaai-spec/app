@@ -279,7 +279,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 
 #### ✅ Staff Dashboard System Implementation (July 25, 2025)
 - **Complete Staff Authentication System**: JWT-based staff login at `/staff-login` with individual account management
-- **Five Staff Member Accounts**: Marketing Manager (sarah.connor), Content Specialist (john.smith), Social Media Manager (emma.watson), Analytics Specialist (michael.brown), Client Success Manager (lisa.jones)
+- **Seven Staff Member Accounts**: Account Manager (sarah.connor), Social Media Manager (john.smith), Creative Design Manager (emma.watson), Video Production Manager (michael.brown), Post Production Manager (lisa.jones), SEO Manager (david.kim), Business Leads Manager (rachel.green)
 - **Individual Staff Dashboards**: Personalized dashboards at `/staff-dashboard` with role-specific tasks and department color coding
 - **Role-Based Task Management**: Custom task lists for each role with completion tracking and priority indicators
 - **Department Performance Metrics**: Individual performance tracking with completion rates and activity monitoring
@@ -287,6 +287,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Admin Integration**: Staff management API endpoints for admin oversight and user listings
 - **Cross-Login Navigation**: Easy navigation between admin and staff login systems
 - **Professional UI**: Department-specific color coding and personalized avatars for staff identification
+- **Updated Staff Roles**: Account Management, Social Media, Creative Design, Video Production, Post Production, SEO, Lead Generation departments
 
 #### ✅ Integration Access & Currency Standardization (July 25, 2025)
 - **Tier-Based Integration Model**: Platform integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp) structured by plan
