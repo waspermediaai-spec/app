@@ -1749,7 +1749,11 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                     <Button
                       className="w-full mt-2 font-medium border-2"
                       style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
-                      onClick={() => window.open('https://drive.google.com/drive/u/0/my-drive', '_blank')}
+                      onClick={() => {
+                        // Replace this URL with your actual company Google Drive folder
+                        const companyDriveUrl = 'https://drive.google.com/drive/folders/YOUR_COMPANY_FOLDER_ID';
+                        window.open(companyDriveUrl, '_blank');
+                      }}
                     >
                       <FolderOpen className="w-4 h-4 mr-2" />
                       Main Google Drive
