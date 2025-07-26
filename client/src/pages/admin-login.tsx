@@ -132,7 +132,7 @@ const AdminLogin = () => {
                 id="username"
                 type="text"
                 value={credentials.username}
-                onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value }))}
+                onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value.trim() }))}
                 placeholder="Enter your username"
                 required
                 className="mt-1"
@@ -146,7 +146,7 @@ const AdminLogin = () => {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={credentials.password}
-                  onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value }))}
+                  onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value.trim() }))}
                   placeholder="Enter your password"
                   required
                 />
