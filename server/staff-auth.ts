@@ -78,6 +78,46 @@ const staffUsers: Record<string, {
     department: 'Lead Generation',
     email: 'rachel@wasper.ai',
     permissions: 'manager'
+  },
+  'mark.thompson': {
+    password: bcrypt.hashSync('content2025', 10),
+    name: 'Mark Thompson',
+    role: 'Content Specialist',
+    department: 'Content Creation',
+    email: 'mark@wasper.ai',
+    permissions: 'manager'
+  },
+  'alex.murphy': {
+    password: bcrypt.hashSync('analytics2025', 10),
+    name: 'Alex Murphy',
+    role: 'Analytics Specialist',
+    department: 'Analytics',
+    email: 'alex@wasper.ai',
+    permissions: 'manager'
+  },
+  'sophie.collins': {
+    password: bcrypt.hashSync('caption2025', 10),
+    name: 'Sophie Collins',
+    role: 'Caption Specialist',
+    department: 'Caption Writing',
+    email: 'sophie@wasper.ai',
+    permissions: 'manager'
+  },
+  'james.kelly': {
+    password: bcrypt.hashSync('writer2025', 10),
+    name: 'James Kelly',
+    role: 'The Irish Insider Writer',
+    department: 'Irish Insider Writing',
+    email: 'james@wasper.ai',
+    permissions: 'manager'
+  },
+  'mary.oneill': {
+    password: bcrypt.hashSync('publish2025', 10),
+    name: 'Mary O\'Neill',
+    role: 'The Irish Insider Publisher',
+    department: 'Irish Insider Publishing',
+    email: 'mary@wasper.ai',
+    permissions: 'manager'
   }
 };
 

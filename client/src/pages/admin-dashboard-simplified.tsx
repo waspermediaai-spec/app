@@ -407,7 +407,7 @@ const AdminDashboard = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="text-2xl font-bold">7</div>
+                      <div className="text-2xl font-bold">12</div>
                       <p className="text-xs text-muted-foreground">Staff access accounts</p>
                     </>
                   )}
@@ -677,6 +677,26 @@ const AdminDashboard = () => {
                     </div>
                     <div className="flex items-center justify-between p-2 border rounded">
                       <span className="font-medium">Business Leads Manager</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Content Specialist</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Analytics Specialist</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">Caption Specialist</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">The Irish Insider Writer</span>
+                      <Badge variant="outline">Active</Badge>
+                    </div>
+                    <div className="flex items-center justify-between p-2 border rounded">
+                      <span className="font-medium">The Irish Insider Publisher</span>
                       <Badge variant="outline">Active</Badge>
                     </div>
                   </div>

@@ -160,7 +160,12 @@ const StaffDashboard: React.FC = () => {
       'Video Production': '#FF5722',
       'Post Production': '#607D8B',
       'SEO': '#4CAF50',
-      'Lead Generation': '#2196F3'
+      'Lead Generation': '#2196F3',
+      'Content Creation': '#8BC34A',
+      'Analytics': '#00BCD4',
+      'Caption Writing': '#FF9800',
+      'Irish Insider Writing': '#795548',
+      'Irish Insider Publishing': '#3F51B5'
     };
     return colors[department] || '#6B7280';
   };
@@ -215,6 +220,41 @@ const StaffDashboard: React.FC = () => {
         { task: 'Update CRM with lead interaction data', completed: false, priority: 'medium' },
         { task: 'Create lead nurturing email sequences', completed: true, priority: 'medium' },
         { task: 'Analyze lead conversion rates and optimize', completed: false, priority: 'low' }
+      ],
+      'Content Specialist': [
+        { task: 'Create blog content for client websites', completed: true, priority: 'high' },
+        { task: 'Develop email marketing campaigns', completed: false, priority: 'high' },
+        { task: 'Write website copy and landing pages', completed: false, priority: 'medium' },
+        { task: 'Optimize existing content for SEO', completed: true, priority: 'medium' },
+        { task: 'Create case studies and testimonials', completed: false, priority: 'low' }
+      ],
+      'Analytics Specialist': [
+        { task: 'Set up Google Analytics and tracking', completed: true, priority: 'high' },
+        { task: 'Generate monthly performance reports', completed: false, priority: 'high' },
+        { task: 'Analyze conversion funnel optimization', completed: false, priority: 'medium' },
+        { task: 'Monitor website traffic and user behavior', completed: true, priority: 'medium' },
+        { task: 'Create custom dashboard reports', completed: false, priority: 'low' }
+      ],
+      'Caption Specialist': [
+        { task: 'Write engaging social media captions', completed: true, priority: 'high' },
+        { task: 'Create hashtag strategies for posts', completed: false, priority: 'high' },
+        { task: 'Develop brand voice guidelines', completed: false, priority: 'medium' },
+        { task: 'Optimize captions for platform algorithms', completed: true, priority: 'medium' },
+        { task: 'A/B test caption performance', completed: false, priority: 'low' }
+      ],
+      'The Irish Insider Writer': [
+        { task: 'Research Irish business trends and news', completed: true, priority: 'high' },
+        { task: 'Write weekly Irish market analysis articles', completed: false, priority: 'high' },
+        { task: 'Interview local business leaders', completed: false, priority: 'medium' },
+        { task: 'Create Dublin startup spotlight features', completed: true, priority: 'medium' },
+        { task: 'Develop Irish culture marketing insights', completed: false, priority: 'low' }
+      ],
+      'The Irish Insider Publisher': [
+        { task: 'Schedule and publish Irish Insider content', completed: true, priority: 'high' },
+        { task: 'Manage editorial calendar and deadlines', completed: false, priority: 'high' },
+        { task: 'Coordinate with writers and contributors', completed: false, priority: 'medium' },
+        { task: 'Optimize content for Irish audience SEO', completed: true, priority: 'medium' },
+        { task: 'Analyze content performance metrics', completed: false, priority: 'low' }
       ]
     };
     return roleTasks[role] || [];
