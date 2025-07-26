@@ -890,7 +890,7 @@ const VideoProductionDashboard: React.FC = () => {
                   <p className="text-gray-600">Loading transfer notifications...</p>
                 </CardContent>
               </Card>
-            ) : notifications.length === 0 ? (
+            ) : (notifications as any[]).length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center">
                   <Share2 className="w-16 h-16 mx-auto mb-4 text-gray-400" />
@@ -906,7 +906,7 @@ const VideoProductionDashboard: React.FC = () => {
               </Card>
             ) : (
               <div className="space-y-4">
-                {notifications.map((notification: WeTransferNotification) => (
+                {(notifications as any[]).map((notification: any) => (
                   <Card key={notification.id} className="hover:shadow-md transition-shadow">
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between mb-4">
