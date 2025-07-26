@@ -1299,66 +1299,8 @@ const AdminDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
-              </div>
-            </CardContent>
-          </Card>
-                    </TabsContent>
-                    
-                    <TabsContent value="staff">
-                      <div className="text-center py-12">
-                        <h3 className="text-lg font-semibold">Staff Management</h3>
-                        <p className="text-gray-600">Staff management features would go here</p>
-                      </div>
-                    </TabsContent>
-                    
-                    <TabsContent value="analytics">
-                      <div className="text-center py-12">
-                        <h3 className="text-lg font-semibold">Analytics</h3>
-                        <p className="text-gray-600">Analytics features would go here</p>
-                      </div>
-                    </TabsContent>
-                    
-                    <TabsContent value="revenue">
-                      <div className="text-center py-12">
-                        <h3 className="text-lg font-semibold">Revenue</h3>
-                        <p className="text-gray-600">Revenue tracking would go here</p>
-                      </div>
-                    </TabsContent>
-                    
-                    <TabsContent value="system">
-                      <div className="text-center py-12">
-                        <h3 className="text-lg font-semibold">System Logs</h3>
-                        <p className="text-gray-600">System logs would go here</p>
-                      </div>
-                    </TabsContent>
-                  </Tabs>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="other-services">
-            <Card>
-              <CardHeader>
-                <CardTitle>Other Business Services</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <div className="mb-6">
-                    <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-2">Future Services</h3>
-                  <p className="text-gray-600 mb-4">
-                    Growth inquiries, Impact shooting schedules, and other business streams will be added here.
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    This section will expand as your business grows with additional service offerings.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+          </div>
+        </CardContent>
       </div>
     </div>
   );
