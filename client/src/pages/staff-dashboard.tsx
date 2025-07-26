@@ -17,7 +17,11 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
-  Target
+  Target,
+  Activity,
+  CreditCard,
+  Upload,
+  Eye
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -273,7 +277,7 @@ const StaffDashboard: React.FC = () => {
   const completionRate = tasks.length > 0 ? (completedTasks / tasks.length) * 100 : 0;
 
   const getVisibleTabsCount = () => {
-    let count = 4; // overview, tasks, calendar, settings are always visible
+    let count = 6; // overview, tasks, calendar, activity, invoice, settings are always visible
     if (hasPermission(staffUser?.permissions, 'viewAllProjects')) count++;
     if (hasPermission(staffUser?.permissions, 'sendEmails')) count++;
     return count;
@@ -348,6 +352,14 @@ const StaffDashboard: React.FC = () => {
             <TabsTrigger value="calendar" className="flex items-center space-x-2">
               <Calendar className="w-4 h-4" />
               <span>Calendar</span>
+            </TabsTrigger>
+            <TabsTrigger value="activity" className="flex items-center space-x-2">
+              <Activity className="w-4 h-4" />
+              <span>Activity</span>
+            </TabsTrigger>
+            <TabsTrigger value="invoice" className="flex items-center space-x-2">
+              <CreditCard className="w-4 h-4" />
+              <span>Invoice</span>
             </TabsTrigger>
             {hasPermission(staffUser.permissions, 'sendEmails') && (
               <TabsTrigger value="messages" className="flex items-center space-x-2">
@@ -638,6 +650,258 @@ const StaffDashboard: React.FC = () => {
                 <div className="text-center py-8 text-gray-500">
                   <Calendar className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <p>Calendar integration coming soon...</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="activity" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Activity className="w-5 h-5" />
+                  Activity Tracking
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Activity Buttons */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      className="w-full"
+                      style={{ backgroundColor: '#059669', color: 'white' }}
+                    >
+                      <Clock className="w-4 h-4 mr-2" />
+                      Log In
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      className="w-full"
+                      style={{ borderColor: '#DC2626', color: '#DC2626' }}
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Log Out
+                    </Button>
+                  </div>
+
+                  {/* Current Session */}
+                  <Card className="bg-green-50 border-green-200">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-green-800">Current Session</p>
+                          <p className="text-sm text-green-600">Started at 4:30 PM</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-green-700">2h 15m</p>
+                          <p className="text-xs text-green-600">Active time</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Activity Log */}
+                  <div>
+                    <h4 className="font-medium mb-3">Today's Activity</h4>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          <span className="text-sm">Logged in to dashboard</span>
+                        </div>
+                        <span className="text-xs text-gray-500">4:30 PM</span>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                          <span className="text-sm">Completed 3 tasks</span>
+                        </div>
+                        <span className="text-xs text-gray-500">3:45 PM</span>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                          <span className="text-sm">Submitted weekly report</span>
+                        </div>
+                        <span className="text-xs text-gray-500">2:15 PM</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Screen Activity */}
+                  <div>
+                    <h4 className="font-medium mb-3">Screen Activity Monitoring</h4>
+                    <div className="grid grid-cols-3 gap-4">
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <Eye className="w-8 h-8 mx-auto mb-2 text-blue-500" />
+                          <p className="text-2xl font-bold">85%</p>
+                          <p className="text-xs text-gray-600">Active Screen Time</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <Activity className="w-8 h-8 mx-auto mb-2 text-green-500" />
+                          <p className="text-2xl font-bold">92%</p>
+                          <p className="text-xs text-gray-600">Productivity Score</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <Clock className="w-8 h-8 mx-auto mb-2 text-purple-500" />
+                          <p className="text-2xl font-bold">7h 30m</p>
+                          <p className="text-xs text-gray-600">Total Today</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="invoice" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="w-5 h-5" />
+                  Monthly Invoice Submission
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Invoice Status */}
+                  <Card className="bg-blue-50 border-blue-200">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium text-blue-800">July 2025 Invoice</p>
+                          <p className="text-sm text-blue-600">Status: Ready to Submit</p>
+                        </div>
+                        <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                          Due July 31st
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Invoice Form */}
+                  <div className="space-y-4">
+                    <h4 className="font-medium">Submit Your Invoice</h4>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Invoice Amount (€)</label>
+                        <input 
+                          type="number" 
+                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                          placeholder="Enter amount"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Invoice Period</label>
+                        <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                          <option value="july-2025">July 2025</option>
+                          <option value="june-2025">June 2025</option>
+                          <option value="may-2025">May 2025</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Invoice Description</label>
+                      <textarea 
+                        className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                        rows={3}
+                        placeholder="Describe the work performed this month..."
+                      />
+                    </div>
+
+                    {/* Banking Details */}
+                    <div className="border-t pt-4">
+                      <h5 className="font-medium mb-3">Banking Details</h5>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Bank Name</label>
+                          <input 
+                            type="text" 
+                            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                            placeholder="AIB, Bank of Ireland, etc."
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Account Holder Name</label>
+                          <input 
+                            type="text" 
+                            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                            placeholder="Full name on account"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">IBAN</label>
+                          <input 
+                            type="text" 
+                            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                            placeholder="IE29 AIBK 9311 5212 3456 78"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">BIC/SWIFT Code</label>
+                          <input 
+                            type="text" 
+                            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                            placeholder="AIBKIE2D"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* File Upload */}
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Upload Invoice File</label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                        <p className="text-sm text-gray-600 mb-2">Drop your invoice file here or click to browse</p>
+                        <p className="text-xs text-gray-500">PDF, PNG, JPG files up to 10MB</p>
+                        <Button variant="outline" className="mt-2">
+                          Choose File
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Submit Button */}
+                    <Button 
+                      className="w-full"
+                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    >
+                      Submit Invoice for Review
+                    </Button>
+                  </div>
+
+                  {/* Previous Invoices */}
+                  <div className="border-t pt-4">
+                    <h4 className="font-medium mb-3">Previous Invoices</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p className="font-medium text-sm">June 2025</p>
+                          <p className="text-xs text-gray-600">€2,500.00</p>
+                        </div>
+                        <Badge variant="outline" style={{ borderColor: '#059669', color: '#059669' }}>
+                          Paid
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p className="font-medium text-sm">May 2025</p>
+                          <p className="text-xs text-gray-600">€2,300.00</p>
+                        </div>
+                        <Badge variant="outline" style={{ borderColor: '#059669', color: '#059669' }}>
+                          Paid
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

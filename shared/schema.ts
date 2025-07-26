@@ -142,6 +142,51 @@ export const staffAuditLog = pgTable("staff_audit_log", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Staff invoices for HR management
+export const staffInvoices = pgTable("staff_invoices", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  staffName: text("staff_name").notNull(),
+  staffEmail: text("staff_email").notNull(),
+  staffRole: text("staff_role").notNull(),
+  staffDepartment: text("staff_department").notNull(),
+  invoiceMonth: text("invoice_month").notNull(), // Format: "2025-07"
+  invoiceYear: integer("invoice_year").notNull(),
+  amountEur: integer("amount_eur").notNull(), // Amount in cents
+  bankName: text("bank_name"),
+  bankAccount: text("bank_account"), // Encrypted/hashed for security
+  iban: text("iban"),
+  sortCode: text("sort_code"),
+  description: text("description"),
+  invoiceFileUrl: text("invoice_file_url"), // Cloud storage URL
+  invoiceFileName: text("invoice_file_name"),
+  status: text("status").default("pending"), // pending, approved, paid, rejected
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  processedAt: timestamp("processed_at"),
+  processedBy: text("processed_by"), // Admin who processed
+  notes: text("notes"),
+});
+
+// Staff activity tracking for screen time and productivity
+export const staffActivity = pgTable("staff_activity", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  staffName: text("staff_name").notNull(),
+  staffRole: text("staff_role").notNull(),
+  staffDepartment: text("staff_department").notNull(),
+  sessionStart: timestamp("session_start").notNull(),
+  sessionEnd: timestamp("session_end"),
+  loginTime: timestamp("login_time").notNull(),
+  logoutTime: timestamp("logout_time"),
+  screenActiveTime: integer("screen_active_time").default(0), // Minutes of active screen time
+  totalSessionTime: integer("total_session_time").default(0), // Total minutes logged in
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  lastActivityAt: timestamp("last_activity_at"),
+  activityType: text("activity_type").default("dashboard"), // dashboard, tasks, projects, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const notes = pgTable("notes", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
@@ -317,6 +362,14 @@ export type InsertShootBooking = z.infer<typeof insertShootBookingSchema>;
 
 export type StaffAuditLog = typeof staffAuditLog.$inferSelect;
 export type InsertStaffAuditLog = z.infer<typeof insertStaffAuditLogSchema>;
+
+export const insertStaffInvoiceSchema = createInsertSchema(staffInvoices);
+export type StaffInvoice = typeof staffInvoices.$inferSelect;
+export type InsertStaffInvoice = z.infer<typeof insertStaffInvoiceSchema>;
+
+export const insertStaffActivitySchema = createInsertSchema(staffActivity);
+export type StaffActivity = typeof staffActivity.$inferSelect;
+export type InsertStaffActivity = z.infer<typeof insertStaffActivitySchema>;
 
 // Calendar booking exports
 export * from "./calendar-schema";

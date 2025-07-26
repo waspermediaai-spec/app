@@ -490,16 +490,16 @@ const AdminDashboard = () => {
               Planning Calls
             </TabsTrigger>
             <TabsTrigger 
-              value="other-services" 
+              value="wasper-staff" 
               className="flex items-center gap-2"
               style={{
-                backgroundColor: activeSection === 'other-services' ? '#F5C72E' : '',
-                color: activeSection === 'other-services' ? '#333132' : '',
-                fontWeight: activeSection === 'other-services' ? '600' : ''
+                backgroundColor: activeSection === 'wasper-staff' ? '#F5C72E' : '',
+                color: activeSection === 'wasper-staff' ? '#333132' : '',
+                fontWeight: activeSection === 'wasper-staff' ? '600' : ''
               }}
             >
-              <Settings className="w-4 h-4" />
-              Other Services
+              <Users className="w-4 h-4" />
+              Wasper Media Staff
             </TabsTrigger>
           </TabsList>
 
@@ -1021,45 +1021,210 @@ const AdminDashboard = () => {
             <CalendarAvailabilityManager />
           </TabsContent>
 
-          {/* Other Services Section */}
-          <TabsContent value="other-services">
-            <Card>
-              <CardHeader>
-                <CardTitle>Future Business Services</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-12">
-                  <div className="mb-6">
-                    <Calendar className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+          {/* Wasper Media Staff Section */}
+          <TabsContent value="wasper-staff">
+            <div className="space-y-6">
+              <Tabs defaultValue="overview" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-4">
+                  <TabsTrigger value="overview">Staff Overview</TabsTrigger>
+                  <TabsTrigger value="activity">Activity Logs</TabsTrigger>
+                  <TabsTrigger value="invoices">Invoicing</TabsTrigger>
+                  <TabsTrigger value="management">Management</TabsTrigger>
+                </TabsList>
+
+                {/* Staff Overview Tab */}
+                <TabsContent value="overview" className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-blue-700">13</div>
+                        <div className="text-xs text-blue-600">Total Staff</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-green-700">13</div>
+                        <div className="text-xs text-green-600">Active Today</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-yellow-700">6</div>
+                        <div className="text-xs text-yellow-600">Departments</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-purple-700">0</div>
+                        <div className="text-xs text-purple-600">Pending Invoices</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-red-700">€0</div>
+                        <div className="text-xs text-red-600">Monthly Total</div>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-indigo-700">0h</div>
+                        <div className="text-xs text-indigo-600">Avg Daily</div>
+                      </CardContent>
+                    </Card>
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">Expanding Business Operations</h3>
-                  <p className="text-gray-600 mb-6">
-                    This section will house additional business services as Wasper Media grows:
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-                    <div className="p-4 border rounded-lg bg-gray-50">
-                      <h4 className="font-medium mb-2">Growth Plan Inquiries</h4>
-                      <p className="text-sm text-gray-600">Consultation booking management and client onboarding workflows</p>
-                    </div>
-                    <div className="p-4 border rounded-lg bg-gray-50">
-                      <h4 className="font-medium mb-2">Impact Plan Shooting</h4>
-                      <p className="text-sm text-gray-600">Video production schedules and creative project management</p>
-                    </div>
-                    <div className="p-4 border rounded-lg bg-gray-50">
-                      <h4 className="font-medium mb-2">Additional Services</h4>
-                      <p className="text-sm text-gray-600">New business streams and service offerings</p>
-                    </div>
-                    <div className="p-4 border rounded-lg bg-gray-50">
-                      <h4 className="font-medium mb-2">Partnership Programs</h4>
-                      <p className="text-sm text-gray-600">Affiliate management and business partnerships</p>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-500 mt-6">
-                    These features will be developed as your business requirements expand.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+                  
+                  {/* Staff by Department */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        Staff by Department
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="p-4 border rounded-lg">
+                          <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Core Management</h4>
+                          <div className="space-y-1 text-sm">
+                            <div>Sarah Connor - Account Manager</div>
+                            <div>Wasper Business - Business Dashboard</div>
+                          </div>
+                        </div>
+                        <div className="p-4 border rounded-lg">
+                          <h4 className="font-semibold mb-2" style={{ color: '#E11D48' }}>Creative & Content</h4>
+                          <div className="space-y-1 text-sm">
+                            <div>John Smith - Social Media Manager</div>
+                            <div>Emma Watson - Creative Design Manager</div>
+                            <div>Mark Thompson - Content Specialist</div>
+                            <div>Sophie Collins - Caption Specialist</div>
+                          </div>
+                        </div>
+                        <div className="p-4 border rounded-lg">
+                          <h4 className="font-semibold mb-2" style={{ color: '#7C3AED' }}>Video Production</h4>
+                          <div className="space-y-1 text-sm">
+                            <div>Michael Brown - Video Production</div>
+                            <div>Lisa Jones - Post Production Manager</div>
+                          </div>
+                        </div>
+                        <div className="p-4 border rounded-lg">
+                          <h4 className="font-semibold mb-2" style={{ color: '#059669' }}>Growth & Analytics</h4>
+                          <div className="space-y-1 text-sm">
+                            <div>David Kim - SEO Manager</div>
+                            <div>Rachel Green - Business Leads Manager</div>
+                            <div>Alex Murphy - Analytics Specialist</div>
+                          </div>
+                        </div>
+                        <div className="p-4 border rounded-lg">
+                          <h4 className="font-semibold mb-2" style={{ color: '#DC2626' }}>The Irish Insider</h4>
+                          <div className="space-y-1 text-sm">
+                            <div>James Kelly - Writer</div>
+                            <div>Mary O'Neill - Publisher</div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Activity Logs Tab */}
+                <TabsContent value="activity" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Activity className="w-5 h-5" />
+                        Staff Activity Tracking
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-center py-8 text-gray-500">
+                        <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                        <p className="mb-4">Activity tracking will be available once staff start logging in</p>
+                        <div className="text-sm space-y-2">
+                          <p>• Login/logout times for all staff members</p>
+                          <p>• Screen activity monitoring and productivity metrics</p>
+                          <p>• Dashboard usage analytics and engagement tracking</p>
+                          <p>• Department-specific activity summaries</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Invoices Tab */}
+                <TabsContent value="invoices" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <CreditCard className="w-5 h-5" />
+                        Staff Invoice Management
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-center py-8 text-gray-500">
+                        <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                        <p className="mb-4">No invoices submitted yet</p>
+                        <div className="text-sm space-y-2">
+                          <p>• Staff can submit monthly invoices through their dashboards</p>
+                          <p>• Upload invoice files and enter banking details</p>
+                          <p>• Track invoice status: pending, approved, paid, rejected</p>
+                          <p>• HR management and payment processing workflow</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* Management Tab */}
+                <TabsContent value="management" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Settings className="w-5 h-5" />
+                        Staff Management Tools
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <h4 className="font-semibold mb-3">Department Actions</h4>
+                          <div className="space-y-2">
+                            <Button variant="outline" className="w-full justify-start">
+                              <UserPlus className="w-4 h-4 mr-2" />
+                              Add New Staff Member
+                            </Button>
+                            <Button variant="outline" className="w-full justify-start">
+                              <Download className="w-4 h-4 mr-2" />
+                              Export Staff Report
+                            </Button>
+                            <Button variant="outline" className="w-full justify-start">
+                              <Mail className="w-4 h-4 mr-2" />
+                              Send Department Update
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="space-y-4">
+                          <h4 className="font-semibold mb-3">HR Functions</h4>
+                          <div className="space-y-2">
+                            <Button variant="outline" className="w-full justify-start">
+                              <Activity className="w-4 h-4 mr-2" />
+                              View Activity Reports
+                            </Button>
+                            <Button variant="outline" className="w-full justify-start">
+                              <CreditCard className="w-4 h-4 mr-2" />
+                              Process Invoice Payments
+                            </Button>
+                            <Button variant="outline" className="w-full justify-start">
+                              <Settings className="w-4 h-4 mr-2" />
+                              Manage Permissions
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </div>
           </TabsContent>
         </Tabs>
 
