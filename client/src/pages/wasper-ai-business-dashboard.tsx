@@ -353,57 +353,75 @@ const WasperAIBusinessDashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* AI Business Intelligence */}
+          {/* Staff Payment Overview */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Brain className="w-5 h-5" />
-                AI Business Intelligence
+                <CreditCard className="w-5 h-5" />
+                Staff Payment Overview
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border-l-4" style={{ borderLeftColor: '#F5C72E' }}>
-                  <div>
-                    <p className="font-medium text-gray-900">Marketing Consultations</p>
-                    <p className="text-sm text-gray-600">AI-powered business advice</p>
+                {/* Pakistan Staff Payments */}
+                <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">🇵🇰</span>
+                      <span className="font-semibold text-green-800">Pakistan Staff</span>
+                    </div>
+                    <Badge variant="secondary" className="bg-green-100 text-green-800">5 Staff</Badge>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">1,247</p>
-                    <p className="text-xs text-gray-500">This month</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900">Strategy Documents</p>
-                    <p className="text-sm text-gray-600">PDF strategies generated</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">342</p>
-                    <p className="text-xs text-gray-500">This month</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900">Task Completions</p>
-                    <p className="text-sm text-gray-600">Client checklist progress</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">1,658</p>
-                    <p className="text-xs text-gray-500">This month</p>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-green-600">Monthly Total:</p>
+                      <p className="text-lg font-bold text-green-800">₨580,000</p>
+                    </div>
+                    <div>
+                      <p className="text-green-600">Departments:</p>
+                      <p className="text-sm text-green-700">Creative, Analytics, Content, Writing</p>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900">Industry Reports</p>
-                    <p className="text-sm text-gray-600">AI-generated insights</p>
+                {/* Ireland Staff Payments */}
+                <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">🇮🇪</span>
+                      <span className="font-semibold text-blue-800">Ireland Staff</span>
+                    </div>
+                    <Badge variant="secondary" className="bg-blue-100 text-blue-800">8 Staff</Badge>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">156</p>
-                    <p className="text-xs text-gray-500">This month</p>
+                  <div className="grid grid-cols-2 gap-4 text-sm mb-3">
+                    <div>
+                      <p className="text-blue-600">Base Salary:</p>
+                      <p className="text-lg font-bold text-blue-800">€12,500</p>
+                    </div>
+                    <div>
+                      <p className="text-blue-600">Tax (USC + PRSI):</p>
+                      <p className="text-lg font-bold text-blue-800">€2,875</p>
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-blue-200">
+                    <div className="flex justify-between items-center">
+                      <span className="text-blue-600">Total with Tax:</span>
+                      <span className="text-xl font-bold text-blue-800">€15,375</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Total Combined Payment */}
+                <div className="p-4 bg-yellow-50 rounded-lg border-l-4" style={{ borderLeftColor: '#F5C72E' }}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-semibold" style={{ color: '#333132' }}>Total Monthly Payroll</p>
+                      <p className="text-sm text-gray-600">Including all taxes and regional payments</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>€40,000</p>
+                      <p className="text-xs text-gray-500">Approximate combined</p>
+                    </div>
                   </div>
                 </div>
               </div>
