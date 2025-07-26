@@ -280,34 +280,36 @@ const AdminDashboard = () => {
     });
   };
 
-  const handleMouseMove = (e: MouseEvent) => {
-    if (isDragging) {
-      e.preventDefault();
-      setHasBeenDragged(true);
-      requestAnimationFrame(() => {
-        setModalPosition({
-          x: e.clientX - dragStart.x,
-          y: e.clientY - dragStart.y
-        });
-      });
-    }
-  };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
 
   // Add global mouse event listeners for dragging
   useEffect(() => {
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+      if (isDragging) {
+        e.preventDefault();
+        setHasBeenDragged(true);
+        requestAnimationFrame(() => {
+          setModalPosition({
+            x: e.clientX - dragStart.x,
+            y: e.clientY - dragStart.y
+          });
+        });
+      }
+    };
+
+    const handleGlobalMouseUp = () => {
+      setIsDragging(false);
+    };
+
     if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('mousemove', handleGlobalMouseMove);
+      document.addEventListener('mouseup', handleGlobalMouseUp);
       return () => {
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('mousemove', handleGlobalMouseMove);
+        document.removeEventListener('mouseup', handleGlobalMouseUp);
       };
     }
-  }, [isDragging, dragStart]);
+  }, [isDragging, dragStart.x, dragStart.y]);
 
   // Handle subscription tier changes to set appropriate seat limits
   const handleTierChange = (tier: string) => {
