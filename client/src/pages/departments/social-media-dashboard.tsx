@@ -1048,24 +1048,29 @@ export default function SocialMediaDashboard() {
                   <FolderOpen className="w-4 h-4 mr-2" />
                   Calendar Drive
                 </Button>
-                <Button
-                  onClick={() => {
-                    // Create a temporary form to open in new tab - bypasses popup blockers
-                    const form = document.createElement('form');
-                    form.method = 'GET';
-                    form.action = 'https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing';
-                    form.target = '_blank';
-                    form.style.display = 'none';
-                    document.body.appendChild(form);
-                    form.submit();
-                    document.body.removeChild(form);
-                  }}
-                  className="hover:opacity-80 transition-all duration-200 font-medium"
-                  style={{ backgroundColor: '#4285f4', color: 'white' }}
-                >
-                  <FolderOpen className="w-4 h-4 mr-2" />
-                  Main Google Drive
-                </Button>
+                <div className="flex items-center gap-2">
+                  <input 
+                    type="text" 
+                    value="https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing"
+                    readOnly
+                    className="flex-1 p-2 text-xs font-mono border rounded bg-gray-50"
+                    onFocus={(e) => e.target.select()}
+                  />
+                  <Button
+                    onClick={() => {
+                      const input = document.querySelector('input[type="text"]');
+                      if (input) {
+                        input.select();
+                        document.execCommand('copy');
+                        alert('Copied! Paste in new browser tab');
+                      }
+                    }}
+                    className="hover:opacity-80 transition-all duration-200 font-medium px-3"
+                    style={{ backgroundColor: '#4285f4', color: 'white' }}
+                  >
+                    Copy
+                  </Button>
+                </div>
                 <Button
                   onClick={() => window.open('/caption-writing-dashboard', '_blank')}
                   className="hover:opacity-80 transition-all duration-200 font-medium border-2"
