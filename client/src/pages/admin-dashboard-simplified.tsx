@@ -469,7 +469,7 @@ const AdminDashboard = () => {
 
         {/* Main Navigation Tabs */}
         <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger 
               value="wasper-ai" 
               className="flex items-center gap-2"
@@ -481,6 +481,18 @@ const AdminDashboard = () => {
             >
               <BarChart3 className="w-4 h-4" />
               Wasper AI Business
+            </TabsTrigger>
+            <TabsTrigger 
+              value="revenue" 
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'revenue' ? '#F5C72E' : '',
+                color: activeSection === 'revenue' ? '#333132' : '',
+                fontWeight: activeSection === 'revenue' ? '600' : ''
+              }}
+            >
+              <CreditCard className="w-4 h-4" />
+              Revenue & Costs
             </TabsTrigger>
             <TabsTrigger 
               value="calendar" 
@@ -990,6 +1002,194 @@ const AdminDashboard = () => {
           {/* Calendar Management Section */}
           <TabsContent value="calendar">
             <CalendarAvailabilityManager />
+          </TabsContent>
+
+          {/* Revenue & Costs Section */}
+          <TabsContent value="revenue">
+            <div className="space-y-6">
+              {/* Revenue Overview Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-xl">€</div>
+                    <p className="text-2xl font-bold text-green-600">
+                      €{adminStats?.monthlyRevenue?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-green-700">Monthly Revenue</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-red-600 font-bold text-xl">€</div>
+                    <p className="text-2xl font-bold text-red-600">€32,821</p>
+                    <p className="text-sm text-red-700">Staff Costs</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">€</div>
+                    <p className="text-2xl font-bold text-blue-600">€2,500</p>
+                    <p className="text-sm text-blue-700">Operating Costs</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2" style={{ color: '#F5C72E' }}>
+                      <div className="font-bold text-xl">€</div>
+                    </div>
+                    <p className="text-2xl font-bold" style={{ color: '#333132' }}>
+                      €{((adminStats?.monthlyRevenue || 0) - 32821 - 2500).toLocaleString()}
+                    </p>
+                    <p className="text-sm text-gray-700">Net Profit</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Staff Payment Breakdown */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CreditCard className="w-5 h-5" />
+                      Staff Payment Breakdown
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Pakistan Staff */}
+                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">🇵🇰</span>
+                          <span className="font-semibold text-green-800">Pakistan Team</span>
+                        </div>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">5 Staff</Badge>
+                      </div>
+                      <div className="text-sm text-green-600 mb-1">Monthly Total:</div>
+                      <div className="text-xl font-bold text-green-800">₨580,000</div>
+                      <div className="text-xs text-green-600">≈ €2,071 (1 EUR = 280 PKR)</div>
+                    </div>
+
+                    {/* Ireland Staff */}
+                    <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">🇮🇪</span>
+                          <span className="font-semibold text-blue-800">Ireland Team</span>
+                        </div>
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">8 Staff</Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm mb-2">
+                        <div>
+                          <div className="text-blue-600">Gross Salary:</div>
+                          <div className="font-bold text-blue-800">€25,000</div>
+                        </div>
+                        <div>
+                          <div className="text-blue-600">Tax & PRSI:</div>
+                          <div className="font-bold text-blue-800">€5,750</div>
+                        </div>
+                      </div>
+                      <div className="pt-2 border-t border-blue-200">
+                        <div className="flex justify-between items-center">
+                          <span className="text-blue-600">Total Cost:</span>
+                          <span className="text-xl font-bold text-blue-800">€30,750</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Operating Expenses */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5" />
+                      Operating Expenses
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm">Office Rent (Dublin)</span>
+                        <span className="font-semibold">€1,200</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm">Software Licenses</span>
+                        <span className="font-semibold">€800</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm">Cloud Services</span>
+                        <span className="font-semibold">€300</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span className="text-sm">Marketing & Advertising</span>
+                        <span className="font-semibold">€200</span>
+                      </div>
+                      <div className="pt-3 border-t border-gray-200">
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold">Total Monthly Expenses:</span>
+                          <span className="text-xl font-bold text-red-600">€2,500</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Revenue by Tier */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Revenue Breakdown by Plan
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="p-4 bg-yellow-50 rounded-lg border-l-4" style={{ borderLeftColor: '#F5C72E' }}>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold" style={{ color: '#333132' }}>Essential Plan</h4>
+                        <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                          {adminStats?.tierCounts?.essential || 0} users
+                        </Badge>
+                      </div>
+                      <div className="text-2xl font-bold" style={{ color: '#333132' }}>
+                        €{((adminStats?.tierCounts?.essential || 0) * 49 * 1.23).toFixed(0)}
+                      </div>
+                      <div className="text-sm text-gray-600">€49 + 23% VAT per user</div>
+                    </div>
+
+                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-green-800">Growth Plan</h4>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800">
+                          {adminStats?.tierCounts?.growth || 0} users
+                        </Badge>
+                      </div>
+                      <div className="text-2xl font-bold text-green-800">
+                        €{((adminStats?.tierCounts?.growth || 0) * 399 * 1.23).toFixed(0)}
+                      </div>
+                      <div className="text-sm text-green-600">€399 + 23% VAT per user</div>
+                    </div>
+
+                    <div className="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-400">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-purple-800">Impact Plan</h4>
+                        <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                          {adminStats?.tierCounts?.impact || 0} users
+                        </Badge>
+                      </div>
+                      <div className="text-2xl font-bold text-purple-800">
+                        €{((adminStats?.tierCounts?.impact || 0) * 899 * 1.23).toFixed(0)}
+                      </div>
+                      <div className="text-sm text-purple-600">€899+ + 23% VAT per user</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Wasper Media Staff Section */}
