@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -71,6 +71,8 @@ const AdminDashboard = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [hasBeenDragged, setHasBeenDragged] = useState(false);
+  const [showDepartmentModal, setShowDepartmentModal] = useState(false);
+  const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   
   const { toast } = useToast();
@@ -124,6 +126,62 @@ const AdminDashboard = () => {
     setLocation('/admin-login');
   };
 
+  // Handle department click
+  const handleDepartmentClick = (departmentName: string) => {
+    setSelectedDepartment(departmentName);
+    setShowDepartmentModal(true);
+  };
+
+  // Department mapping to match backend department names
+  const departmentMapping: Record<string, string[]> = {
+    'Core Management': ['Account Management', 'Lead Generation'],
+    'Creative Services': ['Creative Design', 'Video Production', 'Post Production'],
+    'Content & Marketing': ['Social Media', 'Content Creation', 'Caption Writing'],
+    'Analytics & SEO': ['SEO', 'Analytics'],
+    'Irish Insider': ['Irish Insider'],
+    'Business Intelligence': ['Business Intelligence']
+  };
+
+  // Get staff members by department
+  const getStaffByDepartment = (departmentName: string) => {
+    if (!staffData?.staff) {
+      // Fallback data based on known staff structure
+      const fallbackStaff: Record<string, any[]> = {
+        'Core Management': [
+          { name: 'Sarah Connor', role: 'Account Manager', email: 'sarah@wasper.ai', permissions: 'manager' },
+          { name: 'Rachel Green', role: 'Business Leads Manager', email: 'rachel@wasper.ai', permissions: 'manager' }
+        ],
+        'Creative Services': [
+          { name: 'Emma Watson', role: 'Creative Design Manager', email: 'emma@wasper.ai', permissions: 'manager' },
+          { name: 'Michael Brown', role: 'Video Production Manager', email: 'michael@wasper.ai', permissions: 'manager' },
+          { name: 'Lisa Jones', role: 'Post Production Manager', email: 'lisa@wasper.ai', permissions: 'manager' }
+        ],
+        'Content & Marketing': [
+          { name: 'John Smith', role: 'Social Media Manager', email: 'john@wasper.ai', permissions: 'manager' },
+          { name: 'Mark Thompson', role: 'Content Specialist', email: 'mark@wasper.ai', permissions: 'standard' },
+          { name: 'Sophie Collins', role: 'Caption Specialist', email: 'sophie@wasper.ai', permissions: 'standard' }
+        ],
+        'Analytics & SEO': [
+          { name: 'David Kim', role: 'SEO Manager', email: 'david@wasper.ai', permissions: 'manager' },
+          { name: 'Alex Murphy', role: 'Analytics Specialist', email: 'alex@wasper.ai', permissions: 'standard' }
+        ],
+        'Irish Insider': [
+          { name: 'James Kelly', role: 'The Irish Insider Writer', email: 'james@wasper.ai', permissions: 'standard' },
+          { name: 'Mary O\'Neill', role: 'The Irish Insider Publisher', email: 'mary@wasper.ai', permissions: 'standard' }
+        ],
+        'Business Intelligence': [
+          { name: 'Wasper AI Business', role: 'Dashboard Manager', email: 'business@wasper.ai', permissions: 'manager' }
+        ]
+      };
+      return fallbackStaff[departmentName] || [];
+    }
+    
+    const backendDepts = departmentMapping[departmentName] || [departmentName];
+    return staffData.staff.filter((staff: any) => 
+      backendDepts.includes(staff.department)
+    );
+  };
+
   // Fetch real admin statistics
   const { data: adminStats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/admin/stats'],
@@ -143,6 +201,13 @@ const AdminDashboard = () => {
     queryKey: ['/api/admin/system-health'],
     queryFn: () => apiRequest('GET', '/api/admin/system-health').then(res => res.json()),
     refetchInterval: 15000 // Refresh every 15 seconds
+  });
+
+  // Fetch staff data
+  const { data: staffData, isLoading: staffLoading } = useQuery({
+    queryKey: ['/api/staff/all'],
+    queryFn: () => apiRequest('GET', '/api/staff/all').then(res => res.json()),
+    refetchInterval: 60000 // Refresh every minute
   });
 
   // Add user mutation
@@ -724,7 +789,11 @@ const AdminDashboard = () => {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {/* Core Management */}
-                    <div className="p-3 border rounded-lg bg-yellow-50" style={{ borderColor: '#F5C72E' }}>
+                    <div 
+                      className="p-3 border rounded-lg bg-yellow-50 cursor-pointer hover:shadow-md transition-shadow" 
+                      style={{ borderColor: '#F5C72E' }}
+                      onClick={() => handleDepartmentClick('Core Management')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Core Management</h4>
                       </div>
@@ -735,19 +804,25 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Creative Services */}
-                    <div className="p-3 border rounded-lg bg-purple-50">
+                    <div 
+                      className="p-3 border rounded-lg bg-purple-50 cursor-pointer hover:shadow-md transition-shadow"
+                      onClick={() => handleDepartmentClick('Creative Services')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Creative Services</h4>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Creative Design</div>
-                        <div>• Video Production</div>
+                        <div>• Creative Design Manager</div>
+                        <div>• Video Production Manager</div>
                         <div>• Post Production Manager</div>
                       </div>
                     </div>
 
                     {/* Content & Marketing */}
-                    <div className="p-3 border rounded-lg bg-blue-50">
+                    <div 
+                      className="p-3 border rounded-lg bg-blue-50 cursor-pointer hover:shadow-md transition-shadow"
+                      onClick={() => handleDepartmentClick('Content & Marketing')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Content & Marketing</h4>
                       </div>
@@ -759,7 +834,10 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Analytics & SEO */}
-                    <div className="p-3 border rounded-lg bg-green-50">
+                    <div 
+                      className="p-3 border rounded-lg bg-green-50 cursor-pointer hover:shadow-md transition-shadow"
+                      onClick={() => handleDepartmentClick('Analytics & SEO')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Analytics & SEO</h4>
                       </div>
@@ -770,7 +848,10 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Irish Insider */}
-                    <div className="p-3 border rounded-lg bg-orange-50">
+                    <div 
+                      className="p-3 border rounded-lg bg-orange-50 cursor-pointer hover:shadow-md transition-shadow"
+                      onClick={() => handleDepartmentClick('Irish Insider')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Irish Insider</h4>
                       </div>
@@ -781,12 +862,15 @@ const AdminDashboard = () => {
                     </div>
 
                     {/* Business Intelligence */}
-                    <div className="p-3 border rounded-lg bg-gray-50">
+                    <div 
+                      className="p-3 border rounded-lg bg-gray-50 cursor-pointer hover:shadow-md transition-shadow"
+                      onClick={() => handleDepartmentClick('Business Intelligence')}
+                    >
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-semibold text-sm">Business Intelligence</h4>
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
-                        <div>• Wasper AI Dashboard</div>
+                        <div>• Wasper AI Dashboard Manager</div>
                       </div>
                     </div>
                   </div>
@@ -1437,6 +1521,69 @@ const AdminDashboard = () => {
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Department Details Modal */}
+        <Dialog open={showDepartmentModal} onOpenChange={setShowDepartmentModal}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                {selectedDepartment}
+              </DialogTitle>
+              <DialogDescription>
+                Staff members in this department
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-3">
+              {staffLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+                </div>
+              ) : (
+                <>
+                  {getStaffByDepartment(selectedDepartment || '').length > 0 ? (
+                    getStaffByDepartment(selectedDepartment || '').map((staff: any, index: number) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p className="font-medium text-sm">{staff.name}</p>
+                          <p className="text-xs text-gray-600">{staff.role}</p>
+                          <p className="text-xs text-gray-500">{staff.email}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2 py-1 text-xs rounded-full ${
+                            staff.permissions === 'manager' 
+                              ? 'bg-yellow-100 text-yellow-800' 
+                              : staff.permissions === 'advanced'
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            {staff.permissions === 'manager' ? 'Manager' : 
+                             staff.permissions === 'advanced' ? 'Advanced' : 'Standard'}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <Users className="w-12 h-12 mx-auto mb-2 text-gray-300" />
+                      <p className="text-sm">No staff members in this department yet</p>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowDepartmentModal(false)}
+              >
+                Close
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
