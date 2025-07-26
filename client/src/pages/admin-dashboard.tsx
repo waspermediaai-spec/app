@@ -566,12 +566,12 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="overview" className="space-y-6">
-                  <TabsList className="grid w-full grid-cols-5">
-                    <TabsTrigger value="overview">Staff Overview</TabsTrigger>
-                    <TabsTrigger value="activity">Activity Logs</TabsTrigger>
-                    <TabsTrigger value="invoicing">Invoicing</TabsTrigger>
-                    <TabsTrigger value="management">Management</TabsTrigger>
-                    <TabsTrigger value="collaboration">
+                  <TabsList className="flex w-full flex-wrap gap-1">
+                    <TabsTrigger value="overview" className="flex-shrink-0">Staff Overview</TabsTrigger>
+                    <TabsTrigger value="activity" className="flex-shrink-0">Activity Logs</TabsTrigger>
+                    <TabsTrigger value="invoicing" className="flex-shrink-0">Invoicing</TabsTrigger>
+                    <TabsTrigger value="management" className="flex-shrink-0">Management</TabsTrigger>
+                    <TabsTrigger value="collaboration" className="flex-shrink-0">
                       <Target className="w-4 h-4 mr-1" />
                       Collaboration
                     </TabsTrigger>
