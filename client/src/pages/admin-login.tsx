@@ -97,33 +97,39 @@ const AdminLogin = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-6 flex items-center justify-center">
-            <svg width="140" height="50" viewBox="0 0 280 100" className="drop-shadow-sm">
-              {/* Wasp text */}
-              <text x="0" y="50" fontSize="36" fontWeight="800" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="-1px">
+            <svg width="200" height="70" viewBox="0 0 400 140" className="drop-shadow-sm">
+              {/* Complete Wasper text with integrated star */}
+              <defs>
+                <style>
+                  {`.logo-text { font-family: Arial, sans-serif; font-weight: 900; fill: #333132; }`}
+                  {`.logo-media { font-family: Arial, sans-serif; font-weight: 400; fill: #333132; }`}
+                </style>
+              </defs>
+              
+              {/* Wasper text as one unit */}
+              <text x="10" y="65" fontSize="48" className="logo-text">
                 Wasp
               </text>
               
-              {/* Yellow star with black center - positioned between 'p' and 'e' */}
-              <g transform="translate(150, 25)">
-                {/* Outer yellow star */}
+              {/* Yellow star positioned where 'i' would be */}
+              <g transform="translate(205, 40)">
                 <polygon 
-                  points="0,-20 6,-6 20,0 6,6 0,20 -6,6 -20,0 -6,-6" 
+                  points="0,-18 5.4,-5.4 18,0 5.4,5.4 0,18 -5.4,5.4 -18,0 -5.4,-5.4" 
                   fill="#F5C72E"
                 />
-                {/* Inner black star */}
                 <polygon 
-                  points="0,-14 4.2,-4.2 14,0 4.2,4.2 0,14 -4.2,4.2 -14,0 -4.2,-4.2" 
-                  fill="#4A4A4A"
+                  points="0,-12 3.6,-3.6 12,0 3.6,3.6 0,12 -3.6,3.6 -12,0 -3.6,-3.6" 
+                  fill="#333132"
                 />
               </g>
               
               {/* er text */}
-              <text x="175" y="50" fontSize="36" fontWeight="800" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="-1px">
+              <text x="235" y="65" fontSize="48" className="logo-text">
                 er
               </text>
               
-              {/* media text */}
-              <text x="0" y="85" fontSize="28" fontWeight="400" fill="#4A4A4A" fontFamily="Arial, sans-serif" letterSpacing="0px">
+              {/* media text below */}
+              <text x="10" y="110" fontSize="38" className="logo-media">
                 media
               </text>
             </svg>
