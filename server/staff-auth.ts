@@ -303,7 +303,8 @@ export const createStaffMember = async (staffData: {
     name: staffData.name,
     role: staffData.role,
     department: staffData.department,
-    email: staffData.email
+    email: staffData.email,
+    permissions: 'standard'
   };
 
   console.log(`✅ Created staff member: ${staffData.name} (@${staffData.username})`);
