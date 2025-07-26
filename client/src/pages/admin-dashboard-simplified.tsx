@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 
 const AdminDashboard = () => {
-  const [activeSection, setActiveSection] = useState('overview');
+  const [activeSection, setActiveSection] = useState('wasper-ai');
   const [showAddUser, setShowAddUser] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [newUser, setNewUser] = useState({
@@ -239,11 +239,7 @@ const AdminDashboard = () => {
 
         {/* Main Navigation Tabs */}
         <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <Monitor className="w-4 h-4" />
-              Dashboard Overview
-            </TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="wasper-ai" className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               Wasper AI Business
@@ -254,8 +250,11 @@ const AdminDashboard = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* Overview Section */}
-          <TabsContent value="overview">
+
+
+          {/* Wasper AI Business Section */}
+          <TabsContent value="wasper-ai">
+            {/* Top Statistics Strip */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -339,51 +338,7 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Company Overview</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <h3 className="text-lg font-semibold mb-4">Wasper Media Digital Agency</h3>
-                  <p className="text-gray-600 mb-4">Dublin-based digital marketing agency serving small businesses across Ireland</p>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-                    <div className="text-center">
-                      {statsLoading ? (
-                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-                      ) : (
-                        <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>{adminStats?.totalUsers || 0}</div>
-                      )}
-                      <div className="text-sm text-gray-600">Active Clients</div>
-                    </div>
-                    <div className="text-center">
-                      {statsLoading ? (
-                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-                      ) : (
-                        <>
-                          <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>€{(adminStats?.monthlyRevenue || 0) >= 1000 ? `${Math.round((adminStats?.monthlyRevenue || 0) / 1000 * 10) / 10}K` : adminStats?.monthlyRevenue || 0}</div>
-                          {adminStats?.bankPaymentIssues > 0 && (
-                            <div className="mt-1 text-xs text-amber-600 font-medium">
-                              ⚠️ {adminStats.bankPaymentIssues} bank payments need verification
-                            </div>
-                          )}
-                        </>
-                      )}
-                      <div className="text-sm text-gray-600">Monthly Recurring Revenue</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>5</div>
-                      <div className="text-sm text-gray-600">Team Members</div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Wasper AI Business Section */}
-          <TabsContent value="wasper-ai">
+            
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
