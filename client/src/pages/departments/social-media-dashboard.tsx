@@ -1050,18 +1050,21 @@ export default function SocialMediaDashboard() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const driveUrl = 'https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing';
-                    navigator.clipboard.writeText(driveUrl).then(() => {
-                      alert('Company Google Drive link copied!\n\nPaste this link in a new browser tab:\n' + driveUrl);
-                    }).catch(() => {
-                      alert('Company Google Drive Link:\n\n' + driveUrl + '\n\nCopy this link and paste it in a new browser tab.');
-                    });
+                    // Create a temporary form to open in new tab - bypasses popup blockers
+                    const form = document.createElement('form');
+                    form.method = 'GET';
+                    form.action = 'https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing';
+                    form.target = '_blank';
+                    form.style.display = 'none';
+                    document.body.appendChild(form);
+                    form.submit();
+                    document.body.removeChild(form);
                   }}
                   className="hover:opacity-80 transition-all duration-200 font-medium"
                   style={{ backgroundColor: '#4285f4', color: 'white' }}
                 >
                   <FolderOpen className="w-4 h-4 mr-2" />
-                  Copy Drive Link
+                  Main Google Drive
                 </Button>
                 <Button
                   onClick={() => window.open('/caption-writing-dashboard', '_blank')}
