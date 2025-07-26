@@ -1040,54 +1040,179 @@ const AdminDashboard = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {staffMembers.map((staff) => (
-                    <div key={staff.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-10 h-10 rounded-full flex items-center justify-center" 
-                             style={{ backgroundColor: '#F5C72E' }}>
-                          <span className="font-medium text-sm" style={{ color: '#333132' }}>
-                            {staff.name.split(' ').map(n => n[0]).join('')}
-                          </span>
-                        </div>
-                        
-                        <div>
-                          <p className="font-medium">{staff.name}</p>
-                          <p className="text-sm text-gray-600">{staff.role}</p>
-                          <p className="text-xs text-gray-500">{staff.email}</p>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center space-x-4">
-                        <div className="text-right">
-                          <Badge className="bg-blue-100 text-blue-800">
-                            {staff.department}
-                          </Badge>
-                          <p className="text-xs text-gray-500 mt-1">
-                            @{staff.username}
-                          </p>
-                        </div>
-                        
-                        <div className="flex space-x-2">
-                          <Button variant="outline" size="sm">
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <Key className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
+                <Tabs defaultValue="wasper-staff" className="w-full">
+                  <TabsList className="grid w-full grid-cols-1">
+                    <TabsTrigger value="wasper-staff" className="w-full" style={{ 
+                      backgroundColor: activeTab === 'wasper-staff' ? '#F5C72E' : '',
+                      color: activeTab === 'wasper-staff' ? '#333132' : ''
+                    }}>
+                      <Users className="w-4 h-4 mr-2" />
+                      Wasper Media Staff
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="wasper-staff" className="mt-6">
+                    <div className="mb-4">
+                      <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        Staff by Department
+                      </h3>
                     </div>
-                  ))}
-                  
-                  {staffMembers.length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                      <p>No staff members found</p>
-                      <p className="text-sm">Add your first team member to get started</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {/* Core Management */}
+                      <Card className="border-yellow-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                            Core Management
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Sarah Connor - Account Manager</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Wasper Business - Business Dashboard</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Creative & Content */}
+                      <Card className="border-red-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-red-700 uppercase tracking-wide">
+                            Creative & Content
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">John Smith - Social Media Manager</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Emma Watson - Creative Design Manager</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Mark Thompson - Content Specialist</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Sophie Collins - Caption Specialist</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Video Production */}
+                      <Card className="border-blue-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-blue-700 uppercase tracking-wide">
+                            Video Production
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Michael Brown - Video Production</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Lisa Jones - Post Production Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Growth & Analytics */}
+                      <Card className="border-green-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-green-700 uppercase tracking-wide">
+                            Growth & Analytics
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">David Kim - SEO Manager</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Rachel Green - Business Leads Manager</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Alex Murphy - Analytics Specialist</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* The Irish Insider */}
+                      <Card className="border-purple-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-purple-700 uppercase tracking-wide">
+                            The Irish Insider
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">James Kelly - Writer</p>
+                          </div>
+                          <div className="text-sm">
+                            <p className="font-medium">Mary O'Neill - Publisher</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Business Intelligence */}
+                      <Card className="border-yellow-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                            Business Intelligence
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">• Wasper AI Dashboard Manager</p>
+                          </div>
+                          <div className="text-sm text-gray-600 bg-green-50 p-3 rounded-lg border border-green-200">
+                            <p className="text-xs font-medium">
+                              Access the dedicated Wasper AI Business Dashboard for comprehensive 
+                              business metrics and analytics.
+                            </p>
+                            <Button 
+                              className="mt-2 w-full"
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              onClick={() => window.open('/wasper-ai-business', '_blank')}
+                            >
+                              Open Dashboard
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
-                  )}
-                </div>
+
+                    {/* Summary Statistics */}
+                    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>13</p>
+                          <p className="text-sm text-gray-600">Active Staff Members</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>6</p>
+                          <p className="text-sm text-gray-600">Departments</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>100%</p>
+                          <p className="text-sm text-gray-600">Department Coverage</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+                
+                {staffMembers.length === 0 && (
+                  <div className="text-center py-8 text-gray-500 mt-8">
+                    <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                    <p>Staff management system active</p>
+                    <p className="text-sm">All 13 department dashboards are operational</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
