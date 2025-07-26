@@ -66,6 +66,42 @@ export const bankPayments = pgTable("bank_payments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// WeTransfer file transfer notifications (lightweight tracking)
+export const wetransferNotifications = pgTable("wetransfer_notifications", {
+  id: serial("id").primaryKey(),
+  transferId: text("transfer_id").unique().notNull(), // WeTransfer transfer ID
+  senderName: text("sender_name").notNull(),
+  senderEmail: text("sender_email").notNull(),
+  recipientName: text("recipient_name").notNull(),
+  recipientEmail: text("recipient_email").notNull(),
+  fileName: text("file_name"), // Original filename
+  fileCount: integer("file_count").default(1),
+  transferSize: text("transfer_size"), // Human readable size (e.g., "2.3 GB")
+  projectRef: text("project_ref"), // Optional project reference
+  status: text("status").default("completed"), // completed, expired, downloaded
+  transferUrl: text("transfer_url"), // WeTransfer download URL
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  notifiedAt: timestamp("notified_at").defaultNow().notNull(),
+});
+
+// WhatsApp Business chat sessions (Impact plan only)
+export const whatsappSessions = pgTable("whatsapp_sessions", {
+  id: serial("id").primaryKey(),
+  clientId: integer("client_id").references(() => users.id).notNull(),
+  clientName: text("client_name").notNull(),
+  clientEmail: text("client_email").notNull(),
+  sessionId: text("session_id").unique().notNull(), // WhatsApp session identifier
+  businessNumber: text("business_number").notNull(), // Wasper Media business WhatsApp number
+  sessionStarted: timestamp("session_started").defaultNow().notNull(),
+  lastActivity: timestamp("last_activity").defaultNow().notNull(),
+  status: text("status").default("active"), // active, ended
+  messageCount: integer("message_count").default(0), // Approximate message count (not content)
+  projectContext: text("project_context"), // Optional project context
+  assignedStaff: text("assigned_staff"), // Staff member handling the conversation
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const accountSeats = pgTable("account_seats", {
   id: serial("id").primaryKey(),
   mainUserId: integer("main_user_id").references(() => users.id).notNull(),
@@ -561,3 +597,12 @@ export const MARKETING_PERSONAS = {
 } as const;
 
 export type PersonaKey = keyof typeof MARKETING_PERSONAS;
+
+// WeTransfer and WhatsApp insert schemas
+export const insertWetransferNotificationSchema = createInsertSchema(wetransferNotifications);
+export type InsertWetransferNotification = z.infer<typeof insertWetransferNotificationSchema>;
+export type WetransferNotification = typeof wetransferNotifications.$inferSelect;
+
+export const insertWhatsappSessionSchema = createInsertSchema(whatsappSessions);
+export type InsertWhatsappSession = z.infer<typeof insertWhatsappSessionSchema>;
+export type WhatsappSession = typeof whatsappSessions.$inferSelect;

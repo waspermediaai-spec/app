@@ -1149,7 +1149,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-10 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1177,6 +1177,10 @@ const ImpactDashboard = () => {
             <TabsTrigger value="resources" className="flex items-center gap-1 text-xs">
               <BookOpen className="w-3 h-3" />
               Resources
+            </TabsTrigger>
+            <TabsTrigger value="whatsapp" className="flex items-center gap-1 text-xs">
+              <Phone className="w-3 h-3" />
+              WhatsApp
             </TabsTrigger>
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
@@ -3366,6 +3370,200 @@ const ImpactDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* WhatsApp Business Widget Tab */}
+          <TabsContent value="whatsapp" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  WhatsApp Business Communication
+                </h2>
+                <Badge style={{ backgroundColor: '#25D366', color: 'white' }}>
+                  Impact Plan Exclusive
+                </Badge>
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#25D366' }}>
+                      <Phone className="w-5 h-5 text-white" />
+                    </div>
+                    Direct WhatsApp Communication with Wasper Media Team
+                  </CardTitle>
+                  <CardDescription>
+                    Enterprise-level direct communication channel for immediate support and consultation
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {/* WhatsApp Business Widget Embed */}
+                    <div className="p-6 border-2 rounded-lg" style={{ 
+                      borderColor: '#25D366', 
+                      backgroundColor: '#F0FDF4' 
+                    }}>
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#25D366' }}>
+                          <Phone className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-green-900">WhatsApp Business Chat</h3>
+                          <p className="text-sm text-green-700">Direct line to your dedicated account manager</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-white p-4 rounded-lg border">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span className="text-sm font-medium">Wasper Media - Dublin Team</span>
+                          </div>
+                          <span className="text-xs text-gray-500">Online</span>
+                        </div>
+
+                        <div className="space-y-3 max-h-64 overflow-y-auto">
+                          {/* Sample conversation */}
+                          <div className="bg-gray-100 p-3 rounded-lg rounded-tl-none">
+                            <p className="text-sm">Welcome to WhatsApp Business support! I'm Sarah, your dedicated account manager for Impact Plan clients.</p>
+                            <span className="text-xs text-gray-500 mt-1 block">Today, 10:30 AM</span>
+                          </div>
+                          
+                          <div className="bg-gray-100 p-3 rounded-lg rounded-tl-none">
+                            <p className="text-sm">How can I assist you today? Whether it's campaign strategy, technical questions, or urgent support - I'm here to help!</p>
+                            <span className="text-xs text-gray-500 mt-1 block">Today, 10:31 AM</span>
+                          </div>
+
+                          <div className="flex justify-end">
+                            <div className="max-w-xs p-3 rounded-lg rounded-tr-none" style={{ backgroundColor: '#DCF8C6' }}>
+                              <p className="text-sm">This is amazing! Love having direct access to the team.</p>
+                              <span className="text-xs text-gray-500 mt-1 block">Today, 10:35 AM</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t">
+                          <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                            <div className="flex-1 text-sm text-gray-600">Start chatting with your account manager...</div>
+                            <Button 
+                              size="sm"
+                              style={{ backgroundColor: '#25D366', color: 'white' }}
+                              onClick={() => {
+                                // Open WhatsApp Business link
+                                window.open('https://wa.me/353857123456?text=Hi%20Wasper%20Media%20team!%20I%27m%20an%20Impact%20Plan%20client%20and%20would%20love%20to%20connect.', '_blank');
+                                
+                                // Track WhatsApp session start
+                                fetch('/api/whatsapp-session', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    userId: userProfile?.id || 4,
+                                    action: 'start_chat'
+                                  })
+                                }).catch(console.error);
+
+                                toast({
+                                  title: 'Opening WhatsApp Business',
+                                  description: 'You\'ll be connected directly with your account manager.',
+                                  style: { backgroundColor: '#25D366', color: 'white' }
+                                });
+                              }}
+                            >
+                              <Phone className="w-4 h-4 mr-2" />
+                              Start Chat
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* WhatsApp Business Features */}
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">Enterprise Benefits</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div className="flex items-center gap-3">
+                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <span className="text-sm">Dedicated account manager assigned</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <span className="text-sm">Priority response within 2 hours</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <span className="text-sm">Share files, documents, and media</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <span className="text-sm">End-to-end encrypted conversations</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              <span className="text-sm">Available Monday-Friday, 9 AM - 6 PM Irish time</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">Communication Guidelines</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3 text-sm text-gray-600">
+                            <div className="flex items-start gap-3">
+                              <div className="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                              <div>
+                                <p className="font-medium text-gray-900">Campaign Questions</p>
+                                <p>Strategy, performance, optimization queries</p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                              <div className="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                              <div>
+                                <p className="font-medium text-gray-900">Technical Support</p>
+                                <p>Dashboard issues, integration problems</p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                              <div className="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                              <div>
+                                <p className="font-medium text-gray-900">Urgent Requests</p>
+                                <p>Time-sensitive campaign modifications</p>
+                              </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                              <div className="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                              <div>
+                                <p className="font-medium text-gray-900">Account Management</p>
+                                <p>Billing, upgrades, contract discussions</p>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Privacy Notice */}
+                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="w-4 h-4 text-blue-600" />
+                        <span className="font-medium text-blue-900">Privacy & Security</span>
+                      </div>
+                      <p className="text-sm text-blue-800">
+                        All WhatsApp Business communications are end-to-end encrypted and comply with GDPR requirements. 
+                        Your conversations are private between you and the Wasper Media team. We only track connection 
+                        metadata for service improvement purposes.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
 

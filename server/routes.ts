@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -2307,6 +2307,189 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('Staff invoices fetch error:', error);
       res.status(500).json({ error: "Failed to fetch staff invoices" });
+    }
+  });
+
+  // WeTransfer Webhook Integration - Receive file transfer notifications
+  app.post('/api/webhooks/wetransfer', async (req, res) => {
+    try {
+      console.log('🔄 WeTransfer webhook received:', JSON.stringify(req.body, null, 2));
+      
+      // WeTransfer webhook payload structure
+      const {
+        id: transferId,
+        state,
+        sender_name,
+        sender_email,
+        recipients,
+        files,
+        download_url,
+        expires_at
+      } = req.body;
+
+      // Only process completed transfers
+      if (state === 'transferred' && recipients && recipients.length > 0) {
+        const recipient = recipients[0];
+        const file = files && files.length > 0 ? files[0] : {};
+        
+        const notificationData = {
+          transferId: transferId || `wt-${Date.now()}`,
+          senderName: sender_name || 'Unknown Sender',
+          senderEmail: sender_email || 'unknown@email.com',
+          recipientName: recipient.name || 'Unknown Recipient',
+          recipientEmail: recipient.email || 'unknown@email.com',
+          fileName: file.name || 'Multiple Files',
+          fileCount: files ? files.length : 1,
+          transferSize: file.size_readable || 'Unknown Size',
+          projectRef: req.body.message || null,
+          status: 'completed',
+          transferUrl: download_url || '',
+          expiresAt: expires_at ? new Date(expires_at) : null,
+        };
+
+        // Store notification in database
+        await db.insert(wetransferNotifications).values(notificationData);
+        
+        console.log('✅ WeTransfer notification stored:', notificationData.transferId);
+        
+        // Log staff activity for video production team
+        await logStaffActivity({
+          staffUsername: 'system',
+          action: 'wetransfer_notification',
+          details: `File transfer notification: ${notificationData.fileName} from ${notificationData.senderName} to ${notificationData.recipientName}`,
+          ipAddress: req.ip || 'unknown',
+          userAgent: req.get('User-Agent') || 'webhook'
+        });
+      }
+
+      res.status(200).json({ success: true, message: 'Webhook processed' });
+    } catch (error) {
+      console.error('WeTransfer webhook error:', error);
+      res.status(500).json({ error: 'Failed to process webhook' });
+    }
+  });
+
+  // Get WeTransfer notifications for Video Production Dashboard
+  app.get('/api/wetransfer-notifications', async (req, res) => {
+    try {
+      const { limit = 50 } = req.query;
+      
+      const notifications = await db.select()
+        .from(wetransferNotifications)
+        .orderBy(desc(wetransferNotifications.notifiedAt))
+        .limit(parseInt(limit as string));
+      
+      res.json(notifications);
+    } catch (error) {
+      console.error('WeTransfer notifications fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch notifications' });
+    }
+  });
+
+  // WhatsApp Business Session Tracking (Impact Plan Only)
+  app.post('/api/whatsapp/session-start', async (req, res) => {
+    try {
+      const { clientId, projectContext } = req.body;
+      
+      if (!clientId) {
+        return res.status(400).json({ error: 'Client ID required' });
+      }
+
+      // Get client information
+      const [client] = await db.select()
+        .from(users)
+        .where(eq(users.id, clientId))
+        .limit(1);
+
+      if (!client) {
+        return res.status(404).json({ error: 'Client not found' });
+      }
+
+      // Only allow for Impact plan clients
+      if (client.subscriptionTier !== 'impact') {
+        return res.status(403).json({ error: 'WhatsApp Business access is available for Impact plan clients only' });
+      }
+
+      const sessionData = {
+        clientId: client.id,
+        clientName: client.name,
+        clientEmail: client.email,
+        sessionId: `wa-${Date.now()}-${client.id}`,
+        businessNumber: '+353 1 234 5678', // Wasper Media business WhatsApp number
+        projectContext: projectContext || null,
+        assignedStaff: 'Account Manager', // Default assignment
+      };
+
+      const [session] = await db.insert(whatsappSessions).values(sessionData).returning();
+      
+      console.log('📱 WhatsApp session initiated:', session.sessionId);
+      
+      // Log staff activity
+      await logStaffActivity({
+        staffUsername: 'system',
+        action: 'whatsapp_session_start',
+        details: `WhatsApp Business session started for ${client.name} (${client.email})`,
+        ipAddress: req.ip || 'unknown',
+        userAgent: req.get('User-Agent') || 'unknown'
+      });
+
+      res.json({
+        success: true,
+        session,
+        whatsappUrl: `https://wa.me/353123456789?text=Hi%20Wasper%20Media%20Team!%20I'm%20${encodeURIComponent(client.name)}%20and%20I'd%20like%20to%20discuss%20my%20project.`
+      });
+    } catch (error) {
+      console.error('WhatsApp session start error:', error);
+      res.status(500).json({ error: 'Failed to start WhatsApp session' });
+    }
+  });
+
+  // Get WhatsApp sessions for admin dashboard
+  app.get('/api/admin/whatsapp-sessions', checkAdminAuth, async (req, res) => {
+    try {
+      const { status = 'active', limit = 50 } = req.query;
+      
+      const sessions = await db.select()
+        .from(whatsappSessions)
+        .where(eq(whatsappSessions.status, status as string))
+        .orderBy(desc(whatsappSessions.sessionStarted))
+        .limit(parseInt(limit as string));
+      
+      res.json(sessions);
+    } catch (error) {
+      console.error('WhatsApp sessions fetch error:', error);
+      res.status(500).json({ error: 'Failed to fetch WhatsApp sessions' });
+    }
+  });
+
+  // Update WhatsApp session activity
+  app.patch('/api/whatsapp/session/:sessionId', async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { messageCount, status, assignedStaff } = req.body;
+      
+      const updateData: any = {
+        lastActivity: new Date(),
+      };
+      
+      if (messageCount !== undefined) updateData.messageCount = messageCount;
+      if (status) updateData.status = status;
+      if (assignedStaff) updateData.assignedStaff = assignedStaff;
+
+      const [updatedSession] = await db
+        .update(whatsappSessions)
+        .set(updateData)
+        .where(eq(whatsappSessions.sessionId, sessionId))
+        .returning();
+
+      if (!updatedSession) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+
+      res.json({ success: true, session: updatedSession });
+    } catch (error) {
+      console.error('WhatsApp session update error:', error);
+      res.status(500).json({ error: 'Failed to update session' });
     }
   });
 

@@ -73,14 +73,24 @@ interface ShootBooking {
   shootType: 'video' | 'still' | 'both';
   preferredDate1: string;
   preferredDate2: string;
-  timeRequirement: string;
-  preShootCall: boolean;
-  clientNotes: string;
-  status: 'pending_video_team' | 'pending_admin_approval' | 'approved' | 'scheduled';
-  videoTeamNotes?: string;
-  selectedDate?: string;
-  videoTeamMember?: string;
-  submittedAt: string;
+}
+
+interface WeTransferNotification {
+  id: number;
+  transferId: string;
+  senderName: string;
+  senderEmail: string;
+  recipientName: string;
+  recipientEmail: string;
+  fileName: string;
+  fileCount: number;
+  transferSize: string;
+  projectRef: string | null;
+  status: string;
+  transferUrl: string;
+  expiresAt: string | null;
+  createdAt: string;
+  notifiedAt: string;
 }
 
 // Shoot Booking Schedule Component
@@ -409,6 +419,12 @@ const VideoProductionDashboard: React.FC = () => {
     { name: 'Lighting Kit Pro', status: 'in-use', location: 'Studio 2', project: 'vp001' }
   ]);
 
+  // Fetch WeTransfer notifications
+  const { data: notifications = [], isLoading: notificationsLoading } = useQuery({
+    queryKey: ['/api/wetransfer-notifications'],
+    refetchInterval: 30000, // Refresh every 30 seconds for real-time updates
+  });
+
   useEffect(() => {
     const token = localStorage.getItem('staff_token');
     const userData = localStorage.getItem('staff_user');
@@ -508,8 +524,8 @@ const VideoProductionDashboard: React.FC = () => {
           <TabsList className="grid w-full grid-cols-6 bg-white border border-gray-200 rounded-lg p-1">
             <TabsTrigger 
               value="overview" 
-              className="flex items-center space-x-2 data-[state=active]:bg-yellow-500 data-[state=active]:text-gray-900 transition-colors"
-              style={{ '--tw-bg-opacity': activeTab === 'overview' ? '1' : '0', backgroundColor: activeTab === 'overview' ? '#F5C72E' : 'transparent', color: activeTab === 'overview' ? '#333132' : '' }}
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'overview' ? '#F5C72E' : 'transparent', color: activeTab === 'overview' ? '#333132' : '' }}
             >
               <BarChart3 className="w-4 h-4" />
               <span>Overview</span>
@@ -521,6 +537,14 @@ const VideoProductionDashboard: React.FC = () => {
             >
               <FileVideo className="w-4 h-4" />
               <span>Projects</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="transfers" 
+              className="flex items-center space-x-2 transition-colors"
+              style={{ backgroundColor: activeTab === 'transfers' ? '#F5C72E' : 'transparent', color: activeTab === 'transfers' ? '#333132' : '' }}
+            >
+              <Share2 className="w-4 h-4" />
+              <span>File Transfers</span>
             </TabsTrigger>
             <TabsTrigger 
               value="equipment" 
@@ -848,6 +872,135 @@ const VideoProductionDashboard: React.FC = () => {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* File Transfers Tab - WeTransfer Notifications */}
+          <TabsContent value="transfers" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">File Transfer Notifications</h2>
+              <Badge className="bg-blue-100 text-blue-800">
+                Live Updates
+              </Badge>
+            </div>
+
+            {notificationsLoading ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4" />
+                  <p className="text-gray-600">Loading transfer notifications...</p>
+                </CardContent>
+              </Card>
+            ) : notifications.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <Share2 className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-xl font-semibold mb-2">No Transfer Notifications</h3>
+                  <p className="text-gray-600 mb-4">
+                    WeTransfer file notifications will appear here when cameramen send footage to editors.
+                  </p>
+                  <div className="bg-blue-50 p-4 rounded-lg text-sm text-blue-800">
+                    <strong>How it works:</strong> When a cameraman uploads footage to WeTransfer, 
+                    the system automatically notifies the editor through this dashboard.
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {notifications.map((notification: WeTransferNotification) => (
+                  <Card key={notification.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                            <Share2 className="w-6 h-6" style={{ color: '#333132' }} />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-lg">{notification.fileName}</h3>
+                            <p className="text-sm text-gray-600">
+                              From: {notification.senderName} ({notification.senderEmail})
+                            </p>
+                          </div>
+                        </div>
+                        <Badge className="bg-green-100 text-green-800">
+                          {notification.status}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div>
+                          <p className="text-sm text-gray-500">Recipient</p>
+                          <p className="font-medium">{notification.recipientName}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-500">File Size</p>
+                          <p className="font-medium">{notification.transferSize}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-500">File Count</p>
+                          <p className="font-medium">{notification.fileCount} file{notification.fileCount > 1 ? 's' : ''}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-500">Received</p>
+                          <p className="font-medium">
+                            {new Date(notification.notifiedAt).toLocaleDateString('en-IE', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                        </div>
+                      </div>
+
+                      {notification.projectRef && (
+                        <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                          <p className="text-sm text-gray-600">
+                            <strong>Project Notes:</strong> {notification.projectRef}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex space-x-3">
+                        <Button 
+                          size="sm"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          onClick={() => window.open(notification.transferUrl, '_blank')}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          Download Files
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => {
+                            navigator.clipboard.writeText(notification.transferUrl);
+                            toast({
+                              title: 'Copied!',
+                              description: 'Transfer URL copied to clipboard.',
+                            });
+                          }}
+                        >
+                          <Share2 className="w-4 h-4 mr-2" />
+                          Copy Link
+                        </Button>
+                      </div>
+
+                      {notification.expiresAt && (
+                        <div className="mt-3 text-xs text-orange-600">
+                          ⚠️ Expires: {new Date(notification.expiresAt).toLocaleDateString('en-IE', {
+                            weekday: 'long',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>
