@@ -42,6 +42,9 @@ const GrowthDashboard = () => {
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
   const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
+  const [teamMembers, setTeamMembers] = useState<any[]>([]);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
     message: '',
@@ -473,7 +476,7 @@ const GrowthDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 gap-1">
+          <TabsList className="grid w-full grid-cols-10 gap-1">
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -489,6 +492,10 @@ const GrowthDashboard = () => {
             <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
               <CheckCircle2 className="w-3 h-3" />
               Checklist
+            </TabsTrigger>
+            <TabsTrigger value="team" className="flex items-center gap-1 text-xs">
+              <Users className="w-3 h-3" />
+              Team
             </TabsTrigger>
             <TabsTrigger value="notes" className="flex items-center gap-1 text-xs">
               <StickyNote className="w-3 h-3" />
@@ -548,6 +555,127 @@ const GrowthDashboard = () => {
                   Advanced Market Intelligence
                 </Badge>
               </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="team" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                  Team Management
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    Growth Plan: 2 Seats
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {/* Current Team Status */}
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-medium text-blue-900">Team Status</h4>
+                      <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#F5C72E' }}>
+                        {teamMembers.length + 1}/2 seats used
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-blue-800">
+                      Your Growth plan includes 2 team seats. Each team member gets full dashboard access with their own login credentials.
+                    </p>
+                  </div>
+
+                  {/* Main Account */}
+                  <div className="space-y-3">
+                    <h4 className="font-medium">Team Members</h4>
+                    
+                    <div className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                          <User className="w-5 h-5 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-green-900">{userProfile?.name || 'Main Account'}</p>
+                          <p className="text-sm text-green-700">{userProfile?.email || 'growth@wasper.ai'}</p>
+                          <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#10B981', color: '#10B981' }}>
+                            Main Account Owner
+                          </Badge>
+                        </div>
+                      </div>
+                      <Badge style={{ backgroundColor: '#10B981', color: 'white' }}>
+                        Active
+                      </Badge>
+                    </div>
+
+                    {/* Additional Seat */}
+                    {teamMembers.length === 0 ? (
+                      <div className="flex items-center justify-between p-4 border-2 border-dashed border-gray-300 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                            <Users className="w-5 h-5 text-gray-400" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-gray-600">Team Member Seat</p>
+                            <p className="text-sm text-gray-500">Available for invitation</p>
+                          </div>
+                        </div>
+                        <Button 
+                          onClick={() => setShowInviteModal(true)}
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Mail className="w-4 h-4 mr-2" />
+                          Invite Team Member
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <User className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-blue-900">{teamMembers[0]?.name}</p>
+                            <p className="text-sm text-blue-700">{teamMembers[0]?.email}</p>
+                            <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#3B82F6', color: '#3B82F6' }}>
+                              Team Member
+                            </Badge>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Badge style={{ backgroundColor: '#10B981', color: 'white' }}>
+                            Active
+                          </Badge>
+                          <Button variant="outline" size="sm">
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Team Features */}
+                  <div className="p-4 bg-gray-50 border rounded-lg">
+                    <h5 className="font-medium text-gray-900 mb-3">Team Member Benefits</h5>
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Full dashboard access
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Individual login credentials
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Shared company data
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Collaborative workspace
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
             </Card>
           </TabsContent>
 
@@ -927,6 +1055,112 @@ const GrowthDashboard = () => {
                   onClick={() => {
                     setShowSupportEmailForm(false);
                     setSupportEmailData({ subject: '', message: '', isDedicatedSupport: false });
+                  }}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Team Invite Modal */}
+      {showInviteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Invite Team Member</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => {
+                  setShowInviteModal(false);
+                  setInviteEmail('');
+                }}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ×
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <Users className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm font-medium text-blue-900">Growth Plan Team Seat</span>
+                </div>
+                <p className="text-xs text-blue-700">
+                  Your team member will receive login credentials and full dashboard access
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Team Member Email
+                </label>
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Enter email address"
+                />
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={async () => {
+                    if (!inviteEmail) {
+                      toast({ title: "Please enter an email address", variant: "destructive" });
+                      return;
+                    }
+                    
+                    try {
+                      const response = await fetch('/api/team/invite', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          email: inviteEmail,
+                          planType: 'growth',
+                          companyName: userProfile?.businessName || 'Your Company'
+                        })
+                      });
+                      
+                      if (response.ok) {
+                        toast({ 
+                          title: "Invitation Sent!", 
+                          description: "Team member will receive login credentials via email",
+                          style: { backgroundColor: '#10B981', color: 'white' }
+                        });
+                        setShowInviteModal(false);
+                        setInviteEmail('');
+                        // Add to team members list (mock for now)
+                        setTeamMembers([{ name: 'Invited User', email: inviteEmail, status: 'pending' }]);
+                      } else {
+                        throw new Error('Failed to send invitation');
+                      }
+                    } catch (error) {
+                      toast({
+                        title: "Invitation Failed",
+                        description: "Please try again or contact support",
+                        variant: "destructive"
+                      });
+                    }
+                  }}
+                  className="flex-1"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  disabled={!inviteEmail}
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  Send Invitation
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowInviteModal(false);
+                    setInviteEmail('');
                   }}
                   className="flex-1"
                 >

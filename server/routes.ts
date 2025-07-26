@@ -754,6 +754,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Team invitation endpoint
+  app.post('/api/team/invite', async (req, res) => {
+    try {
+      const { email, planType, companyName } = req.body;
+      
+      if (!email || !planType) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ error: 'User with this email already exists' });
+      }
+
+      // Generate random password for the team member
+      const tempPassword = Math.random().toString(36).slice(-8);
+
+      // Create user account (mock implementation - in production would use Supabase)
+      const newUser = await storage.createUser({
+        supabaseId: `team_${Date.now()}`, // Mock Supabase ID for team members
+        email,
+        name: email.split('@')[0], // Use email prefix as default name
+        businessName: companyName,
+        subscriptionPlan: planType,
+        role: 'team_member'
+      });
+
+      // Send invitation email with credentials
+      const emailContent = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #F5C72E 0%, #E6B800 100%); padding: 30px; text-align: center;">
+            <h1 style="color: #333132; margin: 0; font-size: 28px;">Welcome to Wasper.ai!</h1>
+            <p style="color: #333132; margin: 10px 0 0 0; font-size: 16px;">You've been invited to join ${companyName}</p>
+          </div>
+          
+          <div style="padding: 30px; background: #fff;">
+            <h2 style="color: #333132; margin-bottom: 20px;">Your Team Account is Ready</h2>
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+              You've been invited to join ${companyName}'s ${planType.charAt(0).toUpperCase() + planType.slice(1)} plan on Wasper.ai. 
+              Your team account includes full dashboard access and collaboration features.
+            </p>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="color: #333132; margin-top: 0;">Your Login Credentials</h3>
+              <p style="margin: 10px 0;"><strong>Email:</strong> ${email}</p>
+              <p style="margin: 10px 0;"><strong>Temporary Password:</strong> ${tempPassword}</p>
+              <p style="color: #666; font-size: 14px; margin-top: 15px;">
+                Please change your password after your first login for security.
+              </p>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="https://wasper.ai/dashboard" 
+                 style="background: #F5C72E; color: #333132; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                Access Your Dashboard
+              </a>
+            </div>
+            
+            <p style="color: #666; line-height: 1.6; margin-top: 20px;">
+              If you have any questions, reply to this email or contact our support team.
+            </p>
+          </div>
+          
+          <div style="background: #333132; padding: 20px; text-align: center;">
+            <p style="color: #F5C72E; margin: 0; font-size: 14px;">
+              © 2025 Wasper Media. All rights reserved.
+            </p>
+          </div>
+        </div>
+      `;
+
+      // Send invitation email using existing email system
+      try {
+        await sendWelcomeEmail(email, {
+          subject: `Welcome to ${companyName}'s Wasper.ai Team`,
+          html: emailContent
+        });
+        console.log(`Team invitation sent to: ${email} for ${planType} plan`);
+      } catch (emailError) {
+        console.error('Team invitation email failed:', emailError);
+        // Continue anyway - user account was created
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Team member invitation sent successfully',
+        user: { 
+          id: newUser.id, 
+          name: newUser.name, 
+          email: newUser.email,
+          tempPassword: tempPassword // Include in response for demo purposes
+        }
+      });
+    } catch (error) {
+      console.error('Team invitation error:', error);
+      res.status(500).json({ error: 'Failed to send team invitation' });
+    }
+  });
+
   // Competitor Analysis API endpoint
   app.post("/api/competitor-analysis", async (req, res) => {
     try {

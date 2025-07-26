@@ -109,6 +109,9 @@ const ImpactDashboard = () => {
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
   const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
+  const [teamMembers, setTeamMembers] = useState<any[]>([]);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
     message: ''
@@ -1152,9 +1155,9 @@ const ImpactDashboard = () => {
               <Mail className="w-3 h-3" />
               Emails
             </TabsTrigger>
-            <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
-              <Settings className="w-3 h-3" />
-              Wasper Media
+            <TabsTrigger value="team" className="flex items-center gap-1 text-xs">
+              <Users className="w-3 h-3" />
+              Team
             </TabsTrigger>
           </TabsList>
 
@@ -3099,25 +3102,135 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* Wasper Media Tab */}
-          <TabsContent value="wasper-media" className="space-y-6 mt-8">
+          {/* Team Management Tab */}
+          <TabsContent value="team" className="space-y-6 mt-8">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Building className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                  Wasper Media Integrations
+                  <Users className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                  Team Management
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    Impact Plan: 3 Seats
+                  </Badge>
                 </CardTitle>
                 <CardDescription>
-                  Third-party integrations and enterprise tools for {userProfile?.company_name || 'Impact Enterprise Ltd'}
+                  Manage your enterprise team with full collaboration features
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8">
-                  <Building className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Integrations Coming Soon</h3>
-                  <p className="text-gray-600">
-                    Enterprise integrations and third-party tools will be available here
-                  </p>
+                <div className="space-y-6">
+                  {/* Enterprise Team Status */}
+                  <div className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-semibold text-purple-900">Enterprise Team Status</h4>
+                      <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#F5C72E' }}>
+                        {teamMembers.length + 1}/3 seats used
+                      </Badge>
+                    </div>
+                    <p className="text-purple-800 mb-3">
+                      Your Impact plan includes 3 enterprise seats with dedicated support and priority access.
+                    </p>
+                    <div className="flex items-center gap-2 text-sm">
+                      <Crown className="w-4 h-4 text-purple-600" />
+                      <span className="text-purple-700">Enterprise-level collaboration and priority support</span>
+                    </div>
+                  </div>
+
+                  {/* Team Members Section */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold">Enterprise Team Members</h4>
+                    
+                    {/* Main Account */}
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                          <Crown className="w-6 h-6 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-green-900">{userProfile?.name || 'Enterprise Owner'}</p>
+                          <p className="text-sm text-green-700">{userProfile?.email || 'impact@wasper.ai'}</p>
+                          <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#10B981', color: '#10B981' }}>
+                            Enterprise Account Owner
+                          </Badge>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge style={{ backgroundColor: '#10B981', color: 'white' }}>
+                          Active
+                        </Badge>
+                        <Badge style={{ backgroundColor: '#7C3AED', color: 'white' }}>
+                          Admin
+                        </Badge>
+                      </div>
+                    </div>
+
+                    {/* Additional Seats */}
+                    {Array.from({ length: 2 }, (_, index) => (
+                      <div key={index} className="flex items-center justify-between p-4 border-2 border-dashed border-gray-300 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                            <Users className="w-6 h-6 text-gray-400" />
+                          </div>
+                          <div>
+                            <p className="font-medium text-gray-600">Enterprise Seat {index + 2}</p>
+                            <p className="text-sm text-gray-500">Available for team member</p>
+                            <Badge variant="outline" className="mt-1 text-xs text-gray-500">
+                              Full Dashboard Access
+                            </Badge>
+                          </div>
+                        </div>
+                        <Button 
+                          onClick={() => setShowInviteModal(true)}
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Mail className="w-4 h-4 mr-2" />
+                          Invite Member
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Enterprise Team Features */}
+                  <div className="p-6 bg-gray-50 border rounded-lg">
+                    <h5 className="font-semibold text-gray-900 mb-4">Enterprise Team Benefits</h5>
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Full enterprise dashboard access
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Individual login credentials
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Shared company workspace
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Priority support access
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Advanced collaboration tools
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        Enterprise SLA coverage
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Enterprise Support */}
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Phone className="w-4 h-4 text-blue-600" />
+                      <span className="font-medium text-blue-900">Enterprise Support</span>
+                    </div>
+                    <p className="text-sm text-blue-800">
+                      Need help managing your team? Contact our enterprise support team at enterprise@wasper.ai or use the dedicated support channel.
+                    </p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -3603,6 +3716,112 @@ const ImpactDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Team Invite Modal */}
+        {showInviteModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">Invite Enterprise Team Member</h3>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => {
+                    setShowInviteModal(false);
+                    setInviteEmail('');
+                  }}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  ×
+                </Button>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="p-4 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Crown className="w-4 h-4 text-purple-600" />
+                    <span className="text-sm font-medium text-purple-900">Impact Plan Enterprise Seat</span>
+                  </div>
+                  <p className="text-xs text-purple-700">
+                    Team member will receive full enterprise dashboard access with priority support
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Enterprise Team Member Email
+                  </label>
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    placeholder="Enter email address"
+                  />
+                </div>
+                
+                <div className="flex space-x-2">
+                  <Button
+                    onClick={async () => {
+                      if (!inviteEmail) {
+                        toast({ title: "Please enter an email address", variant: "destructive" });
+                        return;
+                      }
+                      
+                      try {
+                        const response = await fetch('/api/team/invite', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            email: inviteEmail,
+                            planType: 'impact',
+                            companyName: userProfile?.businessName || 'Impact Enterprise Ltd'
+                          })
+                        });
+                        
+                        if (response.ok) {
+                          toast({ 
+                            title: "Enterprise Invitation Sent!", 
+                            description: "Team member will receive enterprise credentials via email",
+                            style: { backgroundColor: '#7C3AED', color: 'white' }
+                          });
+                          setShowInviteModal(false);
+                          setInviteEmail('');
+                          // Add to team members list (mock for now)
+                          setTeamMembers([...teamMembers, { name: 'Invited Enterprise User', email: inviteEmail, status: 'pending' }]);
+                        } else {
+                          throw new Error('Failed to send invitation');
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "Invitation Failed",
+                          description: "Please try again or contact enterprise support",
+                          variant: "destructive"
+                        });
+                      }
+                    }}
+                    className="flex-1"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    disabled={!inviteEmail}
+                  >
+                    <Mail className="w-4 h-4 mr-2" />
+                    Send Enterprise Invitation
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowInviteModal(false);
+                      setInviteEmail('');
+                    }}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
