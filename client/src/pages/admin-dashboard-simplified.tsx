@@ -238,13 +238,19 @@ const AdminDashboard = () => {
         </div>
 
         {/* Main Navigation Tabs */}
-        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
+        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6 admin-tabs">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="wasper-ai" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="wasper-ai" 
+              className="flex items-center gap-2 data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132] data-[state=active]:font-semibold"
+            >
               <BarChart3 className="w-4 h-4" />
               Wasper AI Business
             </TabsTrigger>
-            <TabsTrigger value="other-services" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="other-services" 
+              className="flex items-center gap-2 data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132] data-[state=active]:font-semibold"
+            >
               <Calendar className="w-4 h-4" />
               Other Services
             </TabsTrigger>

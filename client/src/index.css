@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom Wasper Admin Tab Styling */
+.admin-tabs [data-state="active"] {
+  background-color: #F5C72E !important;
+  color: #333132 !important;
+  font-weight: 600 !important;
+  border-color: #F5C72E !important;
+}
+
 :root {
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(20, 14.3%, 4.1%);
