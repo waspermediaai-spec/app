@@ -63,8 +63,7 @@ const AdminDashboard = () => {
     name: '',
     email: '',
     role: 'Account Manager',
-    department: 'Core Management',
-    permissions: 'standard'
+    department: 'Core Management'
   });
   const [userCreated, setUserCreated] = useState<any>(null);
   const [staffCreated, setStaffCreated] = useState<any>(null);
@@ -1522,19 +1521,7 @@ const AdminDashboard = () => {
                   </Select>
                 </div>
 
-                <div>
-                  <Label htmlFor="staffPermissions">Access Level</Label>
-                  <Select value={newStaff.permissions} onValueChange={(value) => setNewStaff({...newStaff, permissions: value})}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard Access</SelectItem>
-                      <SelectItem value="advanced">Advanced Access</SelectItem>
-                      <SelectItem value="manager">Manager Access</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+
                 
                 <div className="flex gap-2 pt-4">
                   <Button
