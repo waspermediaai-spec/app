@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,8 @@ import {
   UserPlus,
   Shield,
   User,
-  LogOut
+  LogOut,
+  Move
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -57,6 +58,10 @@ const AdminDashboard = () => {
   });
   const [userCreated, setUserCreated] = useState<any>(null);
   const [staffCreated, setStaffCreated] = useState<any>(null);
+  const [modalPosition, setModalPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const modalRef = useRef<HTMLDivElement>(null);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -260,6 +265,31 @@ const AdminDashboard = () => {
       department: 'Marketing', 
       permissions: 'standard' 
     });
+    setModalPosition({ x: 0, y: 0 });
+    setIsDragging(false);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) {
+      setIsDragging(true);
+      setDragStart({
+        x: e.clientX - modalPosition.x,
+        y: e.clientY - modalPosition.y
+      });
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) {
+      setModalPosition({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
   };
 
   // Handle subscription tier changes to set appropriate seat limits
@@ -1167,11 +1197,33 @@ const AdminDashboard = () => {
 
         {/* Add Staff Modal */}
         <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent 
+            className="sm:max-w-md"
+            style={{
+              transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
+              position: 'fixed'
+            }}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            ref={modalRef}
+          >
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <UserPlus className="w-5 h-5" />
-                Add New Staff Member
+              <DialogTitle 
+                className="flex items-center justify-between gap-2 cursor-move select-none"
+                onMouseDown={handleMouseDown}
+                style={{ backgroundColor: '#F5C72E', color: '#333132', padding: '8px 12px', borderRadius: '6px 6px 0 0', margin: '-20px -20px 16px -20px' }}
+              >
+                <div className="flex items-center gap-2">
+                  <UserPlus className="w-5 h-5" />
+                  Add New Staff Member
+                </div>
+                <div className="flex items-center gap-1 text-xs opacity-70">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M9 9l3 3 3-3"/>
+                    <path d="M9 15l3-3 3 3"/>
+                  </svg>
+                  Drag to move
+                </div>
               </DialogTitle>
             </DialogHeader>
             
