@@ -124,6 +124,24 @@ export const weeklyTasks = pgTable("weekly_tasks", {
   completedAt: timestamp("completed_at"),
 });
 
+// Staff audit log for tracking all staff-related activities
+export const staffAuditLog = pgTable("staff_audit_log", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(), // The staff member affected
+  staffName: text("staff_name").notNull(),
+  staffEmail: text("staff_email").notNull(),
+  staffRole: text("staff_role").notNull(),
+  staffDepartment: text("staff_department").notNull(),
+  action: text("action").notNull(), // 'created', 'updated', 'deleted', 'login', 'logout', 'upgraded', 'restricted'
+  actionBy: text("action_by").notNull(), // Who performed the action (admin username)
+  previousData: jsonb("previous_data"), // Previous staff data for update/delete actions
+  newData: jsonb("new_data"), // New staff data for create/update actions
+  ipAddress: text("ip_address"), // IP address of the person making the change
+  userAgent: text("user_agent"), // Browser/device info
+  notes: text("notes"), // Optional notes about the action
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const notes = pgTable("notes", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id).notNull(),
@@ -270,6 +288,11 @@ export const insertShootBookingSchema = createInsertSchema(shootBookings).omit({
   updatedAt: true,
 });
 
+export const insertStaffAuditLogSchema = createInsertSchema(staffAuditLog).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -291,6 +314,9 @@ export type Contact = typeof contactSubmissions.$inferSelect;
 
 export type ShootBooking = typeof shootBookings.$inferSelect;
 export type InsertShootBooking = z.infer<typeof insertShootBookingSchema>;
+
+export type StaffAuditLog = typeof staffAuditLog.$inferSelect;
+export type InsertStaffAuditLog = z.infer<typeof insertStaffAuditLogSchema>;
 
 // Calendar booking exports
 export * from "./calendar-schema";

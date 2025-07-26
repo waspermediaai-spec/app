@@ -9,7 +9,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog } from "@shared/schema";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -24,6 +24,16 @@ import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
 
 const RATE_LIMIT_MINUTES = 3;
+
+// Helper function to log staff activities
+async function logStaffActivity(activityData: InsertStaffAuditLog) {
+  try {
+    await db.insert(staffAuditLog).values(activityData);
+  } catch (error) {
+    console.error('Error logging staff activity:', error);
+    // Don't throw error - logging failure shouldn't break the main operation
+  }
+}
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -172,6 +182,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const token = generateStaffToken(staff);
+      
+      // Log successful login activity
+      await logStaffActivity({
+        staffUsername: staff.username,
+        staffName: staff.name,
+        staffEmail: staff.email,
+        staffRole: staff.role,
+        staffDepartment: staff.department,
+        action: 'login',
+        actionBy: staff.username, // Self-initiated login
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.get('User-Agent'),
+        notes: 'Successful staff login'
+      });
+      
       res.json({ 
         token, 
         staff: {
@@ -200,6 +225,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get staff audit logs (admin only)
+  app.get('/api/staff/audit-logs', checkAdminAuth, async (req, res) => {
+    try {
+      const { limit = '50', offset = '0', action, staffUsername } = req.query;
+      
+      let query = db.select().from(staffAuditLog);
+      
+      // Filter by action if provided
+      if (action && typeof action === 'string') {
+        query = query.where(eq(staffAuditLog.action, action));
+      }
+      
+      // Filter by staff username if provided
+      if (staffUsername && typeof staffUsername === 'string') {
+        query = query.where(eq(staffAuditLog.staffUsername, staffUsername));
+      }
+      
+      const logs = await query
+        .orderBy(desc(staffAuditLog.createdAt))
+        .limit(parseInt(limit as string))
+        .offset(parseInt(offset as string));
+      
+      res.json({ logs });
+    } catch (error) {
+      console.error('Get staff audit logs error:', error);
+      res.status(500).json({ error: 'Failed to fetch staff audit logs' });
+    }
+  });
+
   // Create new staff member (admin only)
   app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
     try {
@@ -222,6 +276,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role,
         department,
         password
+      });
+
+      // Log staff creation activity
+      await logStaffActivity({
+        staffUsername: username,
+        staffName: name,
+        staffEmail: email,
+        staffRole: role,
+        staffDepartment: department,
+        action: 'created',
+        actionBy: req.adminUser?.username || 'admin',
+        newData: { username, name, email, role, department },
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.get('User-Agent'),
+        notes: 'Staff member created via admin dashboard'
       });
 
       res.json({ 
