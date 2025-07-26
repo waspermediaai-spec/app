@@ -1705,8 +1705,6 @@ const AdminDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
-          </div>
-        </CardContent>
       </div>
     </div>
   );
