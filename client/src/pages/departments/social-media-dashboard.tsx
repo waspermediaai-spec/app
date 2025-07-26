@@ -1750,13 +1750,18 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       className="w-full mt-2 font-medium border-2"
                       style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
                       onClick={() => {
-                        // Use direct folder share link to bypass account switching
-                        const targetUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
-                        window.open(targetUrl, '_blank');
+                        const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                        navigator.clipboard.writeText(driveUrl).then(() => {
+                          alert('Google Drive link copied to clipboard!\n\nPaste this link in a new browser tab:\n' + driveUrl + '\n\nThis will open the correct company folder.');
+                        }).catch(() => {
+                          // Fallback if clipboard doesn't work
+                          const message = `Company Google Drive Link:\n\n${driveUrl}\n\nCopy this link and paste it in a new browser tab to access the company files.`;
+                          alert(message);
+                        });
                       }}
                     >
                       <FolderOpen className="w-4 h-4 mr-2" />
-                      Company Google Drive
+                      Copy Company Drive Link
                     </Button>
 
                     <Button
