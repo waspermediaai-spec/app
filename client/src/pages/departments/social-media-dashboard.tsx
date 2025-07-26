@@ -953,12 +953,15 @@ export default function SocialMediaDashboard() {
                                 </div>
                               </div>
                               <Button
-                                onClick={() => window.open(client.googleDriveUrl, '_blank')}
+                                onClick={() => {
+                                  const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                                  alert('Client Google Drive Folder:\n\n' + driveUrl + '\n\nCopy this link and paste it in a new browser tab to access the client folder.');
+                                }}
                                 className="hover:opacity-80 transition-all duration-200 font-medium"
                                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                               >
                                 <ExternalLink className="w-4 h-4 mr-2" />
-                                Open Drive
+                                Show Drive Link
                               </Button>
                             </div>
 
@@ -1753,43 +1756,25 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       Use WeTransfer Manually
                     </Button>
 
-                    <div className="space-y-3">
-                      <div className="p-4 rounded-lg border-2" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
-                        <h4 className="font-semibold mb-2" style={{ color: '#333132' }}>Company Google Drive Access</h4>
-                        <p className="text-sm mb-3" style={{ color: '#333132' }}>Copy this link and open it in a new browser tab:</p>
-                        <div className="bg-white p-3 rounded border text-sm font-mono break-all" style={{ color: '#333132' }}>
-                          https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing
+                    <div className="space-y-4">
+                      <div className="p-6 rounded-lg border-2" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                        <h4 className="font-bold text-lg mb-4" style={{ color: '#333132' }}>🔗 Company Google Drive Access</h4>
+                        
+                        <div className="bg-white p-4 rounded-lg border-2 mb-4" style={{ borderColor: '#F5C72E' }}>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>STEP 1: Copy this URL</p>
+                          <div className="bg-gray-100 p-3 rounded text-sm font-mono break-all select-all cursor-text" style={{ color: '#333132' }}>
+                            https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing
+                          </div>
                         </div>
-                        <div className="flex gap-2 mt-3">
-                          <Button
-                            className="flex-1 font-medium"
-                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                            onClick={() => {
-                              const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
-                              navigator.clipboard.writeText(driveUrl).then(() => {
-                                alert('Link copied to clipboard! Now paste it in a new browser tab.');
-                              }).catch(() => {
-                                alert('Please manually copy the link above and paste it in a new browser tab.');
-                              });
-                            }}
-                          >
-                            Copy Link
-                          </Button>
-                          <Button
-                            className="flex-1 font-medium border-2"
-                            style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
-                            onClick={() => {
-                              const textArea = document.createElement('textarea');
-                              textArea.value = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
-                              document.body.appendChild(textArea);
-                              textArea.select();
-                              document.execCommand('copy');
-                              document.body.removeChild(textArea);
-                              alert('Link copied! Paste it in a new browser tab to access your company folder.');
-                            }}
-                          >
-                            Select & Copy
-                          </Button>
+
+                        <div className="bg-white p-4 rounded-lg border-2" style={{ borderColor: '#4285f4' }}>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>STEP 2: Instructions</p>
+                          <ol className="text-sm space-y-1" style={{ color: '#333132' }}>
+                            <li>1. Select and copy the URL above (Ctrl+C or Cmd+C)</li>
+                            <li>2. Open a new browser tab</li>
+                            <li>3. Paste the URL in the address bar</li>
+                            <li>4. Press Enter to access your company folder</li>
+                          </ol>
                         </div>
                       </div>
                     </div>
