@@ -338,15 +338,11 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="flex w-full overflow-x-auto">
-            <TabsTrigger value="overview" className="flex-shrink-0">Overview</TabsTrigger>
-            <TabsTrigger value="wasper-ai" className="flex-shrink-0" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
-            <TabsTrigger value="collaboration" className="flex-shrink-0">
-              <Target className="w-4 h-4 mr-1" />
-              Collaboration
-            </TabsTrigger>
-            <TabsTrigger value="revenue" className="flex-shrink-0">Revenue</TabsTrigger>
-            <TabsTrigger value="staff" className="flex-shrink-0">Staff</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
+            <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
+            <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -569,38 +565,81 @@ const AdminDashboard = () => {
                 <CardTitle>Wasper Media Staff - 13 Departments</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                  {[
-                    'Account Management',
-                    'Social Media',
-                    'Creative Design',
-                    'Video Production',
-                    'Post Production',
-                    'SEO',
-                    'Lead Generation',
-                    'Content Creation',
-                    'Analytics',
-                    'Caption Writing',
-                    'Irish Insider Writing',
-                    'Irish Insider Publishing',
-                    'Business Intelligence'
-                  ].map((dept, index) => (
-                    <Card key={index} className="border-yellow-200 hover:border-yellow-300 transition-colors">
-                      <CardContent className="p-4 text-center">
-                        <div className="text-sm font-medium text-yellow-700">
-                          {dept}
-                        </div>
+                <Tabs defaultValue="overview" className="space-y-6">
+                  <TabsList className="grid w-full grid-cols-5">
+                    <TabsTrigger value="overview">Staff Overview</TabsTrigger>
+                    <TabsTrigger value="activity">Activity Logs</TabsTrigger>
+                    <TabsTrigger value="invoicing">Invoicing</TabsTrigger>
+                    <TabsTrigger value="management">Management</TabsTrigger>
+                    <TabsTrigger value="collaboration">
+                      <Target className="w-4 h-4 mr-1" />
+                      Collaboration
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="overview">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+                      {[
+                        'Account Management',
+                        'Social Media',
+                        'Creative Design',
+                        'Video Production',
+                        'Post Production',
+                        'SEO',
+                        'Lead Generation',
+                        'Content Creation',
+                        'Analytics',
+                        'Caption Writing',
+                        'Irish Insider Writing',
+                        'Irish Insider Publishing',
+                        'Business Intelligence'
+                      ].map((dept, index) => (
+                        <Card key={index} className="border-yellow-200 hover:border-yellow-300 transition-colors">
+                          <CardContent className="p-4 text-center">
+                            <div className="text-sm font-medium text-yellow-700">
+                              {dept}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="activity">
+                    <Card>
+                      <CardContent className="p-6 text-center">
+                        <h3 className="text-lg font-medium mb-2">Activity Logs</h3>
+                        <p className="text-gray-500">Staff activity tracking coming soon...</p>
                       </CardContent>
                     </Card>
-                  ))}
-                </div>
+                  </TabsContent>
+
+                  <TabsContent value="invoicing">
+                    <Card>
+                      <CardContent className="p-6 text-center">
+                        <h3 className="text-lg font-medium mb-2">Invoicing</h3>
+                        <p className="text-gray-500">Staff invoicing system coming soon...</p>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="management">
+                    <Card>
+                      <CardContent className="p-6 text-center">
+                        <h3 className="text-lg font-medium mb-2">Management</h3>
+                        <p className="text-gray-500">Staff management tools coming soon...</p>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="collaboration">
+                    <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="collaboration">
-            <GamifiedTracker userRole="Admin" userDepartment="Business Intelligence" />
-          </TabsContent>
         </Tabs>
       </div>
     </div>
