@@ -96,42 +96,34 @@ const AdminLogin = () => {
       
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-6 flex items-center justify-center">
-            <svg width="200" height="70" viewBox="0 0 400 140" className="drop-shadow-sm">
-              {/* Complete Wasper text with integrated star */}
-              <defs>
-                <style>
-                  {`.logo-text { font-family: Arial, sans-serif; font-weight: 900; fill: #333132; }`}
-                  {`.logo-media { font-family: Arial, sans-serif; font-weight: 400; fill: #333132; }`}
-                </style>
-              </defs>
-              
-              {/* Wasper text as one unit */}
-              <text x="10" y="65" fontSize="48" className="logo-text">
-                Wasp
-              </text>
-              
-              {/* Yellow star positioned where 'i' would be */}
-              <g transform="translate(205, 40)">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
+            <svg width="32" height="32" viewBox="0 0 100 100" className="text-white">
+              {/* Your exact star design */}
+              <g transform="translate(50, 50)">
+                {/* Outer dark rays */}
+                <g fill="#333132">
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(0)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(45)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(90)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(135)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(180)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(225)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(270)" />
+                  <rect x="-3" y="-35" width="6" height="20" transform="rotate(315)" />
+                </g>
+                
+                {/* Yellow star */}
                 <polygon 
-                  points="0,-18 5.4,-5.4 18,0 5.4,5.4 0,18 -5.4,5.4 -18,0 -5.4,-5.4" 
+                  points="0,-20 6,-6 20,0 6,6 0,20 -6,6 -20,0 -6,-6" 
                   fill="#F5C72E"
                 />
+                
+                {/* Dark triangle center */}
                 <polygon 
-                  points="0,-12 3.6,-3.6 12,0 3.6,3.6 0,12 -3.6,3.6 -12,0 -3.6,-3.6" 
+                  points="0,-12 10.4,8 -10.4,8" 
                   fill="#333132"
                 />
               </g>
-              
-              {/* er text */}
-              <text x="235" y="65" fontSize="48" className="logo-text">
-                er
-              </text>
-              
-              {/* media text below */}
-              <text x="10" y="110" fontSize="38" className="logo-media">
-                media
-              </text>
             </svg>
           </div>
           <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
