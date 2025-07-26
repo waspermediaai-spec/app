@@ -50,7 +50,7 @@ const staffUsers: Record<string, {
   'michael.brown': {
     password: bcrypt.hashSync('video2025', 10),
     name: 'Michael Brown',
-    role: 'Video Production Manager', 
+    role: 'Video Production', 
     department: 'Video Production',
     email: 'michael@wasper.ai',
     permissions: 'manager'

@@ -153,7 +153,7 @@ const AdminDashboard = () => {
         ],
         'Creative Services': [
           { name: 'Emma Watson', role: 'Creative Design Manager', email: 'emma@wasper.ai', permissions: 'manager' },
-          { name: 'Michael Brown', role: 'Video Production Manager', email: 'michael@wasper.ai', permissions: 'manager' },
+          { name: 'Michael Brown', role: 'Video Production', email: 'michael@wasper.ai', permissions: 'manager' },
           { name: 'Lisa Jones', role: 'Post Production Manager', email: 'lisa@wasper.ai', permissions: 'manager' }
         ],
         'Content & Marketing': [
@@ -813,7 +813,7 @@ const AdminDashboard = () => {
                       </div>
                       <div className="space-y-1 text-xs text-gray-600">
                         <div>• Creative Design Manager</div>
-                        <div>• Video Production Manager</div>
+                        <div>• Video Production</div>
                         <div>• Post Production Manager</div>
                       </div>
                     </div>
