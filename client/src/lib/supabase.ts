@@ -2,14 +2,14 @@ import { createClient } from '@supabase/supabase-js';
 
 // Use the correct Supabase credentials
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://cbwcijudvcvuirwmgzag.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNid2NpanVkdmN2dWlyd21nemFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMyODc3MjcsImV4cCI6MjA2ODg2MzcyN30.KbAhStM7XXIKlPckWeQ8Pr9vGW4fi6YzcfZmbJiYYWc';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 console.log('Supabase URL configured:', supabaseUrl);
 console.log('Anon key configured:', supabaseAnonKey ? 'Yes' : 'No');
 
 export const supabase = createClient(
   supabaseUrl,
-  supabaseAnonKey,
+  supabaseAnonKey || '',
   {
     auth: {
       autoRefreshToken: true,

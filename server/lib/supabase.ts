@@ -1,8 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Network-safe Supabase configuration with timeout and retry logic
-const supabaseUrl = process.env.SUPABASE_URL || 'https://cbwcijudvcuirwmgzag.supabase.co';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNid2NpanVkdmN2dWlyd21nemFnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MzI4NzcyNywiZXhwIjoyMDY4ODYzNzI3fQ.M6oEg2P_W7z4QbqBvp8K8no9pz9i5j4vTAfDkQtJ1Qc';
+const supabaseUrl = process.env.SUPABASE_URL || 'https://cbwcijudvcvuirwmgzag.supabase.co';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+if (!supabaseServiceKey) {
+  console.warn('⚠️  SUPABASE_SERVICE_ROLE_KEY not configured - Supabase features unavailable');
+}
 
 console.log('Supabase URL:', supabaseUrl);
 console.log('Service key configured:', supabaseServiceKey ? 'Yes' : 'No');
