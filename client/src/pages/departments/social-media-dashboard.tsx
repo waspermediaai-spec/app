@@ -33,6 +33,7 @@ import {
   FolderOpen,
   ExternalLink,
   Check,
+  AlertTriangle,
   Bell,
   Grid3X3,
   ChevronLeft,
@@ -1478,7 +1479,7 @@ Best Post: ${metrics.bestPerformingPost}
                     <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
                       <Upload className="w-4 h-4" style={{ color: '#333132' }} />
                     </div>
-                    WeTransfer File Management
+                    File Transfer Management
                   </CardTitle>
                 </CardHeader>
               </Card>
@@ -1494,18 +1495,13 @@ Best Post: ${metrics.bestPerformingPost}
                 </Button>
                 <Button
                   onClick={() => {
-                    // Mock WeTransfer send functionality
-                    const formData = prompt('Enter recipient email and file description (format: email@domain.com | Description):');
-                    if (formData) {
-                      const [email, description] = formData.split(' | ');
-                      alert(`WeTransfer initiated!\n\nTo: ${email}\nDescription: ${description}\n\nYou'll receive a confirmation email with the upload link.`);
-                    }
+                    alert(`WeTransfer API Retired ⚠️\n\nWeTransfer discontinued their public API in 2019.\n\nAlternatives:\n• Use WeTransfer manually in browser\n• Share files via Google Drive\n• Send email attachments with SendGrid\n\nClick the "Use WeTransfer Manually" button below for browser access.`);
                   }}
                   className="hover:opacity-80 transition-all duration-200 font-medium"
-                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  style={{ backgroundColor: '#f59e0b', color: 'white' }}
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  Send Files
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  API Retired
                 </Button>
               </div>
             </div>
@@ -1657,64 +1653,106 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
               </CardContent>
             </Card>
 
-            {/* WeTransfer Integration Help */}
+            {/* Alternative File Transfer Solutions */}
             <Card className="border-0 shadow-lg" style={{ backgroundColor: 'white' }}>
               <CardHeader className="border-b" style={{ borderBottomColor: '#F5C72E', borderBottomWidth: '2px' }}>
                 <CardTitle className="text-xl font-bold flex items-center gap-3" style={{ color: '#333132' }}>
                   <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
                     <Settings className="w-4 h-4" style={{ color: '#333132' }} />
                   </div>
-                  WeTransfer API Integration
+                  Alternative File Transfer Solutions
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
+                <div className="mb-4 p-4 rounded-lg" style={{ backgroundColor: '#fef3c7', borderLeft: '4px solid #f59e0b' }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <AlertTriangle className="w-5 h-5 text-amber-600" />
+                    <span className="font-semibold text-amber-800">WeTransfer API Retired</span>
+                  </div>
+                  <p className="text-sm text-amber-700">WeTransfer discontinued their public API in 2019. We recommend these production-ready alternatives:</p>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>How to Set Up WeTransfer API</h4>
-                    <div className="space-y-2 text-sm text-gray-600">
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>1</div>
-                        <p>Register for WeTransfer API at developers.wetransfer.com</p>
+                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>Recommended Solutions</h4>
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-lg border" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#4285f4' }}>
+                            <FolderOpen className="w-4 h-4 text-white" />
+                          </div>
+                          <h5 className="font-bold" style={{ color: '#333132' }}>Google Drive API</h5>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-3">Direct file sharing with clients through Google Drive</p>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="font-medium"
+                            style={{ backgroundColor: '#4285f4', color: 'white' }}
+                            onClick={() => window.open('https://developers.google.com/drive/api', '_blank')}
+                          >
+                            <ExternalLink className="w-3 h-3 mr-1" />
+                            Learn More
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>2</div>
-                        <p>Get your API key and configure webhook endpoints</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>3</div>
-                        <p>Add WETRANSFER_API_KEY to environment variables</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>4</div>
-                        <p>Configure automatic file transfer notifications</p>
+
+                      <div className="p-4 rounded-lg border" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#0078d4' }}>
+                            <Upload className="w-4 h-4 text-white" />
+                          </div>
+                          <h5 className="font-bold" style={{ color: '#333132' }}>SendGrid File Attachments</h5>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-3">Email files directly with professional branding</p>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="font-medium"
+                            style={{ backgroundColor: '#0078d4', color: 'white' }}
+                            onClick={() => window.open('https://docs.sendgrid.com/api-reference/mail-send/mail-send', '_blank')}
+                          >
+                            <ExternalLink className="w-3 h-3 mr-1" />
+                            Learn More
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
                   
                   <div>
-                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>Current Integration Status</h4>
+                    <h4 className="font-bold mb-3" style={{ color: '#333132' }}>Current File Management</h4>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
-                        <span className="text-sm font-medium" style={{ color: '#333132' }}>API Connection</span>
-                        <Badge style={{ backgroundColor: '#f59e0b', color: 'white' }}>Demo Mode</Badge>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>Google Drive Access</span>
+                        <Badge style={{ backgroundColor: '#22c55e', color: 'white' }}>Active</Badge>
                       </div>
                       <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
-                        <span className="text-sm font-medium" style={{ color: '#333132' }}>File Upload</span>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>Email Attachments</span>
                         <Badge style={{ backgroundColor: '#22c55e', color: 'white' }}>Available</Badge>
                       </div>
                       <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: '#FFFBF0' }}>
-                        <span className="text-sm font-medium" style={{ color: '#333132' }}>Webhooks</span>
-                        <Badge style={{ backgroundColor: '#f59e0b', color: 'white' }}>Pending Setup</Badge>
+                        <span className="text-sm font-medium" style={{ color: '#333132' }}>Manual WeTransfer</span>
+                        <Badge style={{ backgroundColor: '#3b82f6', color: 'white' }}>Browser Only</Badge>
                       </div>
                     </div>
                     
                     <Button
                       className="w-full mt-4 font-medium"
                       style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                      onClick={() => alert('WeTransfer API setup guide will be sent to your email with detailed configuration instructions.')}
+                      onClick={() => window.open('https://wetransfer.com', '_blank')}
                     >
-                      <Settings className="w-4 h-4 mr-2" />
-                      Request API Setup Guide
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      Use WeTransfer Manually
+                    </Button>
+
+                    <Button
+                      className="w-full mt-2 font-medium border-2"
+                      style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
+                      onClick={() => window.open('https://drive.google.com/drive/u/0/my-drive', '_blank')}
+                    >
+                      <FolderOpen className="w-4 h-4 mr-2" />
+                      Main Google Drive
                     </Button>
                   </div>
                 </div>
