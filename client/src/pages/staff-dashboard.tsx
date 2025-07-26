@@ -133,7 +133,15 @@ const StaffDashboard: React.FC = () => {
     }
 
     try {
-      setStaffUser(JSON.parse(userData));
+      const user = JSON.parse(userData);
+      
+      // Redirect Video Production staff to specialized dashboard
+      if (user.role === 'Video Production' || user.department === 'Video Production') {
+        setLocation('/video-production-dashboard');
+        return;
+      }
+      
+      setStaffUser(user);
     } catch (error) {
       console.error('Error parsing user data:', error);
       setLocation('/staff-login');
