@@ -11,6 +11,7 @@ import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendP
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema } from "@shared/schema";
+import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
@@ -3208,6 +3209,158 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('Admin approval error:', error);
       res.status(500).json({ message: 'Failed to process approval' });
+    }
+  });
+
+  // Google Drive API endpoints
+  app.post('/api/google-drive/create-folder', async (req, res) => {
+    try {
+      const { clientName, parentFolderId } = req.body;
+      
+      if (!clientName) {
+        return res.status(400).json({ error: "Client name is required" });
+      }
+
+      const folder = await createClientFolder(clientName, parentFolderId);
+      res.json(folder);
+    } catch (error) {
+      console.error('Google Drive folder creation error:', error);
+      if (error.message === 'Google Drive API not configured') {
+        res.status(503).json({ 
+          error: "Google Drive API not configured",
+          demo: true,
+          mockData: {
+            id: 'demo_folder_' + Date.now(),
+            name: `${req.body.clientName} - Social Media Assets`,
+            webViewLink: 'https://drive.google.com/drive/folders/demo'
+          }
+        });
+      } else {
+        res.status(500).json({ error: "Failed to create client folder" });
+      }
+    }
+  });
+
+  app.post('/api/google-drive/upload-file', upload.single('file'), async (req, res) => {
+    try {
+      const { folderId } = req.body;
+      const file = req.file;
+      
+      if (!file || !folderId) {
+        return res.status(400).json({ error: "File and folder ID are required" });
+      }
+
+      const uploadedFile = await uploadFileToFolder(
+        file.originalname,
+        file.buffer,
+        file.mimetype,
+        folderId
+      );
+      
+      res.json(uploadedFile);
+    } catch (error) {
+      console.error('Google Drive file upload error:', error);
+      if (error.message === 'Google Drive API not configured') {
+        res.status(503).json({ 
+          error: "Google Drive API not configured",
+          demo: true,
+          mockData: {
+            id: 'demo_file_' + Date.now(),
+            name: req.file?.originalname || 'demo_file.jpg',
+            webViewLink: 'https://drive.google.com/file/d/demo/view',
+            downloadLink: 'https://drive.google.com/uc?id=demo'
+          }
+        });
+      } else {
+        res.status(500).json({ error: "Failed to upload file" });
+      }
+    }
+  });
+
+  app.get('/api/google-drive/folder/:folderId/files', async (req, res) => {
+    try {
+      const { folderId } = req.params;
+      
+      const files = await listFolderFiles(folderId);
+      res.json(files);
+    } catch (error) {
+      console.error('Google Drive file listing error:', error);
+      if (error.message === 'Google Drive API not configured') {
+        res.status(503).json({ 
+          error: "Google Drive API not configured",
+          demo: true,
+          mockData: [
+            {
+              id: 'demo_file_1',
+              name: 'Instagram_Post_Design.jpg',
+              mimeType: 'image/jpeg',
+              createdTime: new Date().toISOString(),
+              webViewLink: 'https://drive.google.com/file/d/demo1/view',
+              size: '2048576'
+            },
+            {
+              id: 'demo_file_2',
+              name: 'Social_Media_Strategy.pdf',
+              mimeType: 'application/pdf',
+              createdTime: new Date().toISOString(),
+              webViewLink: 'https://drive.google.com/file/d/demo2/view',
+              size: '1048576'
+            }
+          ]
+        });
+      } else {
+        res.status(500).json({ error: "Failed to list folder files" });
+      }
+    }
+  });
+
+  app.post('/api/google-drive/generate-link/:fileId', async (req, res) => {
+    try {
+      const { fileId } = req.params;
+      
+      const shareableLink = await generateShareableLink(fileId);
+      res.json(shareableLink);
+    } catch (error) {
+      console.error('Google Drive link generation error:', error);
+      if (error.message === 'Google Drive API not configured') {
+        res.status(503).json({ 
+          error: "Google Drive API not configured",
+          demo: true,
+          mockData: {
+            id: fileId,
+            name: 'demo_file.jpg',
+            viewLink: 'https://drive.google.com/file/d/' + fileId + '/view',
+            downloadLink: 'https://drive.google.com/uc?id=' + fileId
+          }
+        });
+      } else {
+        res.status(500).json({ error: "Failed to generate shareable link" });
+      }
+    }
+  });
+
+  app.get('/api/google-drive/folder/:folderId/info', async (req, res) => {
+    try {
+      const { folderId } = req.params;
+      
+      const folderInfo = await getFolderInfo(folderId);
+      res.json(folderInfo);
+    } catch (error) {
+      console.error('Google Drive folder info error:', error);
+      if (error.message === 'Google Drive API not configured') {
+        res.status(503).json({ 
+          error: "Google Drive API not configured",
+          demo: true,
+          mockData: {
+            id: folderId,
+            name: 'Client Social Media Assets',
+            webViewLink: 'https://drive.google.com/drive/folders/' + folderId,
+            createdTime: new Date().toISOString()
+          }
+        });
+      } else {
+        res.status(500).json({ error: "Failed to get folder info" });
+      }
     }
   });
 

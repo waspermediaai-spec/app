@@ -1754,6 +1754,18 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       <FolderOpen className="w-4 h-4 mr-2" />
                       Main Google Drive
                     </Button>
+
+                    <Button
+                      className="w-full mt-2 font-medium"
+                      style={{ backgroundColor: '#4285f4', color: 'white' }}
+                      onClick={() => {
+                        // Demo Google Drive API functionality
+                        alert('Google Drive API Integration\n\n✅ Create client folders automatically\n✅ Upload files with permissions\n✅ Generate shareable links\n✅ Organize by project\n\n📧 Contact admin for API setup:\n• GOOGLE_DRIVE_CLIENT_EMAIL\n• GOOGLE_DRIVE_PRIVATE_KEY\n• GOOGLE_DRIVE_PROJECT_ID');
+                      }}
+                    >
+                      <Settings className="w-4 h-4 mr-2" />
+                      Google Drive API
+                    </Button>
                   </div>
                 </div>
               </CardContent>
