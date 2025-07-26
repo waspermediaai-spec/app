@@ -19,9 +19,15 @@ const StaffLogin: React.FC = () => {
     e.preventDefault();
     setIsLoading(true);
 
+    // Clear any existing tokens first
+    localStorage.removeItem('staff_token');
+    localStorage.removeItem('staff_user');
+
     try {
+      console.log('Attempting login with credentials:', { username: credentials.username, password: '***' });
       const response = await apiRequest('POST', '/api/staff/login', credentials);
       const data = await response.json();
+      console.log('Login response:', { status: response.status, data });
 
       if (response.ok) {
         localStorage.setItem('staff_token', data.token);
