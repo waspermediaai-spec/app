@@ -954,7 +954,7 @@ export default function SocialMediaDashboard() {
                               </div>
                               <Button
                                 onClick={() => {
-                                  const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                                  const driveUrl = 'https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing';
                                   alert('Client Google Drive Folder:\n\n' + driveUrl + '\n\nCopy this link and paste it in a new browser tab to access the client folder.');
                                 }}
                                 className="hover:opacity-80 transition-all duration-200 font-medium"
@@ -1050,7 +1050,7 @@ export default function SocialMediaDashboard() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                    const driveUrl = 'https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing';
                     navigator.clipboard.writeText(driveUrl).then(() => {
                       alert('Company Google Drive link copied!\n\nPaste this link in a new browser tab:\n' + driveUrl);
                     }).catch(() => {
@@ -1757,36 +1757,24 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                     </Button>
 
                     <div className="space-y-4">
-                      <div className="p-6 rounded-lg border-2" style={{ borderColor: '#dc2626', backgroundColor: '#fef2f2' }}>
-                        <h4 className="font-bold text-lg mb-4" style={{ color: '#dc2626' }}>⚠️ Google Drive Setup Required</h4>
+                      <div className="p-6 rounded-lg border-2" style={{ borderColor: '#22c55e', backgroundColor: '#f0fdf4' }}>
+                        <h4 className="font-bold text-lg mb-4" style={{ color: '#22c55e' }}>✅ Company Google Drive Access</h4>
                         
-                        <div className="bg-white p-4 rounded-lg border-2 mb-4" style={{ borderColor: '#dc2626' }}>
-                          <p className="text-sm font-semibold mb-3" style={{ color: '#333132' }}>Current Link (Not Working):</p>
-                          <div className="bg-gray-100 p-3 rounded text-sm font-mono break-all" style={{ color: '#dc2626' }}>
-                            https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing
+                        <div className="bg-white p-4 rounded-lg border-2 mb-4" style={{ borderColor: '#F5C72E' }}>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>STEP 1: Copy this URL</p>
+                          <div className="bg-gray-100 p-3 rounded text-sm font-mono break-all select-all cursor-text" style={{ color: '#333132' }}>
+                            https://drive.google.com/drive/folders/1jtbZbjxN7D3CixbtcVD_ipyUG6xEi20J?usp=sharing
                           </div>
                         </div>
 
-                        <div className="bg-yellow-50 border-2 border-yellow-300 p-4 rounded-lg mb-4">
-                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>🔧 Action Required:</p>
-                          <p className="text-sm mb-3" style={{ color: '#333132' }}>
-                            The current Google Drive link is not working correctly. Please provide a new shareable link:
-                          </p>
+                        <div className="bg-white p-4 rounded-lg border-2" style={{ borderColor: '#4285f4' }}>
+                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>STEP 2: Instructions</p>
                           <ol className="text-sm space-y-1" style={{ color: '#333132' }}>
-                            <li>1. Go to your company Google Drive folder</li>
-                            <li>2. Right-click on the folder you want staff to access</li>
-                            <li>3. Select "Share" → "Copy link"</li>
-                            <li>4. Make sure permissions are set to "Anyone with the link can view"</li>
-                            <li>5. Provide the new link to update this dashboard</li>
+                            <li>1. Select and copy the URL above (Ctrl+C or Cmd+C)</li>
+                            <li>2. Open a new browser tab</li>
+                            <li>3. Paste the URL in the address bar</li>
+                            <li>4. Press Enter to access your company folder</li>
                           </ol>
-                        </div>
-
-                        <div className="bg-blue-50 border-2 border-blue-300 p-4 rounded-lg">
-                          <p className="text-sm font-semibold mb-2" style={{ color: '#333132' }}>💡 Alternative Solution:</p>
-                          <p className="text-sm" style={{ color: '#333132' }}>
-                            Consider creating a dedicated "Wasper Media Staff" folder in Google Drive specifically for team access, 
-                            then share that folder's link for consistent access across all team members.
-                          </p>
                         </div>
                       </div>
                     </div>
