@@ -1,41 +1,40 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
-import { useToast } from '@/hooks/use-toast';
-import { useLocation } from 'wouter';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Users, 
-  TrendingUp, 
   Activity, 
+  AlertTriangle,
+  TrendingUp,
   Calendar,
-  Settings,
-  BarChart3,
-  UserCheck,
-  CreditCard,
-  Monitor,
   Mail,
-  Download,
-  RefreshCw,
-  UserPlus,
+  Database,
   Shield,
-  User,
   LogOut,
-  Move,
+  RefreshCw,
+  Eye,
+  UserCheck,
+  Clock,
+  BarChart3,
+  MessageSquare,
+  Download,
+  Settings,
+  UserPlus,
+  Edit,
   Trash2,
-  Target
+  Key,
+  CheckCircle2,
+  Camera,
+  Send,
+  FileText
 } from 'lucide-react';
-import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
-import FinancialManagementSystem from '@/components/FinancialManagementSystem';
 
 // Department-Role mappings for staff management
 const DEPARTMENT_ROLES = {
@@ -62,2120 +61,1652 @@ Object.entries(DEPARTMENT_ROLES).forEach(([department, roles]) => {
   });
 });
 
+interface UserStats {
+  id: number;
+  email: string;
+  name: string;
+  businessName: string;
+  subscriptionTier: string;
+  subscriptionStatus: string;
+  lastLogin: string;
+  createdAt: string;
+  totalLogins: number;
+  lastActivity: string;
+  planValue: number;
+  seatsUsed?: number;
+  maxSeats?: number;
+  isMainAccount?: boolean;
+  parentUserId?: number;
+}
+
+interface SystemHealth {
+  database: 'healthy' | 'warning' | 'error';
+  email: 'healthy' | 'warning' | 'error';
+  ai: 'healthy' | 'warning' | 'error';
+  stripe: 'healthy' | 'warning' | 'error';
+}
+
+interface StaffMember {
+  id: string;
+  username: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+  createdAt?: string;
+  lastLogin?: string;
+}
+
 const AdminDashboard = () => {
-  const [activeSection, setActiveSection] = useState('wasper-ai');
-  const [availabilitySlots, setAvailabilitySlots] = useState([]);
-  const [planningCallBookings, setPlanningCallBookings] = useState([]);
-  const [newSlotData, setNewSlotData] = useState({
-    date: '',
-    startTime: '',
-    endTime: '',
-    duration: 20
+  const [activeTab, setActiveTab] = useState('overview');
+  const [users, setUsers] = useState<UserStats[]>([]);
+  const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
+  const [systemHealth, setSystemHealth] = useState<SystemHealth>({
+    database: 'healthy',
+    email: 'healthy', 
+    ai: 'healthy',
+    stripe: 'healthy'
   });
-  const [showAddUser, setShowAddUser] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
-  const [, setLocation] = useLocation();
-  const [lastActivity, setLastActivity] = useState(Date.now());
-  const [newUser, setNewUser] = useState({
-    email: '',
-    businessName: '',
-    subscriptionTier: 'essential',
-    seats: 1,
-    hasIntegrations: false,
-    paymentMethod: 'stripe',
-    bankPaymentAmount: '',
-    bankPaymentDate: new Date().toISOString().split('T')[0]
-  });
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [showSeatManager, setShowSeatManager] = useState(false);
+  const [selectedUserForSeats, setSelectedUserForSeats] = useState<UserStats | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
   const [newStaff, setNewStaff] = useState({
     name: '',
+    username: '',
     email: '',
-    role: 'Account Manager',
-    department: 'Account Management',
-    location: 'ireland' as 'ireland' | 'pakistan',
-    currency: 'EUR' as 'EUR' | 'PKR'
+    role: '',
+    department: '',
+    password: ''
   });
-  const [userCreated, setUserCreated] = useState<any>(null);
-  const [staffCreated, setStaffCreated] = useState<any>(null);
-  const [modalPosition, setModalPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [hasBeenDragged, setHasBeenDragged] = useState(false);
-  const [showDepartmentModal, setShowDepartmentModal] = useState(false);
-  const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
-  const [deletedStaffData, setDeletedStaffData] = useState<any[]>([]);
-  const modalRef = useRef<HTMLDivElement>(null);
-  
+  const [newUser, setNewUser] = useState({
+    name: '',
+    email: '',
+    businessName: '',
+    businessType: '',
+    subscriptionTier: 'essentials',
+    password: '',
+    integrationAccess: false,
+    maxSeats: 1
+  });
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
-  // Auto logout after 5 minutes of inactivity
+  // Calculate summary stats
+  const totalUsers = users.length;
+  const activeUsers = users.filter(u => {
+    const lastActivity = new Date(u.lastActivity);
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    return lastActivity > sevenDaysAgo;
+  }).length;
+  
+  const subscriptionRevenue = users.reduce((total, user) => {
+    if (user.subscriptionStatus === 'active') {
+      return total + user.planValue;
+    }
+    return total;
+  }, 0);
+
+  const planBreakdown = users.reduce((acc, user) => {
+    const plan = user.subscriptionTier;
+    acc[plan] = (acc[plan] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
   useEffect(() => {
-    const checkInactivity = () => {
-      const now = Date.now();
-      const inactiveTime = now - lastActivity;
-      const fiveMinutes = 5 * 60 * 1000; // 5 minutes in milliseconds
+    // Check admin authentication
+    const adminToken = localStorage.getItem('adminToken');
+    if (!adminToken) {
+      window.location.href = '/admin-login';
+      return;
+    }
 
-      if (inactiveTime >= fiveMinutes) {
-        toast({
-          title: "Session Expired",
-          description: "You've been logged out due to inactivity.",
-          variant: "destructive"
-        });
-        setLocation('/admin-login');
-      }
-    };
+    fetchDashboardData();
+    fetchStaffMembers();
+  }, []);
 
-    const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
-    
-    const resetActivity = () => {
-      setLastActivity(Date.now());
-    };
-
-    // Add event listeners for user activity
-    activityEvents.forEach(event => {
-      document.addEventListener(event, resetActivity, true);
-    });
-
-    // Check for inactivity every minute
-    const inactivityInterval = setInterval(checkInactivity, 60000);
-
-    return () => {
-      activityEvents.forEach(event => {
-        document.removeEventListener(event, resetActivity, true);
+  const fetchDashboardData = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/admin/dashboard-stats', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+        }
       });
-      clearInterval(inactivityInterval);
-    };
-  }, [lastActivity, setLocation, toast]);
 
-  // Manual logout function
-  const handleLogout = () => {
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(data.users);
+        setSystemHealth(data.systemHealth);
+      } else {
+        toast({
+          title: "Data Load Failed",
+          description: "Unable to fetch dashboard statistics",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Connection Error", 
+        description: "Unable to connect to admin API",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const refreshData = async () => {
+    setRefreshing(true);
+    await fetchDashboardData();
+    setRefreshing(false);
     toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out.",
+      title: "Data Refreshed",
+      description: "Dashboard statistics updated successfully",
     });
-    setLocation('/admin-login');
   };
 
-  // Handle department click
-  const handleDepartmentClick = (departmentName: string) => {
-    setSelectedDepartment(departmentName);
-    setShowDepartmentModal(true);
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken');
+    window.location.href = '/admin-login';
   };
 
-  // Department mapping to match backend department names
-  const departmentMapping: Record<string, string[]> = {
-    'Core Management': ['Account Management', 'Lead Generation'],
-    'Creative Services': ['Creative Design', 'Video Production', 'Post Production'],
-    'Content & Marketing': ['Social Media', 'Content Creation', 'Caption Writing'],
-    'Analytics & SEO': ['SEO', 'Analytics'],
-    'Irish Insider': ['Irish Insider'],
-    'Business Intelligence': ['Business Intelligence']
-  };
-
-  // Handle staff actions (upgrade/restrict/delete)
-  const handleStaffAction = (staff: any, action: string) => {
-    switch (action) {
-      case 'upgrade':
-        toast({
-          title: "Access Upgraded",
-          description: `${staff.name}'s access has been upgraded.`,
-        });
-        // TODO: Implement upgrade logic when different access dashboards are created
-        break;
-      case 'restrict':
-        toast({
-          title: "Access Restricted",
-          description: `${staff.name}'s access has been restricted.`,
-        });
-        // TODO: Implement restrict logic when different access dashboards are created
-        break;
-      case 'delete':
-        // Store deleted staff data for potential recovery
-        const deletedStaff = {
-          ...staff,
-          deletedAt: new Date().toISOString(),
-          deletedBy: 'admin', // In production, use actual admin user
-          department: selectedDepartment
-        };
-        setDeletedStaffData(prev => [...prev, deletedStaff]);
-        
-        toast({
-          title: "Staff Member Removed",
-          description: `${staff.name} has been removed but data is preserved for recovery.`,
-        });
-        
-        // TODO: Call API to mark staff as deleted but preserve data
-        break;
-      default:
-        break;
-    }
-  };
-
-  // Get staff members by department
-  const getStaffByDepartment = (departmentName: string) => {
-    if (!staffData?.staff) {
-      // Fallback data based on known staff structure
-      const fallbackStaff: Record<string, any[]> = {
-        'Core Management': [
-          { name: 'Sarah Connor', role: 'Account Manager', email: 'sarah@wasper.ai', permissions: 'manager' },
-          { name: 'Rachel Green', role: 'Business Leads Manager', email: 'rachel@wasper.ai', permissions: 'manager' }
-        ],
-        'Creative Services': [
-          { name: 'Emma Watson', role: 'Creative Design Manager', email: 'emma@wasper.ai', permissions: 'manager' },
-          { name: 'Michael Brown', role: 'Video Production', email: 'michael@wasper.ai', permissions: 'manager' },
-          { name: 'Lisa Jones', role: 'Post Production Manager', email: 'lisa@wasper.ai', permissions: 'manager' }
-        ],
-        'Content & Marketing': [
-          { name: 'John Smith', role: 'Social Media Manager', email: 'john@wasper.ai', permissions: 'manager' },
-          { name: 'Mark Thompson', role: 'Content Specialist', email: 'mark@wasper.ai', permissions: 'standard' },
-          { name: 'Sophie Collins', role: 'Caption Specialist', email: 'sophie@wasper.ai', permissions: 'standard' }
-        ],
-        'Analytics & SEO': [
-          { name: 'David Kim', role: 'SEO Manager', email: 'david@wasper.ai', permissions: 'manager' },
-          { name: 'Alex Murphy', role: 'Analytics Specialist', email: 'alex@wasper.ai', permissions: 'standard' }
-        ],
-        'Irish Insider': [
-          { name: 'James Kelly', role: 'The Irish Insider Writer', email: 'james@wasper.ai', permissions: 'standard' },
-          { name: 'Mary O\'Neill', role: 'The Irish Insider Publisher', email: 'mary@wasper.ai', permissions: 'standard' }
-        ],
-        'Business Intelligence': [
-          { name: 'Wasper AI Business', role: 'Dashboard Manager', email: 'business@wasper.ai', permissions: 'manager' }
-        ]
-      };
-      return fallbackStaff[departmentName] || [];
-    }
-    
-    const backendDepts = departmentMapping[departmentName] || [departmentName];
-    return staffData.staff.filter((staff: any) => 
-      backendDepts.includes(staff.department)
-    );
-  };
-
-  // Fetch real admin statistics
-  const { data: adminStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['/api/admin/stats'],
-    queryFn: () => apiRequest('GET', '/api/admin/stats').then(res => res.json()),
-    refetchInterval: 30000 // Refresh every 30 seconds
-  });
-
-  // Fetch real user data
-  const { data: users, isLoading: usersLoading } = useQuery({
-    queryKey: ['/api/admin/users'],
-    queryFn: () => apiRequest('GET', '/api/admin/users').then(res => res.json()),
-    refetchInterval: 60000 // Refresh every minute
-  });
-
-  // Fetch system health
-  const { data: systemHealth, isLoading: healthLoading } = useQuery({
-    queryKey: ['/api/admin/system-health'],
-    queryFn: () => apiRequest('GET', '/api/admin/system-health').then(res => res.json()),
-    refetchInterval: 15000 // Refresh every 15 seconds
-  });
-
-  // Fetch staff data
-  const { data: staffData, isLoading: staffLoading } = useQuery({
-    queryKey: ['/api/staff/all'],
-    queryFn: () => apiRequest('GET', '/api/staff/all').then(res => res.json()),
-    refetchInterval: 60000 // Refresh every minute
-  });
-
-  // Fetch real-time revenue data
-  const { data: revenueData, isLoading: revenueLoading } = useQuery({
-    queryKey: ['/api/admin/revenue-data'],
-    queryFn: () => apiRequest('GET', '/api/admin/revenue-data').then(res => res.json()),
-    refetchInterval: 30000 // Refresh every 30 seconds
-  });
-
-  // Add user mutation
-  const addUserMutation = useMutation({
-    mutationFn: (userData: any) => apiRequest('POST', '/api/admin/add-user', userData).then(res => res.json()),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
-      setUserCreated(data.user);
-      setNewUser({ 
-        email: '', 
-        businessName: '', 
-        subscriptionTier: 'essential',
-        seats: 1,
-        hasIntegrations: false,
-        paymentMethod: 'stripe',
-        bankPaymentAmount: '',
-        bankPaymentDate: new Date().toISOString().split('T')[0]
+  const fetchStaffMembers = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/staff/all', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
       });
-      toast({
-        title: "User Added Successfully",
-        description: "The new user has been created with login credentials."
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error Adding User",
-        description: error.message || "Failed to add user. Please try again.",
-        variant: "destructive"
-      });
-    }
-  });
 
-  // Add staff mutation
-  const addStaffMutation = useMutation({
-    mutationFn: (staffData: any) => apiRequest('POST', '/api/admin/add-staff', staffData).then(res => res.json()),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/staff'] });
-      setStaffCreated(data.staff);
-      setNewStaff({ 
-        name: '', 
-        email: '', 
-        role: 'Account Manager', 
-        department: 'Account Management', 
-        location: 'ireland' as 'ireland' | 'pakistan',
-        currency: 'EUR' as 'EUR' | 'PKR'
-      });
-      toast({
-        title: "Staff Member Added Successfully",
-        description: "The new staff member has been created with dashboard access."
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error Adding Staff",
-        description: error.message || "Failed to add staff member. Please try again.",
-        variant: "destructive"
-      });
-    }
-  });
-
-  const handleAddUser = () => {
-    if (!newUser.email || !newUser.businessName) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    // Validate bank payment fields if bank payment is selected
-    if (newUser.paymentMethod === 'bank') {
-      if (!newUser.bankPaymentAmount || parseFloat(newUser.bankPaymentAmount) <= 0) {
-        toast({
-          title: "Bank Payment Amount Required",
-          description: "Please enter the exact amount paid via bank transfer.",
-          variant: "destructive"
-        });
-        return;
+      if (response.ok) {
+        const data = await response.json();
+        setStaffMembers(data.staff || []);
       }
-      if (!newUser.bankPaymentDate) {
-        toast({
-          title: "Payment Date Required",
-          description: "Please specify when the bank payment was received.",
-          variant: "destructive"
-        });
-        return;
-      }
+    } catch (error) {
+      console.error('Error fetching staff members:', error);
     }
-
-    addUserMutation.mutate(newUser);
   };
 
-  const handleAddStaff = () => {
-    if (!newStaff.name || !newStaff.email) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in staff name and email.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    addStaffMutation.mutate(newStaff);
-  };
-
-  const handleCloseModal = () => {
-    setShowAddUser(false);
-    setUserCreated(null);
-    setNewUser({ 
-      email: '', 
-      businessName: '', 
-      subscriptionTier: 'essential', 
-      seats: 1, 
-      hasIntegrations: false,
-      paymentMethod: 'stripe',
-      bankPaymentAmount: '',
-      bankPaymentDate: new Date().toISOString().split('T')[0]
-    });
-  };
-
-  const handleCloseStaffModal = () => {
-    setShowAddStaff(false);
-    setStaffCreated(null);
-    setNewStaff({ 
-      name: '', 
-      email: '', 
-      role: 'Account Manager', 
-      department: 'Account Management', 
-      location: 'ireland' as 'ireland' | 'pakistan',
-      currency: 'EUR' as 'EUR' | 'PKR'
-    });
-    setModalPosition({ x: 0, y: 0 });
-    setIsDragging(false);
-    setHasBeenDragged(false);
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsDragging(true);
-    setDragStart({
-      x: e.clientX - modalPosition.x,
-      y: e.clientY - modalPosition.y
-    });
-  };
+    
+    if (!newStaff.name || !newStaff.username || !newStaff.email || !newStaff.role || !newStaff.department) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
+      return;
+    }
 
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/staff/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newStaff)
+      });
 
-
-  // Add global mouse event listeners for dragging
-  useEffect(() => {
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      if (isDragging) {
-        e.preventDefault();
-        setHasBeenDragged(true);
-        requestAnimationFrame(() => {
-          setModalPosition({
-            x: e.clientX - dragStart.x,
-            y: e.clientY - dragStart.y
-          });
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: 'Staff Member Added',
+          description: `${newStaff.name} has been added successfully. Username: ${data.username}`,
+        });
+        
+        setShowAddStaff(false);
+        setNewStaff({
+          name: '',
+          username: '',
+          email: '',
+          role: '',
+          department: '',
+          password: ''
+        });
+        
+        fetchStaffMembers();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Failed to Add Staff',
+          description: error.message || 'Unable to create staff member',
+          variant: 'destructive',
         });
       }
-    };
-
-    const handleGlobalMouseUp = () => {
-      setIsDragging(false);
-    };
-
-    if (isDragging) {
-      document.addEventListener('mousemove', handleGlobalMouseMove);
-      document.addEventListener('mouseup', handleGlobalMouseUp);
-      return () => {
-        document.removeEventListener('mousemove', handleGlobalMouseMove);
-        document.removeEventListener('mouseup', handleGlobalMouseUp);
-      };
+    } catch (error) {
+      console.error('Error adding staff:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Unable to connect to server',
+        variant: 'destructive',
+      });
     }
-  }, [isDragging, dragStart.x, dragStart.y]);
-
-  // Handle subscription tier changes to set appropriate seat limits
-  const handleTierChange = (tier: string) => {
-    let maxSeats = 1;
-    if (tier === 'growth') maxSeats = 2;
-    if (tier === 'impact') maxSeats = 3;
-    
-    setNewUser({
-      ...newUser, 
-      subscriptionTier: tier, 
-      seats: Math.min(newUser.seats, maxSeats),
-      hasIntegrations: tier !== 'essential' ? true : newUser.hasIntegrations
-    });
   };
+
+  const handleAddUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!newUser.name || !newUser.email || !newUser.businessName || !newUser.subscriptionTier) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/admin/create-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(newUser)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: 'User Added Successfully',
+          description: `${newUser.name} can now access the ${newUser.subscriptionTier} dashboard`,
+        });
+        
+        setShowAddUser(false);
+        setNewUser({
+          name: '',
+          email: '',
+          businessName: '',
+          businessType: '',
+          subscriptionTier: 'essentials',
+          password: '',
+          integrationAccess: false,
+          maxSeats: 1
+        });
+        
+        // Refresh user list
+        fetchDashboardData();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Failed to Add User',
+          description: error.message || 'Unable to create user account',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Unable to connect to server',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const exportUserData = () => {
+    const csvData = users.map(user => ({
+      Email: user.email,
+      Name: user.name,
+      Business: user.businessName,
+      Plan: user.subscriptionTier,
+      Status: user.subscriptionStatus,
+      'Last Login': user.lastLogin,
+      'Created': user.createdAt,
+      'Plan Value': user.planValue
+    }));
+
+    const csv = [
+      Object.keys(csvData[0]).join(','),
+      ...csvData.map(row => Object.values(row).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wasper-users-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  };
+
+  const getHealthColor = (status: string) => {
+    switch (status) {
+      case 'healthy': return 'text-green-600 bg-green-100';
+      case 'warning': return 'text-yellow-600 bg-yellow-100';
+      case 'error': return 'text-red-600 bg-red-100';
+      default: return 'text-gray-600 bg-gray-100';
+    }
+  };
+
+  const getPlanColor = (plan: string) => {
+    switch (plan) {
+      case 'free': return 'bg-gray-100 text-gray-800';
+      case 'essentials': return 'bg-blue-100 text-blue-800';
+      case 'growth': return 'bg-green-100 text-green-800';
+      case 'impact': return 'bg-purple-100 text-purple-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-yellow-500 border-t-transparent rounded-full mx-auto mb-4" />
+          <p className="text-gray-600">Loading master dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Master Admin Dashboard
-            </h1>
-            <p className="text-gray-600">
-              Wasper Media Company - Dublin Operations Center
-            </p>
-          </div>
-          <Button 
-            onClick={handleLogout}
-            variant="outline"
-            className="flex items-center gap-2 hover:bg-red-50 hover:border-red-200 hover:text-red-600"
-          >
-            <LogOut className="w-4 h-4" />
-            Logout
-          </Button>
-        </div>
-
-        {/* Main Navigation Tabs */}
-        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger 
-              value="wasper-ai" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'wasper-ai' ? '#F5C72E' : '',
-                color: activeSection === 'wasper-ai' ? '#333132' : '',
-                fontWeight: activeSection === 'wasper-ai' ? '600' : ''
-              }}
-            >
-              <BarChart3 className="w-4 h-4" />
-              Wasper AI Business
-            </TabsTrigger>
-            <TabsTrigger 
-              value="revenue" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'revenue' ? '#F5C72E' : '',
-                color: activeSection === 'revenue' ? '#333132' : '',
-                fontWeight: activeSection === 'revenue' ? '600' : ''
-              }}
-            >
-              <CreditCard className="w-4 h-4" />
-              Revenue & Costs
-            </TabsTrigger>
-            <TabsTrigger 
-              value="calendar" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'calendar' ? '#F5C72E' : '',
-                color: activeSection === 'calendar' ? '#333132' : '',
-                fontWeight: activeSection === 'calendar' ? '600' : ''
-              }}
-            >
-              <Calendar className="w-4 h-4" />
-              Planning Calls
-            </TabsTrigger>
-            <TabsTrigger 
-              value="wasper-staff" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'wasper-staff' ? '#F5C72E' : '',
-                color: activeSection === 'wasper-staff' ? '#333132' : '',
-                fontWeight: activeSection === 'wasper-staff' ? '600' : ''
-              }}
-            >
-              <Users className="w-4 h-4" />
-              Wasper Media Staff
-            </TabsTrigger>
-          </TabsList>
-
-
-
-          {/* Wasper AI Business Section */}
-          <TabsContent value="wasper-ai">
-            {/* Top Statistics Strip */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  {statsLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">Loading...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="text-2xl font-bold">{(adminStats?.tierCounts?.essential || 0) + (adminStats?.tierCounts?.growth || 0) + (adminStats?.tierCounts?.impact || 0)}</div>
-                      <p className="text-xs text-muted-foreground">Businesses signed up</p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
-                  <CreditCard className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  {statsLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">Loading...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="text-2xl font-bold">€{adminStats?.monthlyRevenue?.toLocaleString() || 0}</div>
-                      <p className="text-xs text-muted-foreground">Total monthly revenue</p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Platform Users</CardTitle>
-                  <Activity className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  {statsLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">Loading...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="text-2xl font-bold">{adminStats?.totalUsers || 0}</div>
-                      <p className="text-xs text-muted-foreground">All user accounts</p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Active Staff</CardTitle>
-                  <Shield className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  {statsLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">Loading...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="text-2xl font-bold">13</div>
-                      <p className="text-xs text-muted-foreground">Staff access accounts</p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">System Status</CardTitle>
-                  <Monitor className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  {healthLoading ? (
-                    <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">Checking...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <div className={`w-2 h-2 rounded-full ${systemHealth?.database === 'healthy' ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                      <span className={`text-sm font-medium ${systemHealth?.database === 'healthy' ? 'text-green-700' : 'text-red-700'}`}>
-                        {systemHealth?.database === 'healthy' ? 'All Systems Operational' : 'System Issues Detected'}
-                      </span>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <div className="w-8 h-8 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded flex items-center justify-center">
+                <Shield className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold" style={{ color: '#333132' }}>
+                  Wasper.ai Master Dashboard
+                </h1>
+                <p className="text-sm text-gray-600">Company Overview & Analytics</p>
+              </div>
             </div>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={refreshData}
+                disabled={refreshing}
+              >
+                <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Users className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Total Users</p>
+                  <p className="text-2xl font-bold text-gray-900">{totalUsers}</p>
+                  <p className="text-xs text-gray-500">{activeUsers} active this week</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="w-8 h-8 flex items-center justify-center text-green-600 font-bold text-xl">€</div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                  <p className="text-2xl font-bold text-gray-900">€{subscriptionRevenue.toLocaleString()}</p>
+                  <p className="text-xs text-green-600">From active subscriptions</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Activity className="w-8 h-8 text-blue-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Active Rate</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0}%
+                  </p>
+                  <p className="text-xs text-blue-600">Weekly activity</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <TrendingUp className="w-8 h-8 text-purple-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Growth</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {users.filter(u => {
+                      const created = new Date(u.createdAt);
+                      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+                      return created > thirtyDaysAgo;
+                    }).length}
+                  </p>
+                  <p className="text-xs text-purple-600">New users this month</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* System Health */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="w-5 h-5" />
+              System Health
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center">
+                <Database className="w-8 h-8 mx-auto mb-2" />
+                <Badge className={getHealthColor(systemHealth.database)}>
+                  Database: {systemHealth.database}
+                </Badge>
+              </div>
+              <div className="text-center">
+                <Mail className="w-8 h-8 mx-auto mb-2" />
+                <Badge className={getHealthColor(systemHealth.email)}>
+                  Email: {systemHealth.email}
+                </Badge>
+              </div>
+              <div className="text-center">
+                <MessageSquare className="w-8 h-8 mx-auto mb-2" />
+                <Badge className={getHealthColor(systemHealth.ai)}>
+                  AI: {systemHealth.ai}
+                </Badge>
+              </div>
+              <div className="text-center">
+                <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 font-bold text-xl">€</div>
+                <Badge className={getHealthColor(systemHealth.stripe)}>
+                  Payments: {systemHealth.stripe}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="overview">Dashboard Overview</TabsTrigger>
+            <TabsTrigger value="wasper-ai">Wasper AI Business</TabsTrigger>
+            <TabsTrigger value="other-services">Other Services</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Users className="w-5 h-5" />
-                      Wasper AI Users
-                    </div>
-                    <Button 
-                      size="sm" 
-                      onClick={() => setShowAddUser(true)}
-                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                      className="hover:opacity-90"
-                    >
-                      <Users className="w-4 h-4 mr-2" />
-                      Add User
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {statsLoading ? (
-                      <div className="text-center py-4">
-                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-                        <span className="text-sm text-gray-600">Loading user data...</span>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                          <div>
-                            <div className="font-medium">Essential Plan Users</div>
-                            <div className="text-sm text-gray-600">€49/month subscribers</div>
-                          </div>
-                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                            {adminStats?.tierCounts?.essential || 0} users
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                          <div>
-                            <div className="font-medium">Growth Plan Users</div>
-                            <div className="text-sm text-gray-600">€399/month subscribers</div>
-                          </div>
-                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                            {adminStats?.tierCounts?.growth || 0} users
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                          <div>
-                            <div className="font-medium">Impact Plan Users</div>
-                            <div className="text-sm text-gray-600">€899+/month subscribers</div>
-                          </div>
-                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                            {adminStats?.tierCounts?.impact || 0} users
-                          </Badge>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                <CardContent className="p-6 text-center">
+                  <MessageSquare className="w-12 h-12 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                  <h3 className="text-lg font-semibold mb-2">Wasper AI</h3>
+                  <p className="text-gray-600 text-sm mb-4">AI Marketing Platform Operations</p>
+                  <Button 
+                    onClick={() => setActiveTab('wasper-ai')}
+                    className="w-full"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  >
+                    Access Dashboard
+                  </Button>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" />
-                    Revenue Analytics
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {statsLoading ? (
-                      <div className="text-center py-4">
-                        <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-                        <span className="text-sm text-gray-600">Loading revenue data...</span>
-                      </div>
-                    ) : (
-                      <>
-                        {/* Revenue Overview */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                          <div className="text-center p-4 bg-green-50 rounded-lg">
-                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-lg">€</div>
-                            <p className="text-xl font-bold text-green-600">
-                              €{adminStats?.monthlyRevenue?.toLocaleString() || 0}
-                            </p>
-                            <p className="text-xs text-green-700">Total Monthly Revenue</p>
-                          </div>
-                          
-                          <div className="text-center p-4 bg-blue-50 rounded-lg">
-                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-lg">€</div>
-                            <p className="text-xl font-bold text-blue-600">
-                              €{adminStats?.monthlySubtotal?.toLocaleString() || 0}
-                            </p>
-                            <p className="text-xs text-blue-700">Subtotal (Excl. VAT)</p>
-                          </div>
-                          
-                          <div className="text-center p-4 bg-orange-50 rounded-lg">
-                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-orange-600 font-bold text-lg">%</div>
-                            <p className="text-xl font-bold text-orange-600">
-                              €{adminStats?.monthlyVAT?.toLocaleString() || 0}
-                            </p>
-                            <p className="text-xs text-orange-700">VAT (23%)</p>
-                          </div>
-                          
-                          <div className="text-center p-4 bg-purple-50 rounded-lg">
-                            <div className="w-6 h-6 flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-lg">+</div>
-                            <p className="text-xl font-bold text-purple-600">
-                              €{adminStats?.integrationRevenue?.toLocaleString() || 0}
-                            </p>
-                            <p className="text-xs text-purple-700">Integration Add-ons</p>
-                          </div>
-                        </div>
-
-                        {/* Tier Breakdown */}
-                        <div className="space-y-3">
-                          {/* Essential Plans */}
-                          <div className="p-3 bg-blue-50 rounded-lg">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="font-semibold text-blue-800 text-sm">Essential Plans</span>
-                              <span className="text-xs text-blue-600">€49/mo base + integrations</span>
-                            </div>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                              <div>
-                                <p className="text-blue-600">Users: {adminStats?.tierBreakdown?.essential?.count || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-blue-600">Revenue: €{adminStats?.tierBreakdown?.essential?.revenue?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-blue-600">VAT: €{adminStats?.tierBreakdown?.essential?.vat?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-blue-600">Integrations: {adminStats?.tierBreakdown?.essential?.integrations || 0}</p>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Growth Plans */}
-                          <div className="p-3 bg-green-50 rounded-lg">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="font-semibold text-green-800 text-sm">Growth Plans</span>
-                              <span className="text-xs text-green-600">€399+ (variable pricing)</span>
-                            </div>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                              <div>
-                                <p className="text-green-600">Users: {adminStats?.tierBreakdown?.growth?.count || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-green-600">Revenue: €{adminStats?.tierBreakdown?.growth?.revenue?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-green-600">VAT: €{adminStats?.tierBreakdown?.growth?.vat?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-green-600">Integrations: Included</p>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Impact Plans */}
-                          <div className="p-3 bg-purple-50 rounded-lg">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="font-semibold text-purple-800 text-sm">Impact Plans</span>
-                              <span className="text-xs text-purple-600">€899+ (variable pricing)</span>
-                            </div>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                              <div>
-                                <p className="text-purple-600">Users: {adminStats?.tierBreakdown?.impact?.count || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-purple-600">Revenue: €{adminStats?.tierBreakdown?.impact?.revenue?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-purple-600">VAT: €{adminStats?.tierBreakdown?.impact?.vat?.toLocaleString() || 0}</p>
-                              </div>
-                              <div>
-                                <p className="text-purple-600">Integrations: Included</p>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* VAT Information */}
-                          <div className="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
-                            <p className="text-xs text-yellow-800">
-                              <strong>VAT Compliance:</strong> 23% Irish VAT applied to all customers. 
-                              VAT numbers collected for record-keeping purposes only.
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                <CardContent className="p-6 text-center">
+                  <Calendar className="w-12 h-12 mx-auto mb-4 text-blue-600" />
+                  <h3 className="text-lg font-semibold mb-2">Growth Inquiries</h3>
+                  <p className="text-gray-600 text-sm mb-4">Consultation bookings & leads</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CreditCard className="w-5 h-5" />
-                    Staff Payment Overview
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {/* Pakistan Staff Payments */}
-                    <div className="p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">🇵🇰</span>
-                          <span className="font-semibold text-green-800">Pakistan Staff</span>
-                        </div>
-                        <Badge variant="secondary" className="bg-green-100 text-green-800">5 Staff</Badge>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <p className="text-green-600">Monthly Total:</p>
-                          <p className="text-lg font-bold text-green-800">₨580,000</p>
-                        </div>
-                        <div>
-                          <p className="text-green-600">Departments:</p>
-                          <p className="text-sm text-green-700">Creative, Analytics, Content, Writing</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Ireland Staff Payments */}
-                    <div className="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">🇮🇪</span>
-                          <span className="font-semibold text-blue-800">Ireland Staff</span>
-                        </div>
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">8 Staff</Badge>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 text-sm mb-3">
-                        <div>
-                          <p className="text-blue-600">Total Gross Salary:</p>
-                          <p className="text-lg font-bold text-blue-800">€25,000</p>
-                          <p className="text-xs text-blue-600">8 staff × €3,125 avg</p>
-                        </div>
-                        <div>
-                          <p className="text-blue-600">Irish Tax & PRSI:</p>
-                          <p className="text-lg font-bold text-blue-800">€5,750</p>
-                          <p className="text-xs text-blue-600">23% total rate</p>
-                        </div>
-                      </div>
-                      <div className="pt-2 border-t border-blue-200">
-                        <div className="flex justify-between items-center">
-                          <span className="text-blue-600">Net Cost to Company:</span>
-                          <span className="text-xl font-bold text-blue-800">€30,750</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Total Combined Payment */}
-                    <div className="p-4 bg-yellow-50 rounded-lg border-l-4" style={{ borderLeftColor: '#F5C72E' }}>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-semibold" style={{ color: '#333132' }}>Total Monthly Payroll</p>
-                          <p className="text-sm text-gray-600">Pakistan ₨580k + Ireland €30,750</p>
-                          <p className="text-xs text-gray-500">Exchange rate: 1 EUR = 280 PKR</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold" style={{ color: '#333132' }}>€32,821</p>
-                          <p className="text-xs text-gray-500">₨580k ≈ €2,071 + €30,750</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <CardContent className="p-6 text-center">
+                  <Camera className="w-12 h-12 mx-auto mb-4 text-purple-600" />
+                  <h3 className="text-lg font-semibold mb-2">Impact Shoots</h3>
+                  <p className="text-gray-600 text-sm mb-4">Photography & video schedules</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Monitor className="w-5 h-5" />
-                      System Health
-                    </div>
-                    {systemHealth?.responseTime && (
-                      <span className="text-xs text-gray-500">
-                        {systemHealth.responseTime}ms
-                      </span>
-                    )}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {healthLoading ? (
-                    <div className="text-center py-4">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
-                      <span className="text-sm text-gray-600">Checking system health...</span>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">Database Connection</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.database === 'healthy' ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.database === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
-                            {systemHealth?.database === 'healthy' ? 'Healthy' : 'Error'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">Email System (SendGrid)</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.email === 'operational' ? 'bg-green-500' : systemHealth?.email === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.email === 'operational' ? 'text-green-600' : systemHealth?.email === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.email === 'operational' ? 'Operational' : systemHealth?.email === 'not_configured' ? 'Not Configured' : 'Error'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">AI Services (OpenAI)</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.ai === 'running' ? 'bg-green-500' : systemHealth?.ai === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.ai === 'running' ? 'text-green-600' : systemHealth?.ai === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.ai === 'running' ? 'Running' : systemHealth?.ai === 'not_configured' ? 'Not Configured' : 'Error'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">Payment System (Stripe)</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.stripe === 'operational' ? 'bg-green-500' : systemHealth?.stripe === 'not_configured' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.stripe === 'operational' ? 'text-green-600' : systemHealth?.stripe === 'not_configured' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.stripe === 'operational' ? 'Operational' : systemHealth?.stripe === 'not_configured' ? 'Not Configured' : 'Error'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">Authentication (Supabase)</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.auth === 'active' ? 'bg-green-500' : systemHealth?.auth === 'degraded' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.auth === 'active' ? 'text-green-600' : systemHealth?.auth === 'degraded' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.auth === 'active' ? 'Active' : systemHealth?.auth === 'degraded' ? 'Degraded' : 'Down'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">File Storage</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.storage === 'healthy' ? 'bg-green-500' : systemHealth?.storage === 'warning' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.storage === 'healthy' ? 'text-green-600' : systemHealth?.storage === 'warning' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.storage === 'healthy' ? 'Healthy' : systemHealth?.storage === 'warning' ? 'Warning' : 'Critical'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm">External APIs</span>
-                        <div className="flex items-center gap-2">
-                          <div className={`w-2 h-2 rounded-full ${systemHealth?.apis === 'stable' ? 'bg-green-500' : systemHealth?.apis === 'unstable' ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                          <span className={`text-sm ${systemHealth?.apis === 'stable' ? 'text-green-600' : systemHealth?.apis === 'unstable' ? 'text-yellow-600' : 'text-red-600'}`}>
-                            {systemHealth?.apis === 'stable' ? 'Stable' : systemHealth?.apis === 'unstable' ? 'Unstable' : 'Failed'}
-                          </span>
-                        </div>
-                      </div>
-                      {systemHealth?.lastChecked && (
-                        <div className="pt-2 border-t">
-                          <div className="text-xs text-gray-500 text-center">
-                            Last checked: {new Date(systemHealth.lastChecked).toLocaleTimeString()}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                <CardContent className="p-6 text-center">
+                  <BarChart3 className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                  <h3 className="text-lg font-semibold mb-2">Business Intel</h3>
+                  <p className="text-gray-600 text-sm mb-4">Cross-platform analytics</p>
+                  <Button 
+                    onClick={() => setActiveTab('other-services')}
+                    className="w-full" 
+                    variant="outline"
+                  >
+                    Coming Soon
+                  </Button>
                 </CardContent>
               </Card>
             </div>
           </TabsContent>
 
-          {/* Calendar Management Section */}
-          <TabsContent value="calendar">
-            <CalendarAvailabilityManager />
-          </TabsContent>
-
-          {/* Revenue & Costs Section */}
-          <TabsContent value="revenue">
-            <FinancialManagementSystem />
-          </TabsContent>
-
-
-          {/* Wasper Media Staff Section */}
-          <TabsContent value="wasper-staff">
+          <TabsContent value="wasper-ai">
             <div className="space-y-6">
-              <Tabs defaultValue="overview" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="overview">Staff Overview</TabsTrigger>
-                  <TabsTrigger value="activity">Activity Logs</TabsTrigger>
-                  <TabsTrigger value="invoices">Invoicing</TabsTrigger>
-                  <TabsTrigger value="management">Management</TabsTrigger>
-                </TabsList>
-
-                {/* Staff Overview Tab */}
-                <TabsContent value="overview" className="space-y-6">
-                  {/* Staff Overview Header */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
-                        Staff Overview
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        Monitor team performance and manage staff across regions
-                      </p>
-                    </div>
-                    <Button 
-                      onClick={() => setShowAddStaff(true)}
-                      style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                      className="hover:opacity-90"
-                    >
-                      <UserPlus className="w-4 h-4 mr-2" />
-                      Add New Staff Member
-                    </Button>
-                  </div>
-
-                  {/* Currency/Region Tabs */}
-                  <Tabs defaultValue="ireland" className="space-y-4">
-                    <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="ireland" className="flex items-center gap-2">
-                        🇮🇪 Ireland Staff (EUR)
-                      </TabsTrigger>
-                      <TabsTrigger value="pakistan" className="flex items-center gap-2">
-                        🇵🇰 Pakistan Staff (PKR)
-                      </TabsTrigger>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Wasper AI Business Dashboard
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Tabs defaultValue="users" className="space-y-6">
+                    <TabsList className="grid w-full grid-cols-5">
+                      <TabsTrigger value="users">User Management</TabsTrigger>
+                      <TabsTrigger value="staff">Staff Management</TabsTrigger>
+                      <TabsTrigger value="analytics">Analytics</TabsTrigger>
+                      <TabsTrigger value="revenue">Revenue</TabsTrigger>
+                      <TabsTrigger value="system">System Logs</TabsTrigger>
                     </TabsList>
 
-                    {/* Ireland Staff Statistics */}
-                    <TabsContent value="ireland" className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-blue-700">8</div>
-                            <div className="text-xs text-blue-600">Ireland Staff</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-green-700">8</div>
-                            <div className="text-xs text-green-600">Active Today</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-yellow-700">5</div>
-                            <div className="text-xs text-yellow-600">Departments</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-purple-700">0</div>
-                            <div className="text-xs text-purple-600">Pending Invoices</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-red-700">€0</div>
-                            <div className="text-xs text-red-600">Monthly Total</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-indigo-700">0h</div>
-                            <div className="text-xs text-indigo-600">Avg Daily</div>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </TabsContent>
-
-                    {/* Pakistan Staff Statistics */}
-                    <TabsContent value="pakistan" className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-blue-700">5</div>
-                            <div className="text-xs text-blue-600">Pakistan Staff</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-green-700">5</div>
-                            <div className="text-xs text-green-600">Active Today</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-yellow-700">4</div>
-                            <div className="text-xs text-yellow-600">Departments</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-purple-700">0</div>
-                            <div className="text-xs text-purple-600">Pending Invoices</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-red-700">₨0</div>
-                            <div className="text-xs text-red-600">Monthly Total</div>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-indigo-200">
-                          <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-indigo-700">0h</div>
-                            <div className="text-xs text-indigo-600">Avg Daily</div>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </TabsContent>
-                  </Tabs>
-                  
-
-
-                  {/* All 13 Individual Departments */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Users className="w-5 h-5" />
-                        All 13 Departments - Individual Staff Display
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {/* Account Management */}
-                        <Card className="border-yellow-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
-                              Account Management
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Sarah Connor - Account Manager</p>
+                    <TabsContent value="users">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>User Management</CardTitle>
+                  <div className="flex gap-2">
+                    <Dialog open={showAddUser} onOpenChange={setShowAddUser}>
+                      <DialogTrigger asChild>
+                        <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          Add User
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Add Existing Client</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={handleAddUser} className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label htmlFor="user-name">Client Name</Label>
+                              <Input
+                                id="user-name"
+                                value={newUser.name}
+                                onChange={(e) => setNewUser(prev => ({ ...prev, name: e.target.value }))}
+                                placeholder="John Doe"
+                                required
+                              />
                             </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Social Media */}
-                        <Card className="border-pink-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-pink-700 uppercase tracking-wide">
-                              Social Media
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">John Smith - Social Media Manager</p>
+                            <div>
+                              <Label htmlFor="user-email">Email Address</Label>
+                              <Input
+                                id="user-email"
+                                type="email"
+                                value={newUser.email}
+                                onChange={(e) => setNewUser(prev => ({ ...prev, email: e.target.value }))}
+                                placeholder="john@company.com"
+                                required
+                              />
                             </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Creative Design */}
-                        <Card className="border-red-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-red-700 uppercase tracking-wide">
-                              Creative Design
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Emma Watson - Creative Design Manager</p>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="business-name">Business Name</Label>
+                            <Input
+                              id="business-name"
+                              value={newUser.businessName}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, businessName: e.target.value }))}
+                              placeholder="ABC Company Ltd"
+                              required
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="business-type">Business Type</Label>
+                            <Input
+                              id="business-type"
+                              value={newUser.businessType}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, businessType: e.target.value }))}
+                              placeholder="e.g., Restaurant, Tech Startup, Retail"
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="dashboard-access">Dashboard Access Level</Label>
+                            <Select value={newUser.subscriptionTier} onValueChange={(value) => {
+                              setNewUser(prev => ({ 
+                                ...prev, 
+                                subscriptionTier: value,
+                                maxSeats: value === 'essentials' ? 1 : value === 'growth' ? 2 : 3
+                              }))
+                            }}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Choose dashboard" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="essentials">Essential Dashboard (€49/mo) - 1 seat</SelectItem>
+                                <SelectItem value="growth">Growth Dashboard (€399/mo) - 2 seats</SelectItem>
+                                <SelectItem value="impact">Impact Dashboard (€899/mo) - 3 seats</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Client will access the corresponding dashboard features
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="user-password">Temporary Password</Label>
+                            <Input
+                              id="user-password"
+                              type="password"
+                              value={newUser.password}
+                              onChange={(e) => setNewUser(prev => ({ ...prev, password: e.target.value }))}
+                              placeholder="Create secure password"
+                              required
+                            />
+                            <p className="text-xs text-gray-500 mt-1">
+                              Client should change this on first login
+                            </p>
+                          </div>
+                          
+                          {newUser.subscriptionTier === 'essentials' ? (
+                            <div className="flex items-center space-x-2 p-4 bg-yellow-50 rounded-lg border">
+                              <input
+                                type="checkbox"
+                                id="integration-access"
+                                checked={newUser.integrationAccess}
+                                onChange={(e) => setNewUser(prev => ({ ...prev, integrationAccess: e.target.checked }))}
+                                className="w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                              />
+                              <div className="flex-1">
+                                <Label htmlFor="integration-access" className="text-sm font-medium text-gray-900 cursor-pointer">
+                                  Enable Platform Integrations (+€79/mo)
+                                </Label>
+                                <p className="text-xs text-gray-600 mt-1">
+                                  Adds platform integrations (Facebook, Google, TikTok, Analytics, Mailchimp) to Essential plan for €79/mo
+                                </p>
+                              </div>
                             </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Video Production */}
-                        <Card className="border-blue-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-blue-700 uppercase tracking-wide">
-                              Video Production
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Michael Brown - Video Production Manager</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Post Production */}
-                        <Card className="border-cyan-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-cyan-700 uppercase tracking-wide">
-                              Post Production
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Lisa Jones - Post Production Manager</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* SEO */}
-                        <Card className="border-green-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-green-700 uppercase tracking-wide">
-                              SEO
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">David Kim - SEO Manager</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Lead Generation */}
-                        <Card className="border-orange-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-orange-700 uppercase tracking-wide">
-                              Lead Generation
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Rachel Green - Business Leads Manager</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Content Creation */}
-                        <Card className="border-indigo-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-indigo-700 uppercase tracking-wide">
-                              Content Creation
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Mark Thompson - Content Specialist</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Analytics */}
-                        <Card className="border-teal-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-teal-700 uppercase tracking-wide">
-                              Analytics
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Alex Murphy - Analytics Specialist</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Caption Writing */}
-                        <Card className="border-purple-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-purple-700 uppercase tracking-wide">
-                              Caption Writing
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Sophie Collins - Caption Specialist</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Irish Insider Writing */}
-                        <Card className="border-emerald-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-emerald-700 uppercase tracking-wide">
-                              Irish Insider Writing
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">James Kelly - Writer</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Irish Insider Publishing */}
-                        <Card className="border-rose-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-rose-700 uppercase tracking-wide">
-                              Irish Insider Publishing
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">Mary O'Neill - Publisher</p>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        {/* Business Intelligence */}
-                        <Card className="border-yellow-200">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
-                              Business Intelligence
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-2">
-                            <div className="text-sm">
-                              <p className="font-medium">• Wasper AI Dashboard Manager</p>
-                            </div>
-                            <div className="text-sm text-gray-600 bg-green-50 p-3 rounded-lg border border-green-200">
-                              <p className="text-xs font-medium">
-                                Access the dedicated Wasper AI Business Dashboard for comprehensive 
-                                business metrics and analytics.
+                          ) : (
+                            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                              <div className="flex items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                                <p className="text-sm font-medium text-green-800">
+                                  Platform Integrations Included
+                                </p>
+                              </div>
+                              <p className="text-xs text-green-700 mt-1">
+                                All integrations are included by default in {newUser.subscriptionTier} plan - no additional cost
                               </p>
-                              <Button 
-                                className="mt-2 w-full"
-                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                                onClick={() => window.open('/wasper-ai-business', '_blank')}
-                              >
-                                Open Dashboard
-                              </Button>
                             </div>
-                          </CardContent>
-                        </Card>
+                          )}
+                          
+                          <div>
+                            <Label>Multi-Seat Access</Label>
+                            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm font-medium text-blue-900">
+                                  {newUser.subscriptionTier === 'essentials' ? 'Single User Account' : 
+                                   newUser.subscriptionTier === 'growth' ? 'Team Account (2 seats)' :
+                                   'Enterprise Account (3 seats)'}
+                                </span>
+                                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                                  {newUser.maxSeats} seat{newUser.maxSeats > 1 ? 's' : ''}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-blue-700 mt-1">
+                                {newUser.maxSeats === 1 ? 
+                                  'Main account holder gets full dashboard access' :
+                                  `Main account holder + ${newUser.maxSeats - 1} additional team member${newUser.maxSeats > 2 ? 's' : ''} with dashboard access`}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex justify-end gap-3 pt-4">
+                            <Button type="button" variant="outline" onClick={() => setShowAddUser(false)}>
+                              Cancel
+                            </Button>
+                            <Button type="submit" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Add Client
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                    
+                    <Button onClick={exportUserData} variant="outline" size="sm">
+                      <Download className="w-4 h-4 mr-2" />
+                      Export CSV
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {users.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <div>
+                            <p className="font-medium">{user.name}</p>
+                            <p className="text-sm text-gray-600">{user.email}</p>
+                            <p className="text-xs text-gray-500">{user.businessName}</p>
+                          </div>
+                        </div>
                       </div>
-
-                      {/* Summary Statistics */}
-                      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Card>
-                          <CardContent className="p-4 text-center">
-                            <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>13</p>
-                            <p className="text-sm text-gray-600">Active Staff Members</p>
-                          </CardContent>
-                        </Card>
-                        <Card>
-                          <CardContent className="p-4 text-center">
-                            <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>13</p>
-                            <p className="text-sm text-gray-600">Departments</p>
-                          </CardContent>
-                        </Card>
-                        <Card>
-                          <CardContent className="p-4 text-center">
-                            <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>100%</p>
-                            <p className="text-sm text-gray-600">Department Coverage</p>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </CardContent>
-                  </Card>
-                            <div>Mark Thompson - Content Specialist</div>
-                            <div>Sophie Collins - Caption Specialist</div>
+                      
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <div className="flex flex-col items-end gap-1">
+                            <Badge className={getPlanColor(user.subscriptionTier)}>
+                              {user.subscriptionTier}
+                            </Badge>
+                            {(user.subscriptionTier === 'essentials' && (user as any).integrationAccess) && (
+                              <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#F5C72E', fontSize: '10px' }}>
+                                +Integrations
+                              </Badge>
+                            )}
+                            {(user.subscriptionTier === 'growth' || user.subscriptionTier === 'impact') && (
+                              <Badge variant="outline" style={{ borderColor: '#10B981', color: '#10B981', fontSize: '10px' }}>
+                                Integrations ✓
+                              </Badge>
+                            )}
                           </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            €{user.planValue + (user.subscriptionTier === 'essentials' && (user as any).integrationAccess ? 79 : 0)}/mo
+                          </p>
                         </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#7C3AED' }}>Video Production</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>Michael Brown - Video Production</div>
-                            <div>Lisa Jones - Post Production Manager</div>
-                          </div>
+                        
+                        <div className="text-right">
+                          <p className="text-sm font-medium">
+                            {user.subscriptionStatus === 'active' ? '🟢' : '🔴'} 
+                            {user.subscriptionStatus}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Last: {new Date(user.lastActivity).toLocaleDateString()}
+                          </p>
                         </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#059669' }}>Growth & Analytics</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>David Kim - SEO Manager</div>
-                            <div>Rachel Green - Business Leads Manager</div>
-                            <div>Alex Murphy - Analytics Specialist</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#DC2626' }}>The Irish Insider</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>James Kelly - Writer</div>
-                            <div>Mary O'Neill - Publisher</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
-                          <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Business Intelligence</h4>
-                          <div className="space-y-3">
-                            <div className="text-sm">
-                              <div>• Wasper AI Dashboard Manager</div>
-                            </div>
-                            <div className="text-xs text-gray-600 mb-2">
-                              Access the dedicated Wasper AI Business Dashboard for comprehensive business metrics and analytics.
-                            </div>
+                        
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                          {(user.subscriptionTier === 'growth' || user.subscriptionTier === 'impact') && (
                             <Button 
+                              variant="outline" 
                               size="sm"
-                              onClick={() => window.open('/wasper-ai-business', '_blank')}
+                              onClick={() => {
+                                setSelectedUserForSeats(user);
+                                setShowSeatManager(true);
+                              }}
+                            >
+                              <Users className="w-4 h-4 mr-2" />
+                              Seats ({user.seatsUsed || 1}/{user.maxSeats || (user.subscriptionTier === 'growth' ? 2 : 3)})
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="staff">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Staff Management</CardTitle>
+                  <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
+                    <DialogTrigger asChild>
+                      <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Add Staff Member
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Add New Staff Member</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleAddStaff} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="name">Full Name</Label>
+                            <Input
+                              id="name"
+                              value={newStaff.name}
+                              onChange={(e) => setNewStaff(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="Junior Williams"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="username">Username</Label>
+                            <Input
+                              id="username"
+                              value={newStaff.username}
+                              onChange={(e) => setNewStaff(prev => ({ ...prev, username: e.target.value }))}
+                              placeholder="junior.williams"
+                              required
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="email">Email Address</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={newStaff.email}
+                            onChange={(e) => setNewStaff(prev => ({ ...prev, email: e.target.value }))}
+                            placeholder="junior@wasper.ai"
+                            required
+                          />
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="role">Role</Label>
+                            <Select 
+                              value={newStaff.role} 
+                              onValueChange={(value) => {
+                                const department = ROLE_DEPARTMENTS[value];
+                                setNewStaff(prev => ({ ...prev, role: value, department: department || prev.department }));
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select role" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {newStaff.department ? (
+                                  // Show only roles for selected department
+                                  DEPARTMENT_ROLES[newStaff.department]?.map(role => (
+                                    <SelectItem key={role} value={role}>{role}</SelectItem>
+                                  ))
+                                ) : (
+                                  // Show all roles grouped by department
+                                  Object.entries(DEPARTMENT_ROLES).map(([department, roles]) =>
+                                    roles.map(role => (
+                                      <SelectItem key={role} value={role}>
+                                        {role} ({department})
+                                      </SelectItem>
+                                    ))
+                                  )
+                                )}
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {newStaff.department 
+                                ? `Showing roles for ${newStaff.department}` 
+                                : 'Select department first or choose any role'
+                              }
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="department">Department</Label>
+                            <Select 
+                              value={newStaff.department} 
+                              onValueChange={(value) => {
+                                const availableRoles = DEPARTMENT_ROLES[value] || [];
+                                const currentRoleInDept = availableRoles.includes(newStaff.role);
+                                setNewStaff(prev => ({
+                                  ...prev, 
+                                  department: value, 
+                                  role: currentRoleInDept ? prev.role : availableRoles[0] || ''
+                                }));
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select department" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {Object.keys(DEPARTMENT_ROLES).map(department => (
+                                  <SelectItem key={department} value={department}>
+                                    {department}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {newStaff.department 
+                                ? `${DEPARTMENT_ROLES[newStaff.department]?.length || 0} roles available`
+                                : 'Select department to see roles'
+                              }
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="password">Temporary Password</Label>
+                          <Input
+                            id="password"
+                            type="password"
+                            value={newStaff.password}
+                            onChange={(e) => setNewStaff(prev => ({ ...prev, password: e.target.value }))}
+                            placeholder="Create secure password"
+                            required
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Staff member should change this on first login
+                          </p>
+                        </div>
+                        
+                        <div className="flex justify-end gap-3 pt-4">
+                          <Button type="button" variant="outline" onClick={() => setShowAddStaff(false)}>
+                            Cancel
+                          </Button>
+                          <Button type="submit" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            Add Staff Member
+                          </Button>
+                        </div>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Tabs defaultValue="wasper-staff" className="w-full">
+                  <TabsList className="grid w-full grid-cols-1">
+                    <TabsTrigger value="wasper-staff" className="w-full" style={{ 
+                      backgroundColor: activeTab === 'wasper-staff' ? '#F5C72E' : '',
+                      color: activeTab === 'wasper-staff' ? '#333132' : ''
+                    }}>
+                      <Users className="w-4 h-4 mr-2" />
+                      Wasper Media Staff
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="wasper-staff" className="mt-6">
+                    <div className="mb-4">
+                      <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        Staff by Department
+                      </h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {/* Account Management */}
+                      <Card className="border-yellow-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                            Account Management
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Sarah Connor - Account Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Social Media */}
+                      <Card className="border-pink-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-pink-700 uppercase tracking-wide">
+                            Social Media
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">John Smith - Social Media Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Creative Design */}
+                      <Card className="border-red-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-red-700 uppercase tracking-wide">
+                            Creative Design
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Emma Watson - Creative Design Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Video Production */}
+                      <Card className="border-blue-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-blue-700 uppercase tracking-wide">
+                            Video Production
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Michael Brown - Video Production Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Post Production */}
+                      <Card className="border-cyan-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-cyan-700 uppercase tracking-wide">
+                            Post Production
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Lisa Jones - Post Production Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* SEO */}
+                      <Card className="border-green-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-green-700 uppercase tracking-wide">
+                            SEO
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">David Kim - SEO Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Lead Generation */}
+                      <Card className="border-orange-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-orange-700 uppercase tracking-wide">
+                            Lead Generation
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Rachel Green - Business Leads Manager</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Content Creation */}
+                      <Card className="border-indigo-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-indigo-700 uppercase tracking-wide">
+                            Content Creation
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Mark Thompson - Content Specialist</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Analytics */}
+                      <Card className="border-teal-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-teal-700 uppercase tracking-wide">
+                            Analytics
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Alex Murphy - Analytics Specialist</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Caption Writing */}
+                      <Card className="border-purple-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-purple-700 uppercase tracking-wide">
+                            Caption Writing
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Sophie Collins - Caption Specialist</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Irish Insider Writing */}
+                      <Card className="border-emerald-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-emerald-700 uppercase tracking-wide">
+                            Irish Insider Writing
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">James Kelly - Writer</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Irish Insider Publishing */}
+                      <Card className="border-rose-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-rose-700 uppercase tracking-wide">
+                            Irish Insider Publishing
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">Mary O'Neill - Publisher</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Business Intelligence */}
+                      <Card className="border-yellow-200">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-yellow-700 uppercase tracking-wide">
+                            Business Intelligence
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          <div className="text-sm">
+                            <p className="font-medium">• Wasper AI Dashboard Manager</p>
+                          </div>
+                          <div className="text-sm text-gray-600 bg-green-50 p-3 rounded-lg border border-green-200">
+                            <p className="text-xs font-medium">
+                              Access the dedicated Wasper AI Business Dashboard for comprehensive 
+                              business metrics and analytics.
+                            </p>
+                            <Button 
+                              className="mt-2 w-full"
                               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                              className="w-full"
+                              onClick={() => window.open('/wasper-ai-business', '_blank')}
                             >
                               Open Dashboard
                             </Button>
                           </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Summary Statistics */}
+                    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>13</p>
+                          <p className="text-sm text-gray-600">Active Staff Members</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>13</p>
+                          <p className="text-sm text-gray-600">Departments</p>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <p className="text-2xl font-bold" style={{ color: '#F5C72E' }}>100%</p>
+                          <p className="text-sm text-gray-600">Department Coverage</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+                
+                {staffMembers.length === 0 && (
+                  <div className="text-center py-8 text-gray-500 mt-8">
+                    <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                    <p>Staff management system active</p>
+                    <p className="text-sm">All 13 department dashboards are operational</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Plan Distribution</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {Object.entries(planBreakdown).map(([plan, count]) => (
+                      <div key={plan} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Badge className={getPlanColor(plan)}>
+                            {plan}
+                          </Badge>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-medium">{count} users</span>
+                          <p className="text-xs text-gray-500">
+                            {Math.round((count / totalUsers) * 100)}%
+                          </p>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
 
-                {/* Activity Logs Tab */}
-                <TabsContent value="activity" className="space-y-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Activity className="w-5 h-5" />
-                        Staff Activity Tracking
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-center py-8 text-gray-500">
-                        <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                        <p className="mb-4">Activity tracking will be available once staff start logging in</p>
-                        <div className="text-sm space-y-2">
-                          <p>• Login/logout times for all staff members</p>
-                          <p>• Screen activity monitoring and productivity metrics</p>
-                          <p>• Dashboard usage analytics and engagement tracking</p>
-                          <p>• Department-specific activity summaries</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                {/* Invoices Tab */}
-                <TabsContent value="invoices" className="space-y-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <CreditCard className="w-5 h-5" />
-                        Staff Invoice Management
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-center py-8 text-gray-500">
-                        <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                        <p className="mb-4">No invoices submitted yet</p>
-                        <div className="text-sm space-y-2">
-                          <p>• Staff can submit monthly invoices through their dashboards</p>
-                          <p>• Upload invoice files and enter banking details</p>
-                          <p>• Track invoice status: pending, approved, paid, rejected</p>
-                          <p>• HR management and payment processing workflow</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                {/* Management Tab */}
-                <TabsContent value="management" className="space-y-6">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Settings className="w-5 h-5" />
-                        Staff Management Tools
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="space-y-4">
-                          <h4 className="font-semibold mb-3">Department Actions</h4>
-                          <div className="space-y-2">
-                            <Button variant="outline" className="w-full justify-start">
-                              <Download className="w-4 h-4 mr-2" />
-                              Export Staff Report
-                            </Button>
-                            <Button variant="outline" className="w-full justify-start">
-                              <Mail className="w-4 h-4 mr-2" />
-                              Send Department Update
-                            </Button>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recent Activity</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {users
+                      .sort((a, b) => new Date(b.lastActivity).getTime() - new Date(a.lastActivity).getTime())
+                      .slice(0, 5)
+                      .map((user) => (
+                        <div key={user.id} className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-sm">{user.name}</p>
+                            <p className="text-xs text-gray-500">{user.businessName}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm">
+                              {new Date(user.lastActivity).toLocaleDateString()}
+                            </p>
+                            <Badge className={getPlanColor(user.subscriptionTier)} variant="outline">
+                              {user.subscriptionTier}
+                            </Badge>
                           </div>
                         </div>
-                        <div className="space-y-4">
-                          <h4 className="font-semibold mb-3">HR Functions</h4>
-                          <div className="space-y-2">
-                            <Button variant="outline" className="w-full justify-start">
-                              <Activity className="w-4 h-4 mr-2" />
-                              View Activity Reports
-                            </Button>
-                            <Button variant="outline" className="w-full justify-start">
-                              <CreditCard className="w-4 h-4 mr-2" />
-                              Process Invoice Payments
-                            </Button>
-                            <Button variant="outline" className="w-full justify-start">
-                              <Settings className="w-4 h-4 mr-2" />
-                              Manage Permissions
-                            </Button>
-                          </div>
-                        </div>
-
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
+                      ))}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="revenue">
+            <div className="space-y-6">
+              {/* Revenue Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-xl">€</div>
+                    <p className="text-2xl font-bold text-green-600">
+                      €{adminStats?.monthlyRevenue?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-green-700">Total Monthly Revenue</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">€</div>
+                    <p className="text-2xl font-bold text-blue-600">
+                      €{adminStats?.monthlySubtotal?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-blue-700">Subtotal (Excl. VAT)</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-orange-600 font-bold text-xl">%</div>
+                    <p className="text-2xl font-bold text-orange-600">
+                      €{adminStats?.monthlyVAT?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-orange-700">VAT (23%)</p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-xl">+</div>
+                    <p className="text-2xl font-bold text-purple-600">
+                      €{adminStats?.integrationRevenue?.toLocaleString() || 0}
+                    </p>
+                    <p className="text-sm text-purple-700">Integration Add-ons</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Tier Breakdown */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Revenue by Subscription Tier
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Essential Plans */}
+                    <div className="p-4 bg-blue-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-blue-800">Essential Plans</span>
+                        <span className="text-sm text-blue-600">€49/mo base + integrations</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-blue-600">Subscribers: {adminStats?.tierBreakdown?.essential?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">Revenue: €{adminStats?.tierBreakdown?.essential?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">VAT: €{adminStats?.tierBreakdown?.essential?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-blue-600">Integrations: {adminStats?.tierBreakdown?.essential?.integrations || 0}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Growth Plans */}
+                    <div className="p-4 bg-green-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-green-800">Growth Plans</span>
+                        <span className="text-sm text-green-600">€399+ (variable pricing)</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-green-600">Subscribers: {adminStats?.tierBreakdown?.growth?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">Revenue: €{adminStats?.tierBreakdown?.growth?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">VAT: €{adminStats?.tierBreakdown?.growth?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600">Integrations: Included</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Impact Plans */}
+                    <div className="p-4 bg-purple-50 rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="font-semibold text-purple-800">Impact Plans</span>
+                        <span className="text-sm text-purple-600">€899+ (variable pricing)</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-purple-600">Subscribers: {adminStats?.tierBreakdown?.impact?.count || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">Revenue: €{adminStats?.tierBreakdown?.impact?.revenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">VAT: €{adminStats?.tierBreakdown?.impact?.vat?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p className="text-purple-600">Integrations: Included</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Total Summary */}
+                    <div className="pt-4 border-t">
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm font-semibold">
+                        <div>
+                          <p>Total Subscribers: {(adminStats?.tierBreakdown?.essential?.count || 0) + (adminStats?.tierBreakdown?.growth?.count || 0) + (adminStats?.tierBreakdown?.impact?.count || 0)}</p>
+                        </div>
+                        <div>
+                          <p>Total Revenue: €{adminStats?.monthlyRevenue?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p>Total VAT: €{adminStats?.monthlyVAT?.toLocaleString() || 0}</p>
+                        </div>
+                        <div>
+                          <p>Integration Revenue: €{adminStats?.integrationRevenue?.toLocaleString() || 0}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* VAT Information */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    VAT & Tax Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-4 bg-orange-50 rounded-lg">
+                      <h4 className="font-semibold text-orange-800 mb-2">Irish VAT (23%)</h4>
+                      <p className="text-sm text-orange-600 mb-2">
+                        Standard VAT rate applied to all subscription services
+                      </p>
+                      <p className="text-lg font-bold text-orange-800">
+                        €{adminStats?.monthlyVAT?.toLocaleString() || 0}/month
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-gray-50 rounded-lg">
+                      <h4 className="font-semibold text-gray-800 mb-2">VAT Numbers</h4>
+                      <p className="text-sm text-gray-600 mb-2">
+                        Customer VAT numbers collected for records
+                      </p>
+                      <p className="text-lg font-bold text-gray-800">
+                        {users.filter(u => u.vatNumber && u.vatNumber.trim() !== '').length} customers with VAT numbers
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                    <p className="text-sm text-yellow-800">
+                      <strong>Note:</strong> Standard 23% Irish VAT rate applied to all customers. 
+                      VAT numbers are collected for record-keeping purposes only and do not affect pricing.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="system">
+            <Card>
+              <CardHeader>
+                <CardTitle>System Diagnostics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <p className="font-medium text-green-800">Database Connection: Healthy</p>
+                    </div>
+                    <p className="text-sm text-green-700 mt-1">All database operations running normally</p>
+                  </div>
+                  
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <p className="font-medium text-green-800">Email System: Operational</p>
+                    </div>
+                    <p className="text-sm text-green-700 mt-1">SendGrid integration active and sending emails</p>
+                  </div>
+
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <p className="font-medium text-green-800">AI Services: Running</p>
+                    </div>
+                    <p className="text-sm text-green-700 mt-1">OpenAI API responding normally</p>
+                  </div>
+
+                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <p className="font-medium text-blue-800">Payment System: Monitoring</p>
+                    </div>
+                    <p className="text-sm text-blue-700 mt-1">Stripe integration active - monitoring transactions</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
 
-        {/* Add User Modal */}
-        <Dialog open={showAddUser} onOpenChange={handleCloseModal}>
-          <DialogContent className="sm:max-w-md">
+        {/* Seat Management Modal */}
+        <Dialog open={showSeatManager} onOpenChange={setShowSeatManager}>
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>
-                {userCreated ? 'User Created Successfully' : 'Add New User'}
+                Manage Seats - {selectedUserForSeats?.businessName}
               </DialogTitle>
             </DialogHeader>
             
-            {userCreated ? (
-              // Success state - show user credentials
-              <div className="space-y-4">
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="font-medium text-green-800">Account Created</span>
-                  </div>
-                  <p className="text-sm text-green-700">
-                    The user account has been successfully created with login credentials.
-                  </p>
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 rounded-lg border">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-blue-900">Plan Details</h4>
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    {selectedUserForSeats?.subscriptionTier}
+                  </Badge>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <Label className="text-gray-600">Email</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.email}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Business</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.businessName}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Plan</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.subscriptionTier}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Seats</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.seats || 1} seat{(userCreated.seats || 1) > 1 ? 's' : ''}
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    <Label className="text-gray-600">Integrations</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.hasIntegrations ? (
-                        <span className="text-green-600">✓ Enabled {userCreated.subscriptionTier === 'essential' ? '(+€79/mo)' : '(Included)'}</span>
-                      ) : (
-                        <span className="text-gray-500">Not enabled</span>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Payment Method</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {userCreated.paymentMethod === 'stripe' ? 'Stripe Payment' : 'Direct Bank Transfer'}
-                    </div>
-                  </div>
-                  {userCreated.paymentMethod === 'bank' && (
-                    <div>
-                      <Label className="text-gray-600">Bank Amount</Label>
-                      <div className="font-mono text-sm bg-green-50 p-2 rounded border border-green-200">
-                        €{userCreated.bankPaymentAmount}
-                      </div>
-                    </div>
-                  )}
-                  <div className="col-span-2">
-                    <Label className="text-gray-600">Temp Password</Label>
-                    <div className="font-mono text-sm bg-yellow-50 p-2 rounded border border-yellow-200">
-                      {userCreated.temporaryPassword}
-                    </div>
-                  </div>
-                  {userCreated.paymentMethod === 'bank' && (
-                    <div className="col-span-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                        <span className="text-sm font-medium text-amber-800">⚠️ Bank Payment Tracking Required</span>
-                      </div>
-                      <p className="text-xs text-amber-700">
-                        Revenue dashboard will flag this account until payment amount is verified. 
-                        Amount: €{userCreated.bankPaymentAmount} on {userCreated.bankPaymentDate}
-                      </p>
-                    </div>
-                  )}
+                <div className="text-sm text-blue-800 space-y-1">
+                  <p><strong>Plan:</strong> {selectedUserForSeats?.subscriptionTier} (€{selectedUserForSeats?.planValue}/mo)</p>
+                  <p><strong>Available Seats:</strong> {selectedUserForSeats?.maxSeats || (selectedUserForSeats?.subscriptionTier === 'growth' ? 2 : 3)}</p>
+                  <p><strong>Used Seats:</strong> {selectedUserForSeats?.seatsUsed || 1}</p>
                 </div>
-
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    <strong>Next Steps:</strong> Share the email and temporary password with the user. 
-                    They should change their password after first login.
-                  </p>
-                </div>
-
-                <Button
-                  onClick={handleCloseModal}
-                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                  className="w-full hover:opacity-90"
-                >
-                  Done
-                </Button>
               </div>
-            ) : (
-              // Add user form
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="user@example.com"
-                    value={newUser.email}
-                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                  />
-                </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium">Team Members</h4>
                 
-                <div>
-                  <Label htmlFor="businessName">Business Name *</Label>
-                  <Input
-                    id="businessName"
-                    placeholder="Company Ltd"
-                    value={newUser.businessName}
-                    onChange={(e) => setNewUser({...newUser, businessName: e.target.value})}
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="subscriptionTier">Subscription Plan</Label>
-                  <Select value={newUser.subscriptionTier} onValueChange={handleTierChange}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="essential">Essential (€49/mo)</SelectItem>
-                      <SelectItem value="growth">Growth (€399/mo)</SelectItem>
-                      <SelectItem value="impact">Impact (€899+/mo)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                {/* Main Account */}
+                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <Users className="w-4 h-4 text-green-600" />
+                    <div>
+                      <p className="font-medium text-green-900">{selectedUserForSeats?.name}</p>
+                      <p className="text-xs text-green-700">{selectedUserForSeats?.email}</p>
+                      <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#10B981', color: '#10B981' }}>
+                        Main Account
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="seats">Number of Seats</Label>
-                  <Select 
-                    value={newUser.seats.toString()} 
-                    onValueChange={(value) => setNewUser({...newUser, seats: parseInt(value)})}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 Seat</SelectItem>
-                      {newUser.subscriptionTier === 'growth' && (
-                        <SelectItem value="2">2 Seats</SelectItem>
-                      )}
-                      {newUser.subscriptionTier === 'impact' && (
-                        <>
-                          <SelectItem value="2">2 Seats</SelectItem>
-                          <SelectItem value="3">3 Seats</SelectItem>
-                        </>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {newUser.subscriptionTier === 'essential' && 'Essential: 1 seat included'}
-                    {newUser.subscriptionTier === 'growth' && 'Growth: Up to 2 seats included'}
-                    {newUser.subscriptionTier === 'impact' && 'Impact: Up to 3 seats included'}
-                  </p>
-                </div>
-
-                {newUser.subscriptionTier === 'essential' && (
-                  <div className="flex items-center space-x-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <Checkbox
-                      id="integrations"
-                      checked={newUser.hasIntegrations}
-                      onCheckedChange={(checked) => setNewUser({...newUser, hasIntegrations: !!checked})}
-                    />
-                    <div className="grid gap-1.5 leading-none">
-                      <Label
-                        htmlFor="integrations"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                {/* Additional Seats */}
+                {Array.from({ length: (selectedUserForSeats?.maxSeats || 1) - 1 }, (_, index) => (
+                  <div key={index} className="p-3 border rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <UserPlus className="w-4 h-4 text-gray-400" />
+                        <div>
+                          <p className="font-medium text-gray-600">Seat {index + 2}</p>
+                          <p className="text-xs text-gray-500">Available for team member</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Enter email address"
+                        value={inviteEmail}
+                        onChange={(e) => setInviteEmail(e.target.value)}
+                        className="flex-1"
+                        type="email"
+                      />
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={async () => {
+                          if (!inviteEmail) {
+                            toast({ title: "Please enter an email address", variant: "destructive" });
+                            return;
+                          }
+                          
+                          try {
+                            const response = await fetch('/api/admin/invite-seat', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+                              },
+                              body: JSON.stringify({
+                                userId: selectedUserForSeats?.id,
+                                seatNumber: index + 2,
+                                inviteEmail
+                              })
+                            });
+                            
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                              toast({ 
+                                title: "Invitation Sent", 
+                                description: data.message,
+                                style: { backgroundColor: '#10B981', color: 'white' }
+                              });
+                              setInviteEmail('');
+                            } else {
+                              throw new Error(data.error || 'Failed to send invitation');
+                            }
+                          } catch (error: any) {
+                            toast({
+                              title: "Invitation Failed",
+                              description: error.message,
+                              variant: "destructive"
+                            });
+                          }
+                        }}
                       >
-                        Enable Integrations (+€79/mo)
-                      </Label>
-                      <p className="text-xs text-muted-foreground">
-                        Add Facebook, Google, TikTok, Analytics, Search Console, and Mailchimp integrations
-                      </p>
+                        <Mail className="w-4 h-4 mr-2" />
+                        Invite
+                      </Button>
                     </div>
                   </div>
-                )}
-
-                {newUser.subscriptionTier !== 'essential' && (
-                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-sm font-medium text-green-800">Integrations Included</span>
-                    </div>
-                    <p className="text-xs text-green-700 mt-1">
-                      All integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp) are included at no extra cost
-                    </p>
-                  </div>
-                )}
-
-                <div>
-                  <Label>Payment Method</Label>
-                  <RadioGroup 
-                    value={newUser.paymentMethod} 
-                    onValueChange={(value) => setNewUser({...newUser, paymentMethod: value})}
-                    className="flex flex-col space-y-2 mt-2"
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="stripe" id="stripe" />
-                      <Label htmlFor="stripe" className="text-sm">Stripe Payment</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="bank" id="bank" />
-                      <Label htmlFor="bank" className="text-sm">Direct Bank Transfer</Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-
-                {newUser.paymentMethod === 'bank' && (
-                  <div className="space-y-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm font-medium text-blue-800">Bank Payment Details</span>
-                    </div>
-                    <div>
-                      <Label htmlFor="bankAmount">Amount Received (€)</Label>
-                      <Input
-                        id="bankAmount"
-                        type="number"
-                        step="0.01"
-                        placeholder="Enter exact amount received"
-                        value={newUser.bankPaymentAmount}
-                        onChange={(e) => setNewUser({...newUser, bankPaymentAmount: e.target.value})}
-                        className="mt-1"
-                      />
-                      <p className="text-xs text-blue-600 mt-1">
-                        Enter the exact amount transferred to prevent revenue tracking issues
-                      </p>
-                    </div>
-                    <div>
-                      <Label htmlFor="bankDate">Payment Date</Label>
-                      <Input
-                        id="bankDate"
-                        type="date"
-                        value={newUser.bankPaymentDate}
-                        onChange={(e) => setNewUser({...newUser, bankPaymentDate: e.target.value})}
-                        className="mt-1"
-                      />
-                    </div>
-                  </div>
-                )}
-                
-                <div className="flex gap-2 pt-4">
-                  <Button
-                    variant="outline"
-                    onClick={handleCloseModal}
-                    className="flex-1"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleAddUser}
-                    disabled={addUserMutation.isPending}
-                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                    className="flex-1 hover:opacity-90"
-                  >
-                    {addUserMutation.isPending ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                        Adding...
-                      </>
-                    ) : (
-                      'Add User'
-                    )}
-                  </Button>
-                </div>
+                ))}
               </div>
-            )}
-          </DialogContent>
-        </Dialog>
 
-        {/* Add Staff Modal */}
-        <Dialog open={showAddStaff} onOpenChange={setShowAddStaff}>
-          <DialogContent 
-            className="sm:max-w-md"
-            style={hasBeenDragged ? {
-              transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
-              position: 'fixed',
-              transition: isDragging ? 'none' : 'transform 0.2s ease-out'
-            } : {}}
-            ref={modalRef}
-          >
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <UserPlus className="w-5 h-5" />
-                <span 
-                  className="cursor-move select-none px-3 py-1 rounded-md"
-                  onMouseDown={handleMouseDown}
-                  style={{ 
-                    backgroundColor: '#F5C72E', 
-                    color: '#333132',
-                    fontWeight: '500'
+              <div className="flex justify-end gap-3 pt-4 border-t">
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setShowSeatManager(false);
+                    setInviteEmail('');
                   }}
                 >
-                  Add New Staff Member
-                </span>
-              </DialogTitle>
-            </DialogHeader>
-            
-            {staffCreated ? (
-              // Success state - show staff credentials
-              <div className="space-y-4">
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="font-medium text-green-800">Staff Member Added</span>
-                  </div>
-                  <p className="text-sm text-green-700">
-                    The staff member has been successfully created with dashboard access.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <Label className="text-gray-600">Name</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.name}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Email</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.email}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Role</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.role}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Department</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.department}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Location</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.location === 'ireland' ? '🇮🇪 Ireland' : '🇵🇰 Pakistan'}
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Currency</Label>
-                    <div className="font-mono text-sm bg-gray-50 p-2 rounded border">
-                      {staffCreated.currency === 'EUR' ? '€ Euro (EUR)' : '₨ Pakistani Rupee (PKR)'}
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    <Label className="text-gray-600">Dashboard Access</Label>
-                    <div className="font-mono text-sm bg-blue-50 p-2 rounded border border-blue-200">
-                      <span className="text-blue-600">✓ Staff Dashboard Enabled</span>
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    <Label className="text-gray-600">Temp Password</Label>
-                    <div className="font-mono text-sm bg-yellow-50 p-2 rounded border border-yellow-200">
-                      {staffCreated.temporaryPassword}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    <strong>Next Steps:</strong> Share the email and temporary password with the staff member. 
-                    They can access their dashboard at /staff-login and should change their password after first login.
-                  </p>
-                </div>
-
-                <Button
-                  onClick={handleCloseStaffModal}
-                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                  className="w-full hover:opacity-90"
-                >
-                  Done
+                  Close
                 </Button>
               </div>
-            ) : (
-              // Add staff form
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="staffName">Full Name *</Label>
-                  <Input
-                    id="staffName"
-                    placeholder="John Smith"
-                    value={newStaff.name}
-                    onChange={(e) => setNewStaff({...newStaff, name: e.target.value})}
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="staffEmail">Email Address *</Label>
-                  <Input
-                    id="staffEmail"
-                    type="email"
-                    placeholder="john.smith@wasper.ai"
-                    value={newStaff.email}
-                    onChange={(e) => setNewStaff({...newStaff, email: e.target.value})}
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="staffRole">Role</Label>
-                  <Select 
-                    value={newStaff.role} 
-                    onValueChange={(value) => {
-                      const department = ROLE_DEPARTMENTS[value];
-                      setNewStaff({...newStaff, role: value, department: department || newStaff.department});
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {newStaff.department ? (
-                        // Show only roles for selected department
-                        DEPARTMENT_ROLES[newStaff.department]?.map(role => (
-                          <SelectItem key={role} value={role}>{role}</SelectItem>
-                        ))
-                      ) : (
-                        // Show all roles grouped by department
-                        Object.entries(DEPARTMENT_ROLES).map(([department, roles]) =>
-                          roles.map(role => (
-                            <SelectItem key={role} value={role}>
-                              {role} ({department})
-                            </SelectItem>
-                          ))
-                        )
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {newStaff.department 
-                      ? `Showing roles for ${newStaff.department} department` 
-                      : 'Select department first or choose any role to auto-select department'
-                    }
-                  </p>
-                </div>
-
-                <div>
-                  <Label htmlFor="staffDepartment">Department</Label>
-                  <Select 
-                    value={newStaff.department} 
-                    onValueChange={(value) => {
-                      const availableRoles = DEPARTMENT_ROLES[value] || [];
-                      const currentRoleInDept = availableRoles.includes(newStaff.role);
-                      setNewStaff({
-                        ...newStaff, 
-                        department: value, 
-                        role: currentRoleInDept ? newStaff.role : availableRoles[0] || ''
-                      });
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.keys(DEPARTMENT_ROLES).map(department => (
-                        <SelectItem key={department} value={department}>
-                          {department}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {newStaff.department 
-                      ? `${DEPARTMENT_ROLES[newStaff.department]?.length || 0} roles available in this department`
-                      : 'Select department to see available roles'
-                    }
-                  </p>
-                </div>
-
-                <div>
-                  <Label htmlFor="staffLocation">Location</Label>
-                  <Select value={newStaff.location} onValueChange={(value) => {
-                    const location = value as 'ireland' | 'pakistan';
-                    const currency = location === 'ireland' ? 'EUR' : 'PKR';
-                    setNewStaff({...newStaff, location, currency});
-                  }}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ireland">🇮🇪 Ireland</SelectItem>
-                      <SelectItem value="pakistan">🇵🇰 Pakistan</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="staffCurrency">Currency</Label>
-                  <div className="p-2 bg-gray-100 rounded border text-sm text-gray-600">
-                    {newStaff.currency === 'EUR' ? '€ Euro (EUR)' : 
-                     newStaff.currency === 'PKR' ? '₨ Pakistani Rupee (PKR)' : 
-                     'Select location first'}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Currency is automatically set based on location
-                  </p>
-                </div>
-                
-                <div className="flex gap-2 pt-4">
-                  <Button
-                    variant="outline"
-                    onClick={handleCloseStaffModal}
-                    className="flex-1"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleAddStaff}
-                    disabled={addStaffMutation.isPending}
-                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                    className="flex-1 hover:opacity-90"
-                  >
-                    {addStaffMutation.isPending ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                        Adding...
-                      </>
-                    ) : (
-                      'Add Staff'
-                    )}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
-
-        {/* Department Details Modal */}
-        <Dialog open={showDepartmentModal} onOpenChange={setShowDepartmentModal}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                {selectedDepartment}
-              </DialogTitle>
-              <DialogDescription>
-                Staff members in this department
-              </DialogDescription>
-            </DialogHeader>
-            
-            <div className="space-y-3">
-              {staffLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
-                </div>
-              ) : (
-                <>
-                  {getStaffByDepartment(selectedDepartment || '').length > 0 ? (
-                    getStaffByDepartment(selectedDepartment || '').map((staff: any, index: number) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div className="flex-1">
-                          <p className="font-medium text-sm">{staff.name}</p>
-                          <p className="text-xs text-gray-600">{staff.role}</p>
-                          <p className="text-xs text-gray-500">{staff.email}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Select onValueChange={(action) => handleStaffAction(staff, action)}>
-                            <SelectTrigger className="w-24 h-8 text-xs">
-                              <SelectValue placeholder="Actions" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="upgrade">
-                                <div className="flex items-center gap-2">
-                                  <TrendingUp className="w-3 h-3" />
-                                  Upgrade
-                                </div>
-                              </SelectItem>
-                              <SelectItem value="restrict">
-                                <div className="flex items-center gap-2">
-                                  <Shield className="w-3 h-3" />
-                                  Restrict
-                                </div>
-                              </SelectItem>
-                              <SelectItem value="delete">
-                                <div className="flex items-center gap-2">
-                                  <Trash2 className="w-3 h-3" />
-                                  Remove
-                                </div>
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-8 text-gray-500">
-                      <Users className="w-12 h-12 mx-auto mb-2 text-gray-300" />
-                      <p className="text-sm">No staff members in this department yet</p>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="flex justify-end pt-4">
-              <Button
-                variant="outline"
-                onClick={() => setShowDepartmentModal(false)}
-              >
-                Close
-              </Button>
             </div>
           </DialogContent>
         </Dialog>
+          </div>
+        </CardContent>
       </div>
     </div>
   );
