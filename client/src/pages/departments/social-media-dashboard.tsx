@@ -1746,23 +1746,46 @@ ${transfer.downloadUrl ? `🔗 Download: ${transfer.downloadUrl}` : '⏳ Upload 
                       Use WeTransfer Manually
                     </Button>
 
-                    <Button
-                      className="w-full mt-2 font-medium border-2"
-                      style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
-                      onClick={() => {
-                        const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
-                        navigator.clipboard.writeText(driveUrl).then(() => {
-                          alert('Google Drive link copied to clipboard!\n\nPaste this link in a new browser tab:\n' + driveUrl + '\n\nThis will open the correct company folder.');
-                        }).catch(() => {
-                          // Fallback if clipboard doesn't work
-                          const message = `Company Google Drive Link:\n\n${driveUrl}\n\nCopy this link and paste it in a new browser tab to access the company files.`;
-                          alert(message);
-                        });
-                      }}
-                    >
-                      <FolderOpen className="w-4 h-4 mr-2" />
-                      Copy Company Drive Link
-                    </Button>
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-lg border-2" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                        <h4 className="font-semibold mb-2" style={{ color: '#333132' }}>Company Google Drive Access</h4>
+                        <p className="text-sm mb-3" style={{ color: '#333132' }}>Copy this link and open it in a new browser tab:</p>
+                        <div className="bg-white p-3 rounded border text-sm font-mono break-all" style={{ color: '#333132' }}>
+                          https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing
+                        </div>
+                        <div className="flex gap-2 mt-3">
+                          <Button
+                            className="flex-1 font-medium"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            onClick={() => {
+                              const driveUrl = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                              navigator.clipboard.writeText(driveUrl).then(() => {
+                                alert('Link copied to clipboard! Now paste it in a new browser tab.');
+                              }).catch(() => {
+                                alert('Please manually copy the link above and paste it in a new browser tab.');
+                              });
+                            }}
+                          >
+                            Copy Link
+                          </Button>
+                          <Button
+                            className="flex-1 font-medium border-2"
+                            style={{ borderColor: '#F5C72E', color: '#F5C72E', backgroundColor: 'white' }}
+                            onClick={() => {
+                              const textArea = document.createElement('textarea');
+                              textArea.value = 'https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1?usp=sharing';
+                              document.body.appendChild(textArea);
+                              textArea.select();
+                              document.execCommand('copy');
+                              document.body.removeChild(textArea);
+                              alert('Link copied! Paste it in a new browser tab to access your company folder.');
+                            }}
+                          >
+                            Select & Copy
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
 
                     <Button
                       className="w-full mt-2 font-medium"
