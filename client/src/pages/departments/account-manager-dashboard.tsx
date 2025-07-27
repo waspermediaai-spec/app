@@ -295,11 +295,7 @@ export default function AccountManagerDashboard() {
       return response.json();
     },
     refetchInterval: 30000,
-    retry: false, // Don't retry on server errors to avoid spam
-    onError: () => {
-      // Silently fall back to mock data - no need to show errors for missing tables
-      console.log('Using fallback task data - database tables not yet created');
-    }
+    retry: false // Don't retry on server errors to avoid spam
   });
 
   // Mock data for all sections
@@ -350,50 +346,43 @@ export default function AccountManagerDashboard() {
   const { data: staffAttendance = mockStaffAttendance, isLoading: attendanceLoading } = useQuery({
     queryKey: ['/api/account-manager/attendance', format(currentDate, 'yyyy-MM-dd')],
     queryFn: () => authenticatedFetch(`/api/account-manager/attendance?date=${format(currentDate, 'yyyy-MM-dd')}`),
-    retry: false,
-    onError: () => console.log('Using fallback attendance data')
+    retry: false
   });
 
   const { data: staffLeave = [], isLoading: leaveLoading } = useQuery({
     queryKey: ['/api/account-manager/leave'],
     queryFn: () => authenticatedFetch('/api/account-manager/leave'),
-    retry: false,
-    onError: () => console.log('Using fallback leave data')
+    retry: false
   });
 
   const { data: calendarEvents = mockCalendarEvents, isLoading: calendarLoading } = useQuery({
     queryKey: ['/api/account-manager/calendar'],
     queryFn: () => authenticatedFetch('/api/account-manager/calendar'),
-    retry: false,
-    onError: () => console.log('Using fallback calendar data')
+    retry: false
   });
 
   const { data: ideas = mockIdeas, isLoading: ideasLoading } = useQuery({
     queryKey: ['/api/account-manager/ideas'],
     queryFn: () => authenticatedFetch('/api/account-manager/ideas'),
-    retry: false,
-    onError: () => console.log('Using fallback ideas data')
+    retry: false
   });
 
   const { data: staffList = mockStaffList, isLoading: staffLoading } = useQuery({
     queryKey: ['/api/account-manager/staff-list'],
     queryFn: () => authenticatedFetch('/api/account-manager/staff-list'),
-    retry: false,
-    onError: () => console.log('Using fallback staff data')
+    retry: false
   });
 
   const { data: notifications = mockNotifications, isLoading: notificationsLoading } = useQuery({
     queryKey: ['/api/account-manager/notifications'],
     queryFn: () => authenticatedFetch('/api/account-manager/notifications'),
-    retry: false,
-    onError: () => console.log('Using fallback notifications data')
+    retry: false
   });
 
   const { data: invoiceChecklist = [], isLoading: invoiceLoading } = useQuery({
     queryKey: ['/api/account-manager/invoice-checklist'],
     queryFn: () => authenticatedFetch('/api/account-manager/invoice-checklist'),
-    retry: false,
-    onError: () => console.log('Using fallback invoice data')
+    retry: false
   });
 
   // Mutations for data updates
@@ -725,7 +714,7 @@ export default function AccountManagerDashboard() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Task Management & Assignment</h3>
-              <NotificationBell />
+              <NotificationBell dashboardType="account-manager" />
             </div>
             
             {/* Create New Task */}
@@ -1449,7 +1438,7 @@ export default function AccountManagerDashboard() {
                       
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <span>Category: {idea.category.replace('_', ' ')}</span>
-                        <span>Submitted: {format(new Date(idea.createdAt), 'MMM dd, yyyy')}</span>
+                        <span>Submitted: {idea.createdAt ? format(new Date(idea.createdAt), 'MMM dd, yyyy') : 'N/A'}</span>
                       </div>
                     </div>
                   ))}
@@ -1619,7 +1608,7 @@ export default function AccountManagerDashboard() {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <NotificationBell />
+              <NotificationBell dashboardType="account-manager" />
               <Button
                 variant="outline"
                 size="sm"
