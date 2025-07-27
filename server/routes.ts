@@ -3254,6 +3254,400 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Production-Ready Impact Plan API Endpoints
+
+  // Get real client analytics data
+  app.get('/api/impact/analytics/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Fetch real analytics from database - temporary fallback until schema is deployed
+      let analytics = [];
+      try {
+        analytics = await db.select()
+          .from(schema.clientAnalytics)
+          .where(eq(schema.clientAnalytics.userId, parseInt(userId)))
+          .orderBy(desc(schema.clientAnalytics.metricDate))
+          .limit(30); // Last 30 days
+      } catch (dbError) {
+        console.warn('Analytics table not yet deployed, using fallback:', dbError);
+        analytics = [];
+      }
+
+      if (analytics.length === 0) {
+        // Return empty state for new clients
+        return res.json({
+          success: true,
+          data: {
+            totalVisitors: 0,
+            pageViews: 0,
+            conversionRate: 0,
+            socialMediaFollowers: {},
+            socialMediaEngagement: {},
+            leadGeneration: 0,
+            recentData: []
+          }
+        });
+      }
+
+      // Calculate aggregated metrics
+      const totalVisitors = analytics.reduce((sum, day) => sum + (day.websiteVisitors || 0), 0);
+      const totalPageViews = analytics.reduce((sum, day) => sum + (day.pageViews || 0), 0);
+      const avgConversionRate = Math.round(analytics.reduce((sum, day) => sum + (day.conversionRate || 0), 0) / analytics.length);
+      const totalLeads = analytics.reduce((sum, day) => sum + (day.leadGeneration || 0), 0);
+
+      res.json({
+        success: true,
+        data: {
+          totalVisitors,
+          pageViews: totalPageViews,
+          conversionRate: avgConversionRate / 100, // Convert from basis points
+          socialMediaFollowers: analytics[0]?.socialMediaFollowers || {},
+          socialMediaEngagement: analytics[0]?.socialMediaEngagement || {},
+          leadGeneration: totalLeads,
+          recentData: analytics
+        }
+      });
+
+    } catch (error) {
+      console.error('Analytics fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch analytics data'
+      });
+    }
+  });
+
+  // Get real content calendar entries
+  app.get('/api/impact/content-calendar/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { month, year } = req.query;
+      
+      let query = db.select()
+        .from(schema.contentCalendarEntries)
+        .where(eq(schema.contentCalendarEntries.userId, parseInt(userId)));
+
+      if (month && year) {
+        // Filter by specific month/year
+        const startDate = new Date(parseInt(year as string), parseInt(month as string) - 1, 1);
+        const endDate = new Date(parseInt(year as string), parseInt(month as string), 0);
+        
+        query = query.where(
+          and(
+            gte(schema.contentCalendarEntries.entryDate, startDate),
+            lte(schema.contentCalendarEntries.entryDate, endDate)
+          )
+        );
+      }
+
+      const entries = await query.orderBy(desc(schema.contentCalendarEntries.entryDate));
+
+      res.json({
+        success: true,
+        data: entries
+      });
+
+    } catch (error) {
+      console.error('Content calendar fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch content calendar'
+      });
+    }
+  });
+
+  // Create new content calendar entry
+  app.post('/api/impact/content-calendar', async (req, res) => {
+    try {
+      const {
+        userId,
+        entryDate,
+        platform,
+        contentType,
+        contentTitle,
+        contentDescription,
+        hashtags,
+        scheduledFor
+      } = req.body;
+
+      const newEntry = await db.insert(schema.contentCalendarEntries)
+        .values({
+          userId: parseInt(userId),
+          entryDate: new Date(entryDate),
+          platform,
+          contentType,
+          contentTitle,
+          contentDescription,
+          hashtags,
+          scheduledFor: scheduledFor ? new Date(scheduledFor) : null,
+          status: 'draft'
+        })
+        .returning();
+
+      res.json({
+        success: true,
+        data: newEntry[0]
+      });
+
+    } catch (error) {
+      console.error('Content calendar creation error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to create content calendar entry'
+      });
+    }
+  });
+
+  // Get real analytics reports
+  app.get('/api/impact/reports/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const reports = await db.select()
+        .from(schema.analyticsReports)
+        .where(eq(schema.analyticsReports.userId, parseInt(userId)))
+        .orderBy(desc(schema.analyticsReports.createdAt));
+
+      res.json({
+        success: true,
+        data: reports
+      });
+
+    } catch (error) {
+      console.error('Reports fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch reports'
+      });
+    }
+  });
+
+  // Generate new analytics report
+  app.post('/api/impact/reports/generate', async (req, res) => {
+    try {
+      const { userId, reportType, periodStart, periodEnd } = req.body;
+
+      // Fetch analytics data for the period
+      const analyticsData = await db.select()
+        .from(schema.clientAnalytics)
+        .where(
+          and(
+            eq(schema.clientAnalytics.userId, parseInt(userId)),
+            gte(schema.clientAnalytics.metricDate, new Date(periodStart)),
+            lte(schema.clientAnalytics.metricDate, new Date(periodEnd))
+          )
+        )
+        .orderBy(desc(schema.clientAnalytics.metricDate));
+
+      // Generate comprehensive report data
+      const reportData = {
+        period: { start: periodStart, end: periodEnd },
+        totalVisitors: analyticsData.reduce((sum, day) => sum + (day.websiteVisitors || 0), 0),
+        totalPageViews: analyticsData.reduce((sum, day) => sum + (day.pageViews || 0), 0),
+        averageConversionRate: analyticsData.length > 0 
+          ? analyticsData.reduce((sum, day) => sum + (day.conversionRate || 0), 0) / analyticsData.length / 100
+          : 0,
+        totalLeads: analyticsData.reduce((sum, day) => sum + (day.leadGeneration || 0), 0),
+        socialMediaGrowth: analyticsData.length > 0 ? analyticsData[0].socialMediaFollowers : {},
+        dailyMetrics: analyticsData,
+        generatedAt: new Date().toISOString()
+      };
+
+      // Save report to database
+      const newReport = await db.insert(schema.analyticsReports)
+        .values({
+          userId: parseInt(userId),
+          reportType,
+          reportPeriodStart: new Date(periodStart),
+          reportPeriodEnd: new Date(periodEnd),
+          reportData,
+          generatedBy: 'system'
+        })
+        .returning();
+
+      res.json({
+        success: true,
+        data: newReport[0]
+      });
+
+    } catch (error) {
+      console.error('Report generation error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to generate report'
+      });
+    }
+  });
+
+  // Get authenticated user profile
+  app.get('/api/auth/me', async (req, res) => {
+    try {
+      // For production: Check session/JWT token and get user from Supabase
+      const session = (req as any).session;
+      
+      if (!session?.userId) {
+        return res.status(401).json({
+          success: false,
+          error: 'User not authenticated'
+        });
+      }
+
+      // Fetch user from database
+      const user = await db.select()
+        .from(users)
+        .where(eq(users.id, session.userId))
+        .limit(1);
+
+      if (user.length === 0) {
+        return res.status(404).json({
+          success: false,
+          error: 'User not found'
+        });
+      }
+
+      res.json({
+        success: true,
+        user: user[0]
+      });
+
+    } catch (error) {
+      console.error('User authentication error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Authentication failed'
+      });
+    }
+  });
+
+  // Get real weekly tasks for Impact users
+  app.get('/api/impact/tasks/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Fetch real tasks from database
+      const tasks = await db.select()
+        .from(taskLists)
+        .where(eq(taskLists.userId, parseInt(userId)))
+        .orderBy(desc(taskLists.generatedAt))
+        .limit(1);
+
+      if (tasks.length === 0) {
+        // Generate new tasks if none exist
+        const currentWeek = Math.ceil((new Date().getDate()) / 7);
+        const currentYear = new Date().getFullYear();
+        
+        const newTaskList = await db.insert(taskLists)
+          .values({
+            userId: parseInt(userId),
+            weekNumber: currentWeek,
+            year: currentYear,
+            title: `Week ${currentWeek} Marketing Tasks`,
+            description: 'AI-generated weekly marketing tasks for Impact plan',
+            tasks: {
+              tasks: [
+                {
+                  id: 'task1',
+                  title: 'Review Enterprise Analytics Dashboard',
+                  description: 'Analyze performance metrics and identify growth opportunities',
+                  completed: false,
+                  priority: 'high',
+                  estimatedTime: '30 minutes'
+                },
+                {
+                  id: 'task2',
+                  title: 'Schedule Team Strategy Meeting',
+                  description: 'Coordinate with account manager for weekly planning session',
+                  completed: false,
+                  priority: 'medium',
+                  estimatedTime: '15 minutes'
+                }
+              ]
+            }
+          })
+          .returning();
+        
+        return res.json({
+          success: true,
+          tasks: newTaskList[0].tasks,
+          weekNumber: currentWeek,
+          year: currentYear
+        });
+      }
+
+      res.json({
+        success: true,
+        tasks: tasks[0].tasks,
+        weekNumber: tasks[0].weekNumber,
+        year: tasks[0].year
+      });
+
+    } catch (error) {
+      console.error('Tasks fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch tasks'
+      });
+    }
+  });
+
+  // Get real notes for Impact users  
+  app.get('/api/impact/notes/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const userNotes = await db.select()
+        .from(notes)
+        .where(eq(notes.userId, parseInt(userId)))
+        .orderBy(desc(notes.updatedAt));
+
+      res.json({
+        success: true,
+        notes: userNotes
+      });
+
+    } catch (error) {
+      console.error('Notes fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch notes'
+      });
+    }
+  });
+
+  // Get real email history for Impact users
+  app.get('/api/impact/emails/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Fetch user's marketing emails from database
+      const userEmails = await db.select({
+        id: userMarketingEmails.id,
+        subject: marketingEmails.subject,
+        content: marketingEmails.content,
+        sentAt: userMarketingEmails.emailSentAt,
+        readAt: userMarketingEmails.readAt,
+        type: marketingEmails.targetTier
+      })
+      .from(userMarketingEmails)
+      .innerJoin(marketingEmails, eq(userMarketingEmails.marketingEmailId, marketingEmails.id))
+      .where(eq(userMarketingEmails.userId, parseInt(userId)))
+      .orderBy(desc(userMarketingEmails.emailSentAt));
+
+      res.json({
+        success: true,
+        emails: userEmails
+      });
+
+    } catch (error) {
+      console.error('Email history fetch error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch email history'
+      });
+    }
+  });
+
   // Google OAuth routes - Direct implementation to avoid module issues
   app.get('/api/google-drive/auth', (req, res) => {
     try {

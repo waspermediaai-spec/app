@@ -594,6 +594,59 @@ export const shootBookings = pgTable("shoot_bookings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Client analytics data - real metrics tracking
+export const clientAnalytics = pgTable("client_analytics", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  metricDate: timestamp("metric_date").notNull(),
+  websiteVisitors: integer("website_visitors").default(0),
+  pageViews: integer("page_views").default(0),
+  socialMediaFollowers: jsonb("social_media_followers"), // {instagram: 1200, facebook: 800}
+  socialMediaEngagement: jsonb("social_media_engagement"), // {likes: 450, comments: 89}
+  conversionRate: integer("conversion_rate").default(0), // Stored as basis points (3.5% = 350)
+  leadGeneration: integer("lead_generation").default(0),
+  adSpend: integer("ad_spend").default(0), // In cents
+  adRevenue: integer("ad_revenue").default(0), // In cents
+  emailSubscribers: integer("email_subscribers").default(0),
+  emailOpenRate: integer("email_open_rate").default(0), // Basis points
+  seoRankings: jsonb("seo_rankings"), // {keyword: rank} pairs
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Real analytics reports for clients
+export const analyticsReports = pgTable("analytics_reports", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  reportType: text("report_type").notNull(), // monthly, quarterly, custom
+  reportPeriodStart: timestamp("report_period_start").notNull(),
+  reportPeriodEnd: timestamp("report_period_end").notNull(),
+  reportData: jsonb("report_data").notNull(), // Comprehensive analytics data
+  generatedBy: text("generated_by").default("system"),
+  sentToClient: boolean("sent_to_client").default(false),
+  clientNotifiedAt: timestamp("client_notified_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Real content calendar entries
+export const contentCalendarEntries = pgTable("content_calendar_entries", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  entryDate: timestamp("entry_date").notNull(),
+  platform: text("platform").notNull(), // instagram, facebook, tiktok, etc.
+  contentType: text("content_type").notNull(), // post, story, reel, video
+  contentTitle: text("content_title").notNull(),
+  contentDescription: text("content_description"),
+  hashtags: text("hashtags"),
+  mediaUrls: jsonb("media_urls"), // Array of media file URLs
+  scheduledFor: timestamp("scheduled_for"),
+  publishedAt: timestamp("published_at"),
+  status: text("status").default("draft"), // draft, scheduled, published, archived
+  performance: jsonb("performance"), // {likes: 123, comments: 45, shares: 12}
+  assignedToStaff: text("assigned_to_staff"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Schema validations for new tables
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,

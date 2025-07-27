@@ -189,6 +189,11 @@ const ImpactDashboard = () => {
     referenceFiles: [] as File[]
   });
 
+  // Production-ready analytics data state
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
+  const [contentCalendarData, setContentCalendarData] = useState<any[]>([]);
+  const [reportsData, setReportsData] = useState<any[]>([]);
+
   // Client Request Creatives Modal State
   const [showRequestCreativesModal, setShowRequestCreativesModal] = useState(false);
   const [requestCreativesData, setRequestCreativesData] = useState({
@@ -241,81 +246,47 @@ const ImpactDashboard = () => {
 
   useEffect(() => {
     checkUserStatus();
-    
-    // Initialize email history for Impact dashboard  
-    setEmailHistory([
-      {
-        id: 1,
-        subject: 'Welcome to Wasper.ai Impact Plan!',
-        date: new Date().toLocaleDateString(),
-        type: 'welcome'
-      },
-      {
-        id: 2,
-        subject: 'Your weekly marketing tasks are ready',
-        date: new Date().toLocaleDateString(),
-        type: 'tasks'
-      },
-      {
-        id: 3,
-        subject: 'Enterprise strategy consultation scheduled',
-        date: new Date(Date.now() - 2*24*60*60*1000).toLocaleDateString(),
-        type: 'consultation'
-      }
-    ]);
-
-    // Load saved notes from localStorage
-    const saved = localStorage.getItem('user_notes_impact');
-    if (saved) {
-      try {
-        setSavedNotes(JSON.parse(saved));
-      } catch (error) {
-        console.error('Failed to load saved notes:', error);
-      }
-    }
   }, []);
 
-  // Check user authentication status and onboarding
+  // Check real user authentication status and load production data
   const checkUserStatus = async () => {
     try {
-      // For Impact demo, always create/use demo user directly
-      await createDemoUser();
+      // Get authenticated user from Supabase
+      const authResponse = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
       
-      // Set demo user profile immediately (no auth required)
-      const profile = {
-        id: 4, // Impact demo user ID
-        email: 'impact@wasper.ai',
-        name: 'Impact Demo User',
-        businessName: 'Impact Enterprise Ltd',
-        businessType: 'Technology',
-        subscriptionTier: 'impact',
-        createdAt: new Date().toISOString()
-      };
-      setUserProfile(profile);
+      if (!authResponse.ok) {
+        throw new Error('User not authenticated');
+      }
       
-      // Check onboarding status
-      await checkOnboardingStatus(4);
+      const userData = await authResponse.json();
       
-      // Fetch data for dashboard
+      // Verify user has Impact plan access
+      if (userData.user.subscriptionTier !== 'impact') {
+        window.location.href = '/dashboard'; // Redirect to appropriate plan
+        return;
+      }
+      
+      setUserProfile(userData.user);
+      
+      // Check real onboarding status from database
+      await checkOnboardingStatus(userData.user.id);
+      
+      // Fetch real production data
       await Promise.all([
-        fetchWeeklyTasks(4), // Use correct user ID
-        fetchNotes(),
-        fetchEmailHistory()
+        fetchRealWeeklyTasks(userData.user.id),
+        fetchRealNotes(userData.user.id),
+        fetchRealEmailHistory(userData.user.id),
+        fetchRealAnalytics(userData.user.id)
       ]);
+      
     } catch (error) {
-      console.error('Error checking user status:', error);
-      // Even if there are errors, set the demo profile
-      const fallbackProfile = {
-        id: 4,
-        email: 'impact@wasper.ai',
-        name: 'Impact Demo User',
-        businessName: 'Impact Enterprise Ltd',
-        businessType: 'Technology',
-        subscriptionTier: 'impact',
-        createdAt: new Date().toISOString()
-      };
-      setUserProfile(fallbackProfile);
-      setOnboardingStatus('pending'); // Default to pending for demo
+      console.error('Authentication error:', error);
+      // Redirect to login for production readiness
+      window.location.href = '/login?redirect=/dashboard-impact';
     }
   };
 
@@ -724,41 +695,76 @@ const ImpactDashboard = () => {
     }
   };
 
-  // Create demo Impact user
-  const createDemoUser = async () => {
+  // Fetch real analytics data from production database
+  const fetchRealAnalytics = async (userId: number) => {
     try {
-      const response = await fetch('/api/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          supabaseId: 'impact-demo-user-99999',
-          email: 'impact@wasper.ai',
-          name: 'Impact Demo User',
-          businessName: 'Impact Enterprise Ltd',
-          businessType: 'Technology',
-          goals: {
-            primaryGoal: 'Enterprise-scale marketing automation',
-            targetAudience: 'Enterprise clients',
-            currentChallenges: ['Multi-market campaigns', 'Advanced attribution modeling', 'Executive reporting']
-          }
-        }),
+      const response = await fetch(`/api/impact/analytics/${userId}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
       });
-
+      
       if (response.ok) {
-        const userData = await response.json();
-        console.log('Impact demo user created/updated:', userData);
-        
-        // Pre-populate analysis inputs with user data
-        setAnalysisInputs({
-          businessType: userData.businessType || 'Technology',
-          location: 'Dublin, Ireland',
-          specificCompetitors: ''
-        });
+        const analyticsData = await response.json();
+        setAnalyticsData(analyticsData.data);
       }
     } catch (error) {
-      console.error('Error creating Impact demo user:', error);
+      console.error('Failed to fetch real analytics:', error);
+    }
+  };
+
+  // Fetch real weekly tasks from database
+  const fetchRealWeeklyTasks = async (userId: number) => {
+    try {
+      const response = await fetch(`/api/impact/tasks/${userId}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const tasksData = await response.json();
+        setWeeklyTasksData(tasksData);
+        setCurrentWeekTasks(tasksData.tasks || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch real tasks:', error);
+    }
+  };
+
+  // Fetch real notes from database
+  const fetchRealNotes = async (userId: number) => {
+    try {
+      const response = await fetch(`/api/impact/notes/${userId}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const notesData = await response.json();
+        setSavedNotes(notesData.notes || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch real notes:', error);
+    }
+  };
+
+  // Fetch real email history from database
+  const fetchRealEmailHistory = async (userId: number) => {
+    try {
+      const response = await fetch(`/api/impact/emails/${userId}`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const emailData = await response.json();
+        setEmailHistory(emailData.emails || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch real email history:', error);
     }
   };
 
