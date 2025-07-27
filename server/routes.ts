@@ -4275,13 +4275,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       let query = db.select().from(staffAttendance);
       
       if (date) {
-        query = query.where(eq(staffAttendance.workDate, date as string));
+        query = query.where(eq(staffAttendance.date, date as string));
       }
       if (staffUsername) {
         query = query.where(eq(staffAttendance.staffUsername, staffUsername as string));
       }
       
-      const attendance = await query.orderBy(desc(staffAttendance.checkInTime));
+      const attendance = await query.orderBy(desc(staffAttendance.createdAt));
       res.json(attendance);
     } catch (error) {
       console.error('Fetch attendance error:', error);
@@ -4336,7 +4336,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         query = query.where(eq(staffLeave.staffUsername, staffUsername as string));
       }
       
-      const leaves = await query.orderBy(desc(staffLeave.requestDate));
+      const leaves = await query.orderBy(desc(staffLeave.createdAt));
       res.json(leaves);
     } catch (error) {
       console.error('Fetch leave error:', error);
@@ -4559,13 +4559,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       let query = db.select().from(invoiceChecklist);
       
       if (managerId) {
-        query = query.where(eq(invoiceChecklist.managerId, managerId as string));
+        query = query.where(eq(invoiceChecklist.staffUsername, managerId as string));
       }
       if (invoiceMonth) {
-        query = query.where(eq(invoiceChecklist.invoiceMonth, invoiceMonth as string));
+        query = query.where(eq(invoiceChecklist.month, parseInt(invoiceMonth as string)));
       }
       
-      const checklists = await query.orderBy(desc(invoiceChecklist.lastUpdated));
+      const checklists = await query.orderBy(desc(invoiceChecklist.createdAt));
       res.json(checklists);
     } catch (error) {
       console.error('Fetch invoice checklist error:', error);
