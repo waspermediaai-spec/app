@@ -499,17 +499,24 @@ const CreativeDesignDashboard = () => {
                 </p>
               </div>
               <div className="flex gap-2">
-                {!isCheckedIn ? (
-                  <Button onClick={handleCheckIn} className="bg-green-600 hover:bg-green-700">
-                    <Clock className="w-4 h-4 mr-2" />
-                    Check In
-                  </Button>
-                ) : (
-                  <Button onClick={handleCheckOut} variant="outline">
-                    <Clock className="w-4 h-4 mr-2" />
-                    Check Out
-                  </Button>
-                )}
+                <Button 
+                  onClick={handleCheckIn} 
+                  className="bg-green-600 hover:bg-green-700"
+                  disabled={isCheckedIn}
+                  size="sm"
+                >
+                  <Clock className="w-4 h-4 mr-2" />
+                  Check In
+                </Button>
+                <Button 
+                  onClick={handleCheckOut} 
+                  className="bg-[#F5C72E] hover:bg-[#E6B827] text-black font-medium"
+                  disabled={!isCheckedIn}
+                  size="sm"
+                >
+                  <Clock className="w-4 h-4 mr-2" />
+                  Check Out
+                </Button>
                 <Button 
                   onClick={() => setShowHolidayModal(true)}
                   variant="outline"
