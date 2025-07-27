@@ -502,7 +502,7 @@ const AdminDashboard = () => {
 
         {/* Main Navigation Tabs */}
         <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger 
               value="wasper-ai" 
               className="flex items-center gap-2"
@@ -514,6 +514,18 @@ const AdminDashboard = () => {
             >
               <BarChart3 className="w-4 h-4" />
               Wasper AI Business
+            </TabsTrigger>
+            <TabsTrigger 
+              value="client-management" 
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'client-management' ? '#F5C72E' : '#FF6B35',
+                color: '#FFFFFF',
+                fontWeight: '700'
+              }}
+            >
+              <UserCheck className="w-4 h-4" />
+              Client Management
             </TabsTrigger>
             <TabsTrigger 
               value="revenue" 
@@ -1029,6 +1041,186 @@ const AdminDashboard = () => {
                   )}
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          {/* Client Management Section */}
+          <TabsContent value="client-management">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                    Client Management
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    Manage Growth and Impact plan clients, approve onboarding, and oversee client workflows
+                  </p>
+                </div>
+              </div>
+
+              <Tabs defaultValue="pending" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="pending" className="flex items-center gap-2">
+                    <Activity className="w-4 h-4" />
+                    Pending Approval (2)
+                  </TabsTrigger>
+                  <TabsTrigger value="approved" className="flex items-center gap-2">
+                    <UserCheck className="w-4 h-4" />
+                    Approved Clients (5)
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="pending">
+                  <div className="grid gap-6">
+                    {/* Pending Client 1 */}
+                    <Card className="border-l-4 border-orange-400">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                              <User className="w-5 h-5 text-orange-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">TechFlow Solutions Ltd</h4>
+                              <p className="text-sm text-gray-600">Growth Plan - €399/month</p>
+                            </div>
+                          </CardTitle>
+                          <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                            Pending Review
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid md:grid-cols-2 gap-4 mb-4">
+                          <div>
+                            <p className="text-sm font-medium mb-1">Contact Person</p>
+                            <p className="text-sm text-gray-600">Sarah Johnson</p>
+                            <p className="text-sm text-gray-600">sarah@techflow.ie</p>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium mb-1">Business Details</p>
+                            <p className="text-sm text-gray-600">Software Development</p>
+                            <p className="text-sm text-gray-600">50-100 employees</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <Button 
+                            size="sm" 
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            className="hover:opacity-90"
+                          >
+                            Approve & Setup Dashboard
+                          </Button>
+                          <Button size="sm" variant="outline">
+                            View Full Application
+                          </Button>
+                          <Button size="sm" variant="outline" className="text-red-600 border-red-200">
+                            Request More Info
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Pending Client 2 */}
+                    <Card className="border-l-4 border-purple-400">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                              <User className="w-5 h-5 text-purple-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">Dublin Creative Agency</h4>
+                              <p className="text-sm text-gray-600">Impact Plan - €1,200/month</p>
+                            </div>
+                          </CardTitle>
+                          <Badge variant="secondary" className="bg-purple-100 text-purple-700">
+                            Pending Review
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid md:grid-cols-2 gap-4 mb-4">
+                          <div>
+                            <p className="text-sm font-medium mb-1">Contact Person</p>
+                            <p className="text-sm text-gray-600">Michael O'Brien</p>
+                            <p className="text-sm text-gray-600">michael@dublincreative.ie</p>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium mb-1">Business Details</p>
+                            <p className="text-sm text-gray-600">Creative & Marketing</p>
+                            <p className="text-sm text-gray-600">25-50 employees</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <Button 
+                            size="sm" 
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            className="hover:opacity-90"
+                          >
+                            Approve & Setup Dashboard
+                          </Button>
+                          <Button size="sm" variant="outline">
+                            View Full Application
+                          </Button>
+                          <Button size="sm" variant="outline" className="text-red-600 border-red-200">
+                            Request More Info
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="approved">
+                  <div className="grid gap-4">
+                    {/* Approved Client Examples */}
+                    <Card>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                              <UserCheck className="w-5 h-5 text-green-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">Green Energy Solutions</h4>
+                              <p className="text-sm text-gray-600">Growth Plan - Active since Jan 2025</p>
+                            </div>
+                          </CardTitle>
+                          <div className="flex items-center gap-2">
+                            <Badge className="bg-green-100 text-green-700">Active</Badge>
+                            <Button size="sm" variant="outline">
+                              Access Dashboard
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                              <UserCheck className="w-5 h-5 text-green-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">Cork Financial Services</h4>
+                              <p className="text-sm text-gray-600">Impact Plan - Active since Dec 2024</p>
+                            </div>
+                          </CardTitle>
+                          <div className="flex items-center gap-2">
+                            <Badge className="bg-green-100 text-green-700">Active</Badge>
+                            <Button size="sm" variant="outline">
+                              Access Dashboard
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
           </TabsContent>
 
