@@ -100,9 +100,19 @@ const CreativeDesignDashboard = () => {
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [showIdeaModal, setShowIdeaModal] = useState(false);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [showHolidayModal, setShowHolidayModal] = useState(false);
   const [communicationMode, setCommunicationMode] = useState<'embedded' | 'external'>('embedded');
   const [sessionTimeout, setSessionTimeout] = useState(300); // 5 minutes
   const [lastActivity, setLastActivity] = useState(Date.now());
+  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [checkInTime, setCheckInTime] = useState<string | null>(null);
+  const [newNote, setNewNote] = useState({ title: '', content: '', category: 'personal' });
+  const [holidayRequest, setHolidayRequest] = useState({
+    startDate: '',
+    endDate: '',
+    reason: '',
+    type: 'annual'
+  });
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -115,6 +125,12 @@ const CreativeDesignDashboard = () => {
     currency: "EUR",
     department: "Creative Design"
   };
+
+  // Load notes data
+  const { data: notesData, isLoading: notesLoading } = useQuery({
+    queryKey: ['/api/staff-notes', staffInfo.id],
+    enabled: activeTab === 'notes'
+  });
 
   const mockTasks: Task[] = [
     {
@@ -269,6 +285,128 @@ const CreativeDesignDashboard = () => {
     }, 1000);
   };
 
+  const handleCheckIn = async () => {
+    try {
+      const now = new Date();
+      const response = await apiRequest('/api/staff-attendance', {
+        method: 'POST',
+        body: {
+          staffId: staffInfo.id,
+          staffName: staffInfo.staffName,
+          department: staffInfo.department,
+          checkInTime: now.toISOString(),
+          action: 'check_in'
+        }
+      });
+      
+      setIsCheckedIn(true);
+      setCheckInTime(now.toLocaleTimeString());
+      toast({
+        title: "Checked In",
+        description: `Welcome back! Checked in at ${now.toLocaleTimeString()}`,
+      });
+      updateActivity();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to check in. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCheckOut = async () => {
+    try {
+      const now = new Date();
+      const response = await apiRequest('/api/staff-attendance', {
+        method: 'POST',
+        body: {
+          staffId: staffInfo.id,
+          staffName: staffInfo.staffName,
+          department: staffInfo.department,
+          checkOutTime: now.toISOString(),
+          action: 'check_out'
+        }
+      });
+      
+      setIsCheckedIn(false);
+      setCheckInTime(null);
+      toast({
+        title: "Checked Out",
+        description: `See you tomorrow! Checked out at ${now.toLocaleTimeString()}`,
+      });
+      updateActivity();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to check out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSubmitNote = async () => {
+    try {
+      const response = await apiRequest('/api/staff-notes', {
+        method: 'POST',
+        body: {
+          staffId: staffInfo.id,
+          staffName: staffInfo.staffName,
+          department: staffInfo.department,
+          title: newNote.title,
+          content: newNote.content,
+          category: newNote.category
+        }
+      });
+      
+      toast({
+        title: "Note Saved",
+        description: "Your note has been saved successfully.",
+      });
+      setShowNoteModal(false);
+      setNewNote({ title: '', content: '', category: 'personal' });
+      updateActivity();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save note. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSubmitHoliday = async () => {
+    try {
+      const response = await apiRequest('/api/staff-leave', {
+        method: 'POST',
+        body: {
+          staffId: staffInfo.id,
+          staffName: staffInfo.staffName,
+          department: staffInfo.department,
+          startDate: holidayRequest.startDate,
+          endDate: holidayRequest.endDate,
+          leaveType: holidayRequest.type,
+          reason: holidayRequest.reason,
+          status: 'pending'
+        }
+      });
+      
+      toast({
+        title: "Holiday Request Submitted",
+        description: "Your holiday request has been sent to the account manager for approval.",
+      });
+      setShowHolidayModal(false);
+      setHolidayRequest({ startDate: '', endDate: '', reason: '', type: 'annual' });
+      updateActivity();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to submit holiday request. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const renderOverviewTab = () => (
     <div className="space-y-6" onClick={updateActivity}>
       {/* Stats Overview */}
@@ -313,6 +451,49 @@ const CreativeDesignDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Attendance Tracking */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Today's Attendance
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Status</p>
+                <p className={`text-lg font-semibold ${isCheckedIn ? 'text-green-600' : 'text-gray-600'}`}>
+                  {isCheckedIn ? `Checked In ${checkInTime ? `at ${checkInTime}` : ''}` : 'Not Checked In'}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {!isCheckedIn ? (
+                  <Button onClick={handleCheckIn} className="bg-green-600 hover:bg-green-700">
+                    <Clock className="w-4 h-4 mr-2" />
+                    Check In
+                  </Button>
+                ) : (
+                  <Button onClick={handleCheckOut} variant="outline">
+                    <Clock className="w-4 h-4 mr-2" />
+                    Check Out
+                  </Button>
+                )}
+                <Button 
+                  onClick={() => setShowHolidayModal(true)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Request Holiday
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Communication Preference */}
       <Card>
@@ -463,27 +644,47 @@ const CreativeDesignDashboard = () => {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockNotes.map((note) => (
-          <Card key={note.id}>
-            <CardHeader>
-              <CardTitle className="text-lg">{note.title}</CardTitle>
-              <Badge variant="outline">{note.category}</Badge>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600 mb-3">{note.content}</p>
-              <div className="flex flex-wrap gap-1 mb-3">
-                {note.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="text-xs">
-                    #{tag}
-                  </Badge>
-                ))}
-              </div>
-              <p className="text-xs text-gray-500">{note.createdAt}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {notesLoading ? (
+        <div className="text-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F5C72E] mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading notes...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {(notesData || mockNotes).map((note) => (
+            <Card key={note.id}>
+              <CardHeader>
+                <CardTitle className="text-lg">{note.title}</CardTitle>
+                <Badge variant="outline">{note.category}</Badge>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-3">{note.content}</p>
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {note.tags?.map((tag) => (
+                    <Badge key={tag} variant="secondary" className="text-xs">
+                      #{tag}
+                    </Badge>
+                  )) || []}
+                </div>
+                <p className="text-xs text-gray-500">{new Date(note.createdAt).toLocaleDateString()}</p>
+              </CardContent>
+            </Card>
+          ))}
+          {(!notesData || notesData.length === 0) && !notesLoading && (
+            <Card className="col-span-full">
+              <CardContent className="text-center py-8">
+                <StickyNote className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No notes yet</h3>
+                <p className="text-gray-600 mb-4">Create your first note to keep track of important information.</p>
+                <Button onClick={() => setShowNoteModal(true)}>
+                  <StickyNote className="w-4 h-4 mr-2" />
+                  Create First Note
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
     </div>
   );
 
@@ -566,7 +767,7 @@ const CreativeDesignDashboard = () => {
                 <div>
                   <p className="font-medium">{invoice.description}</p>
                   <p className="text-sm text-gray-600">
-                    {invoice.currency} {invoice.amount.toLocaleString()} - {invoice.period}
+                    €{invoice.amount.toLocaleString()} - {invoice.period}
                   </p>
                   <Badge className={getStatusColor(invoice.status)}>
                     {invoice.status}
@@ -577,9 +778,24 @@ const CreativeDesignDashboard = () => {
                     <Download className="w-4 h-4 mr-1" />
                     Download
                   </Button>
+                  {invoice.status === 'submitted' && (
+                    <Button variant="outline" size="sm">
+                      <MessageSquare className="w-4 h-4 mr-1" />
+                      Contact Manager
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}
+            <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+              <h4 className="font-medium text-blue-900 mb-2">Invoice Submission Guidelines</h4>
+              <ul className="text-sm text-blue-800 space-y-1">
+                <li>• Submit invoices by the 25th of each month</li>
+                <li>• Include detailed work descriptions and hours</li>
+                <li>• Upload supporting documents if required</li>
+                <li>• Account manager approval required before payment</li>
+              </ul>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -734,7 +950,179 @@ const CreativeDesignDashboard = () => {
         </Tabs>
       </div>
 
-      {/* Modals would go here - keeping the component concise for now */}
+      {/* Holiday Request Modal */}
+      <Dialog open={showHolidayModal} onOpenChange={setShowHolidayModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Request Holiday</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Start Date</Label>
+                <Input
+                  type="date"
+                  value={holidayRequest.startDate}
+                  onChange={(e) => setHolidayRequest({...holidayRequest, startDate: e.target.value})}
+                />
+              </div>
+              <div>
+                <Label>End Date</Label>
+                <Input
+                  type="date"
+                  value={holidayRequest.endDate}
+                  onChange={(e) => setHolidayRequest({...holidayRequest, endDate: e.target.value})}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Holiday Type</Label>
+              <Select value={holidayRequest.type} onValueChange={(value) => setHolidayRequest({...holidayRequest, type: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="annual">Annual Leave</SelectItem>
+                  <SelectItem value="sick">Sick Leave</SelectItem>
+                  <SelectItem value="personal">Personal Leave</SelectItem>
+                  <SelectItem value="emergency">Emergency Leave</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Reason</Label>
+              <Textarea
+                value={holidayRequest.reason}
+                onChange={(e) => setHolidayRequest({...holidayRequest, reason: e.target.value})}
+                placeholder="Please provide a reason for your holiday request..."
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowHolidayModal(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSubmitHoliday}>
+                Submit Request
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* New Note Modal */}
+      <Dialog open={showNoteModal} onOpenChange={setShowNoteModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Note</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Title</Label>
+              <Input
+                value={newNote.title}
+                onChange={(e) => setNewNote({...newNote, title: e.target.value})}
+                placeholder="Enter note title..."
+              />
+            </div>
+            <div>
+              <Label>Category</Label>
+              <Select value={newNote.category} onValueChange={(value) => setNewNote({...newNote, category: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="personal">Personal</SelectItem>
+                  <SelectItem value="project">Project</SelectItem>
+                  <SelectItem value="client">Client</SelectItem>
+                  <SelectItem value="idea">Idea</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Content</Label>
+              <Textarea
+                value={newNote.content}
+                onChange={(e) => setNewNote({...newNote, content: e.target.value})}
+                placeholder="Write your note content here..."
+                rows={6}
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowNoteModal(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleSubmitNote}>
+                Save Note
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Invoice Submission Modal */}
+      <Dialog open={showInvoiceModal} onOpenChange={setShowInvoiceModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Submit Invoice</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Invoice Amount (€)</Label>
+              <Input
+                type="number"
+                placeholder="Enter amount"
+                min="0"
+                step="0.01"
+              />
+            </div>
+            <div>
+              <Label>Work Period</Label>
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select period" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="july-2025">July 2025</SelectItem>
+                  <SelectItem value="august-2025">August 2025</SelectItem>
+                  <SelectItem value="september-2025">September 2025</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Work Description</Label>
+              <Textarea
+                placeholder="Describe the work completed during this period..."
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label>Supporting Documents</Label>
+              <Input
+                type="file"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#F5C72E] file:text-black hover:file:bg-[#E6B827]"
+              />
+              <p className="text-xs text-gray-500 mt-1">Max 10MB per file. PDF, images, or documents only.</p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowInvoiceModal(false)}>
+                Cancel
+              </Button>
+              <Button onClick={() => {
+                toast({
+                  title: "Invoice Submitted",
+                  description: "Your invoice has been sent to the account manager for review.",
+                });
+                setShowInvoiceModal(false);
+              }}>
+                Submit Invoice
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

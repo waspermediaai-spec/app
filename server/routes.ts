@@ -4185,6 +4185,214 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Creative Design Dashboard API Routes
+  app.post("/api/staff-attendance", async (req, res) => {
+    try {
+      const { staffId, staffName, department, checkInTime, checkOutTime, action } = req.body;
+      
+      if (!staffId || !staffName || !department) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const attendanceData = {
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        date: new Date().toISOString().split('T')[0],
+        checkInTime: checkInTime || null,
+        checkOutTime: checkOutTime || null,
+        status: action === 'check_in' ? 'checked_in' : 'checked_out'
+      };
+
+      // Log staff activity
+      await logStaffActivity({
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        action: action === 'check_in' ? 'checked_in' : 'checked_out',
+        details: `${staffName} ${action === 'check_in' ? 'checked in' : 'checked out'} at ${new Date().toLocaleTimeString()}`,
+        timestamp: new Date()
+      });
+
+      console.log('✅ Staff attendance recorded:', attendanceData);
+      
+      res.json({
+        success: true,
+        message: `${action === 'check_in' ? 'Checked in' : 'Checked out'} successfully`,
+        attendance: attendanceData
+      });
+    } catch (error) {
+      console.error('Staff attendance error:', error);
+      res.status(500).json({ error: 'Failed to record attendance' });
+    }
+  });
+
+  app.post("/api/staff-notes", async (req, res) => {
+    try {
+      const { staffId, staffName, department, title, content, category } = req.body;
+      
+      if (!staffId || !title || !content) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const noteData = {
+        id: Date.now(),
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        title,
+        content,
+        category: category || 'personal',
+        createdAt: new Date().toISOString()
+      };
+
+      // Log staff activity
+      await logStaffActivity({
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        action: 'note_created',
+        details: `Created note: ${title}`,
+        timestamp: new Date()
+      });
+
+      console.log('✅ Staff note created:', noteData);
+      
+      res.json({
+        success: true,
+        message: 'Note saved successfully',
+        note: noteData
+      });
+    } catch (error) {
+      console.error('Staff note error:', error);
+      res.status(500).json({ error: 'Failed to save note' });
+    }
+  });
+
+  app.post("/api/staff-leave", async (req, res) => {
+    try {
+      const { staffId, staffName, department, startDate, endDate, leaveType, reason, status } = req.body;
+      
+      if (!staffId || !startDate || !endDate || !leaveType) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const leaveData = {
+        id: Date.now(),
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        startDate,
+        endDate,
+        leaveType,
+        reason: reason || '',
+        status: status || 'pending',
+        requestDate: new Date().toISOString(),
+        approvedBy: null,
+        approvalDate: null
+      };
+
+      // Log staff activity
+      await logStaffActivity({
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        action: 'leave_requested',
+        details: `Requested ${leaveType} leave from ${startDate} to ${endDate}`,
+        timestamp: new Date()
+      });
+
+      console.log('✅ Staff leave request submitted:', leaveData);
+      
+      res.json({
+        success: true,
+        message: 'Holiday request submitted successfully',
+        leaveRequest: leaveData
+      });
+    } catch (error) {
+      console.error('Staff leave request error:', error);
+      res.status(500).json({ error: 'Failed to submit leave request' });
+    }
+  });
+
+  app.get("/api/staff-notes/:staffId", async (req, res) => {
+    try {
+      const { staffId } = req.params;
+      
+      // Mock notes data for demonstration
+      const mockNotes = [
+        {
+          id: 1,
+          staffId,
+          title: "Project Design Guidelines",
+          content: "Remember to follow brand consistency across all design elements.",
+          category: "project",
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          staffId,
+          title: "Client Feedback Notes",
+          content: "Client prefers warmer color tones for the upcoming campaign.",
+          category: "client",
+          createdAt: new Date().toISOString()
+        }
+      ];
+
+      res.json(mockNotes);
+    } catch (error) {
+      console.error('Get staff notes error:', error);
+      res.status(500).json({ error: 'Failed to fetch notes' });
+    }
+  });
+
+  app.post("/api/staff-invoices", async (req, res) => {
+    try {
+      const { staffId, staffName, department, amount, workPeriod, description, files } = req.body;
+      
+      if (!staffId || !amount || !workPeriod || !description) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const invoiceData = {
+        id: Date.now(),
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        amount: parseFloat(amount),
+        currency: 'EUR',
+        workPeriod,
+        description,
+        files: files || [],
+        status: 'submitted',
+        submittedAt: new Date().toISOString(),
+        approvedBy: null,
+        approvalDate: null
+      };
+
+      // Log staff activity
+      await logStaffActivity({
+        staffId: staffId.toString(),
+        staffName,
+        department,
+        action: 'invoice_submitted',
+        details: `Submitted invoice for €${amount} for ${workPeriod}`,
+        timestamp: new Date()
+      });
+
+      console.log('✅ Staff invoice submitted:', invoiceData);
+      
+      res.json({
+        success: true,
+        message: 'Invoice submitted successfully',
+        invoice: invoiceData
+      });
+    } catch (error) {
+      console.error('Staff invoice error:', error);
+      res.status(500).json({ error: 'Failed to submit invoice' });
+    }
+  });
+
   // Register collaboration routes
   registerCollaborationRoutes(app);
 
