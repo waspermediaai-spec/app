@@ -944,10 +944,15 @@ export default function AccountManagerDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Select Staff Member</label>
+                    <label className="block text-sm font-medium mb-2 flex items-center gap-2">
+                      Select Staff Member
+                      <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                        Enables WhatsApp
+                      </Badge>
+                    </label>
                     <Select value={selectedStaff} onValueChange={setSelectedStaff}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose staff member" />
+                      <SelectTrigger className={selectedStaff ? "border-green-300 bg-green-50" : ""}>
+                        <SelectValue placeholder="Choose staff member to unlock file sharing..." />
                       </SelectTrigger>
                       <SelectContent>
                         {staffList.map((staff) => (
@@ -1221,9 +1226,32 @@ export default function AccountManagerDashboard() {
                       </div>
                     </>
                   ) : (
-                    <div className="text-center py-8 text-gray-500">
-                      <MessageSquare className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                      <p className="text-sm">Select a staff member to enable WhatsApp integration</p>
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
+                        <MessageSquare className="w-8 h-8 text-green-600" />
+                      </div>
+                      <h4 className="font-medium text-gray-900 mb-2">Ready for WhatsApp Integration</h4>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Select a staff member above to access:
+                      </p>
+                      <div className="text-left max-w-xs mx-auto space-y-2">
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          Drag & drop file sharing
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          Direct messaging system
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          Chat history tracking
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          File preview & management
+                        </div>
+                      </div>
                     </div>
                   )}
                 </CardContent>
