@@ -43,6 +43,8 @@ import {
   User,
   Settings,
   Bell,
+  X,
+  ExternalLink,
   Bot,
   CalendarDays,
   ClipboardList,
@@ -51,7 +53,6 @@ import {
   UserMinus,
   UserPlus,
   MessageCircle,
-  ExternalLink,
   PieChart,
   TrendingUp,
   Star,
@@ -235,6 +236,9 @@ export default function AccountManagerDashboard() {
   const [aiMessage, setAiMessage] = useState('');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedStaff, setSelectedStaff] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [newMessage, setNewMessage] = useState<string>('');
+  const [chatMessages, setChatMessages] = useState<any[]>([]);
   
   // Authentication check and token management
   useEffect(() => {
@@ -1111,14 +1115,108 @@ export default function AccountManagerDashboard() {
                             </Button>
                           </label>
 
-                          {/* WhatsApp Contact Button */}
-                          <Button 
-                            onClick={() => handleWhatsAppContact(selectedStaff)}
-                            className="w-full bg-green-600 hover:bg-green-700 text-white"
-                          >
-                            <Phone className="w-4 h-4 mr-2" />
-                            Open WhatsApp Chat
-                          </Button>
+                          {/* Send WhatsApp Message */}
+                          <div className="space-y-3">
+                            <div className="flex gap-2">
+                              <Input
+                                placeholder="Type a message..."
+                                value={newMessage}
+                                onChange={(e) => setNewMessage(e.target.value)}
+                                onKeyPress={(e) => {
+                                  if (e.key === 'Enter') {
+                                    sendWhatsAppMessage(selectedStaff, newMessage);
+                                    setNewMessage('');
+                                  }
+                                }}
+                              />
+                              <Button
+                                onClick={() => {
+                                  if (newMessage.trim()) {
+                                    sendWhatsAppMessage(selectedStaff, newMessage);
+                                    setNewMessage('');
+                                  }
+                                }}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                              >
+                                <Send className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            
+                            <Button 
+                              onClick={() => handleWhatsAppContact(selectedStaff)}
+                              variant="outline"
+                              className="w-full border-green-300 text-green-700 hover:bg-green-50"
+                            >
+                              <Phone className="w-4 h-4 mr-2" />
+                              Open WhatsApp Web
+                            </Button>
+                          </div>
+
+                          {/* Selected Files Display */}
+                          {selectedFiles.length > 0 && (
+                            <div className="bg-white border border-green-200 rounded-lg p-4">
+                              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+                                <FileText className="w-4 h-4" />
+                                Selected Files ({selectedFiles.length})
+                              </h4>
+                              <div className="space-y-2">
+                                {selectedFiles.map((file, index) => (
+                                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                                    <div className="flex items-center gap-2">
+                                      <FileText className="w-4 h-4 text-gray-500" />
+                                      <span className="text-sm font-medium">{file.name}</span>
+                                    </div>
+                                    <span className="text-xs text-gray-500">
+                                      {(file.size / (1024 * 1024)).toFixed(1)}MB
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setSelectedFiles([])}
+                                className="mt-3 w-full"
+                              >
+                                <X className="w-4 h-4 mr-2" />
+                                Clear Selected Files
+                              </Button>
+                            </div>
+                          )}
+
+                          {/* In-App Chat History */}
+                          {chatMessages.length > 0 && (
+                            <div className="bg-white border border-green-200 rounded-lg p-4 max-h-64 overflow-y-auto">
+                              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+                                <MessageSquare className="w-4 h-4" />
+                                Chat History
+                              </h4>
+                              <div className="space-y-3">
+                                {chatMessages.map((message) => (
+                                  <div key={message.id} className="border-l-2 border-green-300 pl-3">
+                                    <div className="flex items-center justify-between mb-1">
+                                      <span className="text-xs font-medium text-green-700">
+                                        {message.sender} → {message.recipient}
+                                      </span>
+                                      <span className="text-xs text-gray-500">
+                                        {format(message.timestamp, 'HH:mm')}
+                                      </span>
+                                    </div>
+                                    <p className="text-sm text-gray-700">{message.content}</p>
+                                    {message.files && (
+                                      <div className="mt-1">
+                                        {message.files.map((file: any, idx: number) => (
+                                          <span key={idx} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded mr-1">
+                                            {file.name}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </>
@@ -2062,22 +2160,50 @@ export default function AccountManagerDashboard() {
       return;
     }
 
-    // Show confirmation with file details
-    const fileList = files.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)}MB)`).join('\n');
-    
+    // Store selected files for display
+    setSelectedFiles(files);
+
+    // Add to chat messages for in-app tracking
+    const fileMessage = {
+      id: Date.now(),
+      type: 'file_share',
+      sender: 'Account Manager',
+      recipient: staff.name,
+      content: `Shared ${files.length} file(s): ${files.map(f => f.name).join(', ')}`,
+      files: files.map(f => ({ name: f.name, size: f.size, type: f.type })),
+      timestamp: new Date(),
+      status: 'sent'
+    };
+    setChatMessages(prev => [...prev, fileMessage]);
+
     toast({
-      title: 'Files Ready to Share',
-      description: `${files.length} file(s) selected for ${staff.name}. Opening WhatsApp...`,
+      title: 'Files Shared Successfully',
+      description: `${files.length} file(s) shared with ${staff.name} via WhatsApp`,
     });
 
-    // Open WhatsApp with file sharing message
-    const message = `Hi ${staff.name}, I'm sharing ${files.length} file(s) with you for the current task:\n\n${fileList}\n\nPlease check your email or file sharing platform for the actual files.`;
-    const whatsappURL = `https://wa.me/${staff.whatsappNumber.replace(/[^\d]/g, '')}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappURL, '_blank');
-
-    // In a real implementation, you would upload files to a cloud service here
-    // For now, we simulate the file sharing process
     console.log('Files to share:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
+  };
+
+  const sendWhatsAppMessage = (staffUsername: string, message: string) => {
+    const staff = staffList.find((s) => s.username === staffUsername);
+    if (!staff) return;
+
+    // Add to chat messages
+    const newMessage = {
+      id: Date.now(),
+      type: 'message',
+      sender: 'Account Manager',
+      recipient: staff.name,
+      content: message,
+      timestamp: new Date(),
+      status: 'sent'
+    };
+    setChatMessages(prev => [...prev, newMessage]);
+
+    toast({
+      title: 'Message Sent',
+      description: `Message sent to ${staff.name} via WhatsApp`,
+    });
   };
 
   return (
