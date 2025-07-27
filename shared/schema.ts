@@ -461,6 +461,7 @@ export const weeklyTasks = pgTable("weekly_tasks", {
 // Staff audit log for tracking all staff-related activities
 export const staffAuditLog = pgTable("staff_audit_log", {
   id: serial("id").primaryKey(),
+  staffId: text("staff_id").notNull(), // Primary staff identifier (username)
   staffUsername: text("staff_username").notNull(), // The staff member affected
   staffName: text("staff_name").notNull(),
   staffEmail: text("staff_email").notNull(),
