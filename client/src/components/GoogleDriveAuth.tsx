@@ -45,12 +45,12 @@ export function GoogleDriveAuth() {
   };
 
   const handleGoogleAuth = () => {
-    // Simulate OAuth flow for demonstration
+    // Simulate Wasper Drive activation
     setTimeout(() => {
       setAuthStatus('authenticated');
       // Store demo connection state
       localStorage.setItem('google_drive_demo_connected', 'true');
-      alert('Demo: Google Drive connected successfully! In production, this would redirect to Google OAuth.');
+      alert('Demo: Wasper Drive activated successfully!\n\n10GB storage space now available for your projects.\nAll files are managed and backed up by the Wasper team.');
     }, 1000);
   };
 
@@ -61,10 +61,10 @@ export function GoogleDriveAuth() {
           <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
             <span className="text-white font-bold text-sm">G</span>
           </div>
-          Google Drive Integration
+          Wasper Drive Storage
         </CardTitle>
         <CardDescription>
-          Connect YOUR personal/business Google Drive account to manage files directly in your own storage space
+          Access your allocated 10GB Wasper Drive storage space for client files and project management
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -92,53 +92,48 @@ export function GoogleDriveAuth() {
 
         {authStatus === 'not_authenticated' && (
           <div className="space-y-4">
-            {/* Storage Options Explanation */}
-            <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-              <h4 className="text-sm font-medium text-blue-800 mb-2">Choose Your Storage Option:</h4>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-start gap-2">
-                  <span className="w-2 h-2 bg-blue-500 rounded-full mt-1 flex-shrink-0"></span>
-                  <div>
-                    <span className="font-medium">Your Personal Google Drive:</span> Connect your own Google account, use your storage space, full control
-                  </div>
+            {/* Wasper Storage Allocation */}
+            <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+              <h4 className="text-sm font-medium text-yellow-800 mb-2">Your Wasper Drive Allocation:</h4>
+              <div className="flex items-center justify-between">
+                <div className="text-xs text-yellow-700">
+                  <span className="font-medium">10GB</span> dedicated storage space included with your plan
                 </div>
-                <div className="flex items-start gap-2">
-                  <span className="w-2 h-2 bg-gray-400 rounded-full mt-1 flex-shrink-0"></span>
-                  <div>
-                    <span className="font-medium">Wasper Shared Drive:</span> Company-managed storage (Coming Soon)
-                  </div>
+                <div className="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
+                  Impact Plan
                 </div>
               </div>
             </div>
 
             <p className="text-sm text-gray-600">
-              Connect YOUR Google Drive account to unlock these features in your own storage:
+              Activate your allocated Wasper Drive storage to access these features:
             </p>
             <div className="grid grid-cols-1 gap-2 text-xs text-gray-600">
               <div className="flex items-center gap-2">
-                <span>📁</span> Auto client folder organization
+                <span>📁</span> Organized client project folders
               </div>
               <div className="flex items-center gap-2">
-                <span>📤</span> Bulk file uploads & batch processing
+                <span>📤</span> Bulk file uploads up to 10GB total
               </div>
               <div className="flex items-center gap-2">
-                <span>🔗</span> Smart sharing with permission controls
+                <span>🔗</span> Secure file sharing with clients
               </div>
               <div className="flex items-center gap-2">
-                <span>🔄</span> Google Workspace integration
+                <span>🔄</span> Team collaboration workspace
               </div>
               <div className="flex items-center gap-2">
-                <span>💾</span> Automated backup & version control
+                <span>💾</span> Automatic backup and versioning
               </div>
               <div className="flex items-center gap-2">
-                <span>📊</span> Drive analytics & usage insights
+                <span>📊</span> Storage usage monitoring
               </div>
             </div>
             <Button 
               onClick={handleGoogleAuth}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full"
+              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
             >
-              Connect My Google Drive (Demo)
+              Activate Wasper Drive (10GB)
             </Button>
           </div>
         )}
@@ -147,29 +142,29 @@ export function GoogleDriveAuth() {
           <div className="space-y-3">
             <div className="bg-green-50 p-3 rounded-lg border border-green-200 mb-3">
               <p className="text-sm text-green-800 font-medium">
-                ✅ Connected to: your-email@domain.com
+                ✅ Wasper Drive Active: Impact Enterprise Ltd
               </p>
               <p className="text-xs text-green-700 mt-1">
-                Using your personal Google Drive storage space. Files created here will appear in your own Drive.
+                Using your allocated 10GB Wasper storage space. Managed by Wasper Media with full backup protection.
               </p>
             </div>
             <p className="text-sm text-gray-700">
-              Available actions in your Google Drive:
+              Available actions in your Wasper Drive:
             </p>
             
             <div className="grid grid-cols-2 gap-2">
               <Button 
-                onClick={() => alert('Demo: Creating client folder "Impact Enterprise Ltd"\n• Organized by client name\n• Set proper permissions\n• Added to shared drive')}
+                onClick={() => alert('Demo: Creating project folders in your Wasper Drive\n• /Impact Enterprise Ltd/Campaigns\n• /Impact Enterprise Ltd/Assets\n• /Impact Enterprise Ltd/Reports\n• Managed by Wasper team')}
                 className="bg-green-600 hover:bg-green-700 text-xs p-2 h-auto"
               >
-                📁 Create Client Folders
+                📁 Organize Project Folders
               </Button>
               
               <Button 
-                onClick={() => alert('Demo: Bulk uploading files...\n• Campaign assets\n• Brand guidelines\n• Content calendar\n• Strategy documents')}
+                onClick={() => alert('Demo: Uploading to your Wasper Drive\n• Up to 10GB total storage\n• Campaign assets\n• Brand guidelines\n• Content calendar\n• All files backed up by Wasper')}
                 className="bg-blue-600 hover:bg-blue-700 text-xs p-2 h-auto"
               >
-                📤 Bulk File Upload
+                📤 Upload to Wasper Drive
               </Button>
               
               <Button 
@@ -203,11 +198,11 @@ export function GoogleDriveAuth() {
             
             <div className="border-t pt-3 space-y-2">
               <Button 
-                onClick={() => alert('Demo: Advanced Drive Analytics\n\n📊 Storage Usage: 15.2 GB / 100 GB\n📈 File Activity: 247 interactions this week\n👥 Team Collaboration: 8 active users\n🔄 Sync Status: All files up to date\n📱 Mobile Access: 45% of activity\n🔐 Security Score: 98/100')}
+                onClick={() => alert('Demo: Wasper Drive Analytics\n\n📊 Storage Usage: 2.8 GB / 10 GB allocated\n📈 File Activity: 47 uploads this week\n👥 Team Access: Account Manager + Creative Team\n🔄 Backup Status: All files secure\n📱 Mobile Access: Available via Wasper app\n🔐 Security Score: Enterprise-grade protection')}
                 variant="outline"
                 className="w-full"
               >
-                📊 Drive Analytics
+                📊 Storage Analytics
               </Button>
               
               <Button 
@@ -218,7 +213,7 @@ export function GoogleDriveAuth() {
                 variant="outline"
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
               >
-                Disconnect Drive
+                Deactivate Storage
               </Button>
             </div>
           </div>

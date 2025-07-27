@@ -16,19 +16,19 @@ interface DriveFile {
 }
 
 export function GoogleDriveFileBrowser() {
-  const [currentPath, setCurrentPath] = useState('/Impact Enterprise Ltd');
+  const [currentPath, setCurrentPath] = useState('/Wasper Drive/Impact Enterprise Ltd');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
 
-  // Demo file structure
+  // Demo Wasper Drive file structure
   const demoFiles: DriveFile[] = [
-    { id: '1', name: 'Campaign Assets', type: 'folder', modified: '2 hours ago', owner: 'Account Manager', shared: true },
-    { id: '2', name: 'Brand Guidelines', type: 'folder', modified: '1 day ago', owner: 'Creative Team', shared: true },
-    { id: '3', name: 'Content Calendar Q1.xlsx', type: 'file', size: '2.4 MB', modified: '3 hours ago', owner: 'Social Media Manager', shared: false },
-    { id: '4', name: 'Strategy Document.pdf', type: 'file', size: '8.7 MB', modified: '1 day ago', owner: 'Account Manager', shared: true },
-    { id: '5', name: 'Meeting Notes', type: 'folder', modified: '2 days ago', owner: 'Account Manager', shared: false },
-    { id: '6', name: 'Logo Variations.zip', type: 'file', size: '15.2 MB', modified: '3 days ago', owner: 'Creative Team', shared: true },
-    { id: '7', name: 'Performance Reports', type: 'folder', modified: '1 week ago', owner: 'Analytics Team', shared: true },
+    { id: '1', name: 'Campaign Assets', type: 'folder', modified: '2 hours ago', owner: 'Wasper Team', shared: true },
+    { id: '2', name: 'Brand Guidelines', type: 'folder', modified: '1 day ago', owner: 'Wasper Creative', shared: true },
+    { id: '3', name: 'Content Calendar Q1.xlsx', type: 'file', size: '2.4 MB', modified: '3 hours ago', owner: 'Wasper Social Media', shared: false },
+    { id: '4', name: 'Strategy Document.pdf', type: 'file', size: '8.7 MB', modified: '1 day ago', owner: 'Wasper Account Manager', shared: true },
+    { id: '5', name: 'Meeting Notes', type: 'folder', modified: '2 days ago', owner: 'Impact Enterprise Ltd', shared: false },
+    { id: '6', name: 'Logo Variations.zip', type: 'file', size: '15.2 MB', modified: '3 days ago', owner: 'Wasper Creative', shared: true },
+    { id: '7', name: 'Performance Reports', type: 'folder', modified: '1 week ago', owner: 'Wasper Analytics', shared: true },
     { id: '8', name: 'Client Feedback.docx', type: 'file', size: '1.1 MB', modified: '2 weeks ago', owner: 'Impact Enterprise Ltd', shared: false },
   ];
 
@@ -60,10 +60,10 @@ export function GoogleDriveFileBrowser() {
           <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
             <Folder className="w-4 h-4 text-white" />
           </div>
-          Drive File Browser
+          Wasper Drive File Browser
         </CardTitle>
         <CardDescription>
-          Browse, manage, and organize your Google Drive files
+          Browse, manage, and organize files in your allocated 10GB Wasper Drive storage space
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -179,19 +179,22 @@ export function GoogleDriveFileBrowser() {
           ))}
         </div>
 
-        {/* Storage Usage */}
-        <div className="bg-gray-50 p-3 rounded-lg">
+        {/* Wasper Drive Storage Usage */}
+        <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium">Storage Usage</span>
-            <span className="text-xs text-gray-600">15.2 GB / 100 GB</span>
+            <span className="text-sm font-medium">Wasper Drive Usage</span>
+            <span className="text-xs text-yellow-700">2.8 GB / 10 GB allocated</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-blue-600 h-2 rounded-full" style={{ width: '15.2%' }}></div>
+          <div className="w-full bg-yellow-200 rounded-full h-2">
+            <div className="bg-yellow-600 h-2 rounded-full" style={{ width: '28%' }}></div>
           </div>
-          <div className="flex justify-between text-xs text-gray-600 mt-1">
-            <span>Images: 8.3 GB</span>
-            <span>Documents: 4.1 GB</span>
-            <span>Other: 2.8 GB</span>
+          <div className="flex justify-between text-xs text-yellow-700 mt-1">
+            <span>Campaign Files: 1.2 GB</span>
+            <span>Assets: 0.9 GB</span>
+            <span>Reports: 0.7 GB</span>
+          </div>
+          <div className="text-xs text-yellow-600 mt-2">
+            ✅ Managed by Wasper Media • Enterprise backup protection
           </div>
         </div>
       </CardContent>
