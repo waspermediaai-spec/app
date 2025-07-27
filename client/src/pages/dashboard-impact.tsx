@@ -82,6 +82,7 @@ import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753
 import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png";
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
+import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 
 // Available time slots for strategy calls
 const availableSlots = [
@@ -3193,8 +3194,9 @@ const ImpactDashboard = () => {
                   </div>
                   
                   {/* Google Drive Integration */}
-                  <div className="mt-6">
+                  <div className="mt-6 space-y-6">
                     <GoogleDriveAuth />
+                    <GoogleDriveFileBrowser />
                   </div>
 
                   {/* Enterprise Features Banner */}

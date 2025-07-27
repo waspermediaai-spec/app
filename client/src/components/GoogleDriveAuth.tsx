@@ -93,13 +93,28 @@ export function GoogleDriveAuth() {
         {authStatus === 'not_authenticated' && (
           <div className="space-y-3">
             <p className="text-sm text-gray-600">
-              Connect your Google Drive to enable:
+              Connect your Google Drive to unlock advanced features:
             </p>
-            <ul className="text-sm text-gray-600 list-disc list-inside space-y-1 ml-4">
-              <li>Automatic client folder creation</li>
-              <li>File upload and sharing</li>
-              <li>Collaborative document management</li>
-            </ul>
+            <div className="grid grid-cols-1 gap-2 text-xs text-gray-600">
+              <div className="flex items-center gap-2">
+                <span>📁</span> Auto client folder organization
+              </div>
+              <div className="flex items-center gap-2">
+                <span>📤</span> Bulk file uploads & batch processing
+              </div>
+              <div className="flex items-center gap-2">
+                <span>🔗</span> Smart sharing with permission controls
+              </div>
+              <div className="flex items-center gap-2">
+                <span>🔄</span> Google Workspace integration
+              </div>
+              <div className="flex items-center gap-2">
+                <span>💾</span> Automated backup & version control
+              </div>
+              <div className="flex items-center gap-2">
+                <span>📊</span> Drive analytics & usage insights
+              </div>
+            </div>
             <Button 
               onClick={handleGoogleAuth}
               className="w-full bg-blue-600 hover:bg-blue-700"
@@ -112,24 +127,71 @@ export function GoogleDriveAuth() {
         {authStatus === 'authenticated' && (
           <div className="space-y-3">
             <p className="text-sm text-green-700">
-              Google Drive is successfully connected! You can now create client folders and manage files.
+              Google Drive is successfully connected! Available features:
             </p>
-            <div className="space-y-2">
+            
+            <div className="grid grid-cols-2 gap-2">
               <Button 
-                onClick={() => alert('Demo: Creating client folder "Impact Enterprise Ltd"')}
-                className="w-full bg-green-600 hover:bg-green-700"
+                onClick={() => alert('Demo: Creating client folder "Impact Enterprise Ltd"\n• Organized by client name\n• Set proper permissions\n• Added to shared drive')}
+                className="bg-green-600 hover:bg-green-700 text-xs p-2 h-auto"
               >
-                Create Client Folder
+                📁 Create Client Folders
               </Button>
+              
+              <Button 
+                onClick={() => alert('Demo: Bulk uploading files...\n• Campaign assets\n• Brand guidelines\n• Content calendar\n• Strategy documents')}
+                className="bg-blue-600 hover:bg-blue-700 text-xs p-2 h-auto"
+              >
+                📤 Bulk File Upload
+              </Button>
+              
+              <Button 
+                onClick={() => alert('Demo: Generating shareable links...\n• View-only for clients\n• Edit access for team\n• Time-limited access\n• Password protection')}
+                className="bg-purple-600 hover:bg-purple-700 text-xs p-2 h-auto"
+              >
+                🔗 Share Links
+              </Button>
+              
+              <Button 
+                onClick={() => alert('Demo: Setting permissions...\n• Client: View only\n• Account Manager: Full access\n• Creative Team: Edit access\n• External stakeholders: Comment only')}
+                className="bg-orange-600 hover:bg-orange-700 text-xs p-2 h-auto"
+              >
+                🔒 Manage Permissions
+              </Button>
+              
+              <Button 
+                onClick={() => alert('Demo: Syncing with Google Workspace...\n• Auto-sync with Gmail attachments\n• Calendar integration\n• Google Docs collaboration\n• Sheets for reporting')}
+                className="bg-indigo-600 hover:bg-indigo-700 text-xs p-2 h-auto"
+              >
+                🔄 Workspace Sync
+              </Button>
+              
+              <Button 
+                onClick={() => alert('Demo: Automated backup system...\n• Daily project backups\n• Version control\n• 30-day retention\n• Disaster recovery')}
+                className="bg-red-600 hover:bg-red-700 text-xs p-2 h-auto"
+              >
+                💾 Auto Backup
+              </Button>
+            </div>
+            
+            <div className="border-t pt-3 space-y-2">
+              <Button 
+                onClick={() => alert('Demo: Advanced Drive Analytics\n\n📊 Storage Usage: 15.2 GB / 100 GB\n📈 File Activity: 247 interactions this week\n👥 Team Collaboration: 8 active users\n🔄 Sync Status: All files up to date\n📱 Mobile Access: 45% of activity\n🔐 Security Score: 98/100')}
+                variant="outline"
+                className="w-full"
+              >
+                📊 Drive Analytics
+              </Button>
+              
               <Button 
                 onClick={() => {
                   localStorage.removeItem('google_drive_demo_connected');
                   setAuthStatus('not_authenticated');
                 }}
                 variant="outline"
-                className="w-full"
+                className="w-full text-red-600 border-red-200 hover:bg-red-50"
               >
-                Disconnect
+                Disconnect Drive
               </Button>
             </div>
           </div>
