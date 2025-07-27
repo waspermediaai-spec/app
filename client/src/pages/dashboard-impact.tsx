@@ -4039,7 +4039,7 @@ const ImpactDashboard = () => {
               <Button 
                 variant="outline"
                 onClick={() => setActiveTab('team')}
-                style={{ borderColor: '#F5C72E', color: '#F5C72E' }}
+                style={{ borderColor: '#F5C72E', color: '#333132' }}
                 className="hover:bg-wasper-gold hover:text-wasper-dark"
               >
                 <Users className="w-4 h-4 mr-2" />
