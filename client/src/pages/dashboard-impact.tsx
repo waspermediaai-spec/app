@@ -193,6 +193,36 @@ const ImpactDashboard = () => {
   // AI-powered weekly tasks state
   const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
   const [loadingTasks, setLoadingTasks] = useState(true);
+  
+  // Onboarding state for mandatory business/marketing form
+  const [onboardingStatus, setOnboardingStatus] = useState<'pending' | 'completed' | 'loading'>('loading');
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+  const [onboardingData, setOnboardingData] = useState({
+    businessName: '',
+    contactPerson: '',
+    email: '',
+    phone: '',
+    industry: '',
+    businessSize: '',
+    monthlyBudget: '',
+    targetAudience: '',
+    businessGoals: [] as string[],
+    currentMarketingChallenges: [] as string[],
+    preferredCommunicationChannels: [] as string[],
+    socialMediaPreferences: {
+      platforms: [] as string[],
+      contentTypes: [] as string[],
+      postingFrequency: ''
+    },
+    websiteUrl: '',
+    competitorWebsites: [] as string[],
+    brandGuidelines: {
+      primaryColors: '',
+      fonts: '',
+      toneOfVoice: '',
+      logoUrl: ''
+    }
+  });
 
   useEffect(() => {
     checkUserStatus();
@@ -230,7 +260,7 @@ const ImpactDashboard = () => {
     }
   }, []);
 
-  // Check user authentication status
+  // Check user authentication status and onboarding
   const checkUserStatus = async () => {
     try {
       // For Impact demo, always create/use demo user directly
@@ -247,6 +277,9 @@ const ImpactDashboard = () => {
         createdAt: new Date().toISOString()
       };
       setUserProfile(profile);
+      
+      // Check onboarding status
+      await checkOnboardingStatus(4);
       
       // Fetch data for dashboard
       await Promise.all([
@@ -267,7 +300,126 @@ const ImpactDashboard = () => {
         createdAt: new Date().toISOString()
       };
       setUserProfile(fallbackProfile);
+      setOnboardingStatus('pending'); // Default to pending for demo
     }
+  };
+
+  // Check if user has completed onboarding
+  const checkOnboardingStatus = async (userId: number) => {
+    try {
+      const response = await fetch(`/api/client-onboarding/status/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.onboardingData) {
+          setOnboardingStatus('completed');
+          setOnboardingData(data.onboardingData);
+        } else {
+          setOnboardingStatus('pending');
+          setShowOnboardingModal(true); // Show mandatory form immediately
+        }
+      } else {
+        setOnboardingStatus('pending');
+        setShowOnboardingModal(true);
+      }
+    } catch (error) {
+      console.error('Error checking onboarding status:', error);
+      setOnboardingStatus('pending');
+      setShowOnboardingModal(true);
+    }
+  };
+
+  // Submit onboarding form
+  const handleOnboardingSubmit = async () => {
+    if (!onboardingData.businessName || !onboardingData.contactPerson || !onboardingData.email || 
+        !onboardingData.industry || !onboardingData.businessSize || !onboardingData.monthlyBudget || 
+        !onboardingData.targetAudience || onboardingData.businessGoals.length === 0) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields marked with *",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/client-onboarding/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: userProfile?.id,
+          subscriptionTier: 'impact',
+          ...onboardingData
+        }),
+      });
+
+      if (response.ok) {
+        setOnboardingStatus('completed');
+        setShowOnboardingModal(false);
+        toast({
+          title: "Onboarding Complete!",
+          description: "Your business information has been submitted. Our Account Manager will review and approve within 24 hours.",
+        });
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Submission Failed",
+        description: "Unable to submit onboarding form. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handle checkbox changes for arrays
+  const handleCheckboxChange = (field: string, value: string, checked: boolean) => {
+    setOnboardingData(prev => ({
+      ...prev,
+      [field]: checked 
+        ? [...(prev[field as keyof typeof prev] as string[]), value]
+        : (prev[field as keyof typeof prev] as string[]).filter(item => item !== value)
+    }));
+  };
+
+  // Handle social media preferences
+  const handleSocialMediaChange = (type: 'platforms' | 'contentTypes', value: string, checked: boolean) => {
+    setOnboardingData(prev => ({
+      ...prev,
+      socialMediaPreferences: {
+        ...prev.socialMediaPreferences,
+        [type]: checked 
+          ? [...prev.socialMediaPreferences[type], value]
+          : prev.socialMediaPreferences[type].filter(item => item !== value)
+      }
+    }));
+  };
+
+  // Add competitor website
+  const addCompetitorWebsite = () => {
+    if (onboardingData.competitorWebsites.length < 5) {
+      setOnboardingData(prev => ({
+        ...prev,
+        competitorWebsites: [...prev.competitorWebsites, '']
+      }));
+    }
+  };
+
+  // Update competitor website
+  const updateCompetitorWebsite = (index: number, value: string) => {
+    setOnboardingData(prev => ({
+      ...prev,
+      competitorWebsites: prev.competitorWebsites.map((url, i) => i === index ? value : url)
+    }));
+  };
+
+  // Remove competitor website
+  const removeCompetitorWebsite = (index: number) => {
+    setOnboardingData(prev => ({
+      ...prev,
+      competitorWebsites: prev.competitorWebsites.filter((_, i) => i !== index)
+    }));
   };
 
   // Handle strategy call booking
@@ -4643,6 +4795,380 @@ const ImpactDashboard = () => {
                 </div>
               </>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Mandatory Business/Marketing Onboarding Modal */}
+      <Dialog open={showOnboardingModal} onOpenChange={() => {}}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Building className="w-6 h-6" style={{ color: '#F5C72E' }} />
+              Complete Your Business Profile
+            </DialogTitle>
+            <p className="text-sm text-gray-600">
+              This information helps us create your personalized marketing strategy. All fields marked with * are required.
+            </p>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Basic Business Information */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Building className="w-5 h-5" />
+                Business Information
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="businessName">Business Name *</Label>
+                  <Input
+                    id="businessName"
+                    value={onboardingData.businessName}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, businessName: e.target.value}))}
+                    placeholder="Your Company Ltd"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="contactPerson">Contact Person *</Label>
+                  <Input
+                    id="contactPerson"
+                    value={onboardingData.contactPerson}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, contactPerson: e.target.value}))}
+                    placeholder="John Smith"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={onboardingData.email}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, email: e.target.value}))}
+                    placeholder="john@yourcompany.com"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    value={onboardingData.phone}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, phone: e.target.value}))}
+                    placeholder="+353 1 234 5678"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="industry">Industry *</Label>
+                  <Select value={onboardingData.industry} onValueChange={(value) => setOnboardingData(prev => ({...prev, industry: value}))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select your industry" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="technology">Technology</SelectItem>
+                      <SelectItem value="healthcare">Healthcare</SelectItem>
+                      <SelectItem value="finance">Finance</SelectItem>
+                      <SelectItem value="retail">Retail</SelectItem>
+                      <SelectItem value="hospitality">Hospitality</SelectItem>
+                      <SelectItem value="manufacturing">Manufacturing</SelectItem>
+                      <SelectItem value="education">Education</SelectItem>
+                      <SelectItem value="professional-services">Professional Services</SelectItem>
+                      <SelectItem value="real-estate">Real Estate</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="businessSize">Business Size *</Label>
+                  <Select value={onboardingData.businessSize} onValueChange={(value) => setOnboardingData(prev => ({...prev, businessSize: value}))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select business size" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="startup">Startup (1-10 employees)</SelectItem>
+                      <SelectItem value="small">Small Business (11-50 employees)</SelectItem>
+                      <SelectItem value="medium">Medium Business (51-200 employees)</SelectItem>
+                      <SelectItem value="large">Large Enterprise (200+ employees)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Marketing Information */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Target className="w-5 h-5" />
+                Marketing Details
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="monthlyBudget">Monthly Marketing Budget *</Label>
+                  <Select value={onboardingData.monthlyBudget} onValueChange={(value) => setOnboardingData(prev => ({...prev, monthlyBudget: value}))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select monthly budget range" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1000-5000">€1,000 - €5,000</SelectItem>
+                      <SelectItem value="5000-10000">€5,000 - €10,000</SelectItem>
+                      <SelectItem value="10000-25000">€10,000 - €25,000</SelectItem>
+                      <SelectItem value="25000-50000">€25,000 - €50,000</SelectItem>
+                      <SelectItem value="50000+">€50,000+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="targetAudience">Target Audience *</Label>
+                  <Textarea
+                    id="targetAudience"
+                    value={onboardingData.targetAudience}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, targetAudience: e.target.value}))}
+                    placeholder="Describe your ideal customers (age, location, interests, demographics)"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label>Business Goals * (Select all that apply)</Label>
+                  <div className="grid md:grid-cols-2 gap-2 mt-2">
+                    {[
+                      'Increase brand awareness',
+                      'Generate more leads',
+                      'Boost online sales',
+                      'Improve customer retention',
+                      'Expand to new markets',
+                      'Launch new products/services',
+                      'Build social media presence',
+                      'Improve SEO rankings'
+                    ].map((goal) => (
+                      <div key={goal} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={goal}
+                          checked={onboardingData.businessGoals.includes(goal)}
+                          onCheckedChange={(checked) => handleCheckboxChange('businessGoals', goal, checked as boolean)}
+                        />
+                        <Label htmlFor={goal} className="text-sm">{goal}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Current Marketing Challenges (Select all that apply)</Label>
+                  <div className="grid md:grid-cols-2 gap-2 mt-2">
+                    {[
+                      'Limited marketing budget',
+                      'Lack of marketing expertise',
+                      'Low website traffic',
+                      'Poor conversion rates',
+                      'Inconsistent brand messaging',
+                      'Social media management',
+                      'Content creation struggles',
+                      'Measuring ROI'
+                    ].map((challenge) => (
+                      <div key={challenge} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={challenge}
+                          checked={onboardingData.currentMarketingChallenges.includes(challenge)}
+                          onCheckedChange={(checked) => handleCheckboxChange('currentMarketingChallenges', challenge, checked as boolean)}
+                        />
+                        <Label htmlFor={challenge} className="text-sm">{challenge}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Social Media & Communication */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Social Media & Communication
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <Label>Preferred Social Media Platforms</Label>
+                  <div className="grid md:grid-cols-3 gap-2 mt-2">
+                    {['Facebook', 'Instagram', 'LinkedIn', 'Twitter', 'TikTok', 'YouTube'].map((platform) => (
+                      <div key={platform} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={platform}
+                          checked={onboardingData.socialMediaPreferences.platforms.includes(platform)}
+                          onCheckedChange={(checked) => handleSocialMediaChange('platforms', platform, checked as boolean)}
+                        />
+                        <Label htmlFor={platform} className="text-sm">{platform}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Preferred Content Types</Label>
+                  <div className="grid md:grid-cols-2 gap-2 mt-2">
+                    {['Educational posts', 'Product showcases', 'Behind-the-scenes', 'Customer testimonials', 'Industry news', 'Video content'].map((type) => (
+                      <div key={type} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={type}
+                          checked={onboardingData.socialMediaPreferences.contentTypes.includes(type)}
+                          onCheckedChange={(checked) => handleSocialMediaChange('contentTypes', type, checked as boolean)}
+                        />
+                        <Label htmlFor={type} className="text-sm">{type}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="postingFrequency">Preferred Posting Frequency</Label>
+                  <Select 
+                    value={onboardingData.socialMediaPreferences.postingFrequency} 
+                    onValueChange={(value) => setOnboardingData(prev => ({
+                      ...prev, 
+                      socialMediaPreferences: {...prev.socialMediaPreferences, postingFrequency: value}
+                    }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="How often would you like to post?" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="3-times-week">3 times per week</SelectItem>
+                      <SelectItem value="twice-week">Twice per week</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="bi-weekly">Bi-weekly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Website & Competition */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <Globe className="w-5 h-5" />
+                Website & Competition
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="websiteUrl">Website URL</Label>
+                  <Input
+                    id="websiteUrl"
+                    value={onboardingData.websiteUrl}
+                    onChange={(e) => setOnboardingData(prev => ({...prev, websiteUrl: e.target.value}))}
+                    placeholder="https://www.yourcompany.com"
+                  />
+                </div>
+
+                <div>
+                  <Label>Competitor Websites (up to 5)</Label>
+                  <div className="space-y-2 mt-2">
+                    {onboardingData.competitorWebsites.map((url, index) => (
+                      <div key={index} className="flex gap-2">
+                        <Input
+                          value={url}
+                          onChange={(e) => updateCompetitorWebsite(index, e.target.value)}
+                          placeholder="https://competitor.com"
+                          className="flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removeCompetitorWebsite(index)}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                    {onboardingData.competitorWebsites.length < 5 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={addCompetitorWebsite}
+                        className="w-full"
+                      >
+                        Add Competitor Website
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Brand Guidelines */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <PenTool className="w-5 h-5" />
+                Brand Guidelines
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="primaryColors">Primary Brand Colors</Label>
+                  <Input
+                    id="primaryColors"
+                    value={onboardingData.brandGuidelines.primaryColors}
+                    onChange={(e) => setOnboardingData(prev => ({
+                      ...prev, 
+                      brandGuidelines: {...prev.brandGuidelines, primaryColors: e.target.value}
+                    }))}
+                    placeholder="e.g., Blue (#1234AB), Green (#5678CD)"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="fonts">Preferred Fonts</Label>
+                  <Input
+                    id="fonts"
+                    value={onboardingData.brandGuidelines.fonts}
+                    onChange={(e) => setOnboardingData(prev => ({
+                      ...prev, 
+                      brandGuidelines: {...prev.brandGuidelines, fonts: e.target.value}
+                    }))}
+                    placeholder="e.g., Arial, Helvetica, Custom Font"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <Label htmlFor="toneOfVoice">Brand Tone of Voice</Label>
+                  <Textarea
+                    id="toneOfVoice"
+                    value={onboardingData.brandGuidelines.toneOfVoice}
+                    onChange={(e) => setOnboardingData(prev => ({
+                      ...prev, 
+                      brandGuidelines: {...prev.brandGuidelines, toneOfVoice: e.target.value}
+                    }))}
+                    placeholder="Describe your brand personality (e.g., professional, friendly, innovative, trustworthy)"
+                    rows={2}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-4 pt-6 border-t">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  // Users can skip but won't have full access until completed
+                  setShowOnboardingModal(false);
+                  toast({
+                    title: "Onboarding Skipped",
+                    description: "You can complete this form later in the Business Profile tab.",
+                    variant: "default",
+                  });
+                }}
+                className="flex-1"
+              >
+                Skip for Now
+              </Button>
+              <Button
+                onClick={handleOnboardingSubmit}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="flex-1 hover:opacity-90"
+              >
+                Submit & Continue
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

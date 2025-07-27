@@ -3396,6 +3396,120 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
   // ===== CLIENT ONBOARDING APIs =====
   
+  // Client onboarding status check endpoint
+  app.get('/api/client-onboarding/status/:userId', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+
+      // Check if user has completed onboarding
+      const [onboardingData] = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.userId, userId))
+        .limit(1);
+
+      if (onboardingData) {
+        res.json({ 
+          onboardingCompleted: true, 
+          onboardingData: {
+            businessName: onboardingData.businessName,
+            contactPerson: onboardingData.contactPerson,
+            email: onboardingData.email,
+            phone: onboardingData.phone,
+            industry: onboardingData.industry,
+            businessSize: onboardingData.businessSize,
+            monthlyBudget: onboardingData.monthlyBudget,
+            targetAudience: onboardingData.targetAudience,
+            businessGoals: onboardingData.businessGoals,
+            currentMarketingChallenges: onboardingData.currentMarketingChallenges,
+            preferredCommunicationChannels: onboardingData.preferredCommunicationChannels,
+            socialMediaPreferences: onboardingData.socialMediaPreferences,
+            websiteUrl: onboardingData.websiteUrl,
+            competitorWebsites: onboardingData.competitorWebsites,
+            brandGuidelines: onboardingData.brandGuidelines,
+            onboardingStatus: onboardingData.onboardingStatus,
+            approvedByAccountManager: onboardingData.approvedByAccountManager
+          }
+        });
+      } else {
+        res.json({ onboardingCompleted: false });
+      }
+    } catch (error) {
+      console.error('Error checking onboarding status:', error);
+      res.status(500).json({ error: 'Failed to check onboarding status' });
+    }
+  });
+
+  // Client onboarding submission endpoint
+  app.post('/api/client-onboarding/submit', async (req, res) => {
+    try {
+      const onboardingData = req.body;
+      
+      // Validate required fields
+      if (!onboardingData.businessName || !onboardingData.contactPerson || 
+          !onboardingData.email || !onboardingData.industry || 
+          !onboardingData.businessSize || !onboardingData.monthlyBudget || 
+          !onboardingData.targetAudience || !onboardingData.businessGoals?.length) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Insert onboarding data
+      const [newOnboarding] = await db
+        .insert(clientOnboarding)
+        .values({
+          userId: onboardingData.userId,
+          businessName: onboardingData.businessName,
+          contactPerson: onboardingData.contactPerson,
+          email: onboardingData.email,
+          phone: onboardingData.phone || null,
+          industry: onboardingData.industry,
+          businessSize: onboardingData.businessSize,
+          monthlyBudget: parseInt(onboardingData.monthlyBudget.split('-')[0]) || 1000, // Extract budget number
+          targetAudience: onboardingData.targetAudience,
+          businessGoals: onboardingData.businessGoals,
+          currentMarketingChallenges: onboardingData.currentMarketingChallenges || [],
+          preferredCommunicationChannels: onboardingData.preferredCommunicationChannels || [],
+          socialMediaPreferences: onboardingData.socialMediaPreferences || {
+            platforms: [],
+            contentTypes: [],
+            postingFrequency: ''
+          },
+          websiteUrl: onboardingData.websiteUrl || null,
+          competitorWebsites: onboardingData.competitorWebsites || [],
+          brandGuidelines: onboardingData.brandGuidelines || {
+            primaryColors: '',
+            fonts: '',
+            toneOfVoice: '',
+            logoUrl: ''
+          },
+          subscriptionTier: onboardingData.subscriptionTier || 'impact',
+          onboardingStatus: 'pending',
+          approvedByAccountManager: false
+        })
+        .returning();
+
+      console.log('✅ New client onboarding submitted:', {
+        id: newOnboarding.id,
+        businessName: newOnboarding.businessName,
+        email: newOnboarding.email,
+        subscriptionTier: newOnboarding.subscriptionTier
+      });
+
+      res.json({ 
+        success: true, 
+        onboardingId: newOnboarding.id,
+        message: 'Onboarding data submitted successfully. Our Account Manager will review within 24 hours.' 
+      });
+    } catch (error) {
+      console.error('Error submitting onboarding data:', error);
+      res.status(500).json({ error: 'Failed to submit onboarding data' });
+    }
+  });
+  
   // Create client onboarding entry (called from Growth/Impact plan dashboards)
   app.post('/api/client-onboarding', async (req, res) => {
     try {
