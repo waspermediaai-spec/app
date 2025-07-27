@@ -186,6 +186,16 @@ const ImpactDashboard = () => {
     notes: '',
     referenceFiles: [] as File[]
   });
+
+  // Client Request Creatives Modal State
+  const [showRequestCreativesModal, setShowRequestCreativesModal] = useState(false);
+  const [requestCreativesData, setRequestCreativesData] = useState({
+    projectTitle: '',
+    projectDescription: '',
+    urgencyLevel: 'normal',
+    referenceLinks: [''],
+    attachedFiles: [] as File[]
+  });
   const { toast } = useToast();
 
   // Calculate if user is eligible for refund (within 3 months)
@@ -1106,6 +1116,109 @@ const ImpactDashboard = () => {
     window.location.href = '/';
   };
 
+  // Handle Request Creatives submission
+  const handleRequestCreativesSubmit = async () => {
+    if (!requestCreativesData.projectTitle || !requestCreativesData.projectDescription) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in the project title and description.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('clientId', userProfile?.id?.toString() || '4');
+      formData.append('projectTitle', requestCreativesData.projectTitle);
+      formData.append('projectDescription', requestCreativesData.projectDescription);
+      formData.append('urgencyLevel', requestCreativesData.urgencyLevel);
+      formData.append('referenceLinks', JSON.stringify(requestCreativesData.referenceLinks.filter(link => link.trim() !== '')));
+      
+      // Add files if any
+      requestCreativesData.attachedFiles.forEach((file, index) => {
+        formData.append(`files`, file);
+      });
+
+      const response = await fetch('/api/client-requests/submit', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Request Submitted!",
+          description: "Your creative request has been submitted. Our account manager will review it within 2 hours.",
+        });
+        setShowRequestCreativesModal(false);
+        setRequestCreativesData({
+          projectTitle: '',
+          projectDescription: '',
+          urgencyLevel: 'normal',
+          referenceLinks: [''],
+          attachedFiles: []
+        });
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Submission Failed",
+        description: "Unable to submit your request. Please try again or contact support.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Add reference link
+  const addReferenceLink = () => {
+    if (requestCreativesData.referenceLinks.length < 5) {
+      setRequestCreativesData(prev => ({
+        ...prev,
+        referenceLinks: [...prev.referenceLinks, '']
+      }));
+    }
+  };
+
+  // Update reference link
+  const updateReferenceLink = (index: number, value: string) => {
+    setRequestCreativesData(prev => ({
+      ...prev,
+      referenceLinks: prev.referenceLinks.map((link, i) => i === index ? value : link)
+    }));
+  };
+
+  // Remove reference link
+  const removeReferenceLink = (index: number) => {
+    setRequestCreativesData(prev => ({
+      ...prev,
+      referenceLinks: prev.referenceLinks.filter((_, i) => i !== index)
+    }));
+  };
+
+  // Handle file upload for creative requests
+  const handleCreativeFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    const maxSize = 25 * 1024 * 1024; // 25MB
+
+    const validFiles = files.filter(file => {
+      if (file.size > maxSize) {
+        toast({
+          title: "File Too Large",
+          description: `${file.name} is larger than 25MB limit.`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      return true;
+    });
+
+    setRequestCreativesData(prev => ({
+      ...prev,
+      attachedFiles: [...prev.attachedFiles, ...validFiles]
+    }));
+  };
+
   // Handle support email submission
   const handleSendSupportEmail = async () => {
     try {
@@ -1270,6 +1383,7 @@ const ImpactDashboard = () => {
                   className="w-full"
                   variant="outline"
                   style={{ borderColor: '#F5C72E', color: '#333132' }}
+                  onClick={() => setShowRequestCreativesModal(true)}
                 >
                   <Lightbulb className="w-4 h-4 mr-2" />
                   Request Creatives
@@ -5430,6 +5544,224 @@ const ImpactDashboard = () => {
                 className="flex-1 hover:opacity-90"
               >
                 Submit & Continue
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Request Creatives Modal */}
+      <Dialog open={showRequestCreativesModal} onOpenChange={setShowRequestCreativesModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lightbulb className="w-5 h-5" style={{ color: '#F5C72E' }} />
+              Request Creative Design Services
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Project Title */}
+            <div>
+              <Label htmlFor="projectTitle" className="text-sm font-medium">
+                Project Title *
+              </Label>
+              <Input
+                id="projectTitle"
+                placeholder="e.g., Social Media Campaign for Product Launch"
+                value={requestCreativesData.projectTitle}
+                onChange={(e) => setRequestCreativesData(prev => ({
+                  ...prev,
+                  projectTitle: e.target.value
+                }))}
+                className="mt-1"
+              />
+            </div>
+
+            {/* Project Description */}
+            <div>
+              <Label htmlFor="projectDescription" className="text-sm font-medium">
+                Project Description *
+              </Label>
+              <Textarea
+                id="projectDescription"
+                placeholder="Describe what you need designed, including specific requirements, goals, and any constraints..."
+                value={requestCreativesData.projectDescription}
+                onChange={(e) => setRequestCreativesData(prev => ({
+                  ...prev,
+                  projectDescription: e.target.value
+                }))}
+                rows={4}
+                className="mt-1"
+              />
+            </div>
+
+            {/* Urgency Level */}
+            <div>
+              <Label className="text-sm font-medium">Urgency Level *</Label>
+              <RadioGroup
+                value={requestCreativesData.urgencyLevel}
+                onValueChange={(value) => setRequestCreativesData(prev => ({
+                  ...prev,
+                  urgencyLevel: value
+                }))}
+                className="mt-2 space-y-2"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="normal" id="normal" />
+                  <Label htmlFor="normal" className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    Normal (5-7 business days)
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="medium" id="medium" />
+                  <Label htmlFor="medium" className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    Medium Priority (3-4 business days)
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="urgent" id="urgent" />
+                  <Label htmlFor="urgent" className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+                    Urgent (1-2 business days)
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="extremely_urgent" id="extremely_urgent" />
+                  <Label htmlFor="extremely_urgent" className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                    Extremely Urgent (Same day/Next day)
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Reference Links */}
+            <div>
+              <Label className="text-sm font-medium">Reference Links</Label>
+              <p className="text-xs text-gray-600 mt-1">Add up to 5 reference URLs for inspiration or examples</p>
+              <div className="space-y-2 mt-2">
+                {requestCreativesData.referenceLinks.map((link, index) => (
+                  <div key={index} className="flex gap-2">
+                    <Input
+                      placeholder="https://example.com/reference"
+                      value={link}
+                      onChange={(e) => updateReferenceLink(index, e.target.value)}
+                      className="flex-1"
+                    />
+                    {requestCreativesData.referenceLinks.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => removeReferenceLink(index)}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {requestCreativesData.referenceLinks.length < 5 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addReferenceLink}
+                    className="w-full"
+                  >
+                    Add Reference Link
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* File Upload */}
+            <div>
+              <Label className="text-sm font-medium">Attach Files</Label>
+              <p className="text-xs text-gray-600 mt-1">Upload reference images, documents, or files (Max 25MB per file)</p>
+              <div className="mt-2 space-y-2">
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-gray-400 transition-colors">
+                  <input
+                    type="file"
+                    id="creative-files"
+                    multiple
+                    accept="image/*,.pdf,.doc,.docx,.txt"
+                    onChange={handleCreativeFileUpload}
+                    className="hidden"
+                  />
+                  <label htmlFor="creative-files" className="cursor-pointer">
+                    <Upload className="w-6 h-6 mx-auto text-gray-400 mb-2" />
+                    <div className="text-sm text-gray-600">
+                      Click to browse or drag files here
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      Images, PDFs, Documents
+                    </div>
+                  </label>
+                </div>
+                
+                {/* Show uploaded files */}
+                {requestCreativesData.attachedFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {requestCreativesData.attachedFiles.map((file, index) => (
+                      <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                        <div className="flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4 text-gray-500" />
+                          <span className="text-sm text-gray-700">{file.name}</span>
+                          <span className="text-xs text-gray-500">
+                            ({(file.size / 1024 / 1024).toFixed(1)}MB)
+                          </span>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setRequestCreativesData(prev => ({
+                              ...prev,
+                              attachedFiles: prev.attachedFiles.filter((_, i) => i !== index)
+                            }));
+                          }}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Info Box */}
+            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+                <div>
+                  <h4 className="text-sm font-medium text-blue-900">What happens next?</h4>
+                  <p className="text-sm text-blue-700 mt-1">
+                    Your request will be reviewed by our Account Manager within 2 hours. They may ask follow-up questions before assigning it to our Creative Design team.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 pt-4 border-t">
+              <Button
+                variant="outline"
+                onClick={() => setShowRequestCreativesModal(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleRequestCreativesSubmit}
+                className="flex-1"
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+              >
+                Submit Request
               </Button>
             </div>
           </div>

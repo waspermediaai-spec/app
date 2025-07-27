@@ -823,6 +823,77 @@ export const monthlyFinancialSummary = pgTable('monthly_financial_summary', {
 
 export const insertMonthlyFinancialSummarySchema = createInsertSchema(monthlyFinancialSummary);
 export type InsertMonthlyFinancialSummary = z.infer<typeof insertMonthlyFinancialSummarySchema>;
+
+// Client creative requests for Impact dashboard
+export const clientRequests = pgTable("client_requests", {
+  id: serial("id").primaryKey(),
+  clientId: integer("client_id").references(() => users.id).notNull(),
+  requestType: text("request_type").default("creative").notNull(), // 'creative', 'design', 'content'
+  urgencyLevel: text("urgency_level").notNull(), // 'normal', 'medium', 'urgent', 'extremely_urgent'
+  projectTitle: text("project_title").notNull(),
+  projectDescription: text("project_description").notNull(),
+  referenceLinks: jsonb("reference_links").default([]), // Array of URLs
+  attachedFiles: jsonb("attached_files").default([]), // Array of file metadata
+  status: text("status").default("pending").notNull(), // 'pending', 'in_progress', 'completed', 'cancelled'
+  assignedToAccountManager: text("assigned_to_account_manager"),
+  assignedToCreativeManager: text("assigned_to_creative_manager"),
+  accountManagerNotes: text("account_manager_notes"),
+  creativeManagerNotes: text("creative_manager_notes"),
+  clientFeedback: text("client_feedback"),
+  estimatedHours: integer("estimated_hours"),
+  actualHours: integer("actual_hours"),
+  completionDate: timestamp("completion_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Chat conversations between client and account manager for specific requests
+export const requestChats = pgTable("request_chats", {
+  id: serial("id").primaryKey(),
+  clientRequestId: integer("client_request_id").references(() => clientRequests.id).notNull(),
+  senderType: text("sender_type").notNull(), // 'client', 'account_manager', 'creative_manager'
+  senderName: text("sender_name").notNull(),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Notifications for client requests
+export const requestNotifications = pgTable("request_notifications", {
+  id: serial("id").primaryKey(),
+  clientRequestId: integer("client_request_id").references(() => clientRequests.id).notNull(),
+  recipientType: text("recipient_type").notNull(), // 'client', 'account_manager', 'creative_manager'
+  recipientId: text("recipient_id").notNull(), // user id or staff username
+  notificationType: text("notification_type").notNull(), // 'new_request', 'status_change', 'new_message', 'assignment'
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertClientRequestSchema = createInsertSchema(clientRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRequestChatSchema = createInsertSchema(requestChats).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRequestNotificationSchema = createInsertSchema(requestNotifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type ClientRequest = typeof clientRequests.$inferSelect;
+export type InsertClientRequest = z.infer<typeof insertClientRequestSchema>;
+
+export type RequestChat = typeof requestChats.$inferSelect;
+export type InsertRequestChat = z.infer<typeof insertRequestChatSchema>;
+
+export type RequestNotification = typeof requestNotifications.$inferSelect;
+export type InsertRequestNotification = z.infer<typeof insertRequestNotificationSchema>;
 export type MonthlyFinancialSummary = typeof monthlyFinancialSummary.$inferSelect;
 export type BankPayment = typeof bankPayments.$inferSelect;
 export type InsertBankPayment = z.infer<typeof insertBankPaymentSchema>;

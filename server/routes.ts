@@ -20,7 +20,7 @@ import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyR
 import { sendPlanningCallConfirmation, sendPlanningCallAdminNotification } from "./services/planning-call-emails";
 import { z } from "zod";
 import { db } from "./db";
-import { eq, desc, asc, and, gte, or, isNull, count, sum, lte } from "drizzle-orm";
+import { eq, desc, asc, and, gte, or, isNull, count, sum, lte, sql } from "drizzle-orm";
 import { supabaseAdmin, testSupabaseConnection } from "./lib/supabase";
 import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
@@ -4948,6 +4948,163 @@ Current context: ${context || 'General account management query'}`;
     } catch (error) {
       console.error('Create client note error:', error);
       res.status(500).json({ error: 'Failed to create client note' });
+    }
+  });
+
+  // Client Request API endpoints
+  app.post('/api/client-requests/submit', upload.array('files', 10), async (req, res) => {
+    try {
+      const { clientId, projectTitle, projectDescription, urgencyLevel, referenceLinks } = req.body;
+      
+      if (!projectTitle || !projectDescription) {
+        return res.status(400).json({ message: 'Project title and description are required' });
+      }
+
+      // Parse reference links
+      const parsedReferenceLinks = referenceLinks ? JSON.parse(referenceLinks) : [];
+
+      // Handle file uploads if any
+      const uploadedFiles = [];
+      const files = req.files as Express.Multer.File[];
+      
+      if (files && files.length > 0) {
+        for (const file of files) {
+          const fileName = `${Date.now()}_${file.originalname}`;
+          uploadedFiles.push({
+            fileName: file.originalname,
+            fileSize: file.size,
+            mimeType: file.mimetype,
+            uploadPath: `client-requests/${clientId}/${fileName}`
+          });
+        }
+      }
+
+      // Insert client request
+      const [newRequest] = await db.execute(sql`
+        INSERT INTO client_requests (
+          client_id, request_type, urgency_level, project_title, 
+          project_description, reference_links, attached_files, 
+          status, created_at, updated_at
+        ) VALUES (
+          ${parseInt(clientId) || 4}, 'creative', ${urgencyLevel || 'normal'}, 
+          ${projectTitle}, ${projectDescription}, ${JSON.stringify(parsedReferenceLinks)}, 
+          ${JSON.stringify(uploadedFiles)}, 'pending', NOW(), NOW()
+        ) RETURNING id
+      `);
+
+      // Send notification to account manager
+      await db.execute(sql`
+        INSERT INTO request_notifications (
+          client_request_id, recipient_type, recipient_id, 
+          notification_type, message, is_read, created_at
+        ) VALUES (
+          ${newRequest.id}, 'account_manager', 'sarah.connor',
+          'new_request', ${`New creative request: ${projectTitle} (${urgencyLevel} priority)`}, 
+          false, NOW()
+        )
+      `);
+
+      res.json({ 
+        success: true, 
+        requestId: newRequest.id,
+        message: 'Request submitted successfully'
+      });
+    } catch (error) {
+      console.error('Error submitting client request:', error);
+      res.status(500).json({ message: 'Failed to submit request' });
+    }
+  });
+
+  // Get client requests for account manager
+  app.get('/api/client-requests', async (req, res) => {
+    try {
+      const requests = await db.execute(sql`
+        SELECT 
+          cr.id, cr.client_id, cr.request_type, cr.urgency_level,
+          cr.project_title, cr.project_description, cr.status, cr.created_at,
+          cr.assigned_to_account_manager, u.business_name as client_name
+        FROM client_requests cr
+        LEFT JOIN users u ON cr.client_id = u.id
+        ORDER BY cr.created_at DESC
+      `);
+
+      res.json(requests.rows || []);
+    } catch (error) {
+      console.error('Error fetching client requests:', error);
+      res.status(500).json({ message: 'Failed to fetch client requests' });
+    }
+  });
+
+  // Get specific client request details
+  app.get('/api/client-requests/:id', async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      
+      const requestDetails = await db.execute(sql`
+        SELECT * FROM client_requests WHERE id = ${requestId}
+      `);
+
+      if (requestDetails.rows.length === 0) {
+        return res.status(404).json({ message: 'Request not found' });
+      }
+
+      // Get chat messages for this request
+      const chatMessages = await db.execute(sql`
+        SELECT * FROM request_chats 
+        WHERE client_request_id = ${requestId}
+        ORDER BY created_at ASC
+      `);
+
+      res.json({
+        request: requestDetails.rows[0],
+        chatMessages: chatMessages.rows || []
+      });
+    } catch (error) {
+      console.error('Error fetching request details:', error);
+      res.status(500).json({ message: 'Failed to fetch request details' });
+    }
+  });
+
+  // Update client request status
+  app.patch('/api/client-requests/:id/status', async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      const { status, assignedTo, notes } = req.body;
+
+      await db.execute(sql`
+        UPDATE client_requests 
+        SET status = ${status}, 
+            assigned_to_account_manager = ${assignedTo || null},
+            account_manager_notes = ${notes || null},
+            updated_at = NOW()
+        WHERE id = ${requestId}
+      `);
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating request status:', error);
+      res.status(500).json({ message: 'Failed to update request status' });
+    }
+  });
+
+  // Add chat message to client request
+  app.post('/api/client-requests/:id/chat', async (req, res) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      const { senderType, senderName, message } = req.body;
+
+      const [newMessage] = await db.execute(sql`
+        INSERT INTO request_chats (
+          client_request_id, sender_type, sender_name, message, is_read, created_at
+        ) VALUES (
+          ${requestId}, ${senderType}, ${senderName}, ${message}, false, NOW()
+        ) RETURNING *
+      `);
+
+      res.json(newMessage);
+    } catch (error) {
+      console.error('Error adding chat message:', error);
+      res.status(500).json({ message: 'Failed to add chat message' });
     }
   });
 

@@ -170,6 +170,29 @@ interface StaffMember {
   currency: string;
 }
 
+interface ClientRequest {
+  id: number;
+  clientId: number;
+  clientName: string;
+  requestType: string;
+  urgencyLevel: 'normal' | 'medium' | 'urgent' | 'extremely_urgent';
+  projectTitle: string;
+  projectDescription: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'on_hold';
+  assignedToAccountManager?: string;
+  createdAt: string;
+}
+
+interface RequestChatMessage {
+  id: number;
+  clientRequestId: number;
+  senderType: 'client' | 'account_manager' | 'creative_manager';
+  senderName: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export default function AccountManagerDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -242,6 +265,16 @@ export default function AccountManagerDashboard() {
   const [chatMessages, setChatMessages] = useState<any[]>([]);
   const [selectedTaskChat, setSelectedTaskChat] = useState<number | null>(null);
   const [newChatMessage, setNewChatMessage] = useState('');
+  
+  // Client Request states
+  const [selectedRequest, setSelectedRequest] = useState<ClientRequest | null>(null);
+  const [showRequestDetails, setShowRequestDetails] = useState(false);
+  const [requestChatMessage, setRequestChatMessage] = useState('');
+  const [requestStatusUpdate, setRequestStatusUpdate] = useState({
+    status: '',
+    assignedTo: '',
+    notes: ''
+  });
   
   // Authentication check and token management
   useEffect(() => {
@@ -400,6 +433,79 @@ export default function AccountManagerDashboard() {
   });
 
   const approvedClients = clientsData.clients || [];
+
+  // Client Requests Query
+  const { data: clientRequests = [], isLoading: clientRequestsLoading, refetch: refetchClientRequests } = useQuery({
+    queryKey: ['/api/client-requests'],
+    queryFn: () => authenticatedFetch('/api/client-requests'),
+    retry: false
+  });
+
+  // Client Request mutations
+  const updateRequestStatusMutation = useMutation({
+    mutationFn: async ({ requestId, status, assignedTo, notes }: { requestId: number, status: string, assignedTo?: string, notes?: string }) => {
+      const token = localStorage.getItem('staff_token');
+      const response = await fetch(`/api/client-requests/${requestId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status, assignedTo, notes })
+      });
+      if (!response.ok) throw new Error('Failed to update request');
+      return response.json();
+    },
+    onSuccess: () => {
+      refetchClientRequests();
+      toast({
+        title: "Request Updated",
+        description: "Client request status has been updated successfully."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update request status. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const sendRequestChatMutation = useMutation({
+    mutationFn: async ({ requestId, message }: { requestId: number, message: string }) => {
+      const token = localStorage.getItem('staff_token');
+      const response = await fetch(`/api/client-requests/${requestId}/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          senderType: 'account_manager',
+          senderName: 'Account Manager',
+          message
+        })
+      });
+      if (!response.ok) throw new Error('Failed to send message');
+      return response.json();
+    },
+    onSuccess: () => {
+      setRequestChatMessage('');
+      // You might want to refetch request details here
+      toast({
+        title: "Message Sent",
+        description: "Your message has been sent to the client."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Message Failed",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
 
   // Mutations for data updates
   const createTaskMutation = useMutation({
@@ -636,6 +742,7 @@ export default function AccountManagerDashboard() {
   const tabs = [
     { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
     { id: 'clients', label: 'Client Management', icon: User },
+    { id: 'client-requests', label: 'Client Requests', icon: Lightbulb },
     { id: 'staff-hub', label: 'Staff Hub', icon: Users },
     { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp Hub', icon: CheckCircle },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
@@ -942,6 +1049,340 @@ export default function AccountManagerDashboard() {
                 )}
               </CardContent>
             </Card>
+          </div>
+        );
+
+      case 'client-requests':
+        const getUrgencyColor = (urgency: string) => {
+          switch (urgency) {
+            case 'extremely_urgent': return 'bg-red-100 text-red-800 border-red-200';
+            case 'urgent': return 'bg-orange-100 text-orange-800 border-orange-200';
+            case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            default: return 'bg-green-100 text-green-800 border-green-200';
+          }
+        };
+
+        const getStatusColor = (status: string) => {
+          switch (status) {
+            case 'completed': return 'bg-green-100 text-green-800 border-green-200';
+            case 'in_progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+            case 'on_hold': return 'bg-gray-100 text-gray-800 border-gray-200';
+            default: return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+          }
+        };
+
+        return (
+          <div className="space-y-6">
+            {/* Client Requests Header */}
+            <div className="rounded-lg p-6" style={{ backgroundColor: '#F5C72E' }}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>Client Requests</h2>
+                  <p className="text-lg" style={{ color: '#333132' }}>Manage creative design requests from Impact clients</p>
+                </div>
+                <NotificationBell dashboardType="account-manager" />
+              </div>
+            </div>
+
+            {/* Request Statistics */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
+                      <Clock className="w-5 h-5 text-yellow-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Pending</p>
+                      <p className="text-xl font-bold text-yellow-600">
+                        {clientRequests.filter((req: ClientRequest) => req.status === 'pending').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">In Progress</p>
+                      <p className="text-xl font-bold text-blue-600">
+                        {clientRequests.filter((req: ClientRequest) => req.status === 'in_progress').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Completed</p>
+                      <p className="text-xl font-bold text-green-600">
+                        {clientRequests.filter((req: ClientRequest) => req.status === 'completed').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                      <AlertTriangle className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Urgent</p>
+                      <p className="text-xl font-bold text-red-600">
+                        {clientRequests.filter((req: ClientRequest) => ['urgent', 'extremely_urgent'].includes(req.urgencyLevel)).length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Client Requests List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                  Active Client Requests
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {clientRequestsLoading ? (
+                  <div className="space-y-4">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="border rounded-lg p-4 space-y-3 animate-pulse">
+                        <div className="flex justify-between">
+                          <div className="h-6 bg-gray-200 rounded w-1/3"></div>
+                          <div className="flex gap-2">
+                            <div className="h-6 bg-gray-200 rounded w-16"></div>
+                            <div className="h-6 bg-gray-200 rounded w-20"></div>
+                          </div>
+                        </div>
+                        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                        <div className="grid grid-cols-3 gap-4">
+                          <div className="h-4 bg-gray-200 rounded"></div>
+                          <div className="h-4 bg-gray-200 rounded"></div>
+                          <div className="h-4 bg-gray-200 rounded"></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : clientRequests.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Lightbulb className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                    <p className="text-gray-600 mb-2">No client requests yet</p>
+                    <p className="text-sm text-gray-500">Client requests will appear here when Impact clients submit creative requests.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {clientRequests.map((request: ClientRequest) => (
+                      <div key={request.id} className="border rounded-lg p-4 hover:shadow-sm transition-shadow">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h4 className="font-semibold text-lg">{request.projectTitle}</h4>
+                            <p className="text-gray-600 text-sm">Client: {request.clientName || 'Unknown Client'}</p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Badge className={`px-2 py-1 text-xs border ${getUrgencyColor(request.urgencyLevel)}`}>
+                              {request.urgencyLevel.replace('_', ' ')}
+                            </Badge>
+                            <Badge className={`px-2 py-1 text-xs border ${getStatusColor(request.status)}`}>
+                              {request.status.replace('_', ' ')}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <p className="text-gray-700 mb-4 line-clamp-2">{request.projectDescription}</p>
+                        
+                        <div className="flex justify-between items-center text-sm text-gray-500">
+                          <span>Submitted: {new Date(request.createdAt).toLocaleDateString()}</span>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRequest(request);
+                                setShowRequestDetails(true);
+                              }}
+                            >
+                              <Eye className="w-4 h-4 mr-1" />
+                              View Details
+                            </Button>
+                            {request.status === 'pending' && (
+                              <Button 
+                                size="sm"
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                                onClick={() => {
+                                  updateRequestStatusMutation.mutate({
+                                    requestId: request.id,
+                                    status: 'in_progress',
+                                    assignedTo: 'sarah.connor'
+                                  });
+                                }}
+                              >
+                                <CheckCircle className="w-4 h-4 mr-1" />
+                                Accept Request
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Request Details Modal */}
+            <Dialog open={showRequestDetails} onOpenChange={setShowRequestDetails}>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Lightbulb className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    {selectedRequest?.projectTitle}
+                  </DialogTitle>
+                </DialogHeader>
+                
+                {selectedRequest && (
+                  <div className="space-y-6">
+                    {/* Request Information */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm font-medium text-gray-600">Client</Label>
+                        <p className="text-sm">{selectedRequest.clientName || 'Unknown Client'}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium text-gray-600">Urgency Level</Label>
+                        <Badge className={`px-2 py-1 text-xs border ${getUrgencyColor(selectedRequest.urgencyLevel)}`}>
+                          {selectedRequest.urgencyLevel.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium text-gray-600">Status</Label>
+                        <Badge className={`px-2 py-1 text-xs border ${getStatusColor(selectedRequest.status)}`}>
+                          {selectedRequest.status.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                      <div>
+                        <Label className="text-sm font-medium text-gray-600">Submitted</Label>
+                        <p className="text-sm">{new Date(selectedRequest.createdAt).toLocaleDateString()}</p>
+                      </div>
+                    </div>
+
+                    {/* Project Description */}
+                    <div>
+                      <Label className="text-sm font-medium text-gray-600">Project Description</Label>
+                      <p className="text-sm mt-1 p-3 bg-gray-50 rounded-lg">{selectedRequest.projectDescription}</p>
+                    </div>
+
+                    {/* Status Update */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h4 className="font-medium">Update Request Status</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="status">Status</Label>
+                          <Select 
+                            value={requestStatusUpdate.status} 
+                            onValueChange={(value) => setRequestStatusUpdate(prev => ({...prev, status: value}))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="in_progress">In Progress</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="on_hold">On Hold</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="assignedTo">Assign To</Label>
+                          <Select 
+                            value={requestStatusUpdate.assignedTo} 
+                            onValueChange={(value) => setRequestStatusUpdate(prev => ({...prev, assignedTo: value}))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select assignee" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="sarah.connor">Sarah Connor (Account Manager)</SelectItem>
+                              <SelectItem value="emma.watson">Emma Watson (Creative Manager)</SelectItem>
+                              <SelectItem value="john.smith">John Smith (Social Media Manager)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="notes">Notes</Label>
+                        <Textarea
+                          placeholder="Add notes about this request..."
+                          value={requestStatusUpdate.notes}
+                          onChange={(e) => setRequestStatusUpdate(prev => ({...prev, notes: e.target.value}))}
+                          rows={3}
+                        />
+                      </div>
+                      <Button
+                        onClick={() => {
+                          updateRequestStatusMutation.mutate({
+                            requestId: selectedRequest.id,
+                            status: requestStatusUpdate.status,
+                            assignedTo: requestStatusUpdate.assignedTo,
+                            notes: requestStatusUpdate.notes
+                          });
+                          setShowRequestDetails(false);
+                        }}
+                        className="w-full"
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      >
+                        Update Request
+                      </Button>
+                    </div>
+
+                    {/* Chat Section */}
+                    <div className="space-y-4 border-t pt-4">
+                      <h4 className="font-medium">Client Communication</h4>
+                      <div className="space-y-2">
+                        <Textarea
+                          placeholder="Send a message to the client..."
+                          value={requestChatMessage}
+                          onChange={(e) => setRequestChatMessage(e.target.value)}
+                          rows={2}
+                        />
+                        <Button
+                          onClick={() => {
+                            if (requestChatMessage.trim()) {
+                              sendRequestChatMutation.mutate({
+                                requestId: selectedRequest.id,
+                                message: requestChatMessage
+                              });
+                            }
+                          }}
+                          size="sm"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Send className="w-4 h-4 mr-1" />
+                          Send Message
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
           </div>
         );
 
