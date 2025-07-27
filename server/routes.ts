@@ -3237,6 +3237,24 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Store tokens in session (in production, use secure storage)
       (req as any).session.googleTokens = tokens;
       
+      // Test folder creation with OAuth tokens
+      try {
+        const { getDriveWithOAuth } = require('./google-oauth');
+        const drive = getDriveWithOAuth(tokens);
+        
+        const testFolder = await drive.files.create({
+          requestBody: {
+            name: 'Wasper AI - OAuth Test Folder',
+            mimeType: 'application/vnd.google-apps.folder'
+          },
+          fields: 'id, name, webViewLink'
+        });
+        
+        console.log('✅ Google Drive OAuth working! Test folder created:', testFolder.data);
+      } catch (testError) {
+        console.error('OAuth test folder creation failed:', testError);
+      }
+      
       res.redirect('/dashboard?google_auth=success');
     } catch (error) {
       console.error('OAuth callback error:', error);

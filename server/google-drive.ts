@@ -2,8 +2,15 @@ import { google } from 'googleapis';
 
 // Initialize Google Drive API with service account credentials
 const initializeDriveAPI = () => {
+  // Check for OAuth2 credentials first (preferred)
+  if (process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET) {
+    console.log('Google Drive API ready for OAuth2 authentication');
+    return 'oauth2_ready';
+  }
+
+  // Fallback to service account
   if (!process.env.GOOGLE_CLOUD_CLIENT_EMAIL || !process.env.GOOGLE_CLOUD_PRIVATE_KEY || !process.env.GOOGLE_CLOUD_PROJECT_ID) {
-    console.warn('Google Drive API service account credentials not configured. Using demo mode.');
+    console.warn('Google Drive API credentials not configured. Using demo mode.');
     return null;
   }
 

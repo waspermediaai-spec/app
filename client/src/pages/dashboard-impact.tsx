@@ -81,6 +81,7 @@ import growthMarketingImg from "@assets/Screenshot 2025-07-21 at 20.59.09_175312
 import creativeThatSellsImg from "@assets/Screenshot 2025-07-21 at 21.00.02_1753128006134.png";
 import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_1753128047992.png";
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
+import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
 
 // Available time slots for strategy calls
 const availableSlots = [
@@ -3293,62 +3294,7 @@ const ImpactDashboard = () => {
                 </Card>
 
                 {/* Google Drive Integration */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">G</span>
-                      </div>
-                      Google Drive Resources
-                    </CardTitle>
-                    <CardDescription>
-                      Access your dedicated client folder with marketing assets, documents, and resources
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium text-green-800">Folder Status</span>
-                        <Badge variant="outline" className="text-orange-600 border-orange-200">
-                          Pending Setup
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-green-700">
-                        Your dedicated client folder will be configured by the Wasper Media team
-                      </p>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <h5 className="font-medium">Your Folder Will Include:</h5>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                          <span>Brand assets & logos</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                          <span>Campaign creatives & templates</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                          <span>Strategy documents & reports</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                          <span>Video assets & photography</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <Button 
-                      className="w-full" 
-                      variant="outline"
-                      style={{ borderColor: '#4285F4', color: '#4285F4' }}
-                    >
-                      Request Folder Setup
-                    </Button>
-                  </CardContent>
-                </Card>
+                <GoogleDriveAuth />
               </div>
 
               {/* Integration Management */}
