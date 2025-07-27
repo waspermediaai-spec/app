@@ -335,7 +335,9 @@ export default function AccountManagerDashboard() {
         }
         throw new Error('Failed to fetch tasks');
       }
-      return response.json();
+      const data = await response.json();
+      // Return the tasks array, not the full response object
+      return data.tasks || data || [];
     },
     refetchInterval: 30000,
     retry: false // Don't retry on server errors to avoid spam
