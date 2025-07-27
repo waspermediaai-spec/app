@@ -3212,6 +3212,38 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Google OAuth routes
+  app.get('/auth/google', (req, res) => {
+    try {
+      const { getAuthUrl } = require('./google-oauth');
+      const authUrl = getAuthUrl();
+      res.redirect(authUrl);
+    } catch (error) {
+      console.error('OAuth error:', error);
+      res.status(500).json({ error: 'OAuth configuration error' });
+    }
+  });
+
+  app.get('/auth/google/callback', async (req, res) => {
+    try {
+      const { code } = req.query;
+      if (!code) {
+        return res.status(400).json({ error: 'Authorization code required' });
+      }
+
+      const { getTokensFromCode } = require('./google-oauth');
+      const { tokens } = await getTokensFromCode(code as string);
+      
+      // Store tokens in session (in production, use secure storage)
+      (req as any).session.googleTokens = tokens;
+      
+      res.redirect('/dashboard?google_auth=success');
+    } catch (error) {
+      console.error('OAuth callback error:', error);
+      res.redirect('/dashboard?google_auth=error');
+    }
+  });
+
   // Google Drive API endpoints
   app.post('/api/google-drive/create-folder', async (req, res) => {
     try {
