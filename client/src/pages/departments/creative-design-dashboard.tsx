@@ -315,12 +315,9 @@ const CreativeDesignDashboard = () => {
 
         <Card>
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">This Month</p>
-                <p className="text-2xl font-bold text-[#333132]">2,500</p>
-              </div>
-              <TrendingUp className="w-8 h-8 text-[#F5C72E]" />
+            <div>
+              <p className="text-sm text-gray-600">This Month</p>
+              <p className="text-2xl font-bold text-[#333132]">2,500</p>
             </div>
           </CardContent>
         </Card>
