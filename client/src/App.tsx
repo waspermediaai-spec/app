@@ -26,7 +26,6 @@ import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 
 // Department Dashboards
 import SocialMediaDashboard from "@/pages/departments/social-media-dashboard";
-import AccountManagementDashboard from "@/pages/departments/account-management-dashboard";
 import AccountManagerDashboard from "@/pages/departments/account-manager-dashboard";
 import ClientDetails from "@/pages/client-details";
 import AnalyticsDashboard from "@/pages/departments/analytics-dashboard";
@@ -77,7 +76,6 @@ function Router() {
       
       {/* Department Dashboards */}
       <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
-      <Route path="/account-management-dashboard" component={AccountManagementDashboard} />
       <Route path="/account-manager-dashboard" component={AccountManagerDashboard} />
       <Route path="/departments/account-manager-dashboard" component={AccountManagerDashboard} />
       <Route path="/departments/social-media-dashboard" component={SocialMediaDashboard} />

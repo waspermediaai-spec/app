@@ -535,6 +535,24 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Graceful Fallbacks**: System works without SendGrid (logs attempts) but requires API key for actual delivery
 - **Production Ready**: Complete infrastructure for professional email marketing and system notifications
 
+#### ✅ Video Production Dashboard Cleanup (July 27, 2025)
+- **Deleted Basic Version**: Removed departments/video-production-dashboard.tsx (28,816 bytes, basic functionality)
+- **Kept Enhanced Version**: video-production-dashboard.tsx (43,875 bytes) - comprehensive WeTransfer integration
+- **Active Features**: Real-time file transfer notifications, video project management, crew coordination
+- **Active Route**: /video-production-dashboard → Enhanced version with comprehensive features
+
+#### ✅ Social Media Dashboard Cleanup (July 27, 2025)
+- **Deleted Simple Version**: Removed social-media-dashboard-simple.tsx (5,365 bytes, basic functionality)
+- **Kept Enhanced Version**: social-media-dashboard.tsx (45,330 bytes) - enhanced with user isolation & 10GB storage
+- **Active Features**: Google Cloud Storage integration, Ideas tab, Analytics, comprehensive functionality with security fixes
+- **Active Route**: /social-media-dashboard → Enhanced version with complete user data isolation
+
+#### ✅ Account Management Dashboard Cleanup (July 27, 2025)
+- **Deleted Duplicate**: Removed older account-management-dashboard.tsx (19,083 bytes)
+- **Kept Enhanced Version**: account-manager-dashboard.tsx (134,074 bytes) - enhanced with client management
+- **Updated Routing**: Cleaned up App.tsx imports and routes to remove duplicate references
+- **Active Route**: /account-manager-dashboard → Enhanced version with comprehensive client management
+
 #### ✅ Admin Dashboard Cleanup (July 27, 2025)
 - **Deleted Unused Files**: Removed admin-dashboard-broken.tsx, admin-dashboard-backup.tsx, and admin-dashboard.tsx
 - **Active Admin Dashboard**: admin-dashboard-simplified.tsx is the only remaining and actively used admin interface
