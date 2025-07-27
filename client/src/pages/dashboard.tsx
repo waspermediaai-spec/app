@@ -20,6 +20,7 @@ import { auth, supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import Footer from '@/components/layout/footer';
+import NotificationBell from '@/components/ui/notification-bell';
 import { 
   Calendar, 
   Target, 
@@ -911,6 +912,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="flex items-center space-x-4">
+              <NotificationBell dashboardType="essential" />
               <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132' }}>
                 Essential Plan
               </Badge>

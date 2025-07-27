@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
+import NotificationBell from '@/components/ui/notification-bell';
 import { 
   MessageSquare, 
   FileText, 
@@ -363,6 +364,7 @@ const GrowthDashboard = () => {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <NotificationBell dashboardType="growth" />
               <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#333132', backgroundColor: '#F5C72E20' }}>
                 <Star className="w-3 h-3 mr-1" />
                 Growth Plan

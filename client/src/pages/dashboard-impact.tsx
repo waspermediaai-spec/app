@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import { useToast } from '@/hooks/use-toast';
+import NotificationBell from '@/components/ui/notification-bell';
 import { 
   MessageSquare, 
   FileText, 
@@ -1165,6 +1166,7 @@ const ImpactDashboard = () => {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <NotificationBell dashboardType="impact" />
               <Badge className="px-3 py-1" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
                 <Crown className="w-3 h-3 mr-1" />
                 Impact Plan - Enterprise
