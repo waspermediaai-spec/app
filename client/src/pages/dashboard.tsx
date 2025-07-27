@@ -1051,7 +1051,7 @@ export default function DashboardPage() {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 gap-1">
+          <TabsList className="grid w-full grid-cols-10 gap-1">
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1079,6 +1079,10 @@ export default function DashboardPage() {
             <TabsTrigger value="resources" className="flex items-center gap-1 text-xs">
               <BookOpen className="w-3 h-3" />
               Resources
+            </TabsTrigger>
+            <TabsTrigger value="storage" className="flex items-center gap-1 text-xs">
+              <Wrench className="w-3 h-3" />
+              Storage
             </TabsTrigger>
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
@@ -2788,15 +2792,28 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
               </CardContent>
             </Card>
 
-            {/* Wasper Drive Storage Section */}
+
+          </TabsContent>
+
+          {/* Storage Tab */}
+          <TabsContent value="storage" className="space-y-6 mt-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                Wasper Drive Storage
+              </h2>
+              <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                5GB Essential Plan
+              </Badge>
+            </div>
+            
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Wrench className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                  Wasper Drive Storage
+                  Cloud Storage & File Management
                 </CardTitle>
                 <CardDescription>
-                  Your dedicated cloud storage space - 5GB included with Essential Plan
+                  Your dedicated cloud storage space - 5GB included with Essential Plan. Store marketing assets, documents, and collaborate with your team.
                 </CardDescription>
               </CardHeader>
               <CardContent>
