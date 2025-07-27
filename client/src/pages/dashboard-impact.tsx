@@ -1429,7 +1429,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-11 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-12 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1449,6 +1449,10 @@ const ImpactDashboard = () => {
             <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
               <CheckCircle2 className="w-3 h-3" />
               Checklist
+            </TabsTrigger>
+            <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
+              <Users className="w-3 h-3" />
+              Wasper Media
             </TabsTrigger>
             <TabsTrigger value="notes" className="flex items-center gap-1 text-xs">
               <StickyNote className="w-3 h-3" />
@@ -3496,6 +3500,96 @@ const ImpactDashboard = () => {
           </TabsContent>
 
           {/* Team Management Tab */}
+          <TabsContent value="wasper-media" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Wasper Media Operations
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Impact Plan Exclusive
+                </Badge>
+              </div>
+
+              {/* Team Operations Dashboard */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Social Media Management
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 mb-4">
+                      Direct access to our social media team for content creation, posting, and engagement.
+                    </p>
+                    <Button className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark">
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Contact Social Team
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <VideoIcon className="w-5 h-5" />
+                      Video Production
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 mb-4">
+                      Professional video production services for marketing campaigns and social content.
+                    </p>
+                    <Button className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark">
+                      <VideoIcon className="w-4 h-4 mr-2" />
+                      Request Video Production
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Team Directory */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    Your Dedicated Team
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="text-center p-4 border rounded-lg">
+                      <div className="w-12 h-12 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-2">
+                        <User className="w-6 h-6 text-wasper-dark" />
+                      </div>
+                      <h4 className="font-medium">Account Manager</h4>
+                      <p className="text-sm text-gray-600">Sarah Connor</p>
+                      <p className="text-xs text-gray-500">Dublin Office</p>
+                    </div>
+                    <div className="text-center p-4 border rounded-lg">
+                      <div className="w-12 h-12 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-2">
+                        <MessageSquare className="w-6 h-6 text-wasper-dark" />
+                      </div>
+                      <h4 className="font-medium">Social Media Manager</h4>
+                      <p className="text-sm text-gray-600">John Smith</p>
+                      <p className="text-xs text-gray-500">Dublin Office</p>
+                    </div>
+                    <div className="text-center p-4 border rounded-lg">
+                      <div className="w-12 h-12 bg-wasper-gold rounded-full flex items-center justify-center mx-auto mb-2">
+                        <VideoIcon className="w-6 h-6 text-wasper-dark" />
+                      </div>
+                      <h4 className="font-medium">Video Production</h4>
+                      <p className="text-sm text-gray-600">Michael Brown</p>
+                      <p className="text-xs text-gray-500">Dublin Office</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           <TabsContent value="team" className="space-y-6 mt-8">
             <Card>
               <CardHeader>
