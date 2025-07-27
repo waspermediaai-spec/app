@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { IdeaGallery } from "@/components/ideas/IdeaGallery";
+import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 import {
   Palette,
   MessageSquare,
@@ -41,7 +42,9 @@ import {
   Bell,
   LogOut,
   Smartphone,
-  Monitor
+  Monitor,
+  FolderOpen,
+  File
 } from 'lucide-react';
 
 interface CreativeDesignDashboard {
@@ -822,38 +825,58 @@ const CreativeDesignDashboard = () => {
     </div>
   );
 
-  const renderSettingsTab = () => (
+  const renderFilesTab = () => (
     <div className="space-y-6" onClick={updateActivity}>
-      <h2 className="text-xl font-semibold">Settings</h2>
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">Wasper Drive Storage</h2>
+        <Badge variant="outline" className="bg-[#F5C72E] text-[#333132] border-[#F5C72E]">
+          Creative Design Department
+        </Badge>
+      </div>
       
+      {/* Google Cloud Storage File Browser */}
+      <GoogleDriveFileBrowser 
+        planType="Growth"
+        storageLimit="10GB" 
+        companyName="Creative Design Department"
+      />
+      
+      {/* Quick Storage Info */}
       <Card>
         <CardHeader>
-          <CardTitle>Session Settings</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <File className="w-5 h-5" />
+            Storage Information
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Auto-logout Timer (minutes)</Label>
-              <Select value={sessionTimeout.toString()} onValueChange={(value) => setSessionTimeout(parseInt(value))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="300">5 minutes</SelectItem>
-                  <SelectItem value="600">10 minutes</SelectItem>
-                  <SelectItem value="900">15 minutes</SelectItem>
-                  <SelectItem value="1800">30 minutes</SelectItem>
-                  <SelectItem value="0">Never</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label>Department</Label>
+              <p className="font-medium">{staffInfo.department}</p>
             </div>
-            <Button 
-              variant="destructive" 
-              onClick={() => window.location.href = '/admin-login'}
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout Now
-            </Button>
+            <div>
+              <Label>Allocated Storage</Label>
+              <p className="font-medium">10GB</p>
+            </div>
+            <div>
+              <Label>Staff Access</Label>
+              <p className="font-medium">{staffInfo.staffName}</p>
+            </div>
+            <div>
+              <Label>Backup Status</Label>
+              <p className="font-medium text-green-600">✓ Automated</p>
+            </div>
+          </div>
+          <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-medium text-blue-900 mb-2">File Management Guidelines</h4>
+            <ul className="text-sm text-blue-800 space-y-1">
+              <li>• All creative assets are automatically backed up to Google Cloud Storage</li>
+              <li>• Use folder structure: Projects → Client Name → Asset Type</li>
+              <li>• Maximum file size: 100MB per upload</li>
+              <li>• Supported formats: PSD, AI, PNG, JPG, PDF, MP4, AVI</li>
+              <li>• Share files with team using the integrated sharing system</li>
+            </ul>
           </div>
         </CardContent>
       </Card>
@@ -937,11 +960,11 @@ const CreativeDesignDashboard = () => {
               Invoicing
             </TabsTrigger>
             <TabsTrigger 
-              value="settings"
+              value="files"
               className="data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132]"
             >
-              <Settings className="w-4 h-4 mr-2" />
-              Settings
+              <FolderOpen className="w-4 h-4 mr-2" />
+              Files
             </TabsTrigger>
           </TabsList>
 
@@ -965,8 +988,8 @@ const CreativeDesignDashboard = () => {
             {renderInvoicingTab()}
           </TabsContent>
 
-          <TabsContent value="settings">
-            {renderSettingsTab()}
+          <TabsContent value="files">
+            {renderFilesTab()}
           </TabsContent>
         </Tabs>
       </div>
