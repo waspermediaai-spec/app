@@ -3559,6 +3559,68 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Account Manager Dashboard - Get pending clients
+  app.get('/api/client-onboarding/pending', async (req, res) => {
+    try {
+      const pendingClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, false));
+
+      res.json({ clients: pendingClients });
+    } catch (error) {
+      console.error('Error fetching pending clients:', error);
+      res.status(500).json({ error: 'Failed to fetch pending clients' });
+    }
+  });
+
+  // Account Manager Dashboard - Get approved clients  
+  app.get('/api/client-onboarding/approved', async (req, res) => {
+    try {
+      const approvedClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, true));
+
+      res.json({ clients: approvedClients });
+    } catch (error) {
+      console.error('Error fetching approved clients:', error);
+      res.status(500).json({ error: 'Failed to fetch approved clients' });
+    }
+  });
+
+  // Account Manager Dashboard - Approve client
+  app.post('/api/client-onboarding/:id/approve', async (req, res) => {
+    try {
+      const clientId = parseInt(req.params.id);
+      const { accountManagerId } = req.body;
+
+      const result = await db
+        .update(clientOnboarding)
+        .set({
+          approvedByAccountManager: true,
+          accountManagerId: accountManagerId,
+          approvalDate: new Date(),
+          onboardingStatus: 'completed'
+        })
+        .where(eq(clientOnboarding.id, clientId))
+        .returning();
+
+      if (result.length === 0) {
+        return res.status(404).json({ error: 'Client not found' });
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Client approved successfully',
+        client: result[0]
+      });
+    } catch (error) {
+      console.error('Error approving client:', error);
+      res.status(500).json({ error: 'Failed to approve client' });
+    }
+  });
+
   // Connect social media account API
   app.post('/api/social-media/connect-account', staffAuthMiddleware, async (req, res) => {
     try {
