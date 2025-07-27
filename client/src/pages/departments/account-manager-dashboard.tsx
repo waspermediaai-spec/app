@@ -177,6 +177,7 @@ export default function AccountManagerDashboard() {
   
   // Main navigation state
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [staffHubTab, setStaffHubTab] = useState('check-in-out');
   const [loading, setLoading] = useState(false);
 
   // Enhanced loading skeleton components for better UX
@@ -613,14 +614,12 @@ export default function AccountManagerDashboard() {
   const tabs = [
     { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
     { id: 'clients', label: 'Client Management', icon: User },
-    { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp Hub', icon: CheckCircle },
-    { id: 'attendance', label: 'Staff Check-In/Out', icon: UserCheck },
+    { id: 'staff-hub', label: 'Staff Hub', icon: Users },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
     { id: 'ai', label: 'AI Chatbot', icon: Bot },
-    { id: 'invoices', label: 'Invoice Checklist', icon: FileText },
-    { id: 'ideas', label: 'Idea Panel', icon: Lightbulb },
+    { id: 'whatsapp', label: 'WhatsApp Directory', icon: MessageSquare },
     { id: 'notifications', label: 'Email & Dashboard', icon: Bell },
-    { id: 'holidays', label: 'Holiday Tracking', icon: CalendarDays }
+    { id: 'ideas', label: 'Idea Panel', icon: Lightbulb }
   ];
 
   const getTabContent = () => {
@@ -923,539 +922,55 @@ export default function AccountManagerDashboard() {
           </div>
         );
 
-      case 'tasks-whatsapp':
+      case 'staff-hub':
+        const staffHubTabs = [
+          { id: 'check-in-out', label: 'Check-In/Out', icon: UserCheck },
+          { id: 'holiday-tracking', label: 'Holiday Tracking', icon: CalendarDays },
+          { id: 'invoice-checklist', label: 'Invoice Checklist', icon: FileText },
+          { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp', icon: CheckCircle }
+        ];
+
         return (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Tasks & WhatsApp Integration Hub</h3>
-              <NotificationBell dashboardType="account-manager" />
-            </div>
-
-            {/* Staff Selection & Task Assignment Panel */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              
-              {/* Left Column: Task Assignment */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5" />
-                    Assign Task to Staff
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2 flex items-center gap-2">
-                      Select Staff Member
-                      <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                        Enables WhatsApp
-                      </Badge>
-                    </label>
-                    <Select value={selectedStaff} onValueChange={setSelectedStaff}>
-                      <SelectTrigger className={selectedStaff ? "border-green-300 bg-green-50" : ""}>
-                        <SelectValue placeholder="Choose staff member to unlock file sharing..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {staffList.map((staff) => (
-                          <SelectItem key={staff.username} value={staff.username}>
-                            <div className="flex items-center justify-between w-full">
-                              <span>{staff.name} ({staff.department})</span>
-                              <Badge variant="outline" className="ml-2">
-                                {staff.location === 'ireland' ? '🇮🇪 EUR' : '🇵🇰 PKR'}
-                              </Badge>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Task Title</label>
-                    <Input
-                      placeholder="Enter task title..."
-                      value={newTask.taskTitle}
-                      onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Task Description</label>
-                    <Textarea
-                      placeholder="Describe the task details..."
-                      value={newTask.taskDescription}
-                      onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
-                      rows={3}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Priority</label>
-                      <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value})}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Low Priority</SelectItem>
-                          <SelectItem value="medium">Medium Priority</SelectItem>
-                          <SelectItem value="high">High Priority</SelectItem>
-                          <SelectItem value="urgent">Urgent</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">Due Date</label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button variant="outline" className="w-full justify-start text-left font-normal">
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Pick a date'}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
-                          <Calendar
-                            mode="single"
-                            selected={newTask.dueDate}
-                            onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </div>
-
-                  <Button 
-                    onClick={handleCreateTask}
-                    disabled={createTaskMutation.isPending || !selectedStaff}
-                    className="w-full hover:shadow-lg transition-all duration-200"
-                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                  >
-                    {createTaskMutation.isPending ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                        Creating Task...
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Create & Assign Task
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Right Column: WhatsApp Integration */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <MessageSquare className="w-5 h-5 text-green-600" />
-                    WhatsApp File Sharing
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {selectedStaff ? (
-                    <>
-                      <div className="p-4 bg-green-50 rounded-lg border-2 border-green-200">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
-                            <MessageSquare className="w-5 h-5 text-white" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-green-800">
-                              {staffList.find((s) => s.username === selectedStaff)?.name}
-                            </h4>
-                            <p className="text-sm text-green-600">
-                              {staffList.find((s) => s.username === selectedStaff)?.department}
-                            </p>
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-3">
-                          {/* Drag & Drop File Zone */}
-                          <div 
-                            className="border-2 border-dashed border-green-300 rounded-lg p-6 text-center bg-green-25 hover:bg-green-100 transition-colors cursor-pointer"
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                              e.preventDefault();
-                              const files = Array.from(e.dataTransfer.files);
-                              handleFileShare(files, selectedStaff);
-                            }}
-                          >
-                            <div className="space-y-2">
-                              <div className="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center">
-                                <Plus className="w-6 h-6 text-green-600" />
-                              </div>
-                              <p className="text-sm font-medium text-green-800">
-                                Drag & Drop Files Here
-                              </p>
-                              <p className="text-xs text-green-600">
-                                Images, Videos, Documents (Max 25MB each)
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* File Upload Button */}
-                          <input
-                            type="file"
-                            multiple
-                            accept="image/*,video/*,.pdf,.doc,.docx"
-                            onChange={(e) => {
-                              const files = Array.from(e.target.files || []);
-                              handleFileShare(files, selectedStaff);
-                            }}
-                            className="hidden"
-                            id="file-upload"
-                          />
-                          <label htmlFor="file-upload">
-                            <Button 
-                              variant="outline" 
-                              className="w-full border-green-300 text-green-700 hover:bg-green-50"
-                              asChild
-                            >
-                              <span>
-                                <ExternalLink className="w-4 h-4 mr-2" />
-                                Browse Files to Share
-                              </span>
-                            </Button>
-                          </label>
-
-                          {/* Send WhatsApp Message */}
-                          <div className="space-y-3">
-                            <div className="flex gap-2">
-                              <Input
-                                placeholder="Type a message..."
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                onKeyPress={(e) => {
-                                  if (e.key === 'Enter') {
-                                    sendWhatsAppMessage(selectedStaff, newMessage);
-                                    setNewMessage('');
-                                  }
-                                }}
-                              />
-                              <Button
-                                onClick={() => {
-                                  if (newMessage.trim()) {
-                                    sendWhatsAppMessage(selectedStaff, newMessage);
-                                    setNewMessage('');
-                                  }
-                                }}
-                                className="bg-green-600 hover:bg-green-700 text-white"
-                              >
-                                <Send className="w-4 h-4" />
-                              </Button>
-                            </div>
-                            
-                            <Button 
-                              onClick={() => handleWhatsAppContact(selectedStaff)}
-                              variant="outline"
-                              className="w-full border-green-300 text-green-700 hover:bg-green-50"
-                            >
-                              <Phone className="w-4 h-4 mr-2" />
-                              Open WhatsApp Web
-                            </Button>
-                          </div>
-
-                          {/* Selected Files Display */}
-                          {selectedFiles.length > 0 && (
-                            <div className="bg-white border border-green-200 rounded-lg p-4">
-                              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-                                <FileText className="w-4 h-4" />
-                                Selected Files ({selectedFiles.length})
-                              </h4>
-                              <div className="space-y-2">
-                                {selectedFiles.map((file, index) => (
-                                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                                    <div className="flex items-center gap-2">
-                                      <FileText className="w-4 h-4 text-gray-500" />
-                                      <span className="text-sm font-medium">{file.name}</span>
-                                    </div>
-                                    <span className="text-xs text-gray-500">
-                                      {(file.size / (1024 * 1024)).toFixed(1)}MB
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setSelectedFiles([])}
-                                className="mt-3 w-full"
-                              >
-                                <X className="w-4 h-4 mr-2" />
-                                Clear Selected Files
-                              </Button>
-                            </div>
-                          )}
-
-                          {/* In-App Chat History */}
-                          {chatMessages.length > 0 && (
-                            <div className="bg-white border border-green-200 rounded-lg p-4 max-h-64 overflow-y-auto">
-                              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-                                <MessageSquare className="w-4 h-4" />
-                                Chat History
-                              </h4>
-                              <div className="space-y-3">
-                                {chatMessages.map((message) => (
-                                  <div key={message.id} className="border-l-2 border-green-300 pl-3">
-                                    <div className="flex items-center justify-between mb-1">
-                                      <span className="text-xs font-medium text-green-700">
-                                        {message.sender} → {message.recipient}
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        {format(message.timestamp, 'HH:mm')}
-                                      </span>
-                                    </div>
-                                    <p className="text-sm text-gray-700">{message.content}</p>
-                                    {message.files && (
-                                      <div className="mt-1">
-                                        {message.files.map((file: any, idx: number) => (
-                                          <span key={idx} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded mr-1">
-                                            {file.name}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-center py-8">
-                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-                        <MessageSquare className="w-8 h-8 text-green-600" />
-                      </div>
-                      <h4 className="font-medium text-gray-900 mb-2">Ready for WhatsApp Integration</h4>
-                      <p className="text-sm text-gray-600 mb-4">
-                        Select a staff member above to access:
-                      </p>
-                      <div className="text-left max-w-xs mx-auto space-y-2">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                          Drag & drop file sharing
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                          Direct messaging system
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                          Chat history tracking
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                          File preview & management
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-            
-            {/* Create New Task */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5" />
-                  Assign New Task
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Task Title</label>
-                    <Input
-                      placeholder="Enter task title..."
-                      value={newTask.taskTitle}
-                      onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Assign to Staff</label>
-                    <Select value={selectedStaff} onValueChange={setSelectedStaff}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select staff member" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {staffList.map((staff: StaffMember) => (
-                          <SelectItem key={staff.username} value={staff.username}>
-                            {staff.name} ({staff.department})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
+            {/* Staff Hub Header with "Wasper Golden Header & Tab Style" */}
+            <div className="rounded-lg p-6" style={{ backgroundColor: '#F5C72E' }}>
+              <div className="flex items-center justify-between">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Task Description</label>
-                  <textarea
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    rows={3}
-                    placeholder="Describe the task details..."
-                    value={newTask.taskDescription}
-                    onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
-                  />
+                  <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>Staff Hub</h2>
+                  <p className="text-lg" style={{ color: '#333132' }}>Comprehensive staff management center</p>
                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Priority</label>
-                    <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value})}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="low">Low Priority</SelectItem>
-                        <SelectItem value="medium">Medium Priority</SelectItem>
-                        <SelectItem value="high">High Priority</SelectItem>
-                        <SelectItem value="urgent">Urgent</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Due Date</label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button variant="outline" className="w-full justify-start text-left font-normal">
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Pick a date'}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0">
-                        <Calendar
-                          mode="single"
-                          selected={newTask.dueDate}
-                          onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                </div>
-                
-                <Button 
-                  onClick={handleCreateTask}
-                  disabled={createTaskMutation.isPending}
-                  className="w-full hover:shadow-lg transition-all duration-200"
-                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                >
-                  {createTaskMutation.isPending ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                      Creating Task...
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Create & Assign Task
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
+                <NotificationBell dashboardType="account-manager" />
+              </div>
+              
+              {/* Sub-tabs within Staff Hub */}
+              <div className="flex gap-2 mt-6">
+                {staffHubTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = staffHubTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setStaffHubTab(tab.id)}
+                      className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 ${
+                        isActive
+                          ? 'bg-white shadow-md text-gray-900 border-2 border-gray-200'
+                          : 'bg-transparent text-gray-700 hover:bg-white hover:bg-opacity-50'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-            {/* Active Tasks List */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5" />
-                  Active Tasks ({tasks.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {tasksLoading ? (
-                  <div className="space-y-4">
-                    <TaskSkeleton />
-                    <TaskSkeleton />
-                    <TaskSkeleton />
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {tasks.map((task: Task) => (
-                      <div key={task.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-lg" style={{ color: '#333132' }}>{task.taskTitle}</h4>
-                            <p className="text-gray-600 mt-1">{task.taskDescription}</p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge className={getPriorityColor(task.taskPriority)}>{task.taskPriority}</Badge>
-                            <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
-                          </div>
-                        </div>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 mb-3">
-                        <div className="flex items-center gap-2">
-                          <User className="w-4 h-4" />
-                          <span>Assigned: {task.assignedToStaff}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4" />
-                          <span>Due: {task.dueDate && !isNaN(new Date(task.dueDate).getTime()) 
-                            ? format(new Date(task.dueDate), 'MMM dd, yyyy')
-                            : 'No due date'
-                          }</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MessageSquare className="w-4 h-4" />
-                          <span>WhatsApp: {task.whatsappSent ? 'Sent' : 'Not sent'}</span>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        {!task.whatsappSent && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              const staff = staffList.find((s: StaffMember) => s.username === task.assignedToStaff);
-                              if (staff) handleSendWhatsAppTask(task.id, staff);
-                            }}
-                            disabled={sendWhatsAppTaskMutation.isPending}
-                          >
-                            <MessageSquare className="w-4 h-4 mr-2" />
-                            Send WhatsApp
-                          </Button>
-                        )}
-                        <Button size="sm" variant="outline">
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Task
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Eye className="w-4 h-4 mr-2" />
-                          View Details
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                  
-                    {tasks.length === 0 && (
-                      <div className="text-center py-8">
-                        <CheckCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                        <p className="text-gray-600">No tasks assigned yet</p>
-                        <p className="text-sm text-gray-500 mt-2">Create your first task above to get started</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        );
-
-      case 'attendance':
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Staff Check-In/Out Tracking</h3>
-              <div className="flex items-center gap-2">
+            {/* Staff Hub Content based on active sub-tab */}
+            {staffHubTab === 'check-in-out' && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Staff Check-In/Out Tracking</h3>
+                  <div className="flex items-center gap-2">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline">
@@ -1580,6 +1095,437 @@ export default function AccountManagerDashboard() {
                 </div>
               </CardContent>
             </Card>
+              </div>
+            )}
+
+            {/* Holiday Tracking Sub-tab */}
+            {staffHubTab === 'holiday-tracking' && (
+              <div className="space-y-6">
+                <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Holiday Tracking & Leave Management</h3>
+                
+                {/* Holiday Statistics */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                          <CalendarDays className="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">Pending Requests</p>
+                          <p className="text-xl font-bold text-blue-600">{leaveRequests.filter((l: any) => l.status === 'pending').length}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">Approved</p>
+                          <p className="text-xl font-bold text-green-600">{leaveRequests.filter((l: any) => l.status === 'approved').length}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
+                          <Calendar className="w-5 h-5 text-yellow-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">On Leave Today</p>
+                          <p className="text-xl font-bold text-yellow-600">2</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                          <Clock className="w-5 h-5 text-purple-600" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">Upcoming</p>
+                          <p className="text-xl font-bold text-purple-600">5</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Leave Requests */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CalendarDays className="w-5 h-5" />
+                      Recent Leave Requests
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {leaveRequests.slice(0, 5).map((request: any) => (
+                        <div key={request.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                                  <span className="text-sm font-medium">{request.staffUsername.charAt(0).toUpperCase()}</span>
+                                </div>
+                                <div>
+                                  <h4 className="font-medium">{staffList.find(s => s.username === request.staffUsername)?.name || request.staffUsername}</h4>
+                                  <p className="text-sm text-gray-600">{request.leaveType.replace('_', ' ')}</p>
+                                </div>
+                              </div>
+                              <p className="text-sm text-gray-700 mb-2">{request.reason}</p>
+                              <div className="flex items-center gap-4 text-sm text-gray-600">
+                                <span>From: {format(new Date(request.startDate), 'MMM dd, yyyy')}</span>
+                                <span>To: {format(new Date(request.endDate), 'MMM dd, yyyy')}</span>
+                                <span>{request.duration} days</span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-2">
+                              <Badge className={
+                                request.status === 'approved' ? 'bg-green-100 text-green-800' :
+                                request.status === 'denied' ? 'bg-red-100 text-red-800' :
+                                'bg-yellow-100 text-yellow-800'
+                              }>
+                                {request.status}
+                              </Badge>
+                              {request.status === 'pending' && (
+                                <div className="flex gap-2">
+                                  <Button size="sm" variant="outline" className="text-green-600 border-green-200 hover:bg-green-50">
+                                    Approve
+                                  </Button>
+                                  <Button size="sm" variant="outline" className="text-red-600 border-red-200 hover:bg-red-50">
+                                    Deny
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Invoice Checklist Sub-tab */}
+            {staffHubTab === 'invoice-checklist' && (
+              <div className="space-y-6">
+                <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Monthly Invoice Checklist</h3>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <FileText className="w-5 h-5" />
+                      {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} Invoice Tasks
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {invoiceChecklist.map((item: any) => (
+                        <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg hover:shadow-md transition-shadow">
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={item.completed}
+                              className="w-4 h-4 text-blue-600 rounded"
+                              readOnly
+                            />
+                            <div>
+                              <p className="font-medium">{item.taskName}</p>
+                              <p className="text-sm text-gray-600">{item.description}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge className={item.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                              {item.completed ? 'Completed' : 'Pending'}
+                            </Badge>
+                            <span className="text-sm text-gray-500">Due: {item.dueDate}</span>
+                          </div>
+                        </div>
+                      ))}
+                      
+                      {invoiceChecklist.length === 0 && (
+                        <div className="text-center py-8">
+                          <FileText className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                          <p className="text-gray-600">No invoice tasks for this month</p>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                {/* Monthly Completion Overview */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Monthly Progress Overview</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium">Overall Completion</span>
+                        <span className="text-sm font-bold">75%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="bg-gradient-to-r from-yellow-400 to-yellow-600 h-2 rounded-full" style={{ width: '75%' }}></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="flex justify-between">
+                          <span>Completed Tasks:</span>
+                          <span className="font-medium">6/8</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>On Schedule:</span>
+                          <span className="font-medium text-green-600">Yes</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Tasks & WhatsApp Sub-tab */}
+            {staffHubTab === 'tasks-whatsapp' && (
+              <div className="space-y-6">
+                <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Tasks & WhatsApp Hub</h3>
+                
+                {/* Task Assignment Section */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Plus className="w-5 h-5" />
+                      Assign New Task to Staff
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Task Title</label>
+                        <Input
+                          placeholder="Enter task title..."
+                          value={newTask.taskTitle}
+                          onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Assign to Staff</label>
+                        <Select value={newTask.assignedToStaff} onValueChange={(value) => setNewTask({...newTask, assignedToStaff: value})}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select staff member" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {staffList.map((staff) => (
+                              <SelectItem key={staff.username} value={staff.username}>
+                                {staff.name} ({staff.department})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {newTask.assignedToStaff && (
+                          <div className="flex items-center gap-2 mt-2 p-2 bg-green-50 rounded-lg">
+                            <MessageSquare className="w-4 h-4 text-green-600" />
+                            <span className="text-sm text-green-600 font-medium">Enables WhatsApp notification</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Task Description</label>
+                      <textarea
+                        className="w-full p-3 border rounded-lg resize-none"
+                        rows={3}
+                        placeholder="Enter detailed task description..."
+                        value={newTask.taskDescription}
+                        onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Priority Level</label>
+                        <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value as Task['taskPriority']})}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="low">Low Priority</SelectItem>
+                            <SelectItem value="medium">Medium Priority</SelectItem>
+                            <SelectItem value="high">High Priority</SelectItem>
+                            <SelectItem value="urgent">Urgent Priority</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Due Date</label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" className="w-full justify-start text-left font-normal">
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Select date'}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0">
+                            <Calendar
+                              mode="single"
+                              selected={newTask.dueDate}
+                              onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+
+                      <div className="flex items-end">
+                        <Button 
+                          onClick={handleCreateTask}
+                          disabled={!newTask.taskTitle || !newTask.assignedToStaff}
+                          className="w-full"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          Create Task
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* File Sharing Section */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Upload className="w-5 h-5" />
+                      Share Files with Staff
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+                        onChange={(e) => e.target.files && setSelectedFiles(Array.from(e.target.files))}
+                        className="hidden"
+                        id="file-upload"
+                      />
+                      <label htmlFor="file-upload" className="cursor-pointer">
+                        <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                        <p className="text-sm text-gray-600">
+                          <span className="font-medium text-blue-600">Click to upload</span> or drag and drop
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Images, videos, PDFs, and documents (max 25MB each)
+                        </p>
+                      </label>
+                    </div>
+
+                    {selectedFiles.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="font-medium">Selected Files:</h4>
+                        {selectedFiles.map((file, index) => (
+                          <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <span className="text-sm">{file.name}</span>
+                            <span className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Active Tasks Display */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CheckCircle className="w-5 h-5" />
+                      Active Tasks & WhatsApp Status
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {tasks.slice(0, 5).map((task: Task) => (
+                        <div key={task.id} className="border rounded-lg p-4">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1">
+                              <h4 className="font-medium">{task.taskTitle}</h4>
+                              <p className="text-sm text-gray-600 mt-1">{task.taskDescription}</p>
+                              <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                                <span>Assigned to: {staffList.find(s => s.username === task.assignedToStaff)?.name}</span>
+                                <span>Due: {format(new Date(task.dueDate), 'MMM dd, yyyy')}</span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-2">
+                              <Badge className={
+                                task.taskPriority === 'urgent' ? 'bg-red-100 text-red-800' :
+                                task.taskPriority === 'high' ? 'bg-orange-100 text-orange-800' :
+                                task.taskPriority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-gray-100 text-gray-800'
+                              }>
+                                {task.taskPriority}
+                              </Badge>
+                              <Badge className={
+                                task.status === 'completed' ? 'bg-green-100 text-green-800' :
+                                task.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                                task.status === 'overdue' ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-800'
+                              }>
+                                {task.status.replace('_', ' ')}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleWhatsAppContact(task.assignedToStaff)}
+                              className="text-green-600 border-green-200 hover:bg-green-50"
+                            >
+                              <MessageSquare className="w-4 h-4 mr-2" />
+                              Send WhatsApp
+                            </Button>
+                            
+                            {selectedFiles.length > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleFileShare(selectedFiles, task.assignedToStaff)}
+                                className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                              >
+                                <Upload className="w-4 h-4 mr-2" />
+                                Share Files
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+
+                      {tasks.length === 0 && (
+                        <div className="text-center py-8">
+                          <CheckCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                          <p className="text-gray-600">No tasks assigned yet</p>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
         );
 
@@ -1789,54 +1735,7 @@ export default function AccountManagerDashboard() {
           </div>
         );
 
-      case 'invoices':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Invoice Checklist Management</h3>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="w-5 h-5" />
-                  Monthly Invoice Checklist
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {invoiceChecklist.map((item: any) => (
-                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="checkbox"
-                          checked={item.completed}
-                          className="w-4 h-4 text-blue-600 rounded"
-                          readOnly
-                        />
-                        <div>
-                          <p className="font-medium">{item.taskName}</p>
-                          <p className="text-sm text-gray-600">{item.description}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge className={item.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
-                          {item.completed ? 'Completed' : 'Pending'}
-                        </Badge>
-                        <span className="text-sm text-gray-500">Due: {item.dueDate}</span>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  {invoiceChecklist.length === 0 && (
-                    <div className="text-center py-8">
-                      <FileText className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                      <p className="text-gray-600">No invoice tasks for this month</p>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        );
+
 
       case 'whatsapp':
         return (
@@ -2054,97 +1953,7 @@ export default function AccountManagerDashboard() {
           </div>
         );
 
-      case 'holidays':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Holiday Tracking & Leave Management</h3>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Current Leave Requests */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CalendarDays className="w-5 h-5" />
-                    Current Leave Requests
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {staffLeave.map((leave: any) => (
-                      <div key={leave.id} className="border rounded-lg p-3">
-                        <div className="flex items-center justify-between mb-2">
-                          <p className="font-medium">{leave.staffUsername}</p>
-                          <Badge className={
-                            leave.status === 'approved' ? 'bg-green-100 text-green-800' :
-                            leave.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-red-100 text-red-800'
-                          }>
-                            {leave.status}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-gray-600">
-                          {leave.startDate && !isNaN(new Date(leave.startDate).getTime()) 
-                            ? format(new Date(leave.startDate), 'MMM dd') 
-                            : 'Invalid start'} - {leave.endDate && !isNaN(new Date(leave.endDate).getTime()) 
-                            ? format(new Date(leave.endDate), 'MMM dd, yyyy')
-                            : 'Invalid end'}
-                        </p>
-                        <p className="text-sm text-gray-600">{leave.leaveType} • {leave.totalDays} days</p>
-                        {leave.reason && (
-                          <p className="text-xs text-gray-500 mt-1">Reason: {leave.reason}</p>
-                        )}
-                      </div>
-                    ))}
-                    
-                    {staffLeave.length === 0 && (
-                      <div className="text-center py-6">
-                        <CalendarDays className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-                        <p className="text-sm text-gray-600">No leave requests</p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Holiday Calendar */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5" />
-                    Upcoming Company Holidays
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between">
-                        <p className="font-medium">Christmas Day</p>
-                        <span className="text-sm text-gray-600">Dec 25, 2025</span>
-                      </div>
-                      <p className="text-sm text-gray-600">Public Holiday</p>
-                    </div>
-                    
-                    <div className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between">
-                        <p className="font-medium">New Year's Day</p>
-                        <span className="text-sm text-gray-600">Jan 1, 2026</span>
-                      </div>
-                      <p className="text-sm text-gray-600">Public Holiday</p>
-                    </div>
-                    
-                    <div className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between">
-                        <p className="font-medium">St. Patrick's Day</p>
-                        <span className="text-sm text-gray-600">Mar 17, 2026</span>
-                      </div>
-                      <p className="text-sm text-gray-600">Public Holiday</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        );
 
       default:
         return (
