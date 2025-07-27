@@ -833,13 +833,13 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
-            <TabsTrigger value="client-management" style={{ backgroundColor: activeTab === 'client-management' ? '#F5C72E' : '', color: activeTab === 'client-management' ? '#333132' : '' }}>Client Management</TabsTrigger>
-            <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
-            <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
-            <TabsTrigger value="shoot-approvals" style={{ backgroundColor: activeTab === 'shoot-approvals' ? '#F5C72E' : '', color: activeTab === 'shoot-approvals' ? '#333132' : '' }}>Shoot Approvals</TabsTrigger>
+          <TabsList className="flex w-full overflow-x-auto text-sm md:grid md:grid-cols-6">
+            <TabsTrigger value="overview" className="min-w-0 flex-1">Overview</TabsTrigger>
+            <TabsTrigger value="wasper-ai" className="min-w-0 flex-1" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
+            <TabsTrigger value="client-management" className="min-w-0 flex-1 bg-orange-500 text-white font-bold" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>CLIENTS</TabsTrigger>
+            <TabsTrigger value="revenue" className="min-w-0 flex-1">Revenue</TabsTrigger>
+            <TabsTrigger value="staff" className="min-w-0 flex-1">Staff</TabsTrigger>
+            <TabsTrigger value="shoot-approvals" className="min-w-0 flex-1" style={{ backgroundColor: activeTab === 'shoot-approvals' ? '#F5C72E' : '', color: activeTab === 'shoot-approvals' ? '#333132' : '' }}>Shoots</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
