@@ -272,7 +272,7 @@ const CreativeDesignDashboard = () => {
   const renderOverviewTab = () => (
     <div className="space-y-6" onClick={updateActivity}>
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -309,15 +309,6 @@ const CreativeDesignDashboard = () => {
                 <p className="text-2xl font-bold text-[#333132]">{mockIdeas.length}</p>
               </div>
               <Lightbulb className="w-8 h-8 text-[#F5C72E]" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div>
-              <p className="text-sm text-gray-600">This Month</p>
-              <p className="text-2xl font-bold text-[#333132]">2,500</p>
             </div>
           </CardContent>
         </Card>
