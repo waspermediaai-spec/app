@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -309,11 +309,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all staff members (for admin use)
+  // Get all staff members from database (for admin use)
   app.get('/api/staff/all', checkAdminAuth, async (req, res) => {
     try {
-      const staffMembers = getAllStaffMembers();
-      res.json({ staff: staffMembers });
+      // First try to get from secure database
+      try {
+        const staffFromDb = await db.select().from(staffMembers).where(eq(staffMembers.isActive, true));
+        if (staffFromDb.length > 0) {
+          const formattedStaff = staffFromDb.map(staff => ({
+            id: staff.id,
+            username: staff.username,
+            name: staff.name,
+            role: staff.role,
+            department: staff.department,
+            email: staff.email,
+            permissions: staff.permissions,
+            location: staff.location,
+            currency: staff.currency,
+            lastLogin: staff.lastLogin,
+            createdAt: staff.createdAt,
+            createdBy: staff.createdBy
+          }));
+          return res.json({ staff: formattedStaff, source: 'database' });
+        }
+      } catch (dbError) {
+        console.log('Database staff query failed, falling back to legacy');
+      }
+
+      // Fallback to legacy hardcoded data if database is empty
+      const legacyStaff = getAllStaffMembers();
+      res.json({ staff: legacyStaff, source: 'legacy' });
     } catch (error) {
       console.error('Get staff members error:', error);
       res.status(500).json({ error: 'Failed to fetch staff members' });
@@ -349,19 +374,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new staff member (admin only)
+  // Create new staff member (admin only) - Enhanced with database integration
   app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
     try {
-      const { name, username, email, role, department, password } = req.body;
+      const { name, username, email, role, department, password, permissions = 'standard', location = 'ireland', currency = 'EUR' } = req.body;
       
       if (!name || !username || !email || !role || !department || !password) {
         return res.status(400).json({ error: 'All fields are required' });
       }
 
-      // Check if username already exists
+      // Check if username already exists in database first
+      try {
+        const existingStaffDb = await db.select().from(staffMembers).where(eq(staffMembers.username, username)).limit(1);
+        if (existingStaffDb.length > 0) {
+          return res.status(409).json({ error: 'Username already exists in database' });
+        }
+      } catch (dbError) {
+        console.log('Database check failed, checking legacy system');
+      }
+
+      // Check if username already exists in legacy system
       const existingStaff = await authenticateStaff(username, 'dummy');
       if (existingStaff) {
-        return res.status(409).json({ error: 'Username already exists' });
+        return res.status(409).json({ error: 'Username already exists in legacy system' });
       }
 
       const newStaff = await createStaffMember({
