@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'wouter';
+import { useLocation } from 'wouter';
 import { 
   Shield, 
   RefreshCw, 
@@ -557,7 +557,7 @@ const ShootBookingApprovals: React.FC = () => {
 };
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   
   // State management
@@ -652,7 +652,7 @@ const AdminDashboard = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
-    navigate('/admin-login');
+    setLocation('/admin-login');
   };
 
   const handleAddUser = async (e: React.FormEvent) => {
