@@ -1681,11 +1681,11 @@ export default function AccountManagerDashboard() {
                           </div>
                         </div>
                         <div className="flex flex-col gap-2 ml-4">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority)}`}>
-                            {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority || 'medium')}`}>
+                            {task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Medium'}
                           </span>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status)}`}>
-                            {task.status.replace('_', ' ').charAt(0).toUpperCase() + task.status.replace('_', ' ').slice(1)}
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status || 'pending')}`}>
+                            {task.status ? task.status.replace('_', ' ').charAt(0).toUpperCase() + task.status.replace('_', ' ').slice(1) : 'Pending'}
                           </span>
                         </div>
                       </div>
