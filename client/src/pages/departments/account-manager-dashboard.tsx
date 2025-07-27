@@ -857,7 +857,10 @@ export default function AccountManagerDashboard() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4" />
-                          <span>Due: {format(new Date(task.dueDate), 'MMM dd, yyyy')}</span>
+                          <span>Due: {task.dueDate && !isNaN(new Date(task.dueDate).getTime()) 
+                            ? format(new Date(task.dueDate), 'MMM dd, yyyy')
+                            : 'No due date'
+                          }</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <MessageSquare className="w-4 h-4" />
@@ -1003,8 +1006,11 @@ export default function AccountManagerDashboard() {
                         <div className="flex-1">
                           <p className="font-medium">{attendance.staffUsername}</p>
                           <p className="text-sm text-gray-600">
-                            Check-in: {attendance.checkInTime ? format(new Date(attendance.checkInTime), 'HH:mm') : 'Not checked in'}
-                            {attendance.checkOutTime && ` • Check-out: ${format(new Date(attendance.checkOutTime), 'HH:mm')}`}
+                            Check-in: {attendance.checkInTime && !isNaN(new Date(attendance.checkInTime).getTime()) 
+                              ? format(new Date(attendance.checkInTime), 'HH:mm') 
+                              : 'Not checked in'}
+                            {attendance.checkOutTime && !isNaN(new Date(attendance.checkOutTime).getTime()) 
+                              && ` • Check-out: ${format(new Date(attendance.checkOutTime), 'HH:mm')}`}
                           </p>
                           {attendance.totalHours && (
                             <p className="text-sm text-gray-600">Total Hours: {attendance.totalHours.toFixed(1)}h</p>
@@ -1159,7 +1165,10 @@ export default function AccountManagerDashboard() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
                         <div className="flex items-center gap-2">
                           <CalendarIcon className="w-4 h-4" />
-                          <span>{format(new Date(event.eventDate), 'MMM dd, yyyy')}</span>
+                          <span>{event.eventDate && !isNaN(new Date(event.eventDate).getTime()) 
+                            ? format(new Date(event.eventDate), 'MMM dd, yyyy')
+                            : 'Invalid date'
+                          }</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4" />
@@ -1438,7 +1447,10 @@ export default function AccountManagerDashboard() {
                       
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <span>Category: {idea.category.replace('_', ' ')}</span>
-                        <span>Submitted: {idea.createdAt ? format(new Date(idea.createdAt), 'MMM dd, yyyy') : 'N/A'}</span>
+                        <span>Submitted: {idea.createdAt && !isNaN(new Date(idea.createdAt).getTime()) 
+                          ? format(new Date(idea.createdAt), 'MMM dd, yyyy') 
+                          : 'N/A'
+                        }</span>
                       </div>
                     </div>
                   ))}
@@ -1476,7 +1488,12 @@ export default function AccountManagerDashboard() {
                       <div className="flex-1">
                         <p className="font-medium">{notification.title}</p>
                         <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
-                        <p className="text-xs text-gray-500 mt-2">{format(new Date(notification.createdAt), 'MMM dd, yyyy HH:mm')}</p>
+                        <p className="text-xs text-gray-500 mt-2">
+                          {notification.createdAt && !isNaN(new Date(notification.createdAt).getTime()) 
+                            ? format(new Date(notification.createdAt), 'MMM dd, yyyy HH:mm')
+                            : 'Just now'
+                          }
+                        </p>
                       </div>
                       <Badge className={notification.read ? 'bg-gray-100 text-gray-800' : 'bg-blue-100 text-blue-800'}>
                         {notification.read ? 'Read' : 'Unread'}
@@ -1525,7 +1542,11 @@ export default function AccountManagerDashboard() {
                           </Badge>
                         </div>
                         <p className="text-sm text-gray-600">
-                          {format(new Date(leave.startDate), 'MMM dd')} - {format(new Date(leave.endDate), 'MMM dd, yyyy')}
+                          {leave.startDate && !isNaN(new Date(leave.startDate).getTime()) 
+                            ? format(new Date(leave.startDate), 'MMM dd') 
+                            : 'Invalid start'} - {leave.endDate && !isNaN(new Date(leave.endDate).getTime()) 
+                            ? format(new Date(leave.endDate), 'MMM dd, yyyy')
+                            : 'Invalid end'}
                         </p>
                         <p className="text-sm text-gray-600">{leave.leaveType} • {leave.totalDays} days</p>
                         {leave.reason && (
