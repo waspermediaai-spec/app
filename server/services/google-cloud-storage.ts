@@ -3,14 +3,13 @@ import { Storage } from '@google-cloud/storage';
 // Initialize Google Cloud Storage with service account credentials
 const storage = new Storage({
   projectId: process.env.GOOGLE_CLOUD_PROJECT_ID,
-  keyFilename: undefined, // We'll use environment variables instead
   credentials: {
     client_email: process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
     private_key: process.env.GOOGLE_CLOUD_PRIVATE_KEY?.replace(/\\n/g, '\n'),
   },
 });
 
-const BUCKET_NAME = 'wasper-shoot-bookings';
+const BUCKET_NAME = process.env.GOOGLE_CLOUD_BUCKET || 'wasper-shoot-bookings';
 
 export interface UploadedFile {
   originalName: string;

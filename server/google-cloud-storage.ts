@@ -7,7 +7,10 @@ import { eq, sum } from 'drizzle-orm';
 // Google Cloud Storage configuration
 const storage = new Storage({
   projectId: process.env.GOOGLE_CLOUD_PROJECT_ID || 'wasper-ai-production',
-  keyFilename: process.env.GOOGLE_CLOUD_KEY_FILE,
+  credentials: {
+    client_email: process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
+    private_key: process.env.GOOGLE_CLOUD_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+  },
 });
 
 const BUCKET_NAME = process.env.GOOGLE_CLOUD_BUCKET || 'wasper-production-storage';

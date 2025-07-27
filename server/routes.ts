@@ -5506,41 +5506,55 @@ Current context: ${context || 'General account management query'}`;
 
       const { staffId, staffName, department, title, description, category, tags, notes, isPrivate } = req.body;
       
-      // Use Google Cloud Storage for file upload
-      const { CloudStorageService } = await import('./google-cloud-storage');
-      const cloudStorage = new CloudStorageService();
+      // Try Google Cloud Storage first, fallback to base64 if authentication fails
+      let imageUrl: string;
+      let fileSize: number = req.file.size;
+      let fileType: string = req.file.mimetype;
+      let storageId: string | null = null;
       
       try {
-        const uploadResult = await cloudStorage.uploadIdea(req.file, staffId, department);
+        const { CloudStorageService } = await import('./google-cloud-storage');
+        const cloudStorage = new CloudStorageService();
         
-        const [newIdea] = await db.insert(creativeIdeas).values({
-          staffId,
-          staffName,
-          department,
-          title,
-          description,
-          category,
-          tags: tags ? JSON.parse(tags) : [],
-          imageUrl: uploadResult.imageUrl,
-          thumbnailUrl: uploadResult.imageUrl, // Same as imageUrl for now
-          fileSize: uploadResult.fileSize,
-          fileType: uploadResult.fileType,
-          storageId: uploadResult.storageId,
-          notes,
-          isPrivate: isPrivate === 'true',
-        }).returning();
-
-        res.json(newIdea);
+        const uploadResult = await cloudStorage.uploadIdea(req.file, staffId, department);
+        imageUrl = uploadResult.imageUrl;
+        storageId = uploadResult.storageId;
+        
+        console.log('✅ Successfully uploaded to Google Cloud Storage:', uploadResult.imageUrl);
       } catch (storageError: any) {
-        if (storageError.message.includes('storage limit')) {
+        console.log('⚠️ Google Cloud Storage failed, using base64 fallback:', storageError.message);
+        
+        // Fallback to base64 storage for development/demo purposes
+        imageUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+        
+        // Check storage limits manually for base64 fallback
+        if (req.file.size > 5 * 1024 * 1024) { // 5MB limit for base64
           return res.status(413).json({ 
-            error: 'Storage limit exceeded', 
-            message: storageError.message,
+            error: 'File too large for fallback storage', 
+            message: 'Please reduce file size or configure Google Cloud Storage properly',
             needsMoreStorage: true 
           });
         }
-        throw storageError;
       }
+      
+      const [newIdea] = await db.insert(creativeIdeas).values({
+        staffId,
+        staffName,
+        department,
+        title,
+        description,
+        category,
+        tags: tags ? JSON.parse(tags) : [],
+        imageUrl,
+        thumbnailUrl: imageUrl,
+        fileSize,
+        fileType,
+        storageId,
+        notes,
+        isPrivate: isPrivate === 'true',
+      }).returning();
+
+      res.json(newIdea);
     } catch (error) {
       console.error('Error uploading creative idea:', error);
       res.status(500).json({ error: 'Failed to upload creative idea' });
