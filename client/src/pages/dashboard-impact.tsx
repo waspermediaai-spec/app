@@ -1424,7 +1424,7 @@ const ImpactDashboard = () => {
               <Crown className="w-8 h-8" style={{ color: '#F5C72E' }} />
               <div>
                 <h3 className="text-xl font-bold text-gray-900">Impact Plan - Enterprise Features Active</h3>
-                <p className="text-gray-600">Dedicated support, custom integrations, white-label options, and enterprise SLA</p>
+                <p className="text-gray-600">Dedicated support, custom integrations, and enterprise SLA</p>
               </div>
             </div>
             <div className="flex space-x-2">
@@ -2928,7 +2928,7 @@ const ImpactDashboard = () => {
                           </h3>
                           <p className="text-sm text-gray-600">
                             All integrations included in Impact Plan with dedicated enterprise support, 
-                            custom development, and white-label options available.
+                            custom development available.
                           </p>
                         </div>
                       </div>
@@ -3178,7 +3178,7 @@ const ImpactDashboard = () => {
                     <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
                       <FileText className="w-8 h-8 text-green-600 mb-3" />
                       <h4 className="font-medium mb-2">Enterprise Landing Pages</h4>
-                      <p className="text-sm text-gray-600 mb-3">High-converting B2B pages, white-label options</p>
+                      <p className="text-sm text-gray-600 mb-3">High-converting B2B pages</p>
                       <Button size="sm" variant="outline" className="w-full">
                         View Enterprise Pages
                       </Button>
@@ -3239,7 +3239,7 @@ const ImpactDashboard = () => {
                             All Enterprise Tools Included
                           </h5>
                           <p className="text-sm text-gray-600">
-                            Complete access to all enterprise marketing tools, white-label options, custom integrations, and dedicated support included in your Impact Plan.
+                            Complete access to all enterprise marketing tools, custom integrations, and dedicated support included in your Impact Plan.
                           </p>
                         </div>
                       </div>
