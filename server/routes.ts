@@ -3437,54 +3437,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Get all pending onboarding requests (Account Manager Dashboard)
-  app.get('/api/client-onboarding/pending', checkAdminAuth, async (req, res) => {
-    try {
-      const pendingClients = await db
-        .select()
-        .from(clientOnboarding)
-        .where(eq(clientOnboarding.approvedByAccountManager, false))
-        .orderBy(desc(clientOnboarding.createdAt));
 
-      res.json({ clients: pendingClients });
-    } catch (error) {
-      console.error('Error fetching pending clients:', error);
-      res.status(500).json({ error: 'Failed to fetch pending clients' });
-    }
-  });
 
-  // Approve client onboarding (Account Manager action)
-  app.post('/api/client-onboarding/:id/approve', checkAdminAuth, async (req, res) => {
-    try {
-      const { id } = req.params;
-      const { accountManagerId } = req.body;
 
-      const [updatedClient] = await db
-        .update(clientOnboarding)
-        .set({
-          approvedByAccountManager: true,
-          accountManagerId,
-          approvalDate: new Date(),
-          onboardingStatus: 'completed',
-          updatedAt: new Date()
-        })
-        .where(eq(clientOnboarding.id, parseInt(id)))
-        .returning();
-
-      if (!updatedClient) {
-        return res.status(404).json({ error: 'Client not found' });
-      }
-
-      res.json({ 
-        success: true, 
-        client: updatedClient,
-        message: 'Client approved successfully'
-      });
-    } catch (error) {
-      console.error('Client approval error:', error);
-      res.status(500).json({ error: 'Failed to approve client' });
-    }
-  });
 
   // Get approved clients for Video Production Dashboard
   app.get('/api/video-production/approved-clients', staffAuthMiddleware, async (req, res) => {
