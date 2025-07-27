@@ -1429,7 +1429,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-12 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-11 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -1473,10 +1473,6 @@ const ImpactDashboard = () => {
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
               Emails
-            </TabsTrigger>
-            <TabsTrigger value="team" className="flex items-center gap-1 text-xs">
-              <Users className="w-3 h-3" />
-              Team
             </TabsTrigger>
           </TabsList>
 
@@ -4039,6 +4035,15 @@ const ImpactDashboard = () => {
               >
                 <MessageSquare className="w-4 h-4 mr-2" />
                 Dedicated Support
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setActiveTab('team')}
+                style={{ borderColor: '#F5C72E', color: '#F5C72E' }}
+                className="hover:bg-wasper-gold hover:text-wasper-dark"
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Team Management
               </Button>
               <Button 
                 variant="outline"
