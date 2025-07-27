@@ -2,28 +2,28 @@ import { google } from 'googleapis';
 
 // Initialize Google Drive API with service account credentials
 const initializeDriveAPI = () => {
-  if (!process.env.GOOGLE_API_KEY && (!process.env.GOOGLE_CLOUD_CLIENT_EMAIL || !process.env.GOOGLE_CLOUD_PRIVATE_KEY)) {
-    console.warn('Google Drive API credentials not configured. Using demo mode.');
+  if (!process.env.GOOGLE_CLOUD_CLIENT_EMAIL || !process.env.GOOGLE_CLOUD_PRIVATE_KEY || !process.env.GOOGLE_CLOUD_PROJECT_ID) {
+    console.warn('Google Drive API service account credentials not configured. Using demo mode.');
     return null;
   }
 
-  // Use API Key if available (simpler setup)
-  if (process.env.GOOGLE_API_KEY) {
-    return google.drive({ 
-      version: 'v3', 
-      auth: process.env.GOOGLE_API_KEY 
-    });
+  try {
+    const auth = new google.auth.JWT(
+      process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
+      undefined,
+      process.env.GOOGLE_CLOUD_PRIVATE_KEY.replace(/\\n/g, '\n'),
+      [
+        'https://www.googleapis.com/auth/drive',
+        'https://www.googleapis.com/auth/drive.file'
+      ]
+    );
+
+    console.log('Google Drive API initialized with service account:', process.env.GOOGLE_CLOUD_CLIENT_EMAIL);
+    return google.drive({ version: 'v3', auth });
+  } catch (error) {
+    console.error('Failed to initialize Google Drive API:', error);
+    return null;
   }
-
-  // Fallback to service account
-  const auth = new google.auth.JWT(
-    process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
-    undefined,
-    process.env.GOOGLE_CLOUD_PRIVATE_KEY.replace(/\\n/g, '\n'),
-    ['https://www.googleapis.com/auth/drive']
-  );
-
-  return google.drive({ version: 'v3', auth });
 };
 
 export const drive = initializeDriveAPI();
