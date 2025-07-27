@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { Shield, Eye, EyeOff, ArrowLeft } from 'lucide-react';
@@ -12,7 +13,22 @@ const AdminLogin = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [rememberLogin, setRememberLogin] = useState(false);
   const { toast } = useToast();
+
+  // Load saved credentials on component mount
+  useEffect(() => {
+    const savedCredentials = localStorage.getItem('wasper_saved_credentials');
+    if (savedCredentials) {
+      try {
+        const parsed = JSON.parse(savedCredentials);
+        setCredentials({ username: parsed.username || '', password: parsed.password || '' });
+        setRememberLogin(true);
+      } catch (error) {
+        console.error('Error loading saved credentials:', error);
+      }
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +50,16 @@ const AdminLogin = () => {
       if (adminResponse.ok) {
         const adminData = await adminResponse.json();
         localStorage.setItem('adminToken', adminData.token);
+        
+        // Save credentials if remember login is checked
+        if (rememberLogin) {
+          localStorage.setItem('wasper_saved_credentials', JSON.stringify({
+            username: credentials.username,
+            password: credentials.password
+          }));
+        } else {
+          localStorage.removeItem('wasper_saved_credentials');
+        }
         
         toast({
           title: 'Admin Login Successful',
@@ -59,6 +85,16 @@ const AdminLogin = () => {
         const staffData = await staffResponse.json();
         localStorage.setItem('staff_token', staffData.token);
         localStorage.setItem('staff_user', JSON.stringify(staffData.staff));
+        
+        // Save credentials if remember login is checked
+        if (rememberLogin) {
+          localStorage.setItem('wasper_saved_credentials', JSON.stringify({
+            username: credentials.username,
+            password: credentials.password
+          }));
+        } else {
+          localStorage.removeItem('wasper_saved_credentials');
+        }
         
         toast({
           title: 'Staff Login Successful',
@@ -162,6 +198,18 @@ const AdminLogin = () => {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </Button>
               </div>
+            </div>
+
+            {/* Remember Login Details Checkbox */}
+            <div className="flex items-center space-x-2">
+              <Checkbox 
+                id="remember"
+                checked={rememberLogin}
+                onCheckedChange={(checked) => setRememberLogin(checked as boolean)}
+              />
+              <Label htmlFor="remember" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                Remember login details
+              </Label>
             </div>
 
             <Button
