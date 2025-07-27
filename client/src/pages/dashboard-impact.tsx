@@ -4032,6 +4032,8 @@ const ImpactDashboard = () => {
               <Button 
                 variant="outline"
                 onClick={() => setShowDedicatedSupport(true)}
+                style={{ borderColor: '#F5C72E', color: '#333132' }}
+                className="hover:bg-wasper-gold hover:text-wasper-dark"
               >
                 <MessageSquare className="w-4 h-4 mr-2" />
                 Dedicated Support
@@ -4048,6 +4050,8 @@ const ImpactDashboard = () => {
               <Button 
                 variant="outline"
                 onClick={() => setShowBillingModal(true)}
+                style={{ borderColor: '#F5C72E', color: '#333132' }}
+                className="hover:bg-wasper-gold hover:text-wasper-dark"
               >
                 <CreditCard className="w-4 h-4 mr-2" />
                 Billing
@@ -4055,6 +4059,8 @@ const ImpactDashboard = () => {
               <Button 
                 variant="outline"
                 onClick={handleCancelPlan}
+                style={{ borderColor: '#F5C72E', color: '#333132' }}
+                className="hover:bg-wasper-gold hover:text-wasper-dark"
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Cancel Plan
