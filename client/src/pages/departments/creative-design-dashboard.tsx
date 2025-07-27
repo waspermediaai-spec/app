@@ -259,6 +259,16 @@ const CreativeDesignDashboard = () => {
     }
   };
 
+  const handleLogout = () => {
+    toast({
+      title: "Logging Out",
+      description: "You have been successfully logged out.",
+    });
+    setTimeout(() => {
+      window.location.href = '/admin-login';
+    }, 1000);
+  };
+
   const renderOverviewTab = () => (
     <div className="space-y-6" onClick={updateActivity}>
       {/* Stats Overview */}
@@ -629,12 +639,38 @@ const CreativeDesignDashboard = () => {
     <div className="min-h-screen bg-gray-50">
       {/* Wasper Golden Header */}
       <div 
-        className="w-full py-4 px-6 shadow-sm"
+        className="w-full py-4 px-6 shadow-sm flex items-center justify-between"
         style={{ backgroundColor: '#F5C72E' }}
       >
-        <h1 className="text-xl font-bold" style={{ color: '#333132' }}>
-          Creative Design Dashboard - {staffInfo.staffName}
-        </h1>
+        <div className="flex items-center space-x-4">
+          <div className="w-10 h-10 bg-black bg-opacity-10 rounded-lg flex items-center justify-center">
+            <Palette className="h-6 w-6 text-black" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold" style={{ color: '#333132' }}>
+              Creative Design Dashboard
+            </h1>
+            <p className="text-black opacity-80">Welcome back, {staffInfo.staffName}</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-3">
+          <Badge 
+            variant="outline" 
+            className="bg-black bg-opacity-10 text-black border-black border-opacity-20"
+          >
+            {staffInfo.country}
+          </Badge>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleLogout}
+            className="bg-black bg-opacity-10 text-black border-black border-opacity-20 hover:bg-black hover:bg-opacity-20"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </div>
       </div>
 
       <div className="container mx-auto px-6 py-6">
