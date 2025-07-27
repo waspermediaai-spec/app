@@ -995,22 +995,12 @@ export default function AccountManagerDashboard() {
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Staff Check-In/Out Tracking</h3>
                   <div className="flex items-center gap-2">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline">
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {format(currentDate, 'PPP')}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={currentDate}
-                      onSelect={(date) => date && setCurrentDate(date)}
-                      initialFocus
+                    <Input
+                      type="date"
+                      value={currentDate.toISOString().split('T')[0]}
+                      onChange={(e) => setCurrentDate(new Date(e.target.value))}
+                      className="w-auto"
                     />
-                  </PopoverContent>
-                </Popover>
               </div>
             </div>
             
@@ -1396,22 +1386,12 @@ export default function AccountManagerDashboard() {
                       
                       <div>
                         <label className="block text-sm font-medium mb-2">Due Date</label>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" className="w-full justify-start text-left font-normal">
-                              <CalendarIcon className="mr-2 h-4 w-4" />
-                              {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Select date'}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0">
-                            <Calendar
-                              mode="single"
-                              selected={newTask.dueDate}
-                              onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
+                        <Input
+                          type="date"
+                          value={newTask.dueDate ? newTask.dueDate.toISOString().split('T')[0] : ''}
+                          onChange={(e) => setNewTask({...newTask, dueDate: new Date(e.target.value)})}
+                          className="w-full"
+                        />
                       </div>
 
                       <div className="flex items-end">

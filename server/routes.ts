@@ -4245,11 +4245,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(404).json({ error: 'Task not found' });
       }
 
-      // Update task with WhatsApp sent status
+      // Update task as sent (fields not in schema, just for status)
       await db.update(accountManagerTasks)
         .set({ 
-          whatsappSent: true, 
-          staffWhatsappNumber,
           updatedAt: new Date()
         })
         .where(eq(accountManagerTasks.id, taskId));
@@ -4275,7 +4273,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       let query = db.select().from(staffAttendance);
       
       if (date) {
-        query = query.where(eq(staffAttendance.date, date as string));
+        const parsedDate = new Date(date as string);
+        query = query.where(eq(staffAttendance.date, parsedDate));
       }
       if (staffUsername) {
         query = query.where(eq(staffAttendance.staffUsername, staffUsername as string));
@@ -4386,16 +4385,16 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       let query = db.select().from(managerCalendar);
       
       if (managerId) {
-        query = query.where(eq(managerCalendar.managerId, managerId as string));
+        query = query.where(eq(managerCalendar.createdBy, managerId as string));
       }
       if (eventDate) {
-        query = query.where(eq(managerCalendar.eventDate, eventDate as string));
+        query = query.where(eq(managerCalendar.startTime, eventDate as string));
       }
       if (eventType) {
         query = query.where(eq(managerCalendar.eventType, eventType as string));
       }
       
-      const events = await query.orderBy(asc(managerCalendar.eventDate));
+      const events = await query.orderBy(asc(managerCalendar.startTime));
       res.json(events);
     } catch (error) {
       console.error('Fetch calendar error:', error);
