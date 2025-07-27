@@ -502,7 +502,7 @@ const AdminDashboard = () => {
 
         {/* Main Navigation Tabs */}
         <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger 
               value="wasper-ai" 
               className="flex items-center gap-2"
@@ -562,6 +562,18 @@ const AdminDashboard = () => {
             >
               <Users className="w-4 h-4" />
               Wasper Media Staff
+            </TabsTrigger>
+            <TabsTrigger 
+              value="wasper-media" 
+              className="flex items-center gap-2"
+              style={{
+                backgroundColor: activeSection === 'wasper-media' ? '#F5C72E' : '',
+                color: activeSection === 'wasper-media' ? '#333132' : '',
+                fontWeight: activeSection === 'wasper-media' ? '600' : ''
+              }}
+            >
+              <Target className="w-4 h-4" />
+              Wasper Media
             </TabsTrigger>
           </TabsList>
 
@@ -1531,6 +1543,411 @@ const AdminDashboard = () => {
                       </div>
                     </CardContent>
                   </Card>
+                </TabsContent>
+              </Tabs>
+            </div>
+          </TabsContent>
+
+          {/* Wasper Media Team Support Section */}
+          <TabsContent value="wasper-media">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                    Wasper Media Operations
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    Team approvals, inter-department workflows, and business support systems
+                  </p>
+                </div>
+              </div>
+
+              <Tabs defaultValue="approvals" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-4">
+                  <TabsTrigger value="approvals" className="flex items-center gap-2">
+                    <UserCheck className="w-4 h-4" />
+                    Shoot Approvals
+                  </TabsTrigger>
+                  <TabsTrigger value="workflows" className="flex items-center gap-2">
+                    <Target className="w-4 h-4" />
+                    Team Workflows
+                  </TabsTrigger>
+                  <TabsTrigger value="requests" className="flex items-center gap-2">
+                    <Activity className="w-4 h-4" />
+                    Support Requests
+                  </TabsTrigger>
+                  <TabsTrigger value="coordination" className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Department Coordination
+                  </TabsTrigger>
+                </TabsList>
+
+                {/* Shoot Approvals Tab */}
+                <TabsContent value="approvals">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold">Video Shoot Approval Requests</h4>
+                      <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                        3 Pending Approvals
+                      </Badge>
+                    </div>
+
+                    <div className="grid gap-4">
+                      {/* Shoot Approval Request 1 */}
+                      <Card className="border-l-4 border-blue-400">
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <Calendar className="w-5 h-5 text-blue-600" />
+                              </div>
+                              <div>
+                                <h4 className="font-semibold">Impact Client: Dublin Creative Agency</h4>
+                                <p className="text-sm text-gray-600">Video Production Request - High Priority</p>
+                              </div>
+                            </CardTitle>
+                            <Badge variant="secondary" className="bg-blue-100 text-blue-700">
+                              Pending Admin Approval
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                              <p className="text-sm font-medium mb-1">Shoot Type</p>
+                              <p className="text-sm text-gray-600">Video + Still Photography</p>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium mb-1">Preferred Dates</p>
+                              <p className="text-sm text-gray-600">Jan 30, 2025 or Feb 2, 2025</p>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium mb-1">Duration</p>
+                              <p className="text-sm text-gray-600">Full Day (8+ hours)</p>
+                            </div>
+                          </div>
+                          <div className="mb-4">
+                            <p className="text-sm font-medium mb-1">Project Description</p>
+                            <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                              Brand refresh campaign for Q1 2025. Need professional headshots for 12 team members, 
+                              office environment shots, and 3 short promotional videos for social media.
+                            </p>
+                          </div>
+                          <div className="flex gap-3">
+                            <Button 
+                              size="sm" 
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              className="hover:opacity-90"
+                            >
+                              Approve & Schedule
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              View Full Request
+                            </Button>
+                            <Button size="sm" variant="outline" className="text-blue-600 border-blue-200">
+                              Request Changes
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Shoot Approval Request 2 */}
+                      <Card className="border-l-4 border-green-400">
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                <Calendar className="w-5 h-5 text-green-600" />
+                              </div>
+                              <div>
+                                <h4 className="font-semibold">Growth Client: TechFlow Solutions</h4>
+                                <p className="text-sm text-gray-600">Product Demo Video - Standard Priority</p>
+                              </div>
+                            </CardTitle>
+                            <Badge variant="secondary" className="bg-green-100 text-green-700">
+                              Pending Admin Approval
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                              <p className="text-sm font-medium mb-1">Shoot Type</p>
+                              <p className="text-sm text-gray-600">Video Only</p>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium mb-1">Preferred Date</p>
+                              <p className="text-sm text-gray-600">Feb 5, 2025</p>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium mb-1">Duration</p>
+                              <p className="text-sm text-gray-600">Half Day (4 hours)</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-3">
+                            <Button 
+                              size="sm" 
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              className="hover:opacity-90"
+                            >
+                              Approve & Schedule
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              View Full Request
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                {/* Team Workflows Tab */}
+                <TabsContent value="workflows">
+                  <div className="space-y-6">
+                    <h4 className="font-semibold">Inter-Department Workflow Management</h4>
+                    
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Active Workflow Chains</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                              <div>
+                                <p className="font-medium text-sm">Content → Design → Social</p>
+                                <p className="text-xs text-gray-600">5 active projects</p>
+                              </div>
+                              <Badge className="bg-blue-100 text-blue-700">Running</Badge>
+                            </div>
+                            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                              <div>
+                                <p className="font-medium text-sm">Video → Post → Social</p>
+                                <p className="text-xs text-gray-600">3 active projects</p>
+                              </div>
+                              <Badge className="bg-green-100 text-green-700">Running</Badge>
+                            </div>
+                            <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                              <div>
+                                <p className="font-medium text-sm">SEO → Content → Design</p>
+                                <p className="text-xs text-gray-600">2 pending approvals</p>
+                              </div>
+                              <Badge className="bg-orange-100 text-orange-700">Pending</Badge>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Department Performance</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm">Social Media</span>
+                              <div className="flex items-center gap-2">
+                                <div className="w-20 h-2 bg-gray-200 rounded-full">
+                                  <div className="w-16 h-2 bg-green-500 rounded-full"></div>
+                                </div>
+                                <span className="text-xs text-green-600">95%</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm">Video Production</span>
+                              <div className="flex items-center gap-2">
+                                <div className="w-20 h-2 bg-gray-200 rounded-full">
+                                  <div className="w-14 h-2 bg-blue-500 rounded-full"></div>
+                                </div>
+                                <span className="text-xs text-blue-600">88%</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm">Creative Design</span>
+                              <div className="flex items-center gap-2">
+                                <div className="w-20 h-2 bg-gray-200 rounded-full">
+                                  <div className="w-18 h-2 bg-orange-500 rounded-full"></div>
+                                </div>
+                                <span className="text-xs text-orange-600">92%</span>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                {/* Support Requests Tab */}
+                <TabsContent value="requests">
+                  <div className="space-y-6">
+                    <h4 className="font-semibold">Team Support Requests</h4>
+                    
+                    <div className="grid gap-4">
+                      <Card className="border-l-4 border-red-400">
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                                <Activity className="w-4 h-4 text-red-600" />
+                              </div>
+                              <div>
+                                <h4 className="text-base font-semibold">Equipment Request - Video Team</h4>
+                                <p className="text-sm text-gray-600">New camera equipment needed for Q1 projects</p>
+                              </div>
+                            </CardTitle>
+                            <Badge variant="destructive">Urgent</Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-gray-600 mb-3">
+                            Current equipment showing wear. Need budget approval for Sony FX6 camera system 
+                            to maintain production quality for Impact clients.
+                          </p>
+                          <div className="flex gap-2">
+                            <Button size="sm" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Approve Budget
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              Review Request
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="border-l-4 border-yellow-400">
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <Users className="w-4 h-4 text-yellow-600" />
+                              </div>
+                              <div>
+                                <h4 className="text-base font-semibold">Additional Team Member - Social Media</h4>
+                                <p className="text-sm text-gray-600">Workload increase requires additional specialist</p>
+                              </div>
+                            </CardTitle>
+                            <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">
+                              Review Needed
+                            </Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-gray-600 mb-3">
+                            Growth and Impact client onboarding has increased social media workload by 40%. 
+                            Requesting approval to hire additional social media specialist.
+                          </p>
+                          <div className="flex gap-2">
+                            <Button size="sm" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Approve Hiring
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              Review Metrics
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                {/* Department Coordination Tab */}
+                <TabsContent value="coordination">
+                  <div className="space-y-6">
+                    <h4 className="font-semibold">Department Coordination Center</h4>
+                    
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Cross-Department Projects</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-2">
+                            <div className="p-2 bg-blue-50 rounded text-sm">
+                              <p className="font-medium">Q1 Brand Campaign</p>
+                              <p className="text-xs text-gray-600">Design → Video → Social</p>
+                            </div>
+                            <div className="p-2 bg-green-50 rounded text-sm">
+                              <p className="font-medium">Client Onboarding</p>
+                              <p className="text-xs text-gray-600">Account → Content → SEO</p>
+                            </div>
+                            <div className="p-2 bg-purple-50 rounded text-sm">
+                              <p className="font-medium">Website Refresh</p>
+                              <p className="text-xs text-gray-600">SEO → Design → Content</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Resource Allocation</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div>
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="text-sm">Design Team</span>
+                                <span className="text-xs text-gray-600">85% utilized</span>
+                              </div>
+                              <div className="w-full h-2 bg-gray-200 rounded-full">
+                                <div className="w-4/5 h-2 bg-green-500 rounded-full"></div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="text-sm">Video Team</span>
+                                <span className="text-xs text-gray-600">95% utilized</span>
+                              </div>
+                              <div className="w-full h-2 bg-gray-200 rounded-full">
+                                <div className="w-full h-2 bg-orange-500 rounded-full"></div>
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="text-sm">Content Team</span>
+                                <span className="text-xs text-gray-600">70% utilized</span>
+                              </div>
+                              <div className="w-full h-2 bg-gray-200 rounded-full">
+                                <div className="w-3/5 h-2 bg-blue-500 rounded-full"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-base">Quick Actions</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-2">
+                            <Button size="sm" variant="outline" className="w-full justify-start">
+                              <Calendar className="w-4 h-4 mr-2" />
+                              Schedule Team Meeting
+                            </Button>
+                            <Button size="sm" variant="outline" className="w-full justify-start">
+                              <Users className="w-4 h-4 mr-2" />
+                              Create Project Team
+                            </Button>
+                            <Button size="sm" variant="outline" className="w-full justify-start">
+                              <Activity className="w-4 h-4 mr-2" />
+                              Generate Team Report
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              className="w-full justify-start" 
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            >
+                              <Target className="w-4 h-4 mr-2" />
+                              Emergency Coordination
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
                 </TabsContent>
               </Tabs>
             </div>
