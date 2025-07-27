@@ -470,9 +470,6 @@ export default function DashboardPage() {
           }
         });
         
-        // FOR TESTING: Clear onboarding status to show modal
-        localStorage.removeItem('onboarding_completed');
-        
         // Check if demo user has completed onboarding
         const hasOnboarding = localStorage.getItem('onboarding_completed') === 'true';
         
@@ -919,9 +916,7 @@ export default function DashboardPage() {
     );
   }
 
-  if (!hasCompletedOnboarding) {
-    return null; // Will redirect to onboarding
-  }
+  // Allow dashboard to show even without completed onboarding (modal will appear after 4 seconds)
 
   const completedTasks = currentWeekTasks.filter(task => task.completed).length;
   const totalTasks = currentWeekTasks.length;
