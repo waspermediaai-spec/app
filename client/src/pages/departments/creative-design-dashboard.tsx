@@ -320,7 +320,7 @@ const CreativeDesignDashboard = () => {
                 <p className="text-sm text-gray-600">This Month</p>
                 <p className="text-2xl font-bold text-[#333132]">2,500</p>
               </div>
-              <DollarSign className="w-8 h-8 text-[#F5C72E]" />
+              <TrendingUp className="w-8 h-8 text-[#F5C72E]" />
             </div>
           </CardContent>
         </Card>
