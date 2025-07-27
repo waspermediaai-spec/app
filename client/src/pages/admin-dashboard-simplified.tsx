@@ -286,6 +286,30 @@ const AdminDashboard = () => {
     refetchInterval: 30000 // Refresh every 30 seconds
   });
 
+  // Fetch pending client onboarding
+  const { data: pendingClients = [], isLoading: pendingLoading } = useQuery({
+    queryKey: ['/api/client-onboarding/pending'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/client-onboarding/pending');
+      if (!response.ok) throw new Error('Failed to fetch pending clients');
+      const data = await response.json();
+      return data.clients || [];
+    },
+    refetchInterval: 60000 // Refresh every minute
+  });
+
+  // Fetch approved client onboarding
+  const { data: approvedClients = [], isLoading: approvedLoading } = useQuery({
+    queryKey: ['/api/client-onboarding/approved'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/client-onboarding/approved');
+      if (!response.ok) throw new Error('Failed to fetch approved clients');
+      const data = await response.json();
+      return data.clients || [];
+    },
+    refetchInterval: 60000 // Refresh every minute
+  });
+
   // Add user mutation
   const addUserMutation = useMutation({
     mutationFn: (userData: any) => apiRequest('POST', '/api/admin/add-user', userData).then(res => res.json()),
@@ -1074,163 +1098,158 @@ const AdminDashboard = () => {
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="pending" className="flex items-center gap-2">
                     <Activity className="w-4 h-4" />
-                    Pending Approval (2)
+                    Pending Approval ({pendingClients.length})
                   </TabsTrigger>
                   <TabsTrigger value="approved" className="flex items-center gap-2">
                     <UserCheck className="w-4 h-4" />
-                    Approved Clients (5)
+                    Approved Clients ({approvedClients.length})
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="pending">
-                  <div className="grid gap-6">
-                    {/* Pending Client 1 */}
-                    <Card className="border-l-4 border-orange-400">
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                              <User className="w-5 h-5 text-orange-600" />
-                            </div>
-                            <div>
-                              <h4 className="font-semibold">TechFlow Solutions Ltd</h4>
-                              <p className="text-sm text-gray-600">Growth Plan - €399/month</p>
-                            </div>
-                          </CardTitle>
-                          <Badge variant="secondary" className="bg-orange-100 text-orange-700">
-                            Pending Review
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid md:grid-cols-2 gap-4 mb-4">
-                          <div>
-                            <p className="text-sm font-medium mb-1">Contact Person</p>
-                            <p className="text-sm text-gray-600">Sarah Johnson</p>
-                            <p className="text-sm text-gray-600">sarah@techflow.ie</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium mb-1">Business Details</p>
-                            <p className="text-sm text-gray-600">Software Development</p>
-                            <p className="text-sm text-gray-600">50-100 employees</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <Button 
-                            size="sm" 
-                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                            className="hover:opacity-90"
-                          >
-                            Approve & Setup Dashboard
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            View Full Application
-                          </Button>
-                          <Button size="sm" variant="outline" className="text-red-600 border-red-200">
-                            Request More Info
-                          </Button>
-                        </div>
+                  {pendingLoading ? (
+                    <div className="text-center py-8">
+                      <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-4" />
+                      <p className="text-gray-600">Loading pending clients...</p>
+                    </div>
+                  ) : pendingClients.length === 0 ? (
+                    <Card>
+                      <CardContent className="p-8 text-center">
+                        <UserCheck className="w-12 h-12 mx-auto text-green-600 mb-4" />
+                        <h4 className="text-lg font-medium text-gray-900 mb-2">All Caught Up!</h4>
+                        <p className="text-gray-600">No pending client approvals at the moment.</p>
                       </CardContent>
                     </Card>
-
-                    {/* Pending Client 2 */}
-                    <Card className="border-l-4 border-purple-400">
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                              <User className="w-5 h-5 text-purple-600" />
+                  ) : (
+                    <div className="grid gap-6">
+                      {pendingClients.map((client) => (
+                        <Card key={client.id} className={`border-l-4 ${client.subscriptionTier === 'impact' ? 'border-purple-400' : 'border-orange-400'}`}>
+                          <CardHeader>
+                            <div className="flex items-center justify-between">
+                              <CardTitle className="flex items-center gap-3">
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                  client.subscriptionTier === 'impact' ? 'bg-purple-100' : 'bg-orange-100'
+                                }`}>
+                                  <User className={`w-5 h-5 ${
+                                    client.subscriptionTier === 'impact' ? 'text-purple-600' : 'text-orange-600'
+                                  }`} />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold">{client.businessName}</h4>
+                                  <p className="text-sm text-gray-600">
+                                    {client.subscriptionTier === 'impact' ? 'Impact Plan' : 'Growth Plan'} - 
+                                    Submitted {new Date(client.createdAt).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              </CardTitle>
+                              <Badge variant="secondary" className={`${
+                                client.subscriptionTier === 'impact' ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-orange-700'
+                              }`}>
+                                Pending Review
+                              </Badge>
                             </div>
-                            <div>
-                              <h4 className="font-semibold">Dublin Creative Agency</h4>
-                              <p className="text-sm text-gray-600">Impact Plan - €1,200/month</p>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid md:grid-cols-2 gap-4 mb-4">
+                              <div>
+                                <p className="text-sm font-medium mb-1">Contact Person</p>
+                                <p className="text-sm text-gray-600">{client.contactName}</p>
+                                <p className="text-sm text-gray-600">{client.email}</p>
+                                {client.phone && <p className="text-sm text-gray-600">{client.phone}</p>}
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium mb-1">Business Details</p>
+                                <p className="text-sm text-gray-600">{client.industry}</p>
+                                <p className="text-sm text-gray-600">{client.businessSize}</p>
+                                {client.monthlyBudget && (
+                                  <p className="text-sm text-green-600 font-medium">Budget: {client.monthlyBudget}</p>
+                                )}
+                              </div>
                             </div>
-                          </CardTitle>
-                          <Badge variant="secondary" className="bg-purple-100 text-purple-700">
-                            Pending Review
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid md:grid-cols-2 gap-4 mb-4">
-                          <div>
-                            <p className="text-sm font-medium mb-1">Contact Person</p>
-                            <p className="text-sm text-gray-600">Michael O'Brien</p>
-                            <p className="text-sm text-gray-600">michael@dublincreative.ie</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium mb-1">Business Details</p>
-                            <p className="text-sm text-gray-600">Creative & Marketing</p>
-                            <p className="text-sm text-gray-600">25-50 employees</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <Button 
-                            size="sm" 
-                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                            className="hover:opacity-90"
-                          >
-                            Approve & Setup Dashboard
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            View Full Application
-                          </Button>
-                          <Button size="sm" variant="outline" className="text-red-600 border-red-200">
-                            Request More Info
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                            <div className="flex gap-3">
+                              <Button 
+                                size="sm" 
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                                className="hover:opacity-90"
+                              >
+                                Approve & Setup Dashboard
+                              </Button>
+                              <Button size="sm" variant="outline">
+                                View Full Application
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-red-600 border-red-200">
+                                Request More Info
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
                 </TabsContent>
 
                 <TabsContent value="approved">
-                  <div className="grid gap-4">
-                    {/* Approved Client Examples */}
+                  {approvedLoading ? (
+                    <div className="text-center py-8">
+                      <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-4" />
+                      <p className="text-gray-600">Loading approved clients...</p>
+                    </div>
+                  ) : approvedClients.length === 0 ? (
                     <Card>
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                              <UserCheck className="w-5 h-5 text-green-600" />
-                            </div>
-                            <div>
-                              <h4 className="font-semibold">Green Energy Solutions</h4>
-                              <p className="text-sm text-gray-600">Growth Plan - Active since Jan 2025</p>
-                            </div>
-                          </CardTitle>
-                          <div className="flex items-center gap-2">
-                            <Badge className="bg-green-100 text-green-700">Active</Badge>
-                            <Button size="sm" variant="outline">
-                              Access Dashboard
-                            </Button>
-                          </div>
-                        </div>
-                      </CardHeader>
+                      <CardContent className="p-8 text-center">
+                        <UserCheck className="w-12 h-12 mx-auto text-gray-600 mb-4" />
+                        <h4 className="text-lg font-medium text-gray-900 mb-2">No Approved Clients Yet</h4>
+                        <p className="text-gray-600">Approved clients will appear here once onboarding is complete.</p>
+                      </CardContent>
                     </Card>
-
-                    <Card>
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                              <UserCheck className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <div className="grid gap-4">
+                      {approvedClients.map((client) => (
+                        <Card key={client.id}>
+                          <CardHeader>
+                            <div className="flex items-center justify-between">
+                              <CardTitle className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                  <UserCheck className="w-5 h-5 text-green-600" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold">{client.businessName}</h4>
+                                  <p className="text-sm text-gray-600">
+                                    {client.subscriptionTier === 'impact' ? 'Impact Plan' : 'Growth Plan'} - 
+                                    Active since {new Date(client.approvedAt || client.createdAt).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              </CardTitle>
+                              <div className="flex items-center gap-2">
+                                <Badge className="bg-green-100 text-green-700">Active</Badge>
+                                <Button size="sm" variant="outline">
+                                  Access Dashboard
+                                </Button>
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="font-semibold">Cork Financial Services</h4>
-                              <p className="text-sm text-gray-600">Impact Plan - Active since Dec 2024</p>
+                          </CardHeader>
+                          <CardContent className="pt-0">
+                            <div className="grid md:grid-cols-3 gap-4 text-sm">
+                              <div>
+                                <span className="text-gray-600">Contact:</span>
+                                <p>{client.contactName}</p>
+                                <p className="text-gray-500">{client.email}</p>
+                              </div>
+                              <div>
+                                <span className="text-gray-600">Industry:</span>
+                                <p>{client.industry}</p>
+                                <p className="text-gray-500">{client.businessSize}</p>
+                              </div>
+                              <div>
+                                <span className="text-gray-600">Budget:</span>
+                                <p className="text-green-600 font-medium">{client.monthlyBudget || 'Not specified'}</p>
+                              </div>
                             </div>
-                          </CardTitle>
-                          <div className="flex items-center gap-2">
-                            <Badge className="bg-green-100 text-green-700">Active</Badge>
-                            <Button size="sm" variant="outline">
-                              Access Dashboard
-                            </Button>
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </Card>
-                  </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
                 </TabsContent>
               </Tabs>
             </div>

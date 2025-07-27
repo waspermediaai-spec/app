@@ -5049,7 +5049,19 @@ const ImpactDashboard = () => {
       </Dialog>
 
       {/* Mandatory Business/Marketing Onboarding Modal */}
-      <Dialog open={showOnboardingModal} onOpenChange={() => {}}>
+      <Dialog open={showOnboardingModal} onOpenChange={(open) => {
+        if (!open) {
+          setShowOnboardingModal(false);
+          // Only show toast if user hasn't completed onboarding yet
+          if (onboardingStatus !== 'completed') {
+            toast({
+              title: "Onboarding Incomplete",
+              description: "You can complete this form later in the Business Profile tab.",
+              variant: "default",
+            });
+          }
+        }
+      }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">

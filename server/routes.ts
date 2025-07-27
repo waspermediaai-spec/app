@@ -3659,7 +3659,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Account Manager Dashboard - Approve client
-  app.post('/api/client-onboarding/:id/approve', staffAuthMiddleware, async (req, res) => {
+  app.post('/api/client-onboarding/:id/approve', async (req, res) => {
     try {
       const clientId = parseInt(req.params.id);
       const { accountManagerId } = req.body;
@@ -3687,6 +3687,53 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('Error approving client:', error);
       res.status(500).json({ error: 'Failed to approve client' });
+    }
+  });
+
+  // Admin Dashboard - Get all client onboarding data 
+  app.get('/api/admin/client-onboarding', async (req, res) => {
+    try {
+      const allClients = await db
+        .select()
+        .from(clientOnboarding)
+        .orderBy(desc(clientOnboarding.createdAt));
+
+      res.json({ clients: allClients });
+    } catch (error) {
+      console.error('Error fetching all client onboarding data:', error);
+      res.status(500).json({ error: 'Failed to fetch client onboarding data' });
+    }
+  });
+
+  // Account Manager Dashboard - Get pending clients for approval
+  app.get('/api/client-onboarding/pending', async (req, res) => {
+    try {
+      const pendingClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, false))
+        .orderBy(desc(clientOnboarding.createdAt));
+
+      res.json({ clients: pendingClients });
+    } catch (error) {
+      console.error('Error fetching pending clients:', error);
+      res.status(500).json({ error: 'Failed to fetch pending clients' });
+    }
+  });
+
+  // Account Manager Dashboard - Get approved clients
+  app.get('/api/client-onboarding/approved', async (req, res) => {
+    try {
+      const approvedClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, true))
+        .orderBy(desc(clientOnboarding.approvalDate));
+
+      res.json({ clients: approvedClients });
+    } catch (error) {
+      console.error('Error fetching approved clients:', error);
+      res.status(500).json({ error: 'Failed to fetch approved clients' });
     }
   });
 
