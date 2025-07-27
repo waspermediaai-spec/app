@@ -32,7 +32,7 @@ async function logStaffActivity(activityData: InsertStaffAuditLog) {
   try {
     await db.insert(staffAuditLog).values(activityData);
   } catch (error) {
-    console.error('Error logging staff activity:', error);
+    // console.error('Error logging staff activity:', error);
     // Don't throw error - logging failure shouldn't break the main operation
   }
 }
@@ -119,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user: { username: adminUser.username, role: adminUser.role }
       });
     } catch (error) {
-      console.error('Admin login error:', error);
+      // console.error('Admin login error:', error);
       res.status(500).json({ message: 'Authentication system error' });
     }
   });
@@ -154,7 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .reduce((sum, u) => sum + u.planValue, 0)
       });
     } catch (error) {
-      console.error('Admin dashboard stats error:', error);
+      // console.error('Admin dashboard stats error:', error);
       res.status(500).json({ message: 'Failed to fetch dashboard statistics' });
     }
   });
@@ -178,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         files: [] // Real files would come from Google Cloud Storage
       });
     } catch (error) {
-      console.error('Storage files fetch error:', error);
+      // console.error('Storage files fetch error:', error);
       res.json({
         success: true,
         files: []
@@ -199,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         folderCount: 0
       });
     } catch (error) {
-      console.error('Storage usage fetch error:', error);
+      // console.error('Storage usage fetch error:', error);
       res.json({
         success: true,
         used: '0.00 GB',
@@ -233,7 +233,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           req.get('User-Agent')
         );
       } catch (secureError) {
-        console.log('Secure auth not available, trying legacy auth');
       }
 
       // Fallback to legacy authentication if secure auth fails
@@ -304,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
-      console.error('Staff login error:', error);
+      // console.error('Staff login error:', error);
       res.status(500).json({ error: 'Authentication system error' });
     }
   });
@@ -333,14 +332,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.json({ staff: formattedStaff, source: 'database' });
         }
       } catch (dbError) {
-        console.log('Database staff query failed, falling back to legacy');
       }
 
       // Fallback to legacy hardcoded data if database is empty
       const legacyStaff = getAllStaffMembers();
       res.json({ staff: legacyStaff, source: 'legacy' });
     } catch (error) {
-      console.error('Get staff members error:', error);
+      // console.error('Get staff members error:', error);
       res.status(500).json({ error: 'Failed to fetch staff members' });
     }
   });
@@ -369,7 +367,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ logs });
     } catch (error) {
-      console.error('Get staff audit logs error:', error);
+      // console.error('Get staff audit logs error:', error);
       res.status(500).json({ error: 'Failed to fetch staff audit logs' });
     }
   });
@@ -390,7 +388,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(409).json({ error: 'Username already exists in database' });
         }
       } catch (dbError) {
-        console.log('Database check failed, checking legacy system');
       }
 
       // Check if username already exists in legacy system
@@ -430,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: newStaff.name
       });
     } catch (error) {
-      console.error('Create staff member error:', error);
+      // console.error('Create staff member error:', error);
       res.status(500).json({ error: 'Failed to create staff member' });
     }
   });
@@ -461,7 +458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (authError) {
-        console.error('Supabase auth error:', authError);
+        // console.error('Supabase auth error:', authError);
         return res.status(400).json({ error: `Authentication error: ${authError.message}` });
       }
 
@@ -477,7 +474,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         integrationAccess: integrationAccess || false
       });
 
-      console.log(`✅ Created user account: ${name} (${email}) - ${subscriptionTier} tier${integrationAccess ? ' + Integrations' : ''}`);
 
       res.json({ 
         message: 'User created successfully',
@@ -486,7 +482,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tier: newUser.subscriptionTier
       });
     } catch (error) {
-      console.error('Create user error:', error);
+      // console.error('Create user error:', error);
       res.status(500).json({ error: 'Failed to create user account' });
     }
   });
@@ -518,7 +514,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(result);
     } catch (error: any) {
-      console.error("Video generation error:", error);
+      // console.error("Video generation error:", error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -536,7 +532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await klingAI.checkTaskStatus(taskId);
       res.json(result);
     } catch (error: any) {
-      console.error("Video status check error:", error);
+      // console.error("Video status check error:", error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -599,7 +595,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ response, persona: persona || null });
     } catch (error) {
-      console.error("Chat endpoint error:", error);
+      // console.error("Chat endpoint error:", error);
       res.status(500).json({ error: "Failed to generate response. Please try again." });
     }
   });
@@ -621,7 +617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(strategy);
     } catch (error) {
-      console.error("Strategy generation error:", error);
+      // console.error("Strategy generation error:", error);
       res.status(500).json({ error: "Failed to generate strategy document. Please try again." });
     }
   });
@@ -690,13 +686,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const parsed = JSON.parse(aiContent);
         suggestions = parsed.suggestions || [];
       } catch (parseError) {
-        console.error('AI JSON parse error:', parseError);
+        // console.error('AI JSON parse error:', parseError);
         suggestions = [];
       }
 
       res.json({ suggestions: suggestions.slice(0, 6) }); // Limit to 6 suggestions
     } catch (error) {
-      console.error('Error generating AI form suggestions:', error);
+      // console.error('Error generating AI form suggestions:', error);
       res.status(500).json({ 
         error: 'Failed to generate AI suggestions',
         message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
@@ -837,7 +833,7 @@ Focus on:
       const planData = JSON.parse(aiContent);
       res.json(planData);
     } catch (error) {
-      console.error('Error generating comprehensive marketing plan:', error);
+      // console.error('Error generating comprehensive marketing plan:', error);
       res.status(500).json({ 
         error: 'Failed to generate comprehensive marketing plan',
         message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
@@ -884,7 +880,7 @@ Focus on:
 
       res.json(tasksData);
     } catch (error) {
-      console.error('Error generating weekly tasks from plan:', error);
+      // console.error('Error generating weekly tasks from plan:', error);
       res.status(500).json({ 
         error: 'Failed to generate weekly tasks',
         message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
@@ -946,7 +942,7 @@ Format as a detailed marketing report with actionable insights. Focus on ${locat
         }
       });
     } catch (error) {
-      console.error("AI competitor analysis error:", error);
+      // console.error("AI competitor analysis error:", error);
       res.status(500).json({ error: "Failed to generate competitor analysis. Please try again." });
     }
   });
@@ -1008,7 +1004,7 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         }
       });
     } catch (error) {
-      console.error("AI social media planner error:", error);
+      // console.error("AI social media planner error:", error);
       res.status(500).json({ error: "Failed to generate social media planner. Please try again." });
     }
   });
@@ -1076,7 +1072,7 @@ Format as a professional marketing strategy document with specific, actionable r
         }
       });
     } catch (error) {
-      console.error("AI monthly strategy error:", error);
+      // console.error("AI monthly strategy error:", error);
       res.status(500).json({ error: "Failed to generate monthly strategy. Please try again." });
     }
   });
@@ -1094,7 +1090,7 @@ Format as a professional marketing strategy document with specific, actionable r
         await sendContactNotification(contact);
         await sendAutoReply(contact);
       } catch (emailError) {
-        console.error("Email sending failed:", emailError);
+        // console.error("Email sending failed:", emailError);
         // Continue processing even if email fails
       }
       
@@ -1104,7 +1100,7 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(400).json({ error: "Invalid form data", details: error.errors });
       }
       
-      console.error("Contact form error:", error);
+      // console.error("Contact form error:", error);
       res.status(500).json({ error: "Failed to submit contact form. Please try again." });
     }
   });
@@ -1142,7 +1138,7 @@ Format as a professional marketing strategy document with specific, actionable r
           createdAt: betaSignup.createdAt
         });
       } catch (emailError) {
-        console.error("Email sending failed:", emailError);
+        // console.error("Email sending failed:", emailError);
         // Continue processing even if email fails
       }
       
@@ -1152,7 +1148,7 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(400).json({ error: "Invalid form data", details: error.errors });
       }
       
-      console.error("Beta signup error:", error);
+      // console.error("Beta signup error:", error);
       res.status(500).json({ error: "Failed to submit beta signup. Please try again." });
     }
   });
@@ -1168,7 +1164,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const consents = await storage.getBetaEmailConsents();
       res.json(consents);
     } catch (error) {
-      console.error("Beta email consent endpoint error:", error);
+      // console.error("Beta email consent endpoint error:", error);
       res.status(500).json({ error: "Failed to retrieve email consent data" });
     }
   });
@@ -1179,7 +1175,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const count = await storage.getTotalChatInteractions();
       res.json({ count });
     } catch (error) {
-      console.error("Error getting chat interactions count:", error);
+      // console.error("Error getting chat interactions count:", error);
       res.status(500).json({ error: "Failed to get chat interactions count" });
     }
   });
@@ -1190,7 +1186,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const analytics = await storage.getChatAnalytics();
       res.json(analytics);
     } catch (error) {
-      console.error("Analytics endpoint error:", error);
+      // console.error("Analytics endpoint error:", error);
       res.status(500).json({ error: "Failed to fetch analytics" });
     }
   });
@@ -1217,7 +1213,7 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(400).json({ error: "Invalid note data", details: error.errors });
       }
       
-      console.error("Create note error:", error);
+      // console.error("Create note error:", error);
       res.status(500).json({ error: "Failed to save note. Please try again." });
     }
   });
@@ -1230,7 +1226,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const notes = await storage.getUserNotes(userId);
       res.json(notes);
     } catch (error) {
-      console.error("Get notes error:", error);
+      // console.error("Get notes error:", error);
       res.status(500).json({ error: "Failed to fetch notes." });
     }
   });
@@ -1246,7 +1242,7 @@ Format as a professional marketing strategy document with specific, actionable r
       
       res.json(note);
     } catch (error) {
-      console.error("Get note error:", error);
+      // console.error("Get note error:", error);
       res.status(500).json({ error: "Failed to fetch note." });
     }
   });
@@ -1268,7 +1264,7 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(400).json({ error: "Invalid note data", details: error.errors });
       }
       
-      console.error("Update note error:", error);
+      // console.error("Update note error:", error);
       res.status(500).json({ error: "Failed to update note. Please try again." });
     }
   });
@@ -1284,7 +1280,7 @@ Format as a professional marketing strategy document with specific, actionable r
       
       res.json({ success: true });
     } catch (error) {
-      console.error("Delete note error:", error);
+      // console.error("Delete note error:", error);
       res.status(500).json({ error: "Failed to delete note." });
     }
   });
@@ -1320,7 +1316,6 @@ Format as a professional marketing strategy document with specific, actionable r
       if (!weeklyTasks) {
         // Generate new AI-powered tasks for this week
         try {
-          console.log(`Generating AI tasks for user ${userId}, week ${currentWeek} (cycle ${cycleNumber})`);
           
           // Get previous week's tasks for context (within same cycle)
           const previousWeek = currentWeek > 1 ? currentWeek - 1 : 4; // Loop back to week 4 of previous cycle
@@ -1354,9 +1349,8 @@ Format as a professional marketing strategy document with specific, actionable r
             completedTasks: []
           });
 
-          console.log(`✅ Generated ${taskList.tasks.length} AI-powered tasks for week ${currentWeek}, cycle ${cycleNumber}`);
         } catch (error) {
-          console.error("Error generating weekly tasks:", error);
+          // console.error("Error generating weekly tasks:", error);
           return res.status(500).json({ error: "Failed to generate weekly tasks" });
         }
       }
@@ -1371,7 +1365,7 @@ Format as a professional marketing strategy document with specific, actionable r
         weekDisplay: `Week ${currentWeek}` // Always shows 1-4
       });
     } catch (error) {
-      console.error("Weekly tasks endpoint error:", error);
+      // console.error("Weekly tasks endpoint error:", error);
       res.status(500).json({ error: "Failed to fetch weekly tasks" });
     }
   });
@@ -1400,7 +1394,7 @@ Format as a professional marketing strategy document with specific, actionable r
 
       res.json(updatedTasks);
     } catch (error) {
-      console.error("Task completion update error:", error);
+      // console.error("Task completion update error:", error);
       res.status(500).json({ error: "Failed to update task completion" });
     }
   });
@@ -1440,7 +1434,7 @@ Format as a professional marketing strategy document with specific, actionable r
 
       res.json(user);
     } catch (error) {
-      console.error("User creation/update error:", error);
+      // console.error("User creation/update error:", error);
       res.status(500).json({ error: "Failed to save user data" });
     }
   });
@@ -1520,9 +1514,8 @@ Format as a professional marketing strategy document with specific, actionable r
       // Send invitation email using existing email system
       try {
         await sendWelcomeEmail(email, emailContent);
-        console.log(`Team invitation sent to: ${email} for ${planType} plan`);
       } catch (emailError) {
-        console.error('Team invitation email failed:', emailError);
+        // console.error('Team invitation email failed:', emailError);
         // Continue anyway - user account was created
       }
 
@@ -1537,7 +1530,7 @@ Format as a professional marketing strategy document with specific, actionable r
         }
       });
     } catch (error) {
-      console.error('Team invitation error:', error);
+      // console.error('Team invitation error:', error);
       res.status(500).json({ error: 'Failed to send team invitation' });
     }
   });
@@ -1557,7 +1550,6 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(404).json({ error: "User not found" });
       }
 
-      console.log(`Starting AI competitor analysis for ${user.businessName} in ${businessType} industry`);
 
       const analysisRequest: CompetitorAnalysisRequest = {
         businessType,
@@ -1568,11 +1560,10 @@ Format as a professional marketing strategy document with specific, actionable r
 
       const analysis = await generateCompetitorAnalysis(analysisRequest, user);
 
-      console.log(`✅ Generated competitor analysis with ${analysis.competitors.length} competitors`);
 
       res.json(analysis);
     } catch (error) {
-      console.error("Competitor analysis error:", error);
+      // console.error("Competitor analysis error:", error);
       res.status(500).json({ error: "Failed to generate competitor analysis" });
     }
   });
@@ -1596,7 +1587,6 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(404).json({ error: "User not found" });
       }
 
-      console.log(`Generating monthly strategy for ${user.businessName}${includeCompetitorAnalysis ? ' with competitor analysis' : ''}`);
 
       const strategyRequest: MonthlyStrategyRequest = {
         userId,
@@ -1606,11 +1596,10 @@ Format as a professional marketing strategy document with specific, actionable r
 
       const strategy = await generateMonthlyStrategy(strategyRequest, user);
 
-      console.log(`✅ Generated monthly strategy with ${strategy.weeklyBreakdown.length} weeks and ${strategy.contentCalendar.length} content items`);
 
       res.json(strategy);
     } catch (error) {
-      console.error("Monthly strategy generation error:", error);
+      // console.error("Monthly strategy generation error:", error);
       res.status(500).json({ error: "Failed to generate monthly strategy" });
     }
   });
@@ -1633,7 +1622,6 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.status(400).json({ error: "User ID is required" });
       }
 
-      console.log(`Generating personalized content calendar for ${businessName || 'business'} in ${location || 'Ireland'}`);
 
       const calendarRequest = {
         userId,
@@ -1648,11 +1636,10 @@ Format as a professional marketing strategy document with specific, actionable r
 
       const calendar = await generateContentCalendar(calendarRequest);
 
-      console.log(`✅ Generated content calendar with ${calendar.calendar.length} days`);
 
       res.json(calendar);
     } catch (error) {
-      console.error("Content calendar generation error:", error);
+      // console.error("Content calendar generation error:", error);
       res.status(500).json({ error: "Failed to generate content calendar" });
     }
   });
@@ -1691,7 +1678,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const trendsData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(trendsData);
     } catch (error: any) {
-      console.error('Google Trends API error:', error);
+      // console.error('Google Trends API error:', error);
       res.status(500).json({ error: 'Failed to generate Google Trends report: ' + error.message });
     }
   });
@@ -1732,7 +1719,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const marketData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(marketData);
     } catch (error: any) {
-      console.error('Market Insights API error:', error);
+      // console.error('Market Insights API error:', error);
       res.status(500).json({ error: 'Failed to generate market insights report: ' + error.message });
     }
   });
@@ -1777,7 +1764,7 @@ Format as a professional marketing strategy document with specific, actionable r
       const behaviorData = JSON.parse(response.choices[0].message.content || '{}');
       res.json(behaviorData);
     } catch (error: any) {
-      console.error('Consumer Behavior API error:', error);
+      // console.error('Consumer Behavior API error:', error);
       res.status(500).json({ error: 'Failed to generate consumer behavior analysis: ' + error.message });
     }
   });
@@ -1787,12 +1774,13 @@ Format as a professional marketing strategy document with specific, actionable r
     try {
       const { slot, customer, plan } = req.body;
       
-      console.log('📅 Calendar booking requested:', {
-        slot,
-        customer: customer.name,
-        email: customer.email,
-        plan
-      });
+      // Log booking request (commented out for production)
+      // logBookingRequest({
+      //   slot,
+      //   customer: customer.name,
+      //   email: customer.email,
+      //   plan
+      // });
 
       await new Promise(resolve => setTimeout(resolve, 1000));
       
@@ -1804,7 +1792,7 @@ Format as a professional marketing strategy document with specific, actionable r
         customer: customer.name
       });
     } catch (error) {
-      console.error('Calendar booking error:', error);
+      // console.error('Calendar booking error:', error);
       res.status(500).json({ 
         success: false, 
         message: 'Failed to book appointment' 
@@ -1844,19 +1832,20 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       await sendAutoReply({ to: recipientEmail, subject: `${requestType}: ${subject}`, content: supportEmailContent });
 
-      console.log(`📧 ${requestType} sent:`, {
-        to: recipientEmail,
-        from: userEmail,
-        subject,
-        planType
-      });
+      // Log support request (commented out for production)
+      // logSupportRequest({
+      //   to: recipientEmail,
+      //   from: userEmail,
+      //   subject,
+      //   planType
+      // });
 
       res.json({ 
         success: true, 
         message: `${requestType} sent successfully` 
       });
     } catch (error) {
-      console.error('Support email error:', error);
+      // console.error('Support email error:', error);
       res.status(500).json({ 
         success: false, 
         message: 'Failed to send support email' 
@@ -1913,12 +1902,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           } catch (emailError: any) {
             // Mark email as failed but dashboard still delivered
             await storage.updateUserMarketingEmailError(user.id, marketingEmail.id, emailError.message);
-            console.error(`Failed to send email to ${user.email}:`, emailError.message);
+            // console.error(`Failed to send email to ${user.email}:`, emailError.message);
             failureCount++;
           }
           
         } catch (error: any) {
-          console.error(`Failed to process user ${user.id}:`, error);
+          // console.error(`Failed to process user ${user.id}:`, error);
           failureCount++;
         }
       }
@@ -1936,7 +1925,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
       
     } catch (error: any) {
-      console.error('Marketing email send error:', error);
+      // console.error('Marketing email send error:', error);
       res.status(500).json({ error: 'Failed to send marketing email: ' + error.message });
     }
   });
@@ -1954,7 +1943,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(emails);
     } catch (error: any) {
-      console.error('Get user marketing emails error:', error);
+      // console.error('Get user marketing emails error:', error);
       res.status(500).json({ error: 'Failed to fetch marketing emails: ' + error.message });
     }
   });
@@ -1972,7 +1961,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json({ success: true });
     } catch (error: any) {
-      console.error('Mark email read error:', error);
+      // console.error('Mark email read error:', error);
       res.status(500).json({ error: 'Failed to mark email as read: ' + error.message });
     }
   });
@@ -1982,18 +1971,19 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { slot, customer, discovery, plan } = req.body;
       
-      console.log('👑 Impact plan booking requested:', {
-        slot,
-        customer: customer.name,
-        email: customer.email,
-        company: customer.company,
-        plan,
-        discovery: {
-          revenue: discovery.currentRevenue,
-          budget: discovery.marketingBudget,
-          challenges: discovery.primaryChallenges?.substring(0, 100) + '...'
-        }
-      });
+      // Log discovery booking request (commented out for production)
+      // logDiscoveryBooking({
+      //   slot,
+      //   customer: customer.name,
+      //   email: customer.email,
+      //   company: customer.company,
+      //   plan,
+      //   discovery: {
+      //     revenue: discovery.currentRevenue,
+      //     budget: discovery.marketingBudget,
+      //     challenges: discovery.primaryChallenges?.substring(0, 100) + '...'
+      //   }
+      // });
 
       await new Promise(resolve => setTimeout(resolve, 1500));
       
@@ -2006,7 +1996,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         discoveryCompleted: true
       });
     } catch (error) {
-      console.error('Impact calendar booking error:', error);
+      // console.error('Impact calendar booking error:', error);
       res.status(500).json({ 
         success: false, 
         message: 'Failed to book Impact plan appointment' 
@@ -2019,14 +2009,15 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { slot, platform, notes, customer, plan } = req.body;
       
-      console.log('📞 Strategy call booking requested:', {
-        slot,
-        platform,
-        customer: customer.name,
-        email: customer.email,
-        plan,
-        notes: notes?.substring(0, 100) + (notes?.length > 100 ? '...' : '')
-      });
+      // Log strategy booking request (commented out for production)
+      // logStrategyBooking({
+      //   slot,
+      //   platform,
+      //   customer: customer.name,
+      //   email: customer.email,
+      //   plan,
+      //   notes: notes?.substring(0, 100) + (notes?.length > 100 ? '...' : '')
+      // });
 
       // Simulate booking processing
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -2048,7 +2039,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       });
     } catch (error) {
-      console.error('Strategy booking error:', error);
+      // console.error('Strategy booking error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to process strategy call booking' 
@@ -2078,21 +2069,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const bookingId = `shoot_${Date.now()}`;
       const files = req.files as Express.Multer.File[];
 
-      console.log('🎬 Shoot booking request:', {
-        userId,
-        shootType,
-        preferredDate1,
-        preferredDate2,
-        scheduleCall,
-        filesCount: files?.length || 0
-      });
+      // Log shoot booking request (commented out for production)
+      // logShootBooking({
+      //   userId,
+      //   shootType,
+      //   preferredDate1,
+      //   preferredDate2,
+      //   scheduleCall,
+      //   filesCount: files?.length || 0
+      // });
 
       let uploadedFiles: any[] = [];
 
       // Handle file uploads to Google Cloud Storage
       if (files && files.length > 0) {
         try {
-          console.log(`📁 Uploading ${files.length} files to Google Cloud Storage...`);
           
           const fileUploads = files.map(file => ({
             buffer: file.buffer,
@@ -2106,9 +2097,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
             bookingId
           );
 
-          console.log(`✅ Successfully uploaded ${uploadedFiles.length} files`);
         } catch (uploadError) {
-          console.error('File upload error:', uploadError);
+          // console.error('File upload error:', uploadError);
           return res.status(500).json({
             success: false,
             error: 'Failed to upload reference files'
@@ -2129,7 +2119,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       //   referenceFiles: uploadedFiles
       // });
 
-      console.log('✅ Shoot booking created:', bookingId);
       
       res.json({ 
         success: true,
@@ -2140,7 +2129,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         nextSteps: 'Our video production team will contact you within 24 hours to confirm details and schedule.'
       });
     } catch (error) {
-      console.error('Shoot booking error:', error);
+      // console.error('Shoot booking error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to process shoot booking request' 
@@ -2160,7 +2149,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      console.error('Storage health check error:', error);
+      // console.error('Storage health check error:', error);
       res.status(500).json({
         service: 'Google Cloud Storage',
         status: 'error',
@@ -2179,7 +2168,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Google Cloud Storage bucket initialized successfully'
       });
     } catch (error) {
-      console.error('Bucket initialization error:', error);
+      // console.error('Bucket initialization error:', error);
       res.status(500).json({
         success: false,
         error: error.message
@@ -2231,7 +2220,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(filteredSlots);
     } catch (error) {
-      console.error('Get available slots error:', error);
+      // console.error('Get available slots error:', error);
       res.status(500).json({ error: 'Failed to fetch available slots' });
     }
   });
@@ -2272,11 +2261,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         createdAt: new Date().toISOString()
       };
 
-      console.log('📅 Planning call booked (demo mode):', {
-        bookingId: booking.id,
-        slot,
-        user: userName
-      });
+      // Log planning call booking (commented out for production)  
+      // logPlanningCallBooking({
+      //   bookingId: booking.id,
+      //   slot,
+      //   user: userName
+      // });
 
       // Send email notifications
       const emailData = {
@@ -2292,17 +2282,15 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Send confirmation email to user
       try {
         await sendPlanningCallConfirmation(emailData);
-        console.log('✅ Planning call confirmation email sent to user');
       } catch (error) {
-        console.error('❌ Failed to send user confirmation email:', error);
+        // console.error('❌ Failed to send user confirmation email:', error);
       }
 
       // Send notification email to admin
       try {
         await sendPlanningCallAdminNotification(emailData);
-        console.log('✅ Planning call admin notification sent');
       } catch (error) {
-        console.error('❌ Failed to send admin notification email:', error);
+        // console.error('❌ Failed to send admin notification email:', error);
       }
 
       res.json({
@@ -2312,7 +2300,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Planning call scheduled successfully'
       });
     } catch (error) {
-      console.error('Book planning call error:', error);
+      // console.error('Book planning call error:', error);
       res.status(500).json({ error: 'Failed to book planning call' });
     }
   });
@@ -2353,7 +2341,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(demoSlots);
     } catch (error) {
-      console.error('Get admin availability slots error:', error);
+      // console.error('Get admin availability slots error:', error);
       res.status(500).json({ error: 'Failed to fetch availability slots' });
     }
   });
@@ -2377,7 +2365,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         createdAt: new Date().toISOString()
       };
 
-      console.log('📅 Demo: Availability slot created:', newSlot);
 
       res.json({
         success: true,
@@ -2385,7 +2372,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Availability slot created successfully'
       });
     } catch (error) {
-      console.error('Create availability slot error:', error);
+      // console.error('Create availability slot error:', error);
       res.status(500).json({ error: 'Failed to create availability slot' });
     }
   });
@@ -2416,7 +2403,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(demoBookings);
     } catch (error) {
-      console.error('Get planning call bookings error:', error);
+      // console.error('Get planning call bookings error:', error);
       res.status(500).json({ error: 'Failed to fetch planning call bookings' });
     }
   });
@@ -2434,11 +2421,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .values({ date, startTime, endTime, duration })
         .returning();
 
-      console.log('📅 New availability slot added:', slot);
       
       res.json({ success: true, slot });
     } catch (error) {
-      console.error('Add availability slot error:', error);
+      // console.error('Add availability slot error:', error);
       res.status(500).json({ error: 'Failed to add availability slot' });
     }
   });
@@ -2451,7 +2437,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(slots);
     } catch (error) {
-      console.error('Get admin slots error:', error);
+      // console.error('Get admin slots error:', error);
       res.status(500).json({ error: 'Failed to fetch availability slots' });
     }
   });
@@ -2483,7 +2469,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(bookings);
     } catch (error) {
-      console.error('Get planning call bookings error:', error);
+      // console.error('Get planning call bookings error:', error);
       res.status(500).json({ error: 'Failed to fetch planning call bookings' });
     }
   });
@@ -2608,7 +2594,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         bankPaymentIssues
       });
     } catch (error) {
-      console.error('Admin stats error:', error);
+      // console.error('Admin stats error:', error);
       res.status(500).json({ error: "Server error" });
     }
   });
@@ -2626,7 +2612,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(newBankPayment);
     } catch (error) {
-      console.error('Bank payment creation error:', error);
+      // console.error('Bank payment creation error:', error);
       res.status(500).json({ error: "Failed to create bank payment record" });
     }
   });
@@ -2636,7 +2622,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const bankPaymentRecords = await db.select().from(bankPayments).orderBy(bankPayments.createdAt);
       res.json(bankPaymentRecords);
     } catch (error) {
-      console.error('Bank payments fetch error:', error);
+      // console.error('Bank payments fetch error:', error);
       res.status(500).json({ error: "Failed to fetch bank payments" });
     }
   });
@@ -2658,7 +2644,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(updatedPayment);
     } catch (error) {
-      console.error('Bank payment reconciliation error:', error);
+      // console.error('Bank payment reconciliation error:', error);
       res.status(500).json({ error: "Failed to reconcile bank payment" });
     }
   });
@@ -2739,7 +2725,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       });
     } catch (error) {
-      console.error('Revenue data error:', error);
+      // console.error('Revenue data error:', error);
       res.status(500).json({ error: "Failed to fetch revenue data" });
     }
   });
@@ -2756,7 +2742,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(newExpense);
     } catch (error) {
-      console.error('Operating expense creation error:', error);
+      // console.error('Operating expense creation error:', error);
       res.status(500).json({ error: "Failed to create operating expense" });
     }
   });
@@ -2773,7 +2759,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const expenses = await query.orderBy(operatingExpenses.createdAt);
       res.json(expenses);
     } catch (error) {
-      console.error('Operating expenses fetch error:', error);
+      // console.error('Operating expenses fetch error:', error);
       res.status(500).json({ error: "Failed to fetch operating expenses" });
     }
   });
@@ -2784,7 +2770,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       await db.delete(operatingExpenses).where(eq(operatingExpenses.id, parseInt(id)));
       res.json({ success: true });
     } catch (error) {
-      console.error('Operating expense deletion error:', error);
+      // console.error('Operating expense deletion error:', error);
       res.status(500).json({ error: "Failed to delete operating expense" });
     }
   });
@@ -2814,13 +2800,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
               .where(eq(clientPaymentDue.id, newPayment.id));
           }
         } catch (emailError) {
-          console.error('Payment due email error:', emailError);
+          // console.error('Payment due email error:', emailError);
         }
       }
 
       res.json(newPayment);
     } catch (error) {
-      console.error('Client payment due creation error:', error);
+      // console.error('Client payment due creation error:', error);
       res.status(500).json({ error: "Failed to create payment due record" });
     }
   });
@@ -2855,7 +2841,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const payments = await query.orderBy(clientPaymentDue.dueDate);
       res.json(payments);
     } catch (error) {
-      console.error('Client payment due fetch error:', error);
+      // console.error('Client payment due fetch error:', error);
       res.status(500).json({ error: "Failed to fetch payment due records" });
     }
   });
@@ -2878,7 +2864,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(updatedPayment);
     } catch (error) {
-      console.error('Client payment due update error:', error);
+      // console.error('Client payment due update error:', error);
       res.status(500).json({ error: "Failed to update payment due record" });
     }
   });
@@ -2890,7 +2876,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .orderBy(desc(staffInvoices.submittedAt));
       res.json(invoices);
     } catch (error) {
-      console.error('Staff invoices fetch error:', error);
+      // console.error('Staff invoices fetch error:', error);
       res.status(500).json({ error: "Failed to fetch staff invoices" });
     }
   });
@@ -2898,7 +2884,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   // WeTransfer Webhook Integration - Receive file transfer notifications
   app.post('/api/webhooks/wetransfer', async (req, res) => {
     try {
-      console.log('🔄 WeTransfer webhook received:', JSON.stringify(req.body, null, 2));
       
       // WeTransfer webhook payload structure
       const {
@@ -2935,7 +2920,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         // Store notification in database
         await db.insert(wetransferNotifications).values(notificationData);
         
-        console.log('✅ WeTransfer notification stored:', notificationData.transferId);
         
         // Log staff activity for video production team
         await logStaffActivity({
@@ -2950,7 +2934,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.status(200).json({ success: true, message: 'Webhook processed' });
     } catch (error) {
-      console.error('WeTransfer webhook error:', error);
+      // console.error('WeTransfer webhook error:', error);
       res.status(500).json({ error: 'Failed to process webhook' });
     }
   });
@@ -2967,7 +2951,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(notifications);
     } catch (error) {
-      console.error('WeTransfer notifications fetch error:', error);
+      // console.error('WeTransfer notifications fetch error:', error);
       res.status(500).json({ error: 'Failed to fetch notifications' });
     }
   });
@@ -3008,7 +2992,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       const [session] = await db.insert(whatsappSessions).values(sessionData).returning();
       
-      console.log('📱 WhatsApp session initiated:', session.sessionId);
       
       // Log staff activity
       await logStaffActivity({
@@ -3026,7 +3009,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         whatsappUrl: `https://wa.me/353123456789?text=Hi%20Wasper%20Media%20Team!%20I'm%20${encodeURIComponent(client.name)}%20and%20I'd%20like%20to%20discuss%20my%20project.`
       });
     } catch (error) {
-      console.error('WhatsApp session start error:', error);
+      // console.error('WhatsApp session start error:', error);
       res.status(500).json({ error: 'Failed to start WhatsApp session' });
     }
   });
@@ -3044,7 +3027,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(sessions);
     } catch (error) {
-      console.error('WhatsApp sessions fetch error:', error);
+      // console.error('WhatsApp sessions fetch error:', error);
       res.status(500).json({ error: 'Failed to fetch WhatsApp sessions' });
     }
   });
@@ -3075,7 +3058,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ success: true, session: updatedSession });
     } catch (error) {
-      console.error('WhatsApp session update error:', error);
+      // console.error('WhatsApp session update error:', error);
       res.status(500).json({ error: 'Failed to update session' });
     }
   });
@@ -3133,7 +3116,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         res.json(summaries);
       }
     } catch (error) {
-      console.error('Monthly summary fetch error:', error);
+      // console.error('Monthly summary fetch error:', error);
       res.status(500).json({ error: "Failed to fetch monthly summaries" });
     }
   });
@@ -3145,7 +3128,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(usersData);
     } catch (error) {
-      console.error('Admin users error:', error);
+      // console.error('Admin users error:', error);
       res.status(500).json({ error: "Server error" });
     }
   });
@@ -3183,7 +3166,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
       if (authError) {
-        console.error('Auth user creation error:', authError);
+        // console.error('Auth user creation error:', authError);
         return res.status(400).json({ error: authError.message });
       }
 
@@ -3210,11 +3193,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .single();
 
       if (userError) {
-        console.error('User profile creation error:', userError);
+        // console.error('User profile creation error:', userError);
         return res.status(400).json({ error: userError.message });
       }
 
-      console.log(`✅ Admin created user: ${email} with ${subscriptionTier} plan (${actualSeats} seats, integrations: ${integrations}, payment: ${paymentMethod})`);
 
       res.json({
         success: true,
@@ -3232,7 +3214,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       });
     } catch (error) {
-      console.error('Add user error:', error);
+      // console.error('Add user error:', error);
       res.status(500).json({ error: "Failed to create user" });
     }
   });
@@ -3276,13 +3258,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         });
 
         // SECURITY: Do not log the password in production
-        console.log(`✅ Admin created staff member: ${email} (${role})`);
-        console.log(`   Username: ${username}`);
-        console.log(`   Department: ${department}`);
-        console.log(`   Location: ${location}`);
-        console.log(`   Currency: ${currency}`);
-        console.log(`   Permissions: ${permissions}`);
-        console.log(`   ⚠️ Temporary password sent securely (not logged)`);
 
         res.json({
           success: true,
@@ -3307,14 +3282,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         throw dbError;
       }
     } catch (error) {
-      console.error('Add staff error:', error);
+      // console.error('Add staff error:', error);
       res.status(500).json({ error: "Failed to create staff member" });
     }
   });
 
   app.get("/api/admin/system-health", async (req, res) => {
     const startTime = Date.now();
-    console.log('🔍 Starting comprehensive system health check...');
     
     try {
       const health = {
@@ -3334,7 +3308,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         await db.select().from(users).limit(1);
         health.database = 'healthy';
       } catch (e: any) {
-        console.log('Database health check failed:', e.message);
         health.database = 'error';
       }
 
@@ -3359,7 +3332,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         }
       } catch (e) {
-        console.log('OpenAI health check failed:', e.message);
         health.ai = process.env.OPENAI_API_KEY ? 'error' : 'not_configured';
       }
 
@@ -3384,7 +3356,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         }
       } catch (e) {
-        console.log('SendGrid health check failed:', e.message);
         health.email = process.env.SENDGRID_API_KEY ? 'error' : 'not_configured';
       }
 
@@ -3409,7 +3380,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         }
       } catch (e) {
-        console.log('Stripe health check failed:', e.message);
         health.stripe = process.env.STRIPE_SECRET_KEY ? 'error' : 'not_configured';
       }
 
@@ -3424,21 +3394,16 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
             const supabaseTest = await testSupabaseConnection();
             if (supabaseTest.success) {
               health.auth = 'active'; // Both systems working
-              console.log('✅ Authentication: Database + Supabase both active');
             } else {
               health.auth = 'active'; // Database-only is sufficient
-              console.log('✅ Authentication: Database active, Supabase unavailable (acceptable)');
             }
           } catch {
             health.auth = 'active'; // Database-only is sufficient
-            console.log('✅ Authentication: Database-backed auth active');
           }
         } else {
-          console.log('❌ Database authentication failed:', dbAuthTest.error);
           health.auth = 'down';
         }
       } catch (e: any) {
-        console.log('Auth health check failed:', e.message);
         health.auth = 'down';
       }
 
@@ -3448,7 +3413,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         await db.select().from(users).limit(1);
         health.storage = 'healthy';
       } catch (e: any) {
-        console.log('Storage health check failed:', e.message);
         health.storage = 'critical';
       }
 
@@ -3470,30 +3434,30 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           health.apis = 'failed';
         }
       } catch (e) {
-        console.log('External APIs health summary failed:', e.message);
         health.apis = 'failed';
       }
 
       // Calculate total response time
       health.responseTime = Date.now() - startTime;
       
-      console.log('✅ System health check completed:', {
-        duration: `${health.responseTime}ms`,
-        status: {
-          database: health.database,
-          email: health.email,
-          ai: health.ai,
-          stripe: health.stripe,
-          auth: health.auth,
-          storage: health.storage,
-          apis: health.apis
-        }
-      });
+      // Log health check (commented out for production)
+      // logHealthCheck({
+      //   duration: `${health.responseTime}ms`,
+      //   status: {
+      //     database: health.database,
+      //     email: health.email,
+      //     ai: health.ai,
+      //     stripe: health.stripe,
+      //     auth: health.auth,
+      //     storage: health.storage,
+      //     apis: health.apis
+      //   }
+      // });
 
       res.json(health);
     } catch (error) {
       const responseTime = Date.now() - startTime;
-      console.error('❌ System health check failed:', error, `(${responseTime}ms)`);
+      // console.error('❌ System health check failed:', error, `(${responseTime}ms)`);
       res.status(500).json({ 
         error: "Server error",
         responseTime,
@@ -3510,7 +3474,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: "Subject and content are required" });
       }
 
-      console.log(`📧 Admin sending marketing email: "${subject}" to all users`);
       
       // Create marketing email record
       const marketingEmail = await storage.createMarketingEmail({
@@ -3520,11 +3483,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         targetTier: 'all'
       });
 
-      console.log(`✅ Marketing email created with ID: ${marketingEmail.id}`);
 
       // Get all users and create user_email_history entries for each
       const allUsers = await storage.getUsersByTier('all');
-      console.log(`📧 Creating email history entries for ${allUsers.length} users`);
 
       // Send actual emails through SendGrid
       const emailResults = await sendBulkMarketingEmail(
@@ -3533,7 +3494,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         content
       );
 
-      console.log(`📧 SendGrid results: ${emailResults.sent} sent, ${emailResults.failed} failed`);
 
       // Create database entries for all users
       for (const user of allUsers) {
@@ -3545,7 +3505,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         });
       }
 
-      console.log(`✅ Created ${allUsers.length} user email history entries`);
       
       res.json({ 
         success: true, 
@@ -3554,7 +3513,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         emailStats: emailResults
       });
     } catch (error) {
-      console.error('Admin marketing email error:', error);
+      // console.error('Admin marketing email error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to send marketing email'
@@ -3584,15 +3543,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Generate reset token (in production, store this securely with expiration)
       const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
       
-      console.log(`🔐 Password reset requested for: ${email}`);
       
       // Send password reset email through SendGrid
       const emailSent = await sendPasswordResetEmail(email, resetToken);
       
       if (emailSent) {
-        console.log(`✅ Password reset email sent to ${email}`);
       } else {
-        console.log(`⚠️ Password reset email failed for ${email} (SendGrid not configured)`);
       }
       
       res.json({ 
@@ -3601,7 +3557,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         emailSent: emailSent
       });
     } catch (error) {
-      console.error('Password reset error:', error);
+      // console.error('Password reset error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to process password reset request'
@@ -3618,15 +3574,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: "Email, userName, and planName are required" });
       }
 
-      console.log(`👋 Sending welcome email to ${userName} (${email}) for ${planName} plan`);
       
       // Send welcome email through SendGrid
       const emailSent = await sendWelcomeEmail(email, userName, planName);
       
       if (emailSent) {
-        console.log(`✅ Welcome email sent to ${email}`);
       } else {
-        console.log(`⚠️ Welcome email failed for ${email} (SendGrid not configured)`);
       }
       
       res.json({ 
@@ -3635,7 +3588,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         emailSent: emailSent
       });
     } catch (error) {
-      console.error('Welcome email error:', error);
+      // console.error('Welcome email error:', error);
       res.status(500).json({ 
         success: false,
         error: 'Failed to send welcome email'
@@ -3653,7 +3606,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       }
 
       // Update user in database - for now return mock response since storage method doesn't exist yet
-      console.log(`✅ Updated integration access for user ${userId}: ${integrationAccess}`);
 
       res.json({ 
         message: 'Integration access updated successfully',
@@ -3661,7 +3613,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         integrationAccess: integrationAccess
       });
     } catch (error) {
-      console.error('Update integration access error:', error);
+      // console.error('Update integration access error:', error);
       res.status(500).json({ error: 'Failed to update integration access' });
     }
   });
@@ -3691,7 +3643,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(seatData);
     } catch (error: any) {
-      console.error('Get user seats error:', error);
+      // console.error('Get user seats error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -3713,7 +3665,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         inviteToken: `invite_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
       });
     } catch (error: any) {
-      console.error('Invite seat error:', error);
+      // console.error('Invite seat error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -3733,7 +3685,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: `Seat ${seatNumber} removed successfully` 
       });
     } catch (error: any) {
-      console.error('Remove seat error:', error);
+      // console.error('Remove seat error:', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -3778,7 +3730,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(shootBookings);
     } catch (error) {
-      console.error('Shoot bookings error:', error);
+      // console.error('Shoot bookings error:', error);
       res.status(500).json({ message: 'Failed to fetch shoot bookings' });
     }
   });
@@ -3788,7 +3740,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const { bookingId, selectedDate, notes } = req.body;
       
       // In production, update the booking in database
-      console.log('Video team response:', { bookingId, selectedDate, notes });
       
       res.json({ 
         success: true, 
@@ -3797,7 +3748,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         status: 'pending_admin_approval'
       });
     } catch (error) {
-      console.error('Video team response error:', error);
+      // console.error('Video team response error:', error);
       res.status(500).json({ message: 'Failed to submit response' });
     }
   });
@@ -3807,7 +3758,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const { bookingId, approved, adminNotes } = req.body;
       
       // In production, update the booking status in database
-      console.log('Admin approval:', { bookingId, approved, adminNotes });
       
       res.json({ 
         success: true, 
@@ -3816,7 +3766,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         status: approved ? 'approved' : 'rejected'
       });
     } catch (error) {
-      console.error('Admin approval error:', error);
+      // console.error('Admin approval error:', error);
       res.status(500).json({ message: 'Failed to process approval' });
     }
   });
@@ -3833,7 +3783,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         status: hasTokens ? 'connected' : 'not_connected'
       });
     } catch (error) {
-      console.error('Status check error:', error);
+      // console.error('Status check error:', error);
       res.json({
         authenticated: false,
         status: 'error'
@@ -3847,7 +3797,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const session = (req as any).session;
       if (session && session.googleTokens) {
         delete session.googleTokens;
-        console.log('✅ Google Drive tokens cleared from session');
       }
       
       res.json({
@@ -3855,7 +3804,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         status: 'logged_out'
       });
     } catch (error) {
-      console.error('Logout error:', error);
+      // console.error('Logout error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to logout'
@@ -3919,7 +3868,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Analytics fetch error:', error);
+      // console.error('Analytics fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch analytics data'
@@ -3958,7 +3907,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Content calendar fetch error:', error);
+      // console.error('Content calendar fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch content calendar'
@@ -4000,7 +3949,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Content calendar creation error:', error);
+      // console.error('Content calendar creation error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to create content calendar entry'
@@ -4024,7 +3973,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Reports fetch error:', error);
+      // console.error('Reports fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch reports'
@@ -4081,7 +4030,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Report generation error:', error);
+      // console.error('Report generation error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to generate report'
@@ -4093,8 +4042,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   app.get('/api/auth/me', async (req, res) => {
     try {
       // Log the request for debugging
-      console.log('Auth request - Referer:', req.headers.referer);
-      console.log('Auth request - User-Agent:', req.headers['user-agent']);
       
       // Check session-based auth first (existing system)
       const session = (req as any).session;
@@ -4135,7 +4082,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         }
       } catch (supabaseError) {
-        console.log('Supabase auth not available, using fallback');
       }
 
       // For Impact dashboard, always provide demo user for now (production-ready but demo accessible)
@@ -4168,7 +4114,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('User authentication error:', error);
+      // console.error('User authentication error:', error);
       res.status(500).json({
         success: false,
         error: 'Authentication failed'
@@ -4239,7 +4185,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Tasks fetch error:', error);
+      // console.error('Tasks fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch tasks'
@@ -4263,7 +4209,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Notes fetch error:', error);
+      // console.error('Notes fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch notes'
@@ -4296,7 +4242,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       });
 
     } catch (error) {
-      console.error('Email history fetch error:', error);
+      // console.error('Email history fetch error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch email history'
@@ -4305,22 +4251,20 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Google OAuth routes - Direct implementation to avoid module issues
-  app.get('/api/google-drive/auth', (req, res) => {
+  app.get('/api/google-drive/auth', async (req, res) => {
     try {
-      console.log('🔑 Starting Google Drive OAuth flow...');
       
       // Check credentials
       if (!process.env.GOOGLE_OAUTH_CLIENT_ID || !process.env.GOOGLE_OAUTH_CLIENT_SECRET) {
-        console.error('❌ Missing Google OAuth credentials');
+        // console.error('❌ Missing Google OAuth credentials');
         return res.status(500).json({ 
           error: 'OAuth credentials not configured' 
         });
       }
       
-      console.log('✅ OAuth credentials found');
       
-      // Direct OAuth setup using require (to avoid import issues)
-      const { google } = eval('require')('googleapis');
+      // Import googleapis directly
+      const { google } = await import('googleapis');
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
         `https://${process.env.REPLIT_DEV_DOMAIN}` : 
@@ -4342,10 +4286,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         scope: scopes,
       });
       
-      console.log('📧 Generated auth URL:', authUrl);
       res.redirect(authUrl);
     } catch (error) {
-      console.error('❌ OAuth error:', error);
+      // console.error('❌ OAuth error:', error);
       res.status(500).json({ 
         error: 'OAuth configuration error',
         details: error.message 
@@ -4357,14 +4300,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { code } = req.query;
       if (!code) {
-        console.error('❌ No authorization code received');
+        // console.error('❌ No authorization code received');
         return res.redirect('/dashboard-impact?google_auth=error&reason=no_code');
       }
 
-      console.log('🔑 Processing OAuth callback with code...');
       
-      // Direct OAuth handling using require (to avoid import issues)
-      const { google } = eval('require')('googleapis');
+      // Import googleapis directly
+      const { google } = await import('googleapis');
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
         `https://${process.env.REPLIT_DEV_DOMAIN}` : 
@@ -4382,7 +4324,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       // Store tokens in session (in production, use secure storage)
       (req as any).session.googleTokens = tokens;
-      console.log('✅ Tokens stored in session');
       
       // Test folder creation with OAuth tokens
       try {
@@ -4396,14 +4337,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           fields: 'id, name, webViewLink'
         });
         
-        console.log('✅ Google Drive OAuth working! Test folder created:', testFolder.data);
         res.redirect('/dashboard-impact?google_auth=success&folder_id=' + testFolder.data.id);
       } catch (testError) {
-        console.error('❌ OAuth test folder creation failed:', testError);
+        // console.error('❌ OAuth test folder creation failed:', testError);
         res.redirect('/dashboard-impact?google_auth=partial&reason=folder_creation_failed');
       }
     } catch (error) {
-      console.error('❌ OAuth callback error:', error);
+      // console.error('❌ OAuth callback error:', error);
       res.redirect('/dashboard-impact?google_auth=error&reason=callback_error');
     }
   });
@@ -4420,7 +4360,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const folder = await createClientFolder(clientName, parentFolderId);
       res.json(folder);
     } catch (error) {
-      console.error('Google Drive folder creation error:', error);
+      // console.error('Google Drive folder creation error:', error);
       if (error.message === 'Google Drive API not configured') {
         res.status(503).json({ 
           error: "Google Drive API not configured",
@@ -4455,7 +4395,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(uploadedFile);
     } catch (error) {
-      console.error('Google Drive file upload error:', error);
+      // console.error('Google Drive file upload error:', error);
       if (error.message === 'Google Drive API not configured') {
         res.status(503).json({ 
           error: "Google Drive API not configured",
@@ -4480,7 +4420,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const files = await listFolderFiles(folderId);
       res.json(files);
     } catch (error) {
-      console.error('Google Drive file listing error:', error);
+      // console.error('Google Drive file listing error:', error);
       if (error.message === 'Google Drive API not configured') {
         res.status(503).json({ 
           error: "Google Drive API not configured",
@@ -4517,7 +4457,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const shareableLink = await generateShareableLink(fileId);
       res.json(shareableLink);
     } catch (error) {
-      console.error('Google Drive link generation error:', error);
+      // console.error('Google Drive link generation error:', error);
       if (error.message === 'Google Drive API not configured') {
         res.status(503).json({ 
           error: "Google Drive API not configured",
@@ -4542,7 +4482,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const folderInfo = await getFolderInfo(folderId);
       res.json(folderInfo);
     } catch (error) {
-      console.error('Google Drive folder info error:', error);
+      // console.error('Google Drive folder info error:', error);
       if (error.message === 'Google Drive API not configured') {
         res.status(503).json({ 
           error: "Google Drive API not configured",
@@ -4570,7 +4510,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(notifications);
     } catch (error) {
-      console.error('WeTransfer transfers fetch error:', error);
+      // console.error('WeTransfer transfers fetch error:', error);
       res.status(500).json({ error: 'Failed to fetch transfers' });
     }
   });
@@ -4585,7 +4525,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(sessions);
     } catch (error) {
-      console.error('WhatsApp sessions fetch error:', error);
+      // console.error('WhatsApp sessions fetch error:', error);
       res.status(500).json({ error: 'Failed to fetch sessions' });
     }
   });
@@ -4635,7 +4575,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         res.json({ onboardingCompleted: false });
       }
     } catch (error) {
-      console.error('Error checking onboarding status:', error);
+      // console.error('Error checking onboarding status:', error);
       res.status(500).json({ error: 'Failed to check onboarding status' });
     }
   });
@@ -4688,12 +4628,13 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         })
         .returning();
 
-      console.log('✅ New client onboarding submitted:', {
-        id: newOnboarding.id,
-        businessName: newOnboarding.businessName,
-        email: newOnboarding.email,
-        subscriptionTier: newOnboarding.subscriptionTier
-      });
+      // Log onboarding submission (commented out for production)
+      // logOnboardingSubmission({
+      //   id: newOnboarding.id,
+      //   businessName: newOnboarding.businessName,
+      //   email: newOnboarding.email,
+      //   subscriptionTier: newOnboarding.subscriptionTier
+      // });
 
       res.json({ 
         success: true, 
@@ -4701,7 +4642,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Onboarding data submitted successfully. Our Account Manager will review within 24 hours.' 
       });
     } catch (error) {
-      console.error('Error submitting onboarding data:', error);
+      // console.error('Error submitting onboarding data:', error);
       res.status(500).json({ error: 'Failed to submit onboarding data' });
     }
   });
@@ -4742,7 +4683,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Client onboarding created successfully'
       });
     } catch (error) {
-      console.error('Client onboarding creation error:', error);
+      // console.error('Client onboarding creation error:', error);
       res.status(500).json({ error: 'Failed to create client onboarding' });
     }
   });
@@ -4762,7 +4703,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: approvedClients });
     } catch (error) {
-      console.error('Error fetching approved clients:', error);
+      // console.error('Error fetching approved clients:', error);
       res.status(500).json({ error: 'Failed to fetch approved clients' });
     }
   });
@@ -4848,7 +4789,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: clientsFormatted });
     } catch (error) {
-      console.error('Error fetching Impact clients:', error);
+      // console.error('Error fetching Impact clients:', error);
       res.status(500).json({ error: 'Failed to fetch clients' });
     }
   });
@@ -4863,7 +4804,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: pendingClients });
     } catch (error) {
-      console.error('Error fetching pending clients:', error);
+      // console.error('Error fetching pending clients:', error);
       res.status(500).json({ error: 'Failed to fetch pending clients' });
     }
   });
@@ -4878,7 +4819,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: approvedClients });
     } catch (error) {
-      console.error('Error fetching approved clients:', error);
+      // console.error('Error fetching approved clients:', error);
       res.status(500).json({ error: 'Failed to fetch approved clients' });
     }
   });
@@ -4910,7 +4851,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         client: result[0]
       });
     } catch (error) {
-      console.error('Error approving client:', error);
+      // console.error('Error approving client:', error);
       res.status(500).json({ error: 'Failed to approve client' });
     }
   });
@@ -4925,7 +4866,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: allClients });
     } catch (error) {
-      console.error('Error fetching all client onboarding data:', error);
+      // console.error('Error fetching all client onboarding data:', error);
       res.status(500).json({ error: 'Failed to fetch client onboarding data' });
     }
   });
@@ -4941,7 +4882,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: pendingClients });
     } catch (error) {
-      console.error('Error fetching pending clients:', error);
+      // console.error('Error fetching pending clients:', error);
       res.status(500).json({ error: 'Failed to fetch pending clients' });
     }
   });
@@ -4957,7 +4898,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: approvedClients });
     } catch (error) {
-      console.error('Error fetching approved clients:', error);
+      // console.error('Error fetching approved clients:', error);
       res.status(500).json({ error: 'Failed to fetch approved clients' });
     }
   });
@@ -4974,7 +4915,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json({ ideas });
     } catch (error) {
-      console.error('Error fetching ideas:', error);
+      // console.error('Error fetching ideas:', error);
       res.status(500).json({ error: 'Failed to fetch ideas' });
     }
   });
@@ -4998,7 +4939,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json({ idea });
     } catch (error) {
-      console.error('Error adding idea:', error);
+      // console.error('Error adding idea:', error);
       res.status(500).json({ error: 'Failed to add idea' });
     }
   });
@@ -5009,7 +4950,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // This would fetch cross-department task requests
       res.json({ tasks: [] }); // Empty for now, would be populated by task request system
     } catch (error) {
-      console.error('Error fetching tasks:', error);
+      // console.error('Error fetching tasks:', error);
       res.status(500).json({ error: 'Failed to fetch tasks' });
     }
   });
@@ -5026,7 +4967,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Task request sent to Account Manager'
       });
     } catch (error) {
-      console.error('Error sending task request:', error);
+      // console.error('Error sending task request:', error);
       res.status(500).json({ error: 'Failed to send task request' });
     }
   });
@@ -5083,7 +5024,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       });
     } catch (error) {
-      console.error('Error fetching storage usage:', error);
+      // console.error('Error fetching storage usage:', error);
       res.status(500).json({ 
         success: false, 
         error: 'Failed to fetch storage usage',
@@ -5105,7 +5046,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         files: []
       });
     } catch (error) {
-      console.error('Error uploading files:', error);
+      // console.error('Error uploading files:', error);
       res.status(500).json({ error: 'Failed to upload files' });
     }
   });
@@ -5195,7 +5136,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: `${platform} account connected successfully`
       });
     } catch (error) {
-      console.error('Social media connection error:', error);
+      // console.error('Social media connection error:', error);
       res.status(500).json({ error: 'Failed to connect social media account' });
     }
   });
@@ -5263,7 +5204,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: scheduleFor ? 'Post scheduled successfully' : 'Post published successfully'
       });
     } catch (error) {
-      console.error('Post creation error:', error);
+      // console.error('Post creation error:', error);
       res.status(500).json({ error: 'Failed to create post' });
     }
   });
@@ -5282,7 +5223,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ posts });
     } catch (error) {
-      console.error('Error fetching posts:', error);
+      // console.error('Error fetching posts:', error);
       res.status(500).json({ error: 'Failed to fetch posts' });
     }
   });
@@ -5312,7 +5253,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Content submitted for client approval'
       });
     } catch (error) {
-      console.error('Content approval submission error:', error);
+      // console.error('Content approval submission error:', error);
       res.status(500).json({ error: 'Failed to submit for approval' });
     }
   });
@@ -5376,7 +5317,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ clients: impactClients });
     } catch (error) {
-      console.error('Error fetching Impact clients:', error);
+      // console.error('Error fetching Impact clients:', error);
       res.status(500).json({ error: 'Failed to load Impact clients' });
     }
   });
@@ -5429,7 +5370,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ calendar: contentCalendar });
     } catch (error) {
-      console.error('Error fetching content calendar:', error);
+      // console.error('Error fetching content calendar:', error);
       res.status(500).json({ error: 'Failed to load content calendar' });
     }
   });
@@ -5472,7 +5413,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ posts: recentPosts });
     } catch (error) {
-      console.error('Error fetching posts:', error);
+      // console.error('Error fetching posts:', error);
       res.status(500).json({ error: 'Failed to load posts' });
     }
   });
@@ -5511,7 +5452,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json({ campaigns });
     } catch (error) {
-      console.error('Error fetching campaigns:', error);
+      // console.error('Error fetching campaigns:', error);
       res.status(500).json({ error: 'Failed to load campaigns' });
     }
   });
@@ -5521,7 +5462,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { postId, platform, clientId } = req.body;
       
-      console.log(`✅ Post ${postId} marked as posted on ${platform} for client ${clientId}`);
       
       // In production, update database with post status
       res.json({ 
@@ -5532,7 +5472,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      console.error('Error marking post as posted:', error);
+      // console.error('Error marking post as posted:', error);
       res.status(500).json({ error: 'Failed to update post status' });
     }
   });
@@ -5542,7 +5482,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { clientId, postId, message } = req.body;
       
-      console.log(`📧 Client notification sent to client ${clientId} for post ${postId}`);
       
       // In production, send actual email notification
       res.json({ 
@@ -5553,7 +5492,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date().toISOString()  
       });
     } catch (error) {
-      console.error('Error sending client notification:', error);
+      // console.error('Error sending client notification:', error);
       res.status(500).json({ error: 'Failed to send client notification' });
     }
   });
@@ -5587,7 +5526,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date()
       });
 
-      console.log('✅ Staff attendance recorded:', attendanceData);
       
       res.json({
         success: true,
@@ -5595,7 +5533,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         attendance: attendanceData
       });
     } catch (error) {
-      console.error('Staff attendance error:', error);
+      // console.error('Staff attendance error:', error);
       res.status(500).json({ error: 'Failed to record attendance' });
     }
   });
@@ -5629,7 +5567,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date()
       });
 
-      console.log('✅ Staff note created:', noteData);
       
       res.json({
         success: true,
@@ -5637,7 +5574,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         note: noteData
       });
     } catch (error) {
-      console.error('Staff note error:', error);
+      // console.error('Staff note error:', error);
       res.status(500).json({ error: 'Failed to save note' });
     }
   });
@@ -5675,7 +5612,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date()
       });
 
-      console.log('✅ Staff leave request submitted:', leaveData);
       
       res.json({
         success: true,
@@ -5683,7 +5619,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         leaveRequest: leaveData
       });
     } catch (error) {
-      console.error('Staff leave request error:', error);
+      // console.error('Staff leave request error:', error);
       res.status(500).json({ error: 'Failed to submit leave request' });
     }
   });
@@ -5714,7 +5650,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       res.json(mockNotes);
     } catch (error) {
-      console.error('Get staff notes error:', error);
+      // console.error('Get staff notes error:', error);
       res.status(500).json({ error: 'Failed to fetch notes' });
     }
   });
@@ -5753,7 +5689,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         timestamp: new Date()
       });
 
-      console.log('✅ Staff invoice submitted:', invoiceData);
       
       res.json({
         success: true,
@@ -5761,7 +5696,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         invoice: invoiceData
       });
     } catch (error) {
-      console.error('Staff invoice error:', error);
+      // console.error('Staff invoice error:', error);
       res.status(500).json({ error: 'Failed to submit invoice' });
     }
   });
@@ -5780,7 +5715,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .orderBy(desc(accountManagerTasks.createdAt));
       res.json(tasks);
     } catch (error) {
-      console.error('Fetch tasks error:', error);
+      // console.error('Fetch tasks error:', error);
       res.status(500).json({ error: 'Failed to fetch tasks' });
     }
   });
@@ -5793,7 +5728,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(task);
     } catch (error) {
-      console.error('Create task error:', error);
+      // console.error('Create task error:', error);
       res.status(500).json({ error: 'Failed to create task' });
     }
   });
@@ -5808,7 +5743,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(task);
     } catch (error) {
-      console.error('Update task error:', error);
+      // console.error('Update task error:', error);
       res.status(500).json({ error: 'Failed to update task' });
     }
   });
@@ -5834,7 +5769,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .where(eq(accountManagerTasks.id, taskId));
 
       // In production, integrate with WhatsApp Business API
-      console.log(`📱 WhatsApp task notification sent to ${staffWhatsappNumber} for task: ${task.taskTitle}`);
       
       res.json({ 
         success: true, 
@@ -5842,7 +5776,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         whatsappNumber: staffWhatsappNumber
       });
     } catch (error) {
-      console.error('WhatsApp task notification error:', error);
+      // console.error('WhatsApp task notification error:', error);
       res.status(500).json({ error: 'Failed to send WhatsApp notification' });
     }
   });
@@ -5864,7 +5798,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const attendance = await query.orderBy(desc(staffAttendance.createdAt));
       res.json(attendance);
     } catch (error) {
-      console.error('Fetch attendance error:', error);
+      // console.error('Fetch attendance error:', error);
       res.status(500).json({ error: 'Failed to fetch attendance' });
     }
   });
@@ -5877,7 +5811,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(attendance);
     } catch (error) {
-      console.error('Check-in error:', error);
+      // console.error('Check-in error:', error);
       res.status(500).json({ error: 'Failed to record check-in' });
     }
   });
@@ -5898,7 +5832,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(attendance);
     } catch (error) {
-      console.error('Check-out error:', error);
+      // console.error('Check-out error:', error);
       res.status(500).json({ error: 'Failed to record check-out' });
     }
   });
@@ -5919,7 +5853,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const leaves = await query.orderBy(desc(staffLeave.createdAt));
       res.json(leaves);
     } catch (error) {
-      console.error('Fetch leave error:', error);
+      // console.error('Fetch leave error:', error);
       res.status(500).json({ error: 'Failed to fetch leave requests' });
     }
   });
@@ -5932,7 +5866,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(leave);
     } catch (error) {
-      console.error('Create leave request error:', error);
+      // console.error('Create leave request error:', error);
       res.status(500).json({ error: 'Failed to create leave request' });
     }
   });
@@ -5954,7 +5888,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(leave);
     } catch (error) {
-      console.error('Approve leave error:', error);
+      // console.error('Approve leave error:', error);
       res.status(500).json({ error: 'Failed to approve leave request' });
     }
   });
@@ -5978,7 +5912,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const events = await query.orderBy(asc(managerCalendar.startTime));
       res.json(events);
     } catch (error) {
-      console.error('Fetch calendar error:', error);
+      // console.error('Fetch calendar error:', error);
       res.status(500).json({ error: 'Failed to fetch calendar events' });
     }
   });
@@ -5991,7 +5925,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(event);
     } catch (error) {
-      console.error('Create calendar event error:', error);
+      // console.error('Create calendar event error:', error);
       res.status(500).json({ error: 'Failed to create calendar event' });
     }
   });
@@ -6006,7 +5940,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(event);
     } catch (error) {
-      console.error('Update calendar event error:', error);
+      // console.error('Update calendar event error:', error);
       res.status(500).json({ error: 'Failed to update calendar event' });
     }
   });
@@ -6030,7 +5964,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const ideas = await query.orderBy(desc(ideaPanel.createdAt));
       res.json(ideas);
     } catch (error) {
-      console.error('Fetch ideas error:', error);
+      // console.error('Fetch ideas error:', error);
       res.status(500).json({ error: 'Failed to fetch ideas' });
     }
   });
@@ -6043,7 +5977,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(idea);
     } catch (error) {
-      console.error('Create idea error:', error);
+      // console.error('Create idea error:', error);
       res.status(500).json({ error: 'Failed to create idea' });
     }
   });
@@ -6058,7 +5992,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(idea);
     } catch (error) {
-      console.error('Update idea error:', error);
+      // console.error('Update idea error:', error);
       res.status(500).json({ error: 'Failed to update idea' });
     }
   });
@@ -6082,7 +6016,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const notifications = await query.orderBy(desc(staffNotifications.createdAt));
       res.json(notifications);
     } catch (error) {
-      console.error('Fetch notifications error:', error);
+      // console.error('Fetch notifications error:', error);
       res.status(500).json({ error: 'Failed to fetch notifications' });
     }
   });
@@ -6102,15 +6036,14 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
             validatedData.title,
             validatedData.message
           );
-          console.log(`📧 Notification email sent to ${validatedData.recipientEmail}`);
         } catch (emailError) {
-          console.error('Email notification failed:', emailError);
+          // console.error('Email notification failed:', emailError);
         }
       }
       
       res.json(notification);
     } catch (error) {
-      console.error('Create notification error:', error);
+      // console.error('Create notification error:', error);
       res.status(500).json({ error: 'Failed to create notification' });
     }
   });
@@ -6127,7 +6060,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(notification);
     } catch (error) {
-      console.error('Mark notification read error:', error);
+      // console.error('Mark notification read error:', error);
       res.status(500).json({ error: 'Failed to mark notification as read' });
     }
   });
@@ -6148,7 +6081,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const checklists = await query.orderBy(desc(invoiceChecklist.createdAt));
       res.json(checklists);
     } catch (error) {
-      console.error('Fetch invoice checklist error:', error);
+      // console.error('Fetch invoice checklist error:', error);
       res.status(500).json({ error: 'Failed to fetch invoice checklist' });
     }
   });
@@ -6161,7 +6094,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .returning();
       res.json(checklist);
     } catch (error) {
-      console.error('Create invoice checklist error:', error);
+      // console.error('Create invoice checklist error:', error);
       res.status(500).json({ error: 'Failed to create invoice checklist' });
     }
   });
@@ -6195,7 +6128,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       res.json(checklist);
     } catch (error) {
-      console.error('Update invoice checklist error:', error);
+      // console.error('Update invoice checklist error:', error);
       res.status(500).json({ error: 'Failed to update invoice checklist' });
     }
   });
@@ -6247,7 +6180,7 @@ Current context: ${context || 'General account management query'}`;
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      console.error('AI Assistant error:', error);
+      // console.error('AI Assistant error:', error);
       res.status(500).json({ 
         error: 'AI Assistant temporarily unavailable',
         fallbackResponse: 'I apologize, but the AI Assistant is temporarily unavailable. Please try again later or contact technical support.'
@@ -6274,7 +6207,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json(staffWithWhatsApp);
     } catch (error) {
-      console.error('Fetch staff list error:', error);
+      // console.error('Fetch staff list error:', error);
       res.status(500).json({ error: 'Failed to fetch staff list' });
     }
   });
@@ -6300,7 +6233,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json(holidays);
     } catch (error) {
-      console.error('Fetch holidays error:', error);
+      // console.error('Fetch holidays error:', error);
       res.status(500).json({ error: 'Failed to fetch holidays' });
     }
   });
@@ -6316,7 +6249,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ clients: approvedClients });
     } catch (error) {
-      console.error('Fetch approved clients error:', error);
+      // console.error('Fetch approved clients error:', error);
       res.status(500).json({ error: 'Failed to fetch approved clients' });
     }
   });
@@ -6339,7 +6272,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, client: updatedClient });
     } catch (error) {
-      console.error('Assign client error:', error);
+      // console.error('Assign client error:', error);
       res.status(500).json({ error: 'Failed to assign client' });
     }
   });
@@ -6360,7 +6293,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, client: updatedClient });
     } catch (error) {
-      console.error('Complete client onboarding error:', error);
+      // console.error('Complete client onboarding error:', error);
       res.status(500).json({ error: 'Failed to complete client onboarding' });
     }
   });
@@ -6383,7 +6316,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ client });
     } catch (error) {
-      console.error('Fetch client details error:', error);
+      // console.error('Fetch client details error:', error);
       res.status(500).json({ error: 'Failed to fetch client details' });
     }
   });
@@ -6433,7 +6366,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ tasks: mockTasks });
     } catch (error) {
-      console.error('Fetch client tasks error:', error);
+      // console.error('Fetch client tasks error:', error);
       res.status(500).json({ error: 'Failed to fetch client tasks' });
     }
   });
@@ -6460,7 +6393,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, task: newTask });
     } catch (error) {
-      console.error('Create client task error:', error);
+      // console.error('Create client task error:', error);
       res.status(500).json({ error: 'Failed to create client task' });
     }
   });
@@ -6503,7 +6436,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ notes: mockNotes });
     } catch (error) {
-      console.error('Fetch client notes error:', error);
+      // console.error('Fetch client notes error:', error);
       res.status(500).json({ error: 'Failed to fetch client notes' });
     }
   });
@@ -6527,7 +6460,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, note: newNote });
     } catch (error) {
-      console.error('Create client note error:', error);
+      // console.error('Create client note error:', error);
       res.status(500).json({ error: 'Failed to create client note' });
     }
   });
@@ -6591,7 +6524,7 @@ Current context: ${context || 'General account management query'}`;
         message: 'Request submitted successfully'
       });
     } catch (error) {
-      console.error('Error submitting client request:', error);
+      // console.error('Error submitting client request:', error);
       res.status(500).json({ message: 'Failed to submit request' });
     }
   });
@@ -6611,7 +6544,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(requests.rows || []);
     } catch (error) {
-      console.error('Error fetching client requests:', error);
+      // console.error('Error fetching client requests:', error);
       res.status(500).json({ message: 'Failed to fetch client requests' });
     }
   });
@@ -6641,7 +6574,7 @@ Current context: ${context || 'General account management query'}`;
         chatMessages: chatMessages.rows || []
       });
     } catch (error) {
-      console.error('Error fetching request details:', error);
+      // console.error('Error fetching request details:', error);
       res.status(500).json({ message: 'Failed to fetch request details' });
     }
   });
@@ -6663,7 +6596,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true });
     } catch (error) {
-      console.error('Error updating request status:', error);
+      // console.error('Error updating request status:', error);
       res.status(500).json({ message: 'Failed to update request status' });
     }
   });
@@ -6684,7 +6617,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(newMessage);
     } catch (error) {
-      console.error('Error adding chat message:', error);
+      // console.error('Error adding chat message:', error);
       res.status(500).json({ message: 'Failed to add chat message' });
     }
   });
@@ -6705,7 +6638,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ notes });
     } catch (error) {
-      console.error('Error fetching staff notes:', error);
+      // console.error('Error fetching staff notes:', error);
       res.status(500).json({ error: 'Failed to fetch notes' });
     }
   });
@@ -6721,7 +6654,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, note: result[0] });
     } catch (error) {
-      console.error('Error creating staff note:', error);
+      // console.error('Error creating staff note:', error);
       res.status(500).json({ error: 'Failed to create note' });
     }
   });
@@ -6738,7 +6671,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ ideas });
     } catch (error) {
-      console.error('Error fetching staff ideas:', error);
+      // console.error('Error fetching staff ideas:', error);
       res.status(500).json({ error: 'Failed to fetch ideas' });
     }
   });
@@ -6754,7 +6687,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ success: true, idea: result[0] });
     } catch (error) {
-      console.error('Error creating staff idea:', error);
+      // console.error('Error creating staff idea:', error);
       res.status(500).json({ error: 'Failed to create idea' });
     }
   });
@@ -6802,7 +6735,7 @@ Current context: ${context || 'General account management query'}`;
         invoice: result[0] 
       });
     } catch (error) {
-      console.error('Error submitting staff invoice:', error);
+      // console.error('Error submitting staff invoice:', error);
       res.status(500).json({ error: 'Failed to submit invoice' });
     }
   });
@@ -6819,7 +6752,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ invoices });
     } catch (error) {
-      console.error('Error fetching staff invoices:', error);
+      // console.error('Error fetching staff invoices:', error);
       res.status(500).json({ error: 'Failed to fetch invoices' });
     }
   });
@@ -6836,7 +6769,7 @@ Current context: ${context || 'General account management query'}`;
       
       res.json({ tasks });
     } catch (error) {
-      console.error('Error fetching creative design tasks:', error);
+      // console.error('Error fetching creative design tasks:', error);
       res.status(500).json({ error: 'Failed to fetch tasks' });
     }
   });
@@ -6863,7 +6796,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, task: result[0] });
     } catch (error) {
-      console.error('Error updating task status:', error);
+      // console.error('Error updating task status:', error);
       res.status(500).json({ error: 'Failed to update task' });
     }
   });
@@ -6909,9 +6842,8 @@ Current context: ${context || 'General account management query'}`;
         imageUrl = uploadResult.imageUrl;
         storageId = uploadResult.storageId;
         
-        console.log('✅ Successfully uploaded to Google Cloud Storage:', uploadResult.imageUrl);
       } catch (storageError: any) {
-        console.error('❌ Google Cloud Storage upload failed:', storageError.message);
+        // console.error('❌ Google Cloud Storage upload failed:', storageError.message);
         return res.status(500).json({ 
           error: 'Storage service unavailable', 
           message: 'Unable to upload file to secure storage. Please try again later or contact support.',
@@ -6938,7 +6870,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(newIdea);
     } catch (error) {
-      console.error('Error uploading creative idea:', error);
+      // console.error('Error uploading creative idea:', error);
       res.status(500).json({ error: 'Failed to upload creative idea' });
     }
   });
@@ -6985,7 +6917,7 @@ Current context: ${context || 'General account management query'}`;
       const ideas = await query.orderBy(desc(creativeIdeas.createdAt));
       res.json(ideas);
     } catch (error) {
-      console.error('Error fetching creative ideas:', error);
+      // console.error('Error fetching creative ideas:', error);
       res.status(500).json({ error: 'Failed to fetch creative ideas' });
     }
   });
@@ -7015,7 +6947,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ ...idea, viewCount: idea.viewCount + 1 });
     } catch (error) {
-      console.error('Error fetching creative idea:', error);
+      // console.error('Error fetching creative idea:', error);
       res.status(500).json({ error: 'Failed to fetch creative idea' });
     }
   });
@@ -7041,7 +6973,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(updatedIdea);
     } catch (error) {
-      console.error('Error updating idea notes:', error);
+      // console.error('Error updating idea notes:', error);
       res.status(500).json({ error: 'Failed to update idea notes' });
     }
   });
@@ -7074,7 +7006,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, message: 'Creative idea deleted successfully' });
     } catch (error) {
-      console.error('Error deleting creative idea:', error);
+      // console.error('Error deleting creative idea:', error);
       res.status(500).json({ error: 'Failed to delete creative idea' });
     }
   });
@@ -7121,7 +7053,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, message: 'Reaction added successfully' });
     } catch (error) {
-      console.error('Error adding reaction:', error);
+      // console.error('Error adding reaction:', error);
       res.status(500).json({ error: 'Failed to add reaction' });
     }
   });
@@ -7139,7 +7071,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(reactions);
     } catch (error) {
-      console.error('Error fetching reactions:', error);
+      // console.error('Error fetching reactions:', error);
       res.status(500).json({ error: 'Failed to fetch reactions' });
     }
   });
@@ -7179,7 +7111,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(filteredIdeas);
     } catch (error) {
-      console.error('Error searching creative ideas:', error);
+      // console.error('Error searching creative ideas:', error);
       res.status(500).json({ error: 'Failed to search creative ideas' });
     }
   });
@@ -7198,7 +7130,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, shareId: newShare.id });
     } catch (error) {
-      console.error('Error creating share request:', error);
+      // console.error('Error creating share request:', error);
       res.status(500).json({ error: 'Failed to create share request' });
     }
   });
@@ -7232,7 +7164,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(incomingShares);
     } catch (error) {
-      console.error('Error fetching incoming shares:', error);
+      // console.error('Error fetching incoming shares:', error);
       res.status(500).json({ error: 'Failed to fetch share requests' });
     }
   });
@@ -7262,7 +7194,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, share: updatedShare });
     } catch (error) {
-      console.error('Error responding to share:', error);
+      // console.error('Error responding to share:', error);
       res.status(500).json({ error: 'Failed to respond to share request' });
     }
   });
@@ -7299,7 +7231,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(acceptedShares);
     } catch (error) {
-      console.error('Error fetching accepted shares:', error);
+      // console.error('Error fetching accepted shares:', error);
       res.status(500).json({ error: 'Failed to fetch accepted shares' });
     }
   });
@@ -7315,7 +7247,7 @@ Current context: ${context || 'General account management query'}`;
       const usage = await cloudStorage.getStorageUsage(department);
       res.json(usage);
     } catch (error) {
-      console.error('Error fetching storage usage:', error);
+      // console.error('Error fetching storage usage:', error);
       res.status(500).json({ error: 'Failed to fetch storage usage' });
     }
   });
@@ -7330,7 +7262,7 @@ Current context: ${context || 'General account management query'}`;
       await cloudStorage.requestMoreStorage(department, staffId, staffName, requestedAmount, reason);
       res.json({ success: true, message: 'Storage request submitted successfully' });
     } catch (error) {
-      console.error('Error submitting storage request:', error);
+      // console.error('Error submitting storage request:', error);
       res.status(500).json({ error: 'Failed to submit storage request' });
     }
   });
@@ -7344,7 +7276,7 @@ Current context: ${context || 'General account management query'}`;
         .orderBy(desc(storageRequests.createdAt));
       res.json(requests);
     } catch (error) {
-      console.error('Error fetching storage requests:', error);
+      // console.error('Error fetching storage requests:', error);
       res.status(500).json({ error: 'Failed to fetch storage requests' });
     }
   });
@@ -7375,7 +7307,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, request: updatedRequest });
     } catch (error) {
-      console.error('Error updating storage request:', error);
+      // console.error('Error updating storage request:', error);
       res.status(500).json({ error: 'Failed to update storage request' });
     }
   });
@@ -7396,7 +7328,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, connection: newConnection });
     } catch (error) {
-      console.error('Error managing department connection:', error);
+      // console.error('Error managing department connection:', error);
       res.status(500).json({ error: 'Failed to manage department connection' });
     }
   });
@@ -7416,7 +7348,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(connections);
     } catch (error) {
-      console.error('Error fetching department connections:', error);
+      // console.error('Error fetching department connections:', error);
       res.status(500).json({ error: 'Failed to fetch department connections' });
     }
   });
@@ -7435,7 +7367,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json(requests);
     } catch (error) {
-      console.error('Error fetching storage requests:', error);
+      // console.error('Error fetching storage requests:', error);
       res.status(500).json({ error: 'Failed to fetch storage requests' });
     }
   });
@@ -7464,7 +7396,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, request });
     } catch (error) {
-      console.error('Error creating storage request:', error);
+      // console.error('Error creating storage request:', error);
       res.status(500).json({ error: 'Failed to create storage request' });
     }
   });
@@ -7509,7 +7441,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, request: updatedRequest });
     } catch (error) {
-      console.error('Error updating storage request:', error);
+      // console.error('Error updating storage request:', error);
       res.status(500).json({ error: 'Failed to update storage request' });
     }
   });
@@ -7536,7 +7468,7 @@ Current context: ${context || 'General account management query'}`;
         res.json(usage);
       }
     } catch (error) {
-      console.error('Error fetching storage usage:', error);
+      // console.error('Error fetching storage usage:', error);
       res.status(500).json({ error: 'Failed to fetch storage usage' });
     }
   });
@@ -7589,7 +7521,7 @@ Current context: ${context || 'General account management query'}`;
 
       res.json({ success: true, usage: updatedUsage });
     } catch (error) {
-      console.error('Error updating storage usage:', error);
+      // console.error('Error updating storage usage:', error);
       res.status(500).json({ error: 'Failed to update storage usage' });
     }
   });
