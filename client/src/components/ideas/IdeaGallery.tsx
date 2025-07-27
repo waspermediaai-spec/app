@@ -440,7 +440,7 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
             >
               <CardContent className="p-0">
                 <div className="relative aspect-square">
-                  {idea.imageUrl && idea.imageUrl.startsWith('data:') ? (
+                  {idea.imageUrl && (idea.imageUrl.startsWith('data:') || idea.imageUrl.startsWith('https://storage.googleapis.com/')) ? (
                     <img
                       src={idea.imageUrl}
                       alt={idea.title}
@@ -450,7 +450,7 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
                   ) : null}
                   
                   {/* Beautiful placeholder when no image or invalid URL */}
-                  <div className={`w-full h-full rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E] ${idea.imageUrl && idea.imageUrl.startsWith('data:') ? 'hidden' : ''}`}>
+                  <div className={`w-full h-full rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E] ${idea.imageUrl && (idea.imageUrl.startsWith('data:') || idea.imageUrl.startsWith('https://storage.googleapis.com/')) ? 'hidden' : ''}`}>
                     <div className="text-center p-4">
                       {idea.category === 'branding' && <Zap className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
                       {idea.category === 'social_media' && <MessageSquare className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
