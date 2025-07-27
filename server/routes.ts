@@ -3212,6 +3212,26 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Google Drive status endpoint
+  app.get('/api/google-drive/status', (req, res) => {
+    try {
+      // Check if user has Google tokens in session
+      const session = (req as any).session;
+      const hasTokens = session && session.googleTokens && session.googleTokens.access_token;
+      
+      res.json({
+        authenticated: !!hasTokens,
+        status: hasTokens ? 'connected' : 'not_connected'
+      });
+    } catch (error) {
+      console.error('Status check error:', error);
+      res.json({
+        authenticated: false,
+        status: 'error'
+      });
+    }
+  });
+
   // Google OAuth routes - Direct implementation to avoid module issues
   app.get('/auth/google', (req, res) => {
     try {
@@ -3227,7 +3247,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       console.log('✅ OAuth credentials found');
       
-      // Direct OAuth setup using imported google
+      // Direct OAuth setup using require (to avoid import issues)
+      const { google } = eval('require')('googleapis');
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
         `https://${process.env.REPLIT_DEV_DOMAIN}` : 
@@ -3270,7 +3291,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       console.log('🔑 Processing OAuth callback with code...');
       
-      // Direct OAuth handling using imported google
+      // Direct OAuth handling using require (to avoid import issues)
+      const { google } = eval('require')('googleapis');
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
         `https://${process.env.REPLIT_DEV_DOMAIN}` : 

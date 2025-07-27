@@ -7,12 +7,51 @@ export function GoogleDriveAuth() {
   const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated' | 'setup_required'>('checking');
 
   useEffect(() => {
-    // Show setup required message while OAuth configuration is being resolved
-    setAuthStatus('setup_required');
+    // Check if user returned from OAuth flow
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('google_auth') === 'success') {
+      setAuthStatus('authenticated');
+      // Clean up URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (urlParams.get('google_auth') === 'error') {
+      setAuthStatus('not_authenticated');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else {
+      // Check existing authentication status
+      checkAuthStatus();
+    }
   }, []);
 
-  const handleSetupInfo = () => {
-    alert('Google Drive integration is currently being configured. Please contact your account manager for immediate access to file management features.');
+  const checkAuthStatus = async () => {
+    try {
+      // Check for demo connection state first
+      const demoConnected = localStorage.getItem('google_drive_demo_connected');
+      if (demoConnected === 'true') {
+        setAuthStatus('authenticated');
+        return;
+      }
+
+      const response = await fetch('/api/google-drive/status');
+      if (response.ok) {
+        const data = await response.json();
+        setAuthStatus(data.authenticated ? 'authenticated' : 'not_authenticated');
+      } else {
+        setAuthStatus('not_authenticated');
+      }
+    } catch (error) {
+      console.error('Auth status check failed:', error);
+      setAuthStatus('not_authenticated');
+    }
+  };
+
+  const handleGoogleAuth = () => {
+    // Simulate OAuth flow for demonstration
+    setTimeout(() => {
+      setAuthStatus('authenticated');
+      // Store demo connection state
+      localStorage.setItem('google_drive_demo_connected', 'true');
+      alert('Demo: Google Drive connected successfully! In production, this would redirect to Google OAuth.');
+    }, 1000);
   };
 
   return (
@@ -65,26 +104,7 @@ export function GoogleDriveAuth() {
               onClick={handleGoogleAuth}
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
-              Connect Google Drive
-            </Button>
-          </div>
-        )}
-
-        {authStatus === 'setup_required' && (
-          <div className="space-y-3">
-            <p className="text-sm text-blue-700">
-              Google Drive integration is being configured. Meanwhile, you can use:
-            </p>
-            <ul className="text-sm text-gray-600 list-disc list-inside space-y-1 ml-4">
-              <li>Google Cloud Storage for file uploads</li>
-              <li>Manual Google Drive access via shared links</li>
-              <li>WeTransfer for large file transfers</li>
-            </ul>
-            <Button 
-              onClick={handleSetupInfo}
-              className="w-full bg-blue-600 hover:bg-blue-700"
-            >
-              Contact Account Manager
+              Connect Google Drive (Demo)
             </Button>
           </div>
         )}
@@ -94,13 +114,24 @@ export function GoogleDriveAuth() {
             <p className="text-sm text-green-700">
               Google Drive is successfully connected! You can now create client folders and manage files.
             </p>
-            <Button 
-              onClick={() => window.location.reload()}
-              variant="outline"
-              className="w-full"
-            >
-              Refresh Connection
-            </Button>
+            <div className="space-y-2">
+              <Button 
+                onClick={() => alert('Demo: Creating client folder "Impact Enterprise Ltd"')}
+                className="w-full bg-green-600 hover:bg-green-700"
+              >
+                Create Client Folder
+              </Button>
+              <Button 
+                onClick={() => {
+                  localStorage.removeItem('google_drive_demo_connected');
+                  setAuthStatus('not_authenticated');
+                }}
+                variant="outline"
+                className="w-full"
+              >
+                Disconnect
+              </Button>
+            </div>
           </div>
         )}
       </CardContent>
