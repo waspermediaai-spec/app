@@ -535,6 +535,12 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Graceful Fallbacks**: System works without SendGrid (logs attempts) but requires API key for actual delivery
 - **Production Ready**: Complete infrastructure for professional email marketing and system notifications
 
+#### ✅ Department Dashboard Mass Cleanup (July 27, 2025)
+- **Deleted 8 Department Dashboards**: Removed analytics, seo, lead-generation, caption-writing, irish-insider-writing, post-production, irish-insider-publishing, business-intelligence dashboards
+- **Updated App.tsx Routing**: Cleaned up all imports and routes for deleted dashboard files
+- **Remaining Active**: Only content-creation-dashboard.tsx and creative-design-dashboard.tsx kept in departments
+- **Total Space Saved**: Additional ~200KB of unused department dashboard code eliminated
+
 #### ✅ Video Production Dashboard Cleanup (July 27, 2025)
 - **Deleted Basic Version**: Removed departments/video-production-dashboard.tsx (28,816 bytes, basic functionality)
 - **Kept Enhanced Version**: video-production-dashboard.tsx (43,875 bytes) - comprehensive WeTransfer integration
