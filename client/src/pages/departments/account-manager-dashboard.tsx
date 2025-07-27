@@ -460,10 +460,10 @@ export default function AccountManagerDashboard() {
   };
 
   const handleCreateTask = () => {
-    if (!newTask.taskTitle || !newTask.assignedToStaff) {
+    if (!newTask.taskTitle || !selectedStaff) {
       toast({
         title: 'Missing Information',
-        description: 'Please fill in task title and assign to staff member.',
+        description: 'Please fill in task title and select a staff member',
         variant: 'destructive'
       });
       return;
@@ -471,6 +471,7 @@ export default function AccountManagerDashboard() {
 
     const taskData = {
       ...newTask,
+      assignedToStaff: selectedStaff,
       managerId: 'sidra.manager',
       status: 'pending',
       whatsappSent: false,
@@ -478,6 +479,21 @@ export default function AccountManagerDashboard() {
     };
 
     createTaskMutation.mutate(taskData);
+    
+    // Reset form after successful creation
+    setNewTask({ 
+      taskTitle: '', 
+      taskDescription: '', 
+      assignedToStaff: '', 
+      taskPriority: 'medium', 
+      dueDate: new Date() 
+    });
+    setSelectedStaff('');
+
+    toast({
+      title: 'Task Created',
+      description: `Task assigned to ${staffList.find(s => s.username === selectedStaff)?.name}`,
+    });
   };
 
   const handleSendWhatsAppTask = (taskId: number, staffMember: StaffMember) => {
@@ -1136,7 +1152,7 @@ export default function AccountManagerDashboard() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">Assign to Staff</label>
-                    <Select value={newTask.assignedToStaff} onValueChange={(value) => setNewTask({...newTask, assignedToStaff: value})}>
+                    <Select value={selectedStaff} onValueChange={setSelectedStaff}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select staff member" />
                       </SelectTrigger>
