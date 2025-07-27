@@ -78,6 +78,8 @@ function Router() {
       <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
       <Route path="/account-management-dashboard" component={AccountManagementDashboard} />
       <Route path="/account-manager-dashboard" component={AccountManagerDashboard} />
+      <Route path="/departments/account-manager-dashboard" component={AccountManagerDashboard} />
+      <Route path="/departments/social-media-dashboard" component={SocialMediaDashboard} />
       <Route path="/client-details/:id" component={ClientDetails} />
       <Route path="/analytics-dashboard" component={AnalyticsDashboard} />
       <Route path="/business-intelligence-dashboard" component={BusinessIntelligenceDashboard} />

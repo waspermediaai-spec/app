@@ -1062,7 +1062,7 @@ export default function AccountManagerDashboard() {
           }
         };
 
-        const getStatusColor = (status: string) => {
+        const getRequestStatusColor = (status: string) => {
           switch (status) {
             case 'completed': return 'bg-green-100 text-green-800 border-green-200';
             case 'in_progress': return 'bg-blue-100 text-blue-800 border-blue-200';
@@ -1199,7 +1199,7 @@ export default function AccountManagerDashboard() {
                             <Badge className={`px-2 py-1 text-xs border ${getUrgencyColor(request.urgencyLevel)}`}>
                               {request.urgencyLevel.replace('_', ' ')}
                             </Badge>
-                            <Badge className={`px-2 py-1 text-xs border ${getStatusColor(request.status)}`}>
+                            <Badge className={`px-2 py-1 text-xs border ${getRequestStatusColor(request.status)}`}>
                               {request.status.replace('_', ' ')}
                             </Badge>
                           </div>
@@ -1272,7 +1272,7 @@ export default function AccountManagerDashboard() {
                       </div>
                       <div>
                         <Label className="text-sm font-medium text-gray-600">Status</Label>
-                        <Badge className={`px-2 py-1 text-xs border ${getStatusColor(selectedRequest.status)}`}>
+                        <Badge className={`px-2 py-1 text-xs border ${getRequestStatusColor(selectedRequest.status)}`}>
                           {selectedRequest.status.replace('_', ' ')}
                         </Badge>
                       </div>
