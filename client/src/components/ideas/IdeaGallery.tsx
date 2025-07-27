@@ -33,8 +33,12 @@ const categories = ['branding', 'social_media', 'web_design', 'print', 'packagin
 export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps) {
   const [selectedIdea, setSelectedIdea] = useState<CreativeIdea | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [ideaToShare, setIdeaToShare] = useState<CreativeIdea | null>(null);
+  const [shareMessage, setShareMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<'my-ideas' | 'shared-with-me'>('my-ideas');
   const [uploadFormData, setUploadFormData] = useState<UploadFormData>({
     title: '',
     description: '',
@@ -49,10 +53,17 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch creative ideas
+  // Fetch creative ideas (my ideas)
   const { data: ideas = [], isLoading } = useQuery({
     queryKey: ['/api/creative-ideas', department, staffId],
     queryFn: () => fetch(`/api/creative-ideas/${department}?staffId=${staffId}`).then(res => res.json()),
+  });
+
+  // Fetch shared ideas (ideas shared with this department)
+  const { data: sharedIdeas = [], isLoading: isLoadingShared } = useQuery({
+    queryKey: ['/api/idea-shares/accepted', department],
+    queryFn: () => fetch(`/api/idea-shares/accepted/${department}`).then(res => res.json()),
+    enabled: activeTab === 'shared-with-me',
   });
 
   // Upload idea mutation
@@ -169,50 +180,47 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
   };
 
   const handleShareIdea = (idea: CreativeIdea) => {
-    // Copy idea details to clipboard for sharing
-    const shareText = `🎨 Creative Idea: ${idea.title}\n📁 Category: ${idea.category.replace('_', ' ')}\n✨ Created by: ${idea.staffName}\n📝 Description: ${idea.description || 'No description'}\n💡 Notes: ${idea.notes || 'No notes'}`;
-    
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareText).then(() => {
-        toast({ 
-          title: 'Shared!', 
-          description: 'Idea details copied to clipboard. Share with your team!' 
-        });
-      }).catch(() => {
-        // Fallback for older browsers
-        fallbackCopyTextToClipboard(shareText);
-      });
-    } else {
-      // Fallback for older browsers
-      fallbackCopyTextToClipboard(shareText);
-    }
+    setIdeaToShare(idea);
+    setShareMessage('');
+    setIsShareModalOpen(true);
   };
 
-  const fallbackCopyTextToClipboard = (text: string) => {
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    textArea.style.top = '0';
-    textArea.style.left = '0';
-    textArea.style.position = 'fixed';
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    
-    try {
-      document.execCommand('copy');
-      toast({ 
-        title: 'Shared!', 
-        description: 'Idea details copied to clipboard. Share with your team!' 
+  // Share idea mutation
+  const shareMutation = useMutation({
+    mutationFn: async (shareData: { ideaId: number; sharedWithDepartment: string; shareMessage: string }) => {
+      const response = await fetch('/api/idea-shares', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ideaId: shareData.ideaId,
+          sharedByStaffId: staffId,
+          sharedByStaffName: staffName,
+          sharedWithDepartment: shareData.sharedWithDepartment,
+          shareMessage: shareData.shareMessage,
+        }),
       });
-    } catch (err) {
-      toast({ 
-        title: 'Error', 
-        description: 'Failed to copy idea details', 
-        variant: 'destructive' 
-      });
-    }
+      if (!response.ok) throw new Error('Share failed');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Success!', description: 'Idea shared with Account Management team!' });
+      setIsShareModalOpen(false);
+      setIdeaToShare(null);
+      setShareMessage('');
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to share idea', variant: 'destructive' });
+    },
+  });
+
+  const handleSubmitShare = () => {
+    if (!ideaToShare) return;
     
-    document.body.removeChild(textArea);
+    shareMutation.mutate({
+      ideaId: ideaToShare.id,
+      sharedWithDepartment: 'Account Management',
+      shareMessage: shareMessage,
+    });
   };
 
   // Filter ideas based on search and category
@@ -369,35 +377,43 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
         </Dialog>
       </div>
 
-      {/* Search and Filter */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-          <Input
-            placeholder="Search ideas..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger className="w-48">
-            <Filter className="w-4 h-4 mr-2" />
-            <SelectValue placeholder="All Categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map(cat => (
-              <SelectItem key={cat} value={cat}>
-                {cat.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {/* Tabs for My Ideas vs Shared with Me */}
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'my-ideas' | 'shared-with-me')}>
+        <TabsList className="grid w-full grid-cols-2 mb-6">
+          <TabsTrigger value="my-ideas">My Ideas</TabsTrigger>
+          <TabsTrigger value="shared-with-me">Shared with Me</TabsTrigger>
+        </TabsList>
 
-      {/* Gallery Grid - Phone Gallery Style */}
+        <TabsContent value="my-ideas" className="space-y-6">
+          {/* Search and Filter */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Search ideas..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {categories.map(cat => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* My Ideas Gallery Grid */}
       {filteredIdeas.length > 0 ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
           {filteredIdeas.map((idea: CreativeIdea) => (
@@ -511,6 +527,16 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
           </Button>
         </div>
       )}
+        </TabsContent>
+
+        <TabsContent value="shared-with-me" className="space-y-6">
+          <div className="text-center py-12">
+            <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No shared ideas yet</h3>
+            <p className="text-gray-500">Ideas shared with Creative Design will appear here</p>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Idea Detail Modal */}
       <Dialog open={!!selectedIdea} onOpenChange={() => setSelectedIdea(null)}>
@@ -624,6 +650,49 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
                   </div>
                 </TabsContent>
               </Tabs>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Share Idea Modal */}
+      <Dialog open={isShareModalOpen} onOpenChange={setIsShareModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Share Idea with Account Management</DialogTitle>
+          </DialogHeader>
+          
+          {ideaToShare && (
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium text-gray-900">{ideaToShare.title}</h4>
+                <p className="text-sm text-gray-600 capitalize">{ideaToShare.category.replace('_', ' ')}</p>
+              </div>
+              
+              <div>
+                <Label htmlFor="shareMessage">Message (optional)</Label>
+                <Textarea
+                  id="shareMessage"
+                  value={shareMessage}
+                  onChange={(e) => setShareMessage(e.target.value)}
+                  placeholder="Add a message for the Account Management team..."
+                  rows={3}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div className="flex gap-3 pt-4">
+                <Button 
+                  onClick={handleSubmitShare}
+                  disabled={shareMutation.isPending}
+                  className="bg-[#F5C72E] hover:bg-[#E5B71E] text-black"
+                >
+                  {shareMutation.isPending ? 'Sharing...' : 'Share Idea'}
+                </Button>
+                <Button variant="outline" onClick={() => setIsShareModalOpen(false)}>
+                  Cancel
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>

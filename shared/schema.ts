@@ -1108,3 +1108,40 @@ export const insertIdeaReactionSchema = createInsertSchema(ideaReactions).omit({
 });
 export type InsertIdeaReaction = z.infer<typeof insertIdeaReactionSchema>;
 export type IdeaReaction = typeof ideaReactions.$inferSelect;
+
+// Idea sharing system for cross-department collaboration
+export const ideaShares = pgTable("idea_shares", {
+  id: serial("id").primaryKey(),
+  ideaId: integer("idea_id").references(() => creativeIdeas.id).notNull(),
+  sharedByStaffId: text("shared_by_staff_id").notNull(),
+  sharedByStaffName: text("shared_by_staff_name").notNull(),
+  sharedWithDepartment: text("shared_with_department").notNull(),
+  shareMessage: text("share_message"),
+  status: text("status").default("pending").notNull(), // pending, accepted, rejected
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  respondedAt: timestamp("responded_at"),
+});
+
+// Department connections for enabling cross-department collaboration
+export const departmentConnections = pgTable("department_connections", {
+  id: serial("id").primaryKey(),
+  fromDepartment: text("from_department").notNull(),
+  toDepartment: text("to_department").notNull(),
+  connectionType: text("connection_type").default("idea_sharing").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertIdeaShareSchema = createInsertSchema(ideaShares).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertIdeaShare = z.infer<typeof insertIdeaShareSchema>;
+export type IdeaShare = typeof ideaShares.$inferSelect;
+
+export const insertDepartmentConnectionSchema = createInsertSchema(departmentConnections).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertDepartmentConnection = z.infer<typeof insertDepartmentConnectionSchema>;
+export type DepartmentConnection = typeof departmentConnections.$inferSelect;

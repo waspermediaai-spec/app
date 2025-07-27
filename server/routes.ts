@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -5773,6 +5773,167 @@ Current context: ${context || 'General account management query'}`;
     } catch (error) {
       console.error('Error searching creative ideas:', error);
       res.status(500).json({ error: 'Failed to search creative ideas' });
+    }
+  });
+
+  // ========== IDEA SHARING SYSTEM API ENDPOINTS ==========
+  
+  // Create a share request
+  app.post('/api/idea-shares', async (req, res) => {
+    try {
+      const shareData = insertIdeaShareSchema.parse(req.body);
+      
+      const [newShare] = await db
+        .insert(ideaShares)
+        .values(shareData)
+        .returning();
+
+      res.json({ success: true, shareId: newShare.id });
+    } catch (error) {
+      console.error('Error creating share request:', error);
+      res.status(500).json({ error: 'Failed to create share request' });
+    }
+  });
+
+  // Get incoming share requests for a department
+  app.get('/api/idea-shares/incoming/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      
+      const incomingShares = await db
+        .select({
+          id: ideaShares.id,
+          ideaId: ideaShares.ideaId,
+          sharedByStaffId: ideaShares.sharedByStaffId,
+          sharedByStaffName: ideaShares.sharedByStaffName,
+          shareMessage: ideaShares.shareMessage,
+          status: ideaShares.status,
+          createdAt: ideaShares.createdAt,
+          respondedAt: ideaShares.respondedAt,
+          // Include idea details
+          ideaTitle: creativeIdeas.title,
+          ideaDescription: creativeIdeas.description,
+          ideaCategory: creativeIdeas.category,
+          ideaImageUrl: creativeIdeas.imageUrl,
+          ideaNotes: creativeIdeas.notes,
+        })
+        .from(ideaShares)
+        .innerJoin(creativeIdeas, eq(ideaShares.ideaId, creativeIdeas.id))
+        .where(eq(ideaShares.sharedWithDepartment, department))
+        .orderBy(desc(ideaShares.createdAt));
+
+      res.json(incomingShares);
+    } catch (error) {
+      console.error('Error fetching incoming shares:', error);
+      res.status(500).json({ error: 'Failed to fetch share requests' });
+    }
+  });
+
+  // Respond to a share request (accept/reject)
+  app.patch('/api/idea-shares/:shareId/respond', async (req, res) => {
+    try {
+      const { shareId } = req.params;
+      const { status } = req.body; // 'accepted' or 'rejected'
+      
+      if (!['accepted', 'rejected'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid status' });
+      }
+
+      const [updatedShare] = await db
+        .update(ideaShares)
+        .set({
+          status,
+          respondedAt: new Date(),
+        })
+        .where(eq(ideaShares.id, parseInt(shareId)))
+        .returning();
+
+      if (!updatedShare) {
+        return res.status(404).json({ error: 'Share request not found' });
+      }
+
+      res.json({ success: true, share: updatedShare });
+    } catch (error) {
+      console.error('Error responding to share:', error);
+      res.status(500).json({ error: 'Failed to respond to share request' });
+    }
+  });
+
+  // Get accepted shared ideas for a department
+  app.get('/api/idea-shares/accepted/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      
+      const acceptedShares = await db
+        .select({
+          id: ideaShares.id,
+          ideaId: ideaShares.ideaId,
+          sharedByStaffName: ideaShares.sharedByStaffName,
+          shareMessage: ideaShares.shareMessage,
+          createdAt: ideaShares.createdAt,
+          respondedAt: ideaShares.respondedAt,
+          // Include idea details
+          ideaTitle: creativeIdeas.title,
+          ideaDescription: creativeIdeas.description,
+          ideaCategory: creativeIdeas.category,
+          ideaImageUrl: creativeIdeas.imageUrl,
+          ideaNotes: creativeIdeas.notes,
+          ideaStaffName: creativeIdeas.staffName,
+          ideaDepartment: creativeIdeas.department,
+        })
+        .from(ideaShares)
+        .innerJoin(creativeIdeas, eq(ideaShares.ideaId, creativeIdeas.id))
+        .where(and(
+          eq(ideaShares.sharedWithDepartment, department),
+          eq(ideaShares.status, 'accepted')
+        ))
+        .orderBy(desc(ideaShares.respondedAt));
+
+      res.json(acceptedShares);
+    } catch (error) {
+      console.error('Error fetching accepted shares:', error);
+      res.status(500).json({ error: 'Failed to fetch accepted shares' });
+    }
+  });
+
+  // Department connections management
+  app.post('/api/department-connections', async (req, res) => {
+    try {
+      const connectionData = insertDepartmentConnectionSchema.parse(req.body);
+      
+      const [newConnection] = await db
+        .insert(departmentConnections)
+        .values(connectionData)
+        .returning()
+        .onConflictDoUpdate({
+          target: [departmentConnections.fromDepartment, departmentConnections.toDepartment, departmentConnections.connectionType],
+          set: { isActive: connectionData.isActive }
+        });
+
+      res.json({ success: true, connection: newConnection });
+    } catch (error) {
+      console.error('Error managing department connection:', error);
+      res.status(500).json({ error: 'Failed to manage department connection' });
+    }
+  });
+
+  // Get department connections
+  app.get('/api/department-connections/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      
+      const connections = await db
+        .select()
+        .from(departmentConnections)
+        .where(and(
+          eq(departmentConnections.fromDepartment, department),
+          eq(departmentConnections.isActive, true)
+        ));
+
+      res.json(connections);
+    } catch (error) {
+      console.error('Error fetching department connections:', error);
+      res.status(500).json({ error: 'Failed to fetch department connections' });
     }
   });
 
