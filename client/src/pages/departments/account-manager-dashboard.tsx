@@ -304,9 +304,9 @@ export default function AccountManagerDashboard() {
 
   // Mock data for all sections
   const mockStaffAttendance = [
-    { staffUsername: 'john.smith', status: 'checked_in', checkInTime: '09:00', checkOutTime: null, workHours: 0, location: 'Dublin Office' },
-    { staffUsername: 'emma.watson', status: 'checked_in', checkInTime: '08:45', checkOutTime: null, workHours: 0, location: 'Remote' },
-    { staffUsername: 'michael.brown', status: 'checked_out', checkInTime: '09:30', checkOutTime: '17:30', workHours: 8, location: 'Dublin Office' }
+    { id: 1, staffUsername: 'john.smith', status: 'checked_in', checkInTime: '09:00', checkOutTime: null, workHours: 0, location: 'Dublin Office', attendanceStatus: 'present' },
+    { id: 2, staffUsername: 'emma.watson', status: 'checked_in', checkInTime: '08:45', checkOutTime: null, workHours: 0, location: 'Remote', attendanceStatus: 'present' },
+    { id: 3, staffUsername: 'michael.brown', status: 'checked_out', checkInTime: '09:30', checkOutTime: '17:30', workHours: 8, location: 'Dublin Office', attendanceStatus: 'present' }
   ];
 
   const mockStaffList = [
@@ -706,7 +706,7 @@ export default function AccountManagerDashboard() {
                       <div key={attendance.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div>
                           <p className="font-medium text-sm">{attendance.staffUsername}</p>
-                          <p className="text-xs text-gray-600">Check-in: {attendance.checkInTime ? format(new Date(attendance.checkInTime), 'HH:mm') : 'Not checked in'}</p>
+                          <p className="text-xs text-gray-600">Check-in: {attendance.checkInTime || 'Not checked in'}</p>
                         </div>
                         <Badge className={attendance.attendanceStatus === 'present' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
                           {attendance.attendanceStatus}
