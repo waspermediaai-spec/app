@@ -288,16 +288,23 @@ const CreativeDesignDashboard = () => {
   const handleCheckIn = async () => {
     try {
       const now = new Date();
-      const response = await apiRequest('/api/staff-attendance', {
+      const response = await fetch('/api/staff-attendance', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           staffId: staffInfo.id,
           staffName: staffInfo.staffName,
           department: staffInfo.department,
           checkInTime: now.toISOString(),
           action: 'check_in'
-        }
+        })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to check in');
+      }
       
       setIsCheckedIn(true);
       setCheckInTime(now.toLocaleTimeString());
@@ -318,16 +325,23 @@ const CreativeDesignDashboard = () => {
   const handleCheckOut = async () => {
     try {
       const now = new Date();
-      const response = await apiRequest('/api/staff-attendance', {
+      const response = await fetch('/api/staff-attendance', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           staffId: staffInfo.id,
           staffName: staffInfo.staffName,
           department: staffInfo.department,
           checkOutTime: now.toISOString(),
           action: 'check_out'
-        }
+        })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to check out');
+      }
       
       setIsCheckedIn(false);
       setCheckInTime(null);
@@ -347,17 +361,24 @@ const CreativeDesignDashboard = () => {
 
   const handleSubmitNote = async () => {
     try {
-      const response = await apiRequest('/api/staff-notes', {
+      const response = await fetch('/api/staff-notes', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           staffId: staffInfo.id,
           staffName: staffInfo.staffName,
           department: staffInfo.department,
           title: newNote.title,
           content: newNote.content,
           category: newNote.category
-        }
+        })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save note');
+      }
       
       toast({
         title: "Note Saved",
@@ -365,6 +386,7 @@ const CreativeDesignDashboard = () => {
       });
       setShowNoteModal(false);
       setNewNote({ title: '', content: '', category: 'personal' });
+      queryClient.invalidateQueries({ queryKey: ['/api/staff-notes', staffInfo.id] });
       updateActivity();
     } catch (error) {
       toast({
@@ -377,9 +399,12 @@ const CreativeDesignDashboard = () => {
 
   const handleSubmitHoliday = async () => {
     try {
-      const response = await apiRequest('/api/staff-leave', {
+      const response = await fetch('/api/staff-leave', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           staffId: staffInfo.id,
           staffName: staffInfo.staffName,
           department: staffInfo.department,
@@ -388,20 +413,24 @@ const CreativeDesignDashboard = () => {
           leaveType: holidayRequest.type,
           reason: holidayRequest.reason,
           status: 'pending'
-        }
+        })
       });
       
+      if (!response.ok) {
+        throw new Error('Failed to submit holiday request');
+      }
+      
       toast({
-        title: "Holiday Request Submitted",
-        description: "Your holiday request has been sent to the account manager for approval.",
+        title: "Request Submitted",
+        description: "Your request has been sent to the account manager for approval.",
       });
       setShowHolidayModal(false);
-      setHolidayRequest({ startDate: '', endDate: '', reason: '', type: 'annual' });
+      setHolidayRequest({ startDate: '', endDate: '', reason: '', type: 'sick' });
       updateActivity();
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to submit holiday request. Please try again.",
+        description: "Failed to submit request. Please try again.",
         variant: "destructive",
       });
     }
@@ -651,7 +680,7 @@ const CreativeDesignDashboard = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(notesData || mockNotes).map((note) => (
+          {(notesData || mockNotes).map((note: any) => (
             <Card key={note.id}>
               <CardHeader>
                 <CardTitle className="text-lg">{note.title}</CardTitle>
@@ -660,7 +689,7 @@ const CreativeDesignDashboard = () => {
               <CardContent>
                 <p className="text-gray-600 mb-3">{note.content}</p>
                 <div className="flex flex-wrap gap-1 mb-3">
-                  {note.tags?.map((tag) => (
+                  {note.tags?.map((tag: string) => (
                     <Badge key={tag} variant="secondary" className="text-xs">
                       #{tag}
                     </Badge>
@@ -670,7 +699,7 @@ const CreativeDesignDashboard = () => {
               </CardContent>
             </Card>
           ))}
-          {(!notesData || notesData.length === 0) && !notesLoading && (
+          {(!notesData || (Array.isArray(notesData) && notesData.length === 0)) && !notesLoading && (
             <Card className="col-span-full">
               <CardContent className="text-center py-8">
                 <StickyNote className="w-12 h-12 text-gray-400 mx-auto mb-4" />
