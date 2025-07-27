@@ -535,11 +535,13 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Graceful Fallbacks**: System works without SendGrid (logs attempts) but requires API key for actual delivery
 - **Production Ready**: Complete infrastructure for professional email marketing and system notifications
 
-#### ✅ Department Dashboard Mass Cleanup (July 27, 2025)
-- **Deleted 8 Department Dashboards**: Removed analytics, seo, lead-generation, caption-writing, irish-insider-writing, post-production, irish-insider-publishing, business-intelligence dashboards
+#### ✅ Complete Dashboard & User Account Cleanup (July 27, 2025)
+- **Deleted 9 Department Dashboards**: Removed analytics, seo, lead-generation, caption-writing, irish-insider-writing, post-production, irish-insider-publishing, business-intelligence, content-creation dashboards
+- **Removed 9 Staff Accounts**: Deleted authentication for lisa.jones, david.kim, rachel.green, mark.thompson, alex.murphy, sophie.collins, james.kelly, mary.oneill, wasper.business
+- **Database Cleanup**: Removed staff_members entries for deleted departments (Analytics, SEO, Lead Generation, Caption Writing, Irish Insider Writing, Post Production, Irish Insider Publishing, Business Intelligence, Content Creation)
 - **Updated App.tsx Routing**: Cleaned up all imports and routes for deleted dashboard files
 - **Remaining Active**: Only creative-design-dashboard.tsx kept in departments
-- **Total Space Saved**: Additional ~200KB of unused department dashboard code eliminated
+- **Total Space Saved**: ~227KB of unused department dashboard code eliminated + 9 obsolete user accounts removed
 
 #### ✅ Video Production Dashboard Cleanup (July 27, 2025)
 - **Deleted Basic Version**: Removed departments/video-production-dashboard.tsx (28,816 bytes, basic functionality)
