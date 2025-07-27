@@ -1113,7 +1113,7 @@ export default function AccountManagerDashboard() {
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-600">Pending Requests</p>
-                          <p className="text-xl font-bold text-blue-600">{leaveRequests.filter((l: any) => l.status === 'pending').length}</p>
+                          <p className="text-xl font-bold text-blue-600">{staffLeave.filter((l: any) => l.status === 'pending').length}</p>
                         </div>
                       </div>
                     </CardContent>
@@ -1127,7 +1127,7 @@ export default function AccountManagerDashboard() {
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-600">Approved</p>
-                          <p className="text-xl font-bold text-green-600">{leaveRequests.filter((l: any) => l.status === 'approved').length}</p>
+                          <p className="text-xl font-bold text-green-600">{staffLeave.filter((l: any) => l.status === 'approved').length}</p>
                         </div>
                       </div>
                     </CardContent>
@@ -1172,7 +1172,7 @@ export default function AccountManagerDashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      {leaveRequests.slice(0, 5).map((request: any) => (
+                      {staffLeave.slice(0, 5).map((request: any) => (
                         <div key={request.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
