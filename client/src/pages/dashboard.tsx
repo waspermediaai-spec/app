@@ -86,6 +86,18 @@ export default function DashboardPage() {
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
   const [showDelayedOnboardingModal, setShowDelayedOnboardingModal] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+  const [businessQuestionnaireData, setBusinessQuestionnaireData] = useState({
+    companyName: '',
+    businessType: '',
+    industry: '',
+    targetAudience: '',
+    primaryGoal: '',
+    currentChallenges: [],
+    marketingBudget: '',
+    teamSize: '',
+    websiteUrl: '',
+    socialMediaPlatforms: []
+  });
 
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
@@ -3295,43 +3307,185 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
         </DialogContent>
       </Dialog>
 
-      {/* Delayed Business Profile Modal */}
+      {/* Business Questionnaire Modal */}
       <Dialog open={showDelayedOnboardingModal} onOpenChange={(open) => {
         if (!open) {
           setShowDelayedOnboardingModal(false);
         }
       }}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-center">
-              <div className="text-lg font-bold" style={{ color: '#333132' }}>
+              <div className="text-xl font-bold" style={{ color: '#333132' }}>
                 Complete Your Business Profile
               </div>
               <div className="text-sm text-gray-600">
-                Unlock your personalized marketing strategy
+                Tell us about your business to get personalized marketing strategies
               </div>
             </DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-4 text-center">
-            <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Building className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                <span className="font-medium" style={{ color: '#333132' }}>
-                  Just a few minutes to get started
-                </span>
+          <div className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Company Name *</label>
+                <input
+                  type="text"
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  placeholder="Your Company Name"
+                  value={businessQuestionnaireData.companyName}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, companyName: e.target.value
+                  }))}
+                />
               </div>
-              <p className="text-sm text-gray-700">
-                Complete your business profile to access marketing strategies, 
-                competitor analysis, personalized task recommendations, and much more.
-              </p>
+              <div>
+                <label className="block text-sm font-medium mb-2">Business Type *</label>
+                <select
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  value={businessQuestionnaireData.businessType}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, businessType: e.target.value
+                  }))}
+                >
+                  <option value="">Select Business Type</option>
+                  <option value="B2B">B2B (Business to Business)</option>
+                  <option value="B2C">B2C (Business to Consumer)</option>
+                  <option value="Both">Both B2B and B2C</option>
+                </select>
+              </div>
             </div>
 
-            <div className="flex gap-3">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Industry *</label>
+                <select
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  value={businessQuestionnaireData.industry}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, industry: e.target.value
+                  }))}
+                >
+                  <option value="">Select Industry</option>
+                  <option value="Technology">Technology</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Retail">Retail</option>
+                  <option value="Manufacturing">Manufacturing</option>
+                  <option value="Professional Services">Professional Services</option>
+                  <option value="Education">Education</option>
+                  <option value="Real Estate">Real Estate</option>
+                  <option value="Food & Beverage">Food & Beverage</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Team Size</label>
+                <select
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  value={businessQuestionnaireData.teamSize}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, teamSize: e.target.value
+                  }))}
+                >
+                  <option value="">Select Team Size</option>
+                  <option value="1-5">1-5 employees</option>
+                  <option value="6-20">6-20 employees</option>
+                  <option value="21-50">21-50 employees</option>
+                  <option value="51-100">51-100 employees</option>
+                  <option value="100+">100+ employees</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Target Audience *</label>
+              <textarea
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                rows={3}
+                placeholder="Describe your ideal customers (age, location, interests, etc.)"
+                value={businessQuestionnaireData.targetAudience}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, targetAudience: e.target.value
+                }))}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Primary Marketing Goal *</label>
+              <select
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                value={businessQuestionnaireData.primaryGoal}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, primaryGoal: e.target.value
+                }))}
+              >
+                <option value="">Select Primary Goal</option>
+                <option value="Increase brand awareness">Increase brand awareness</option>
+                <option value="Generate more leads">Generate more leads</option>
+                <option value="Boost sales">Boost sales</option>
+                <option value="Improve customer retention">Improve customer retention</option>
+                <option value="Launch new product/service">Launch new product/service</option>
+                <option value="Expand to new markets">Expand to new markets</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Monthly Marketing Budget</label>
+              <select
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                value={businessQuestionnaireData.marketingBudget}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, marketingBudget: e.target.value
+                }))}
+              >
+                <option value="">Select Budget Range</option>
+                <option value="Under €500">Under €500</option>
+                <option value="€500-€1,000">€500-€1,000</option>
+                <option value="€1,000-€2,500">€1,000-€2,500</option>
+                <option value="€2,500-€5,000">€2,500-€5,000</option>
+                <option value="€5,000-€10,000">€5,000-€10,000</option>
+                <option value="Over €10,000">Over €10,000</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Website URL</label>
+              <input
+                type="url"
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                placeholder="https://your-website.com"
+                value={businessQuestionnaireData.websiteUrl}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, websiteUrl: e.target.value
+                }))}
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4">
               <Button
-                onClick={() => {
+                onClick={async () => {
+                  if (!businessQuestionnaireData.companyName || !businessQuestionnaireData.businessType || 
+                      !businessQuestionnaireData.industry || !businessQuestionnaireData.targetAudience || 
+                      !businessQuestionnaireData.primaryGoal) {
+                    toast({
+                      title: "Missing Information",
+                      description: "Please fill in all required fields (*)",
+                      variant: "destructive"
+                    });
+                    return;
+                  }
+
+                  // Save business profile data
+                  localStorage.setItem('business_profile', JSON.stringify(businessQuestionnaireData));
+                  localStorage.setItem('onboarding_completed', 'true');
+                  setHasCompletedOnboarding(true);
                   setShowDelayedOnboardingModal(false);
-                  navigate('/onboarding');
+                  
+                  toast({
+                    title: "Profile Complete!",
+                    description: "Your business profile has been saved. Enjoy your personalized dashboard!",
+                  });
                 }}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="flex-1 hover:opacity-90"
@@ -3344,12 +3498,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 onClick={() => setShowDelayedOnboardingModal(false)}
                 className="flex-1"
               >
-                Maybe Later
+                Skip for Now
               </Button>
             </div>
 
-            <p className="text-xs text-gray-500">
-              You can always complete this later by visiting the onboarding page
+            <p className="text-xs text-gray-500 text-center">
+              This information helps us provide personalized marketing strategies and recommendations
             </p>
           </div>
         </DialogContent>
