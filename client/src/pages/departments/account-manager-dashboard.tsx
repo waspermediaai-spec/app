@@ -2220,6 +2220,94 @@ export default function AccountManagerDashboard() {
     console.log('Files to share:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
   };
 
+  const handleTaskAssignment = async () => {
+    if (!newTask.taskTitle || !newTask.assignedToStaff) {
+      toast({
+        title: 'Validation Error',
+        description: 'Please fill in all required fields',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Create task assignment
+      const taskData = {
+        title: newTask.taskTitle,
+        description: newTask.taskDescription,
+        assignedToStaff: newTask.assignedToStaff,
+        priority: newTask.taskPriority,
+        dueDate: newTask.dueDate.toISOString(),
+        status: 'pending'
+      };
+
+      // API call to create task
+      await apiRequest('POST', '/api/account-manager/tasks', taskData);
+
+      // Send WhatsApp notification
+      const staff = staffList.find(s => s.username === newTask.assignedToStaff);
+      if (staff) {
+        handleWhatsAppMessage(staff.username, `New task assigned: ${newTask.taskTitle}`);
+      }
+
+      // Reset form
+      setNewTask({
+        taskTitle: '',
+        taskDescription: '',
+        assignedToStaff: '',
+        taskPriority: 'medium',
+        dueDate: new Date()
+      });
+      setSelectedFiles([]);
+
+      // Refresh tasks
+      refetchTasks();
+
+      toast({
+        title: 'Task Assigned Successfully',
+        description: `Task assigned to ${staff?.name} with WhatsApp notification`,
+      });
+
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to assign task. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleWhatsAppMessage = (staffUsername: string, message: string) => {
+    const staff = staffList.find((s) => s.username === staffUsername);
+    if (!staff) return;
+
+    const whatsappNumber = staff.whatsappNumber;
+    const fullMessage = `Hi ${staff.name}, ${message}`;
+    const whatsappURL = `https://wa.me/${whatsappNumber.replace(/[^\d]/g, '')}?text=${encodeURIComponent(fullMessage)}`;
+    window.open(whatsappURL, '_blank');
+
+    // Add to chat history
+    const newMessage = {
+      id: Date.now(),
+      type: 'whatsapp',
+      sender: 'Account Manager',
+      recipient: staff.name,
+      content: fullMessage,
+      timestamp: new Date(),
+      status: 'sent'
+    };
+    setChatMessages(prev => [...prev, newMessage]);
+
+    toast({
+      title: 'WhatsApp Message Sent',
+      description: `Message sent to ${staff.name}`,
+    });
+  };
+
   const sendWhatsAppMessage = (staffUsername: string, message: string) => {
     const staff = staffList.find((s) => s.username === staffUsername);
     if (!staff) return;
