@@ -230,6 +230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Log successful login activity
       await logStaffActivity({
+        staffId: staff.username, // Use username as staffId (unique identifier)
         staffUsername: staff.username,
         staffName: staff.name,
         staffEmail: staff.email,
@@ -325,6 +326,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Log staff creation activity
       await logStaffActivity({
+        staffId: username, // Use username as staffId (unique identifier)
         staffUsername: username,
         staffName: name,
         staffEmail: email,
@@ -2853,6 +2855,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         
         // Log staff activity for video production team
         await logStaffActivity({
+          staffId: 'system', // Fix: Add system staffId
           staffUsername: 'system',
           action: 'wetransfer_notification',
           details: `File transfer notification: ${notificationData.fileName} from ${notificationData.senderName} to ${notificationData.recipientName}`,
@@ -2925,6 +2928,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       
       // Log staff activity
       await logStaffActivity({
+        staffId: 'system', // Fix: Add system staffId
         staffUsername: 'system',
         action: 'whatsapp_session_start',
         details: `WhatsApp Business session started for ${client.name} (${client.email})`,
