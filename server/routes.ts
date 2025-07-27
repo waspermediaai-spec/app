@@ -539,6 +539,196 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to generate strategy document. Please try again." });
     }
   });
+
+  // AI-powered competitor analysis using business profile
+  app.post("/api/ai/competitor-analysis", async (req, res) => {
+    try {
+      const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, location } = req.body;
+      
+      if (!companyName || !businessType || !industry || !targetAudience) {
+        return res.status(400).json({ error: "Missing required business profile information" });
+      }
+
+      const prompt = `Create a comprehensive competitor analysis for ${companyName}, a ${businessType} business in the ${industry} industry targeting ${targetAudience}. 
+
+Business Context:
+- Primary Goal: ${primaryGoal}
+- Marketing Budget: ${marketingBudget}
+- Location: ${location}
+
+Please provide:
+1. Top 5 direct competitors in ${location} (with real company names if available)
+2. Competitive positioning analysis
+3. Pricing strategy comparison
+4. Marketing channel analysis
+5. SWOT analysis comparing our client to competitors
+6. Key differentiators and opportunities
+7. Recommended competitive strategies
+
+Format as a detailed marketing report with actionable insights. Focus on ${location} market specifically.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a strategic marketing consultant specializing in competitive intelligence and market analysis."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 2000
+      });
+
+      const analysisContent = JSON.parse(response.choices[0].message.content || '{}');
+      
+      res.json({
+        analysis: analysisContent,
+        generatedAt: new Date().toISOString(),
+        businessProfile: {
+          companyName,
+          industry,
+          location
+        }
+      });
+    } catch (error) {
+      console.error("AI competitor analysis error:", error);
+      res.status(500).json({ error: "Failed to generate competitor analysis. Please try again." });
+    }
+  });
+
+  // AI-powered social media planner using business profile
+  app.post("/api/ai/social-media-planner", async (req, res) => {
+    try {
+      const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, websiteUrl } = req.body;
+      
+      if (!companyName || !businessType || !industry || !targetAudience) {
+        return res.status(400).json({ error: "Missing required business profile information" });
+      }
+
+      const prompt = `Create a comprehensive 30-day social media content calendar for ${companyName}, a ${businessType} business in the ${industry} industry.
+
+Business Profile:
+- Target Audience: ${targetAudience}
+- Primary Goal: ${primaryGoal}
+- Marketing Budget: ${marketingBudget}
+- Website: ${websiteUrl}
+
+Please provide:
+1. Platform-specific content strategy (Facebook, Instagram, LinkedIn, Twitter)
+2. 30-day content calendar with specific post ideas
+3. Content themes and pillars
+4. Engagement strategies
+5. Hashtag recommendations
+6. Posting schedule optimization
+7. Content mix recommendations (educational, promotional, behind-the-scenes, user-generated)
+8. Performance metrics to track
+
+Format as a detailed social media strategy with daily content suggestions. Focus on driving ${primaryGoal} for ${targetAudience}.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a social media marketing expert specializing in content strategy and community management."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 2500
+      });
+
+      const plannerContent = JSON.parse(response.choices[0].message.content || '{}');
+      
+      res.json({
+        planner: plannerContent,
+        generatedAt: new Date().toISOString(),
+        businessProfile: {
+          companyName,
+          industry,
+          primaryGoal
+        }
+      });
+    } catch (error) {
+      console.error("AI social media planner error:", error);
+      res.status(500).json({ error: "Failed to generate social media planner. Please try again." });
+    }
+  });
+
+  // AI-powered monthly marketing strategy using business profile
+  app.post("/api/ai/monthly-strategy", async (req, res) => {
+    try {
+      const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, teamSize, hasCompetitorData } = req.body;
+      
+      if (!companyName || !businessType || !industry || !targetAudience) {
+        return res.status(400).json({ error: "Missing required business profile information" });
+      }
+
+      const competitorInsight = hasCompetitorData ? "Incorporate competitive insights from previous analysis." : "Include basic competitive considerations.";
+
+      const prompt = `Create a comprehensive monthly marketing strategy for ${companyName}, a ${businessType} business in the ${industry} industry.
+
+Business Context:
+- Target Audience: ${targetAudience}
+- Primary Goal: ${primaryGoal}
+- Marketing Budget: ${marketingBudget}
+- Team Size: ${teamSize}
+- ${competitorInsight}
+
+Please provide:
+1. Executive summary and strategic objectives
+2. Target audience analysis and personas
+3. Marketing mix strategy (4Ps)
+4. Channel strategy and budget allocation
+5. Content marketing strategy
+6. Campaign timeline and milestones
+7. KPIs and success metrics
+8. Risk assessment and contingency plans
+9. Implementation roadmap
+10. Expected ROI and growth projections
+
+Format as a professional marketing strategy document with specific, actionable recommendations for achieving ${primaryGoal}.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a senior marketing strategist with expertise in comprehensive business marketing planning and ROI optimization."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 3000
+      });
+
+      const strategyContent = JSON.parse(response.choices[0].message.content || '{}');
+      
+      res.json({
+        strategy: strategyContent,
+        generatedAt: new Date().toISOString(),
+        businessProfile: {
+          companyName,
+          industry,
+          primaryGoal,
+          marketingBudget
+        }
+      });
+    } catch (error) {
+      console.error("AI monthly strategy error:", error);
+      res.status(500).json({ error: "Failed to generate monthly strategy. Please try again." });
+    }
+  });
   
   // Contact form endpoint
   app.post("/api/contact", async (req, res) => {

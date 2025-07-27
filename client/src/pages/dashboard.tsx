@@ -53,8 +53,8 @@ import {
   Instagram,
   PenTool,
   Calculator,
-  Megaphone,
-  Building
+  Building,
+  Megaphone
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -855,6 +855,148 @@ export default function DashboardPage() {
     }
   };
 
+  // Generate personalized marketing assets using business profile data
+  const generatePersonalizedMarketingAssets = async (profileData: any) => {
+    try {
+      toast({
+        title: "Generating Marketing Assets",
+        description: "AI is creating your personalized social media planner and competitor analysis...",
+      });
+
+      // Generate competitor analysis based on profile
+      await generateCompetitorAnalysisFromProfile(profileData);
+      
+      // Generate social media content calendar based on profile
+      await generateSocialMediaPlannerFromProfile(profileData);
+      
+      // Generate monthly strategy incorporating profile data
+      await generateMonthlyStrategyFromProfile(profileData);
+      
+    } catch (error) {
+      console.error('Error generating personalized marketing assets:', error);
+      toast({
+        title: "Generation Error",
+        description: "There was an issue generating your marketing assets. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Generate competitor analysis using business profile
+  const generateCompetitorAnalysisFromProfile = async (profileData: any) => {
+    try {
+      setLoadingAnalysis(true);
+      
+      const response = await fetch('/api/ai/competitor-analysis', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          companyName: profileData.companyName,
+          businessType: profileData.businessType,
+          industry: profileData.industry,
+          targetAudience: profileData.targetAudience,
+          primaryGoal: profileData.primaryGoal,
+          marketingBudget: profileData.marketingBudget,
+          location: 'Ireland' // Default for Wasper users
+        }),
+      });
+
+      if (response.ok) {
+        const analysis = await response.json();
+        setCompetitorAnalysis(analysis);
+        localStorage.setItem('competitor_analysis', JSON.stringify(analysis));
+        
+        toast({
+          title: "Competitor Analysis Complete",
+          description: "Your personalized competitor analysis is ready!",
+        });
+      }
+    } catch (error) {
+      console.error('Error generating competitor analysis:', error);
+    } finally {
+      setLoadingAnalysis(false);
+    }
+  };
+
+  // Generate social media planner using business profile
+  const generateSocialMediaPlannerFromProfile = async (profileData: any) => {
+    try {
+      setLoadingCalendar(true);
+      
+      const response = await fetch('/api/ai/social-media-planner', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          companyName: profileData.companyName,
+          businessType: profileData.businessType,
+          industry: profileData.industry,
+          targetAudience: profileData.targetAudience,
+          primaryGoal: profileData.primaryGoal,
+          marketingBudget: profileData.marketingBudget,
+          websiteUrl: profileData.websiteUrl
+        }),
+      });
+
+      if (response.ok) {
+        const planner = await response.json();
+        setContentCalendar(planner);
+        localStorage.setItem('social_media_planner', JSON.stringify(planner));
+        
+        toast({
+          title: "Social Media Planner Ready",
+          description: "Your 30-day social media content calendar has been generated!",
+        });
+      }
+    } catch (error) {
+      console.error('Error generating social media planner:', error);
+    } finally {
+      setLoadingCalendar(false);
+    }
+  };
+
+  // Generate monthly strategy using business profile
+  const generateMonthlyStrategyFromProfile = async (profileData: any) => {
+    try {
+      setLoadingStrategy(true);
+      
+      const response = await fetch('/api/ai/monthly-strategy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          companyName: profileData.companyName,
+          businessType: profileData.businessType,
+          industry: profileData.industry,
+          targetAudience: profileData.targetAudience,
+          primaryGoal: profileData.primaryGoal,
+          marketingBudget: profileData.marketingBudget,
+          teamSize: profileData.teamSize,
+          hasCompetitorData: !!competitorAnalysis
+        }),
+      });
+
+      if (response.ok) {
+        const strategy = await response.json();
+        setMonthlyStrategy(strategy);
+        localStorage.setItem('monthly_strategy', JSON.stringify(strategy));
+        
+        toast({
+          title: "Marketing Strategy Complete",
+          description: "Your personalized monthly marketing strategy is ready!",
+        });
+      }
+    } catch (error) {
+      console.error('Error generating monthly strategy:', error);
+    } finally {
+      setLoadingStrategy(false);
+    }
+  };
+
   const handleConsumerBehavior = async () => {
     setLoading(true);
     try {
@@ -1070,6 +1212,37 @@ export default function DashboardPage() {
             </div>
           </Card>
         </div>
+
+        {/* Business Profile Completion Banner - Show if not completed */}
+        {!localStorage.getItem('onboarding_completed') && (
+          <Card className="mb-6 border-2" style={{ borderColor: '#F5C72E', backgroundColor: '#FEF7E0' }}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-full" style={{ backgroundColor: '#F5C72E' }}>
+                    <Building className="w-6 h-6" style={{ color: '#333132' }} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                      Complete Your Business Profile
+                    </h3>
+                    <p className="text-gray-700">
+                      Unlock AI-powered social media planners, competitor analysis, and personalized marketing strategies
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => setShowDelayedOnboardingModal(true)}
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  className="hover:opacity-90"
+                >
+                  <Building className="w-4 h-4 mr-2" />
+                  Complete Profile Now
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -1693,7 +1866,7 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                    Competitor Analysis Results
+                    AI-Generated Competitor Analysis
                   </h2>
                   <Button 
                     variant="outline" 
@@ -1702,6 +1875,82 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                     New Analysis
                   </Button>
                 </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Target className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                      Personalized Competitive Intelligence Report
+                    </CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Generated on {new Date(competitorAnalysis.generatedAt).toLocaleDateString()} for {competitorAnalysis.businessProfile?.companyName}
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {competitorAnalysis.analysis && typeof competitorAnalysis.analysis === 'object' ? (
+                        Object.entries(competitorAnalysis.analysis).map(([key, value]) => (
+                          <div key={key} className="p-4 bg-gray-50 rounded-lg">
+                            <h4 className="font-semibold text-gray-800 capitalize mb-2">
+                              {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                            </h4>
+                            <div className="text-gray-700 whitespace-pre-wrap">
+                              {typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-4 bg-gray-50 rounded-lg">
+                          <p className="text-gray-700 whitespace-pre-wrap">
+                            {typeof competitorAnalysis.analysis === 'string' 
+                              ? competitorAnalysis.analysis 
+                              : JSON.stringify(competitorAnalysis.analysis, null, 2)}
+                          </p>
+                        </div>
+                      )}
+                      
+                      <div className="flex gap-2 pt-4">
+                        <Button
+                          size="sm"
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          onClick={() => {
+                            const content = `Competitor Analysis Report
+Generated: ${new Date(competitorAnalysis.generatedAt).toLocaleDateString()}
+Company: ${competitorAnalysis.businessProfile?.companyName}
+Industry: ${competitorAnalysis.businessProfile?.industry}
+Location: ${competitorAnalysis.businessProfile?.location}
+
+${typeof competitorAnalysis.analysis === 'object' 
+  ? JSON.stringify(competitorAnalysis.analysis, null, 2)
+  : competitorAnalysis.analysis}`;
+                            const blob = new Blob([content], { type: 'text/plain' });
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `Competitor_Analysis_${competitorAnalysis.businessProfile?.companyName || 'Report'}.txt`;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                          }}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          Download Report
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setCompetitorAnalysis(null);
+                            localStorage.removeItem('competitor_analysis');
+                          }}
+                        >
+                          Generate New Analysis
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
 
                 {/* Market Overview */}
                 <Card>
@@ -3492,9 +3741,12 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                   setHasCompletedOnboarding(true);
                   setShowDelayedOnboardingModal(false);
                   
+                  // Generate AI-powered marketing assets using the profile data
+                  await generatePersonalizedMarketingAssets(businessQuestionnaireData);
+                  
                   toast({
                     title: "Profile Complete!",
-                    description: "Your business profile has been saved. Enjoy your personalized dashboard!",
+                    description: "Your business profile has been saved. AI is now generating your personalized marketing strategies!",
                   });
                 }}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
