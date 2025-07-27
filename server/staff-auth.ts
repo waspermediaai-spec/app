@@ -37,7 +37,7 @@ const staffUsers: Record<string, {
     location: 'ireland',
     currency: 'EUR'
   },
-  'sidra@wspermedia.ie': {
+  'sidra.manager': {
     password: bcrypt.hashSync('Test1234', 10),
     name: 'Sidra',
     role: 'Account Manager',
