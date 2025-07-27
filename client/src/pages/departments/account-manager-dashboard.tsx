@@ -51,9 +51,9 @@ export default function AccountManagerDashboard() {
 
   const loadPendingClients = async () => {
     try {
-      const token = localStorage.getItem('admin_token');
+      const token = localStorage.getItem('staff_token');
       if (!token) {
-        setLocation('/admin-login');
+        setLocation('/staff-login');
         return;
       }
 
@@ -68,7 +68,7 @@ export default function AccountManagerDashboard() {
         const data = await response.json();
         setPendingClients(data.clients || []);
       } else if (response.status === 401) {
-        setLocation('/admin-login');
+        setLocation('/staff-login');
       }
     } catch (error) {
       console.error('Error loading pending clients:', error);
@@ -84,7 +84,7 @@ export default function AccountManagerDashboard() {
 
   const loadApprovedClients = async () => {
     try {
-      const token = localStorage.getItem('admin_token');
+      const token = localStorage.getItem('staff_token');
       const response = await fetch('/api/client-onboarding/approved', {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -103,7 +103,7 @@ export default function AccountManagerDashboard() {
 
   const approveClient = async (clientId: number) => {
     try {
-      const token = localStorage.getItem('admin_token');
+      const token = localStorage.getItem('staff_token');
       const response = await fetch(`/api/client-onboarding/${clientId}/approve`, {
         method: 'POST',
         headers: {
