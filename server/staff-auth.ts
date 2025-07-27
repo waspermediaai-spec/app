@@ -166,6 +166,16 @@ const staffUsers: Record<string, {
     permissions: 'manager',
     location: 'ireland',
     currency: 'EUR'
+  },
+  'hamza.designer': {
+    password: bcrypt.hashSync('hamza2025', 10),
+    name: 'Hamza',
+    role: 'Creative Designer',
+    department: 'Creative Design',
+    email: 'hamza@wasper.ai',
+    permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
   }
 };
 

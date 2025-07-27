@@ -108,6 +108,8 @@ const AdminLogin = () => {
           setLocation('/social-media-dashboard');
         } else if (staffData.staff.role === 'Video Production' || staffData.staff.department === 'Video Production') {
           setLocation('/video-production-dashboard');
+        } else if (staffData.staff.role === 'Creative Design Manager' || staffData.staff.role === 'Creative Designer' || staffData.staff.department === 'Creative Design') {
+          setLocation('/creative-design-dashboard');
         } else {
           setLocation('/social-media-dashboard'); // Default to social media dashboard
         }

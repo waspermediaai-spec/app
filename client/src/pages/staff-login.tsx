@@ -45,6 +45,8 @@ const StaffLogin: React.FC = () => {
           setLocation('/social-media-dashboard');
         } else if (data.staff.role === 'Video Production' || data.staff.department === 'Video Production') {
           setLocation('/video-production-dashboard');
+        } else if (data.staff.role === 'Creative Design Manager' || data.staff.role === 'Creative Designer' || data.staff.department === 'Creative Design') {
+          setLocation('/creative-design-dashboard');
         } else {
           setLocation('/social-media-dashboard'); // Default to social media dashboard
         }
