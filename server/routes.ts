@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -5497,7 +5497,7 @@ Current context: ${context || 'General account management query'}`;
 
   // ========== CREATIVE IDEAS API ENDPOINTS ==========
   
-  // Upload a new creative idea with image
+  // Upload a new creative idea with image using Google Cloud Storage
   app.post('/api/creative-ideas/upload', upload.single('image'), async (req, res) => {
     try {
       if (!req.file) {
@@ -5506,29 +5506,41 @@ Current context: ${context || 'General account management query'}`;
 
       const { staffId, staffName, department, title, description, category, tags, notes, isPrivate } = req.body;
       
-      // For development: store base64 image data directly in database
-      const imageBuffer = req.file.buffer;
-      const base64Image = `data:${req.file.mimetype};base64,${imageBuffer.toString('base64')}`;
-      const storageId = `idea_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Use Google Cloud Storage for file upload
+      const { CloudStorageService } = await import('./google-cloud-storage');
+      const cloudStorage = new CloudStorageService();
       
-      const [newIdea] = await db.insert(creativeIdeas).values({
-        staffId,
-        staffName,
-        department,
-        title,
-        description,
-        category,
-        tags: tags ? JSON.parse(tags) : [],
-        imageUrl: base64Image, // Store base64 data URL for immediate display
-        thumbnailUrl: base64Image, // Same as imageUrl for now
-        fileSize: req.file.size,
-        fileType: req.file.mimetype,
-        storageId,
-        notes,
-        isPrivate: isPrivate === 'true',
-      }).returning();
+      try {
+        const uploadResult = await cloudStorage.uploadIdea(req.file, staffId, department);
+        
+        const [newIdea] = await db.insert(creativeIdeas).values({
+          staffId,
+          staffName,
+          department,
+          title,
+          description,
+          category,
+          tags: tags ? JSON.parse(tags) : [],
+          imageUrl: uploadResult.imageUrl,
+          thumbnailUrl: uploadResult.imageUrl, // Same as imageUrl for now
+          fileSize: uploadResult.fileSize,
+          fileType: uploadResult.fileType,
+          storageId: uploadResult.storageId,
+          notes,
+          isPrivate: isPrivate === 'true',
+        }).returning();
 
-      res.json(newIdea);
+        res.json(newIdea);
+      } catch (storageError: any) {
+        if (storageError.message.includes('storage limit')) {
+          return res.status(413).json({ 
+            error: 'Storage limit exceeded', 
+            message: storageError.message,
+            needsMoreStorage: true 
+          });
+        }
+        throw storageError;
+      }
     } catch (error) {
       console.error('Error uploading creative idea:', error);
       res.status(500).json({ error: 'Failed to upload creative idea' });
@@ -5896,6 +5908,82 @@ Current context: ${context || 'General account management query'}`;
     }
   });
 
+  // ========== STORAGE MANAGEMENT API ENDPOINTS ==========
+  
+  // Get storage usage for a department
+  app.get('/api/storage/usage/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      const { CloudStorageService } = await import('./google-cloud-storage');
+      const cloudStorage = new CloudStorageService();
+      const usage = await cloudStorage.getStorageUsage(department);
+      res.json(usage);
+    } catch (error) {
+      console.error('Error fetching storage usage:', error);
+      res.status(500).json({ error: 'Failed to fetch storage usage' });
+    }
+  });
+
+  // Request more storage
+  app.post('/api/storage/request', async (req, res) => {
+    try {
+      const { department, staffId, staffName, requestedAmount, reason } = req.body;
+      const { CloudStorageService } = await import('./google-cloud-storage');
+      const cloudStorage = new CloudStorageService();
+      
+      await cloudStorage.requestMoreStorage(department, staffId, staffName, requestedAmount, reason);
+      res.json({ success: true, message: 'Storage request submitted successfully' });
+    } catch (error) {
+      console.error('Error submitting storage request:', error);
+      res.status(500).json({ error: 'Failed to submit storage request' });
+    }
+  });
+
+  // Get storage requests for account manager approval
+  app.get('/api/storage/requests', async (req, res) => {
+    try {
+      const requests = await db
+        .select()
+        .from(storageRequests)
+        .orderBy(desc(storageRequests.createdAt));
+      res.json(requests);
+    } catch (error) {
+      console.error('Error fetching storage requests:', error);
+      res.status(500).json({ error: 'Failed to fetch storage requests' });
+    }
+  });
+
+  // Approve or reject storage request
+  app.patch('/api/storage/requests/:requestId', async (req, res) => {
+    try {
+      const { requestId } = req.params;
+      const { status, approvedBy } = req.body; // 'approved' or 'rejected'
+      
+      if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid status' });
+      }
+
+      const [updatedRequest] = await db
+        .update(storageRequests)
+        .set({
+          status,
+          approvedBy,
+          approvedAt: new Date(),
+        })
+        .where(eq(storageRequests.id, parseInt(requestId)))
+        .returning();
+
+      if (!updatedRequest) {
+        return res.status(404).json({ error: 'Storage request not found' });
+      }
+
+      res.json({ success: true, request: updatedRequest });
+    } catch (error) {
+      console.error('Error updating storage request:', error);
+      res.status(500).json({ error: 'Failed to update storage request' });
+    }
+  });
+
   // Department connections management
   app.post('/api/department-connections', async (req, res) => {
     try {
@@ -5934,6 +6022,179 @@ Current context: ${context || 'General account management query'}`;
     } catch (error) {
       console.error('Error fetching department connections:', error);
       res.status(500).json({ error: 'Failed to fetch department connections' });
+    }
+  });
+
+  // ===================
+  // STORAGE MANAGEMENT ROUTES
+  // ===================
+
+  // Get all storage requests (for Account Manager)
+  app.get('/api/storage/requests', async (req, res) => {
+    try {
+      const requests = await db
+        .select()
+        .from(storageRequests)
+        .orderBy(desc(storageRequests.createdAt));
+
+      res.json(requests);
+    } catch (error) {
+      console.error('Error fetching storage requests:', error);
+      res.status(500).json({ error: 'Failed to fetch storage requests' });
+    }
+  });
+
+  // Create storage request
+  app.post('/api/storage/request', async (req, res) => {
+    try {
+      const { department, staffId, staffName, currentUsage, requestedAmount, reason } = req.body;
+
+      if (!department || !staffId || !staffName || !currentUsage || !requestedAmount || !reason) {
+        return res.status(400).json({ error: 'All fields are required' });
+      }
+
+      const [request] = await db
+        .insert(storageRequests)
+        .values({
+          department,
+          staffId,
+          staffName,
+          currentUsage,
+          requestedAmount,
+          reason,
+          status: 'pending'
+        })
+        .returning();
+
+      res.json({ success: true, request });
+    } catch (error) {
+      console.error('Error creating storage request:', error);
+      res.status(500).json({ error: 'Failed to create storage request' });
+    }
+  });
+
+  // Update storage request status (approve/reject)
+  app.patch('/api/storage/requests/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, approvedBy } = req.body;
+
+      if (!status || !approvedBy) {
+        return res.status(400).json({ error: 'Status and approvedBy are required' });
+      }
+
+      const [updatedRequest] = await db
+        .update(storageRequests)
+        .set({
+          status,
+          approvedBy,
+          approvedAt: new Date().toISOString()
+        })
+        .where(eq(storageRequests.id, parseInt(id)))
+        .returning();
+
+      // If approved, update storage usage
+      if (status === 'approved' && updatedRequest) {
+        await db
+          .insert(storageUsage)
+          .values({
+            department: updatedRequest.department,
+            usedBytes: updatedRequest.currentUsage,
+            limitBytes: 10 * 1024 * 1024 * 1024 + updatedRequest.requestedAmount // 10GB + requested amount
+          })
+          .onConflictDoUpdate({
+            target: [storageUsage.department],
+            set: {
+              limitBytes: sql`${storageUsage.limitBytes} + ${updatedRequest.requestedAmount}`,
+              lastUpdated: new Date()
+            }
+          });
+      }
+
+      res.json({ success: true, request: updatedRequest });
+    } catch (error) {
+      console.error('Error updating storage request:', error);
+      res.status(500).json({ error: 'Failed to update storage request' });
+    }
+  });
+
+  // Get storage usage for department
+  app.get('/api/storage/usage/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+
+      const [usage] = await db
+        .select()
+        .from(storageUsage)
+        .where(eq(storageUsage.department, department));
+
+      if (!usage) {
+        // Return default 10GB limit if no record exists
+        res.json({
+          department,
+          usedBytes: 0,
+          limitBytes: 10 * 1024 * 1024 * 1024, // 10GB default
+          lastUpdated: new Date()
+        });
+      } else {
+        res.json(usage);
+      }
+    } catch (error) {
+      console.error('Error fetching storage usage:', error);
+      res.status(500).json({ error: 'Failed to fetch storage usage' });
+    }
+  });
+
+  // Update storage usage (called when files are uploaded)
+  app.post('/api/storage/usage/update', async (req, res) => {
+    try {
+      const { department, addedBytes } = req.body;
+
+      if (!department || !addedBytes) {
+        return res.status(400).json({ error: 'Department and addedBytes are required' });
+      }
+
+      // Get current usage
+      const [currentUsage] = await db
+        .select()
+        .from(storageUsage)
+        .where(eq(storageUsage.department, department));
+
+      const newUsedBytes = (currentUsage?.usedBytes || 0) + addedBytes;
+      const limitBytes = currentUsage?.limitBytes || (10 * 1024 * 1024 * 1024); // 10GB default
+
+      // Check if this would exceed limit
+      if (newUsedBytes > limitBytes) {
+        return res.status(413).json({ 
+          error: 'Storage limit exceeded',
+          currentUsage: currentUsage?.usedBytes || 0,
+          limitBytes,
+          attemptedSize: addedBytes
+        });
+      }
+
+      // Update or create usage record
+      const [updatedUsage] = await db
+        .insert(storageUsage)
+        .values({
+          department,
+          usedBytes: newUsedBytes,
+          limitBytes,
+          lastUpdated: new Date()
+        })
+        .onConflictDoUpdate({
+          target: [storageUsage.department],
+          set: {
+            usedBytes: newUsedBytes,
+            lastUpdated: new Date()
+          }
+        })
+        .returning();
+
+      res.json({ success: true, usage: updatedUsage });
+    } catch (error) {
+      console.error('Error updating storage usage:', error);
+      res.status(500).json({ error: 'Failed to update storage usage' });
     }
   });
 

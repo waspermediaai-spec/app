@@ -1139,6 +1139,49 @@ export const insertIdeaShareSchema = createInsertSchema(ideaShares).omit({
 export type InsertIdeaShare = z.infer<typeof insertIdeaShareSchema>;
 export type IdeaShare = typeof ideaShares.$inferSelect;
 
+// Storage Usage Tracking for Google Cloud Storage
+export const storageUsage = pgTable("storage_usage", {
+  id: serial("id").primaryKey(),
+  department: text("department").notNull(), // Creative Design, Account Management, Social Media, etc.
+  staffId: text("staff_id").notNull(),
+  fileName: text("file_name").notNull(),
+  storageId: text("storage_id").unique().notNull(), // Google Cloud Storage object ID
+  fileSize: integer("file_size").notNull(), // File size in bytes
+  fileType: text("file_type").notNull(), // image/jpeg, image/png, etc.
+  fileUrl: text("file_url").notNull(), // Google Cloud Storage URL
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Storage Requests for More Space
+export const storageRequests = pgTable("storage_requests", {
+  id: serial("id").primaryKey(),
+  department: text("department").notNull(),
+  staffId: text("staff_id").notNull(),
+  staffName: text("staff_name").notNull(),
+  currentUsage: integer("current_usage").notNull(), // Current usage in bytes
+  requestedAmount: integer("requested_amount").notNull(), // Additional storage requested in bytes
+  reason: text("reason").notNull(), // Reason for requesting more storage
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
+  approvedBy: text("approved_by"), // Account manager who approved/rejected
+  approvedAt: timestamp("approved_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertStorageUsageSchema = createInsertSchema(storageUsage).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertStorageUsage = z.infer<typeof insertStorageUsageSchema>;
+export type StorageUsage = typeof storageUsage.$inferSelect;
+
+export const insertStorageRequestSchema = createInsertSchema(storageRequests).omit({
+  id: true,
+  createdAt: true,
+  approvedAt: true,
+});
+export type InsertStorageRequest = z.infer<typeof insertStorageRequestSchema>;
+export type StorageRequest = typeof storageRequests.$inferSelect;
+
 export const insertDepartmentConnectionSchema = createInsertSchema(departmentConnections).omit({
   id: true,
   createdAt: true,

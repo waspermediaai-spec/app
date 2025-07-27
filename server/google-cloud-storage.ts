@@ -1,14 +1,27 @@
 import { Storage } from '@google-cloud/storage';
 import { randomUUID } from 'crypto';
+import { db } from './db';
+import { storageUsage, storageRequests } from '@shared/schema';
+import { eq, sum } from 'drizzle-orm';
 
 // Google Cloud Storage configuration
 const storage = new Storage({
-  projectId: process.env.GOOGLE_CLOUD_PROJECT_ID || 'wasper-ai-ideas', // Your project ID
-  keyFilename: process.env.GOOGLE_CLOUD_KEY_FILE, // Path to service account key file
+  projectId: process.env.GOOGLE_CLOUD_PROJECT_ID || 'wasper-ai-production',
+  keyFilename: process.env.GOOGLE_CLOUD_KEY_FILE,
 });
 
-const BUCKET_NAME = process.env.GOOGLE_CLOUD_BUCKET || 'wasper-creative-ideas';
+const BUCKET_NAME = process.env.GOOGLE_CLOUD_BUCKET || 'wasper-production-storage';
 const bucket = storage.bucket(BUCKET_NAME);
+
+// Storage limits per dashboard type (in bytes)
+const STORAGE_LIMITS = {
+  'Creative Design': 10 * 1024 * 1024 * 1024, // 10GB
+  'Account Management': 10 * 1024 * 1024 * 1024, // 10GB
+  'Social Media': 10 * 1024 * 1024 * 1024, // 10GB
+  'Impact': 50 * 1024 * 1024 * 1024, // 50GB for Impact plan
+  'Growth': 25 * 1024 * 1024 * 1024, // 25GB for Growth plan
+  'Essential': 5 * 1024 * 1024 * 1024, // 5GB for Essential plan
+};
 
 export interface UploadResult {
   storageId: string;
@@ -21,6 +34,43 @@ export interface UploadResult {
 export class CloudStorageService {
   
   /**
+   * Check storage usage for a department
+   */
+  async getStorageUsage(department: string): Promise<{ used: number; limit: number; percentage: number }> {
+    try {
+      const [usage] = await db
+        .select({ totalBytes: sum(storageUsage.fileSize) })
+        .from(storageUsage)
+        .where(eq(storageUsage.department, department));
+
+      const used = Number(usage?.totalBytes || 0);
+      const limit = STORAGE_LIMITS[department as keyof typeof STORAGE_LIMITS] || STORAGE_LIMITS['Creative Design'];
+      const percentage = Math.round((used / limit) * 100);
+
+      return { used, limit, percentage };
+    } catch (error) {
+      console.error('Error getting storage usage:', error);
+      return { used: 0, limit: STORAGE_LIMITS[department as keyof typeof STORAGE_LIMITS] || STORAGE_LIMITS['Creative Design'], percentage: 0 };
+    }
+  }
+
+  /**
+   * Check if upload would exceed storage limit
+   */
+  async canUpload(department: string, fileSize: number): Promise<{ canUpload: boolean; reason?: string }> {
+    const { used, limit } = await this.getStorageUsage(department);
+    
+    if (used + fileSize > limit) {
+      return {
+        canUpload: false,
+        reason: `Upload would exceed storage limit. Used: ${(used / 1024 / 1024 / 1024).toFixed(2)}GB, Limit: ${(limit / 1024 / 1024 / 1024).toFixed(0)}GB`
+      };
+    }
+    
+    return { canUpload: true };
+  }
+
+  /**
    * Upload an image file to Google Cloud Storage
    */
   async uploadIdea(
@@ -28,12 +78,18 @@ export class CloudStorageService {
     staffId: string,
     department: string
   ): Promise<UploadResult> {
+    // Check storage limit before upload
+    const { canUpload, reason } = await this.canUpload(department, file.size);
+    if (!canUpload) {
+      throw new Error(reason);
+    }
+
     const storageId = randomUUID();
     const fileName = `ideas/${department}/${staffId}/${storageId}_${file.originalname}`;
     
     const fileUpload = bucket.file(fileName);
     
-    // Upload the file
+    // Upload the file to Google Cloud Storage
     await fileUpload.save(file.buffer, {
       metadata: {
         contentType: file.mimetype,
@@ -51,6 +107,17 @@ export class CloudStorageService {
 
     const imageUrl = `https://storage.googleapis.com/${BUCKET_NAME}/${fileName}`;
 
+    // Track storage usage in database
+    await db.insert(storageUsage).values({
+      department,
+      staffId,
+      fileName,
+      storageId,
+      fileSize: file.size,
+      fileType: file.mimetype,
+      fileUrl: imageUrl,
+    });
+
     return {
       storageId,
       imageUrl,
@@ -60,11 +127,44 @@ export class CloudStorageService {
   }
 
   /**
+   * Request more storage for a department
+   */
+  async requestMoreStorage(
+    department: string,
+    staffId: string,
+    staffName: string,
+    requestedAmount: number,
+    reason: string
+  ): Promise<void> {
+    await db.insert(storageRequests).values({
+      department,
+      staffId,
+      staffName,
+      currentUsage: (await this.getStorageUsage(department)).used,
+      requestedAmount,
+      reason,
+      status: 'pending',
+    });
+  }
+
+  /**
    * Delete an idea file from storage
    */
   async deleteIdea(storageId: string): Promise<void> {
     try {
-      // Find the file by storageId in metadata
+      // Remove from database tracking first
+      const [storageEntry] = await db
+        .select()
+        .from(storageUsage)
+        .where(eq(storageUsage.storageId, storageId));
+
+      if (storageEntry) {
+        await db
+          .delete(storageUsage)
+          .where(eq(storageUsage.storageId, storageId));
+      }
+
+      // Find and delete the file from Google Cloud Storage
       const [files] = await bucket.getFiles({
         prefix: 'ideas/',
       });

@@ -17,6 +17,7 @@ import { format } from 'date-fns';
 import NotificationBell from '@/components/ui/notification-bell';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import { IdeaGallery } from '@/components/ideas/IdeaGallery';
+import { StorageRequestsTab } from '@/components/storage/StorageRequestsTab';
 import { 
   Home,
   Users,
@@ -59,7 +60,8 @@ import {
   Zap,
   Save,
   RefreshCw,
-  Upload
+  Upload,
+  HardDrive
 } from 'lucide-react';
 
 // Types for the comprehensive Account Manager Dashboard
@@ -746,6 +748,7 @@ export default function AccountManagerDashboard() {
     { id: 'client-requests', label: 'Client Requests', icon: Lightbulb },
     { id: 'staff-hub', label: 'Staff Hub', icon: Users },
     { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp Hub', icon: CheckCircle },
+    { id: 'storage-requests', label: 'Storage Requests', icon: HardDrive },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
     { id: 'ai', label: 'AI Chatbot', icon: Bot },
     { id: 'whatsapp', label: 'WhatsApp Directory', icon: MessageSquare },
@@ -2515,6 +2518,14 @@ export default function AccountManagerDashboard() {
               </CardContent>
             </Card>
           </div>
+        );
+
+      case 'storage-requests':
+        return (
+          <StorageRequestsTab 
+            staffId="account_manager_01"
+            staffName="Account Manager"
+          />
         );
 
       case 'ideas':

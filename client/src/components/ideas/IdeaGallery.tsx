@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, Heart, Eye, MessageSquare, Plus, Search, Filter, Camera, Image as ImageIcon, Zap, Monitor, FileText, Package, Lightbulb, Trash2, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { CreativeIdea } from '@shared/schema';
+import { StorageUsageBar } from '../storage/StorageUsageBar';
 
 interface IdeaGalleryProps {
   staffId: string;
@@ -82,8 +83,16 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
       resetUploadForm();
       toast({ title: 'Success', description: 'Creative idea uploaded successfully!' });
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to upload creative idea', variant: 'destructive' });
+    onError: (error: any) => {
+      if (error.response?.status === 413) {
+        toast({ 
+          title: 'Storage Limit Exceeded', 
+          description: 'Your department storage is full. Please request more storage to continue uploading.',
+          variant: 'destructive' 
+        });
+      } else {
+        toast({ title: 'Error', description: 'Failed to upload creative idea', variant: 'destructive' });
+      }
     },
   });
 
@@ -247,6 +256,13 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
 
   return (
     <div className="space-y-6">
+      {/* Storage Usage Bar */}
+      <StorageUsageBar 
+        department={department}
+        staffId={staffId}
+        staffName={staffName}
+      />
+      
       {/* Header with Upload Button and Search */}
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <h3 className="text-xl font-semibold text-gray-900">Creative Ideas Gallery</h3>
