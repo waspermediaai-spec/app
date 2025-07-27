@@ -593,12 +593,11 @@ export default function AccountManagerDashboard() {
   const tabs = [
     { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
     { id: 'clients', label: 'Client Management', icon: User },
-    { id: 'tasks', label: 'Task Management', icon: CheckCircle },
+    { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp Hub', icon: CheckCircle },
     { id: 'attendance', label: 'Staff Check-In/Out', icon: UserCheck },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
     { id: 'ai', label: 'AI Chatbot', icon: Bot },
     { id: 'invoices', label: 'Invoice Checklist', icon: FileText },
-    { id: 'whatsapp', label: 'WhatsApp Access', icon: MessageSquare },
     { id: 'ideas', label: 'Idea Panel', icon: Lightbulb },
     { id: 'notifications', label: 'Email & Dashboard', icon: Bell },
     { id: 'holidays', label: 'Holiday Tracking', icon: CalendarDays }
@@ -904,12 +903,217 @@ export default function AccountManagerDashboard() {
           </div>
         );
 
-      case 'tasks':
+      case 'tasks-whatsapp':
         return (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Task Management & Assignment</h3>
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Tasks & WhatsApp Integration Hub</h3>
               <NotificationBell dashboardType="account-manager" />
+            </div>
+
+            {/* Staff Selection & Task Assignment Panel */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              {/* Left Column: Task Assignment */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5" />
+                    Assign Task to Staff
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Select Staff Member</label>
+                    <Select value={selectedStaff} onValueChange={setSelectedStaff}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose staff member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {staffList.map((staff) => (
+                          <SelectItem key={staff.username} value={staff.username}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{staff.name} ({staff.department})</span>
+                              <Badge variant="outline" className="ml-2">
+                                {staff.location === 'ireland' ? '🇮🇪 EUR' : '🇵🇰 PKR'}
+                              </Badge>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Task Title</label>
+                    <Input
+                      placeholder="Enter task title..."
+                      value={newTask.taskTitle}
+                      onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Task Description</label>
+                    <Textarea
+                      placeholder="Describe the task details..."
+                      value={newTask.taskDescription}
+                      onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Priority</label>
+                      <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value})}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low Priority</SelectItem>
+                          <SelectItem value="medium">Medium Priority</SelectItem>
+                          <SelectItem value="high">High Priority</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Due Date</label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-full justify-start text-left font-normal">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Pick a date'}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={newTask.dueDate}
+                            onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleCreateTask}
+                    disabled={createTaskMutation.isPending || !selectedStaff}
+                    className="w-full hover:shadow-lg transition-all duration-200"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  >
+                    {createTaskMutation.isPending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Creating Task...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Create & Assign Task
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Right Column: WhatsApp Integration */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5 text-green-600" />
+                    WhatsApp File Sharing
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {selectedStaff ? (
+                    <>
+                      <div className="p-4 bg-green-50 rounded-lg border-2 border-green-200">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                            <MessageSquare className="w-5 h-5 text-white" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-green-800">
+                              {staffList.find((s) => s.username === selectedStaff)?.name}
+                            </h4>
+                            <p className="text-sm text-green-600">
+                              {staffList.find((s) => s.username === selectedStaff)?.department}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          {/* Drag & Drop File Zone */}
+                          <div 
+                            className="border-2 border-dashed border-green-300 rounded-lg p-6 text-center bg-green-25 hover:bg-green-100 transition-colors cursor-pointer"
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const files = Array.from(e.dataTransfer.files);
+                              handleFileShare(files, selectedStaff);
+                            }}
+                          >
+                            <div className="space-y-2">
+                              <div className="w-12 h-12 mx-auto bg-green-100 rounded-full flex items-center justify-center">
+                                <Plus className="w-6 h-6 text-green-600" />
+                              </div>
+                              <p className="text-sm font-medium text-green-800">
+                                Drag & Drop Files Here
+                              </p>
+                              <p className="text-xs text-green-600">
+                                Images, Videos, Documents (Max 25MB each)
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* File Upload Button */}
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/*,video/*,.pdf,.doc,.docx"
+                            onChange={(e) => {
+                              const files = Array.from(e.target.files || []);
+                              handleFileShare(files, selectedStaff);
+                            }}
+                            className="hidden"
+                            id="file-upload"
+                          />
+                          <label htmlFor="file-upload">
+                            <Button 
+                              variant="outline" 
+                              className="w-full border-green-300 text-green-700 hover:bg-green-50"
+                              asChild
+                            >
+                              <span>
+                                <ExternalLink className="w-4 h-4 mr-2" />
+                                Browse Files to Share
+                              </span>
+                            </Button>
+                          </label>
+
+                          {/* WhatsApp Contact Button */}
+                          <Button 
+                            onClick={() => handleWhatsAppContact(selectedStaff)}
+                            className="w-full bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            <Phone className="w-4 h-4 mr-2" />
+                            Open WhatsApp Chat
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <MessageSquare className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-sm">Select a staff member to enable WhatsApp integration</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
             
             {/* Create New Task */}
@@ -1807,6 +2011,57 @@ export default function AccountManagerDashboard() {
           </div>
         );
     }
+  };
+
+  // Handler functions for WhatsApp integration and file sharing
+  const handleWhatsAppContact = (staffUsername: string) => {
+    const staff = staffList.find((s) => s.username === staffUsername);
+    if (staff) {
+      const whatsappNumber = staff.whatsappNumber;
+      const message = `Hi ${staff.name}, I have a new task assignment for you. Please check your dashboard for details.`;
+      const whatsappURL = `https://wa.me/${whatsappNumber.replace(/[^\d]/g, '')}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, '_blank');
+      
+      toast({
+        title: 'WhatsApp Opened',
+        description: `Opening chat with ${staff.name}`,
+      });
+    }
+  };
+
+  const handleFileShare = async (files: File[], staffUsername: string) => {
+    const staff = staffList.find((s) => s.username === staffUsername);
+    if (!staff) return;
+
+    // Validate file sizes (max 25MB each)
+    const maxSize = 25 * 1024 * 1024; // 25MB in bytes
+    const oversizedFiles = files.filter(file => file.size > maxSize);
+    
+    if (oversizedFiles.length > 0) {
+      toast({
+        title: 'File Size Error',
+        description: `Files must be under 25MB. ${oversizedFiles.length} file(s) exceed the limit.`,
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Show confirmation with file details
+    const fileList = files.map(f => `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)}MB)`).join('\n');
+    
+    toast({
+      title: 'Files Ready to Share',
+      description: `${files.length} file(s) selected for ${staff.name}. Opening WhatsApp...`,
+    });
+
+    // Open WhatsApp with file sharing message
+    const message = `Hi ${staff.name}, I'm sharing ${files.length} file(s) with you for the current task:\n\n${fileList}\n\nPlease check your email or file sharing platform for the actual files.`;
+    const whatsappURL = `https://wa.me/${staff.whatsappNumber.replace(/[^\d]/g, '')}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappURL, '_blank');
+
+    // In a real implementation, you would upload files to a cloud service here
+    // For now, we simulate the file sharing process
+    console.log('Files to share:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
   };
 
   return (
