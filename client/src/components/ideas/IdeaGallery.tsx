@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload, Heart, Eye, MessageSquare, Plus, Search, Filter, Camera, Image as ImageIcon, Zap, Monitor, FileText, Package, Lightbulb } from 'lucide-react';
+import { Upload, Heart, Eye, MessageSquare, Plus, Search, Filter, Camera, Image as ImageIcon, Zap, Monitor, FileText, Package, Lightbulb, Trash2, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { CreativeIdea } from '@shared/schema';
 
@@ -140,6 +140,79 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
   const handleUpdateNotes = (idea: CreativeIdea, newNotes: string) => {
     updateNotesMutation.mutate({ id: idea.id, notes: newNotes });
     setSelectedIdea({ ...idea, notes: newNotes });
+  };
+
+  // Delete idea mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (ideaId: number) => {
+      const response = await fetch(`/api/creative-ideas/${ideaId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ staffId }),
+      });
+      if (!response.ok) throw new Error('Delete failed');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/creative-ideas', department] });
+      toast({ title: 'Success', description: 'Creative idea deleted successfully!' });
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to delete creative idea', variant: 'destructive' });
+    },
+  });
+
+  const handleDeleteIdea = (idea: CreativeIdea) => {
+    if (window.confirm(`Are you sure you want to delete "${idea.title}"? This action cannot be undone.`)) {
+      deleteMutation.mutate(idea.id);
+    }
+  };
+
+  const handleShareIdea = (idea: CreativeIdea) => {
+    // Copy idea details to clipboard for sharing
+    const shareText = `🎨 Creative Idea: ${idea.title}\n📁 Category: ${idea.category.replace('_', ' ')}\n✨ Created by: ${idea.staffName}\n📝 Description: ${idea.description || 'No description'}\n💡 Notes: ${idea.notes || 'No notes'}`;
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(() => {
+        toast({ 
+          title: 'Shared!', 
+          description: 'Idea details copied to clipboard. Share with your team!' 
+        });
+      }).catch(() => {
+        // Fallback for older browsers
+        fallbackCopyTextToClipboard(shareText);
+      });
+    } else {
+      // Fallback for older browsers
+      fallbackCopyTextToClipboard(shareText);
+    }
+  };
+
+  const fallbackCopyTextToClipboard = (text: string) => {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.position = 'fixed';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+      document.execCommand('copy');
+      toast({ 
+        title: 'Shared!', 
+        description: 'Idea details copied to clipboard. Share with your team!' 
+      });
+    } catch (err) {
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to copy idea details', 
+        variant: 'destructive' 
+      });
+    }
+    
+    document.body.removeChild(textArea);
   };
 
   // Filter ideas based on search and category
@@ -375,8 +448,32 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
                     </div>
                   </div>
                   
+                  {/* Action buttons - Delete and Share */}
+                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleShareIdea(idea);
+                      }}
+                      className="bg-white bg-opacity-90 hover:bg-opacity-100 text-gray-700 p-1.5 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
+                      title="Share with team"
+                    >
+                      <Share2 className="w-3 h-3" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteIdea(idea);
+                      }}
+                      className="bg-red-500 bg-opacity-90 hover:bg-opacity-100 text-white p-1.5 rounded-full shadow-sm hover:shadow-md transition-all duration-200"
+                      title="Delete idea"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                  
                   {/* Engagement indicators */}
-                  <div className="absolute top-2 right-2 flex gap-1">
+                  <div className="absolute top-2 left-2 flex gap-1">
                     {idea.likeCount > 0 && (
                       <div className="bg-black bg-opacity-60 text-white text-xs px-1.5 py-0.5 rounded flex items-center gap-1">
                         <Heart className="w-3 h-3" />
