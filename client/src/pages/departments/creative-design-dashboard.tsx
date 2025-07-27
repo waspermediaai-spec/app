@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { IdeaGallery } from "@/components/ideas/IdeaGallery";
 import {
   Palette,
   MessageSquare,
@@ -730,34 +731,12 @@ const CreativeDesignDashboard = () => {
   );
 
   const renderIdeasTab = () => (
-    <div className="space-y-6" onClick={updateActivity}>
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Creative Ideas</h2>
-        <Button onClick={() => setShowIdeaModal(true)}>
-          <Lightbulb className="w-4 h-4 mr-2" />
-          New Idea
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockIdeas.map((idea) => (
-          <Card key={idea.id}>
-            <CardHeader>
-              <CardTitle className="text-lg">{idea.title}</CardTitle>
-              <div className="flex gap-2">
-                <Badge variant="outline">{idea.category}</Badge>
-                <Badge className={getStatusColor(idea.status)}>
-                  {idea.status}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600 mb-3">{idea.description}</p>
-              <p className="text-xs text-gray-500">{idea.createdAt}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+    <div onClick={updateActivity}>
+      <IdeaGallery 
+        staffId="creative_designer_01"
+        staffName={staffInfo.staffName}
+        department="Creative Design"
+      />
     </div>
   );
 

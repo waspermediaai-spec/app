@@ -1055,3 +1055,56 @@ export const insertContentApprovalSchema = createInsertSchema(contentApprovals).
 });
 export type InsertContentApproval = z.infer<typeof insertContentApprovalSchema>;
 export type ContentApproval = typeof contentApprovals.$inferSelect;
+
+// Creative Ideas Repository with Google Cloud Storage integration
+export const creativeIdeas = pgTable("creative_ideas", {
+  id: serial("id").primaryKey(),
+  staffId: text("staff_id").notNull(),
+  staffName: text("staff_name").notNull(),
+  department: text("department").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // branding, social_media, web_design, print, packaging
+  tags: jsonb("tags").default([]).notNull(), // Array of tag strings
+  imageUrl: text("image_url"), // Google Cloud Storage URL
+  thumbnailUrl: text("thumbnail_url"), // Optimized thumbnail
+  fileSize: integer("file_size"), // File size in bytes
+  fileType: text("file_type"), // image/jpeg, image/png, etc.
+  storageId: text("storage_id").unique(), // Google Cloud Storage object ID
+  notes: text("notes"), // Associated notes/description
+  isPrivate: boolean("is_private").default(false),
+  clientId: integer("client_id").references(() => users.id), // Optional client association
+  projectRef: text("project_ref"), // Optional project reference
+  likeCount: integer("like_count").default(0),
+  viewCount: integer("view_count").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at"), // Soft delete for 3-month retention
+});
+
+// Idea likes/reactions from team members
+export const ideaReactions = pgTable("idea_reactions", {
+  id: serial("id").primaryKey(),
+  ideaId: integer("idea_id").references(() => creativeIdeas.id).notNull(),
+  staffId: text("staff_id").notNull(),
+  staffName: text("staff_name").notNull(),
+  reactionType: text("reaction_type").default("like").notNull(), // like, love, inspire
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCreativeIdeaSchema = createInsertSchema(creativeIdeas).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  likeCount: true,
+  viewCount: true,
+});
+export type InsertCreativeIdea = z.infer<typeof insertCreativeIdeaSchema>;
+export type CreativeIdea = typeof creativeIdeas.$inferSelect;
+
+export const insertIdeaReactionSchema = createInsertSchema(ideaReactions).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertIdeaReaction = z.infer<typeof insertIdeaReactionSchema>;
+export type IdeaReaction = typeof ideaReactions.$inferSelect;

@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -5492,6 +5492,286 @@ Current context: ${context || 'General account management query'}`;
     } catch (error) {
       console.error('Error updating task status:', error);
       res.status(500).json({ error: 'Failed to update task' });
+    }
+  });
+
+  // ========== CREATIVE IDEAS API ENDPOINTS ==========
+  
+  // Upload a new creative idea with image
+  app.post('/api/creative-ideas/upload', upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No image file provided' });
+      }
+
+      const { staffId, staffName, department, title, description, category, tags, notes, isPrivate } = req.body;
+      
+      // Upload to Google Cloud Storage (simulated for development)
+      const storageId = `idea_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const imageUrl = `https://storage.googleapis.com/wasper-creative-ideas/ideas/${department}/${staffId}/${storageId}_${req.file.originalname}`;
+      
+      const [newIdea] = await db.insert(creativeIdeas).values({
+        staffId,
+        staffName,
+        department,
+        title,
+        description,
+        category,
+        tags: tags ? JSON.parse(tags) : [],
+        imageUrl,
+        thumbnailUrl: imageUrl, // Same as imageUrl for now
+        fileSize: req.file.size,
+        fileType: req.file.mimetype,
+        storageId,
+        notes,
+        isPrivate: isPrivate === 'true',
+      }).returning();
+
+      res.json(newIdea);
+    } catch (error) {
+      console.error('Error uploading creative idea:', error);
+      res.status(500).json({ error: 'Failed to upload creative idea' });
+    }
+  });
+
+  // Get all creative ideas for a department
+  app.get('/api/creative-ideas/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      const { staffId } = req.query;
+      
+      let query = db
+        .select()
+        .from(creativeIdeas)
+        .where(and(
+          eq(creativeIdeas.department, department),
+          isNull(creativeIdeas.deletedAt)
+        ));
+
+      // If staffId provided, include private ideas for that staff member
+      if (staffId) {
+        query = db
+          .select()
+          .from(creativeIdeas)
+          .where(and(
+            eq(creativeIdeas.department, department),
+            isNull(creativeIdeas.deletedAt),
+            or(
+              eq(creativeIdeas.isPrivate, false),
+              eq(creativeIdeas.staffId, staffId as string)
+            )
+          ));
+      } else {
+        // Only public ideas if no staffId
+        query = db
+          .select()
+          .from(creativeIdeas)
+          .where(and(
+            eq(creativeIdeas.department, department),
+            eq(creativeIdeas.isPrivate, false),
+            isNull(creativeIdeas.deletedAt)
+          ));
+      }
+
+      const ideas = await query.orderBy(desc(creativeIdeas.createdAt));
+      res.json(ideas);
+    } catch (error) {
+      console.error('Error fetching creative ideas:', error);
+      res.status(500).json({ error: 'Failed to fetch creative ideas' });
+    }
+  });
+
+  // Get a specific creative idea by ID
+  app.get('/api/creative-ideas/idea/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const [idea] = await db
+        .select()
+        .from(creativeIdeas)
+        .where(and(
+          eq(creativeIdeas.id, parseInt(id)),
+          isNull(creativeIdeas.deletedAt)
+        ));
+
+      if (!idea) {
+        return res.status(404).json({ error: 'Creative idea not found' });
+      }
+
+      // Increment view count
+      await db
+        .update(creativeIdeas)
+        .set({ viewCount: idea.viewCount + 1 })
+        .where(eq(creativeIdeas.id, parseInt(id)));
+
+      res.json({ ...idea, viewCount: idea.viewCount + 1 });
+    } catch (error) {
+      console.error('Error fetching creative idea:', error);
+      res.status(500).json({ error: 'Failed to fetch creative idea' });
+    }
+  });
+
+  // Update creative idea notes
+  app.patch('/api/creative-ideas/:id/notes', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { notes } = req.body;
+      
+      const [updatedIdea] = await db
+        .update(creativeIdeas)
+        .set({
+          notes,
+          updatedAt: new Date()
+        })
+        .where(eq(creativeIdeas.id, parseInt(id)))
+        .returning();
+
+      if (!updatedIdea) {
+        return res.status(404).json({ error: 'Creative idea not found' });
+      }
+
+      res.json(updatedIdea);
+    } catch (error) {
+      console.error('Error updating idea notes:', error);
+      res.status(500).json({ error: 'Failed to update idea notes' });
+    }
+  });
+
+  // Delete creative idea (soft delete)
+  app.delete('/api/creative-ideas/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { staffId } = req.body;
+      
+      // Check if the idea belongs to the staff member or if they're an admin
+      const [idea] = await db
+        .select()
+        .from(creativeIdeas)
+        .where(eq(creativeIdeas.id, parseInt(id)));
+
+      if (!idea) {
+        return res.status(404).json({ error: 'Creative idea not found' });
+      }
+
+      if (idea.staffId !== staffId) {
+        return res.status(403).json({ error: 'Not authorized to delete this idea' });
+      }
+
+      // Soft delete
+      await db
+        .update(creativeIdeas)
+        .set({ deletedAt: new Date() })
+        .where(eq(creativeIdeas.id, parseInt(id)));
+
+      res.json({ success: true, message: 'Creative idea deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting creative idea:', error);
+      res.status(500).json({ error: 'Failed to delete creative idea' });
+    }
+  });
+
+  // React to an idea (like, love, inspire)
+  app.post('/api/creative-ideas/:id/react', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { staffId, staffName, reactionType } = req.body;
+      
+      // Check if already reacted
+      const existingReaction = await db
+        .select()
+        .from(ideaReactions)
+        .where(and(
+          eq(ideaReactions.ideaId, parseInt(id)),
+          eq(ideaReactions.staffId, staffId)
+        ));
+
+      if (existingReaction.length > 0) {
+        // Update existing reaction
+        await db
+          .update(ideaReactions)
+          .set({ reactionType })
+          .where(and(
+            eq(ideaReactions.ideaId, parseInt(id)),
+            eq(ideaReactions.staffId, staffId)
+          ));
+      } else {
+        // Create new reaction
+        await db.insert(ideaReactions).values({
+          ideaId: parseInt(id),
+          staffId,
+          staffName,
+          reactionType
+        });
+
+        // Increment like count on the idea
+        await db
+          .update(creativeIdeas)
+          .set({ likeCount: sql`${creativeIdeas.likeCount} + 1` })
+          .where(eq(creativeIdeas.id, parseInt(id)));
+      }
+
+      res.json({ success: true, message: 'Reaction added successfully' });
+    } catch (error) {
+      console.error('Error adding reaction:', error);
+      res.status(500).json({ error: 'Failed to add reaction' });
+    }
+  });
+
+  // Get reactions for an idea
+  app.get('/api/creative-ideas/:id/reactions', async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const reactions = await db
+        .select()
+        .from(ideaReactions)
+        .where(eq(ideaReactions.ideaId, parseInt(id)))
+        .orderBy(desc(ideaReactions.createdAt));
+
+      res.json(reactions);
+    } catch (error) {
+      console.error('Error fetching reactions:', error);
+      res.status(500).json({ error: 'Failed to fetch reactions' });
+    }
+  });
+
+  // Search creative ideas
+  app.get('/api/creative-ideas/search/:department', async (req, res) => {
+    try {
+      const { department } = req.params;
+      const { q, category, tags } = req.query;
+      
+      let whereConditions = [
+        eq(creativeIdeas.department, department),
+        isNull(creativeIdeas.deletedAt),
+        eq(creativeIdeas.isPrivate, false)
+      ];
+
+      if (category) {
+        whereConditions.push(eq(creativeIdeas.category, category as string));
+      }
+
+      const ideas = await db
+        .select()
+        .from(creativeIdeas)
+        .where(and(...whereConditions))
+        .orderBy(desc(creativeIdeas.createdAt));
+
+      // Filter by search query if provided
+      let filteredIdeas = ideas;
+      if (q) {
+        const searchTerm = (q as string).toLowerCase();
+        filteredIdeas = ideas.filter(idea => 
+          idea.title.toLowerCase().includes(searchTerm) ||
+          idea.description?.toLowerCase().includes(searchTerm) ||
+          idea.notes?.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      res.json(filteredIdeas);
+    } catch (error) {
+      console.error('Error searching creative ideas:', error);
+      res.status(500).json({ error: 'Failed to search creative ideas' });
     }
   });
 

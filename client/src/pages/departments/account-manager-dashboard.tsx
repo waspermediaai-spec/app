@@ -16,6 +16,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { format } from 'date-fns';
 import NotificationBell from '@/components/ui/notification-bell';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
+import { IdeaGallery } from '@/components/ideas/IdeaGallery';
 import { 
   Home,
   Users,
@@ -2523,15 +2524,42 @@ export default function AccountManagerDashboard() {
               <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Idea Panel & Innovation</h3>
             </div>
             
-            {/* Submit New Idea */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5" />
-                  Submit New Idea
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <Tabs defaultValue="creative-gallery" className="space-y-6">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger 
+                  value="creative-gallery"
+                  className="data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132]"
+                >
+                  <Lightbulb className="w-4 h-4 mr-2" />
+                  Creative Gallery
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="submit-ideas"
+                  className="data-[state=active]:bg-[#F5C72E] data-[state=active]:text-[#333132]"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Submit Ideas
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="creative-gallery">
+                <IdeaGallery 
+                  staffId="account_manager_01"
+                  staffName="Account Manager"
+                  department="Account Management"
+                />
+              </TabsContent>
+
+              <TabsContent value="submit-ideas">
+                {/* Submit New Idea */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Plus className="w-5 h-5" />
+                      Submit New Idea
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium mb-2">Idea Title</label>
@@ -2640,6 +2668,8 @@ export default function AccountManagerDashboard() {
                 </div>
               </CardContent>
             </Card>
+              </TabsContent>
+            </Tabs>
           </div>
         );
 
