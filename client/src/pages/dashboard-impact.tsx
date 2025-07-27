@@ -5135,14 +5135,11 @@ const ImpactDashboard = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3 justify-center">
               <div className="flex items-center gap-3">
-                <div className="animate-pulse">
-                  <img 
-                    src={wasperLogo} 
-                    alt="Wasper.ai" 
-                    className="w-12 h-12 rounded-lg animate-bounce"
-                    style={{ animationDuration: '2s' }}
-                  />
-                </div>
+                <img 
+                  src={wasperLogo} 
+                  alt="Wasper.ai" 
+                  className="w-12 h-12 rounded-lg"
+                />
                 <div>
                   <div className="text-lg font-bold" style={{ color: '#333132' }}>
                     Complete Your Business Profile
