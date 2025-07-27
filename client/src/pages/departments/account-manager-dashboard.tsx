@@ -58,7 +58,8 @@ import {
   Star,
   Zap,
   Save,
-  RefreshCw
+  RefreshCw,
+  Upload
 } from 'lucide-react';
 
 // Types for the comprehensive Account Manager Dashboard
@@ -615,6 +616,7 @@ export default function AccountManagerDashboard() {
     { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
     { id: 'clients', label: 'Client Management', icon: User },
     { id: 'staff-hub', label: 'Staff Hub', icon: Users },
+    { id: 'tasks-whatsapp', label: 'Tasks & WhatsApp Hub', icon: CheckCircle },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
     { id: 'ai', label: 'AI Chatbot', icon: Bot },
     { id: 'whatsapp', label: 'WhatsApp Directory', icon: MessageSquare },
@@ -1526,6 +1528,203 @@ export default function AccountManagerDashboard() {
                 </Card>
               </div>
             )}
+          </div>
+        );
+
+      case 'tasks-whatsapp':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Tasks & WhatsApp Hub</h3>
+            
+            {/* Task Assignment Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Assign New Task to Staff
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Task Title</label>
+                    <Input
+                      placeholder="Enter task title..."
+                      value={newTask.taskTitle}
+                      onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Assign to Staff</label>
+                    <Select value={newTask.assignedToStaff} onValueChange={(value) => setNewTask({...newTask, assignedToStaff: value})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select staff member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {staffList.map((staff) => (
+                          <SelectItem key={staff.username} value={staff.username}>
+                            {staff.name} ({staff.department})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {newTask.assignedToStaff && (
+                      <div className="flex items-center gap-2 mt-2 p-2 bg-green-50 rounded-lg">
+                        <MessageSquare className="w-4 h-4 text-green-600" />
+                        <span className="text-sm text-green-600 font-medium">Enables WhatsApp notification</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Task Description</label>
+                  <textarea
+                    className="w-full p-3 border border-gray-300 rounded-lg resize-none"
+                    rows={3}
+                    placeholder="Describe the task details..."
+                    value={newTask.taskDescription}
+                    onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Priority Level</label>
+                    <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low Priority</SelectItem>
+                        <SelectItem value="medium">Medium Priority</SelectItem>
+                        <SelectItem value="high">High Priority</SelectItem>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Due Date</label>
+                    <Input
+                      type="date"
+                      value={newTask.dueDate.toISOString().split('T')[0]}
+                      onChange={(e) => setNewTask({...newTask, dueDate: new Date(e.target.value)})}
+                    />
+                  </div>
+                </div>
+                
+                {/* File Upload Section */}
+                <div>
+                  <label className="block text-sm font-medium mb-2">Attach Files (Optional)</label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <input
+                      type="file"
+                      multiple
+                      className="hidden"
+                      id="task-file-upload"
+                      accept="image/*,video/*,.pdf,.doc,.docx"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        setSelectedFiles(files);
+                      }}
+                    />
+                    <label htmlFor="task-file-upload" className="cursor-pointer">
+                      <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                      <p className="text-sm text-gray-600">Click to upload files or drag and drop</p>
+                      <p className="text-xs text-gray-400 mt-1">Images, videos, PDFs, documents (Max 25MB each)</p>
+                    </label>
+                  </div>
+                  
+                  {selectedFiles.length > 0 && (
+                    <div className="mt-4 space-y-2">
+                      <p className="text-sm font-medium">Selected Files:</p>
+                      {selectedFiles.map((file, index) => (
+                        <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm truncate">{file.name}</span>
+                          <span className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                <Button 
+                  onClick={handleTaskAssignment}
+                  disabled={!newTask.taskTitle || !newTask.assignedToStaff || loading}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  {loading ? 'Assigning...' : 'Assign Task & Send WhatsApp'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Active Tasks List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5" />
+                  Active Tasks
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {tasks.slice(0, 10).map((task: Task) => (
+                    <div key={task.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900 mb-1">{task.title}</h4>
+                          <p className="text-sm text-gray-600 mb-2">{task.description}</p>
+                          <div className="flex items-center gap-4 text-sm">
+                            <span className="text-gray-500">Assigned to: <span className="font-medium">{task.assignedToStaff}</span></span>
+                            <span className="text-gray-500">Due: {new Date(task.dueDate).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-2 ml-4">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority)}`}>
+                            {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+                          </span>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status)}`}>
+                            {task.status.replace('_', ' ').charAt(0).toUpperCase() + task.status.replace('_', ' ').slice(1)}
+                          </span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleWhatsAppMessage(task.assignedToStaff, `Update on task: ${task.title}`)}
+                          className="text-green-600 border-green-200 hover:bg-green-50"
+                        >
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          Send WhatsApp
+                        </Button>
+                        
+                        {selectedFiles.length > 0 && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleFileShare(selectedFiles, task.assignedToStaff)}
+                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Share Files
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  {tasks.length === 0 && (
+                    <div className="text-center py-8">
+                      <CheckCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No tasks assigned yet</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </div>
         );
 
