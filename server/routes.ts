@@ -3232,8 +3232,30 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Google Drive logout endpoint
+  app.post('/api/google-drive/logout', (req, res) => {
+    try {
+      const session = (req as any).session;
+      if (session && session.googleTokens) {
+        delete session.googleTokens;
+        console.log('✅ Google Drive tokens cleared from session');
+      }
+      
+      res.json({
+        success: true,
+        status: 'logged_out'
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to logout'
+      });
+    }
+  });
+
   // Google OAuth routes - Direct implementation to avoid module issues
-  app.get('/auth/google', (req, res) => {
+  app.get('/api/google-drive/auth', (req, res) => {
     try {
       console.log('🔑 Starting Google Drive OAuth flow...');
       
@@ -3257,7 +3279,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_OAUTH_CLIENT_ID,
         process.env.GOOGLE_OAUTH_CLIENT_SECRET,
-        `${baseUrl}/auth/google/callback`
+        `${baseUrl}/api/google-drive/callback`
       );
       
       const scopes = [
@@ -3281,7 +3303,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  app.get('/auth/google/callback', async (req, res) => {
+  app.get('/api/google-drive/callback', async (req, res) => {
     try {
       const { code } = req.query;
       if (!code) {
@@ -3301,7 +3323,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_OAUTH_CLIENT_ID,
         process.env.GOOGLE_OAUTH_CLIENT_SECRET,
-        `${baseUrl}/auth/google/callback`
+        `${baseUrl}/api/google-drive/callback`
       );
       
       // Exchange code for tokens

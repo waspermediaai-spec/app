@@ -34,13 +34,6 @@ export function GoogleDriveAuth({
 
   const checkAuthStatus = async () => {
     try {
-      // Check for demo connection state first
-      const demoConnected = localStorage.getItem('google_drive_demo_connected');
-      if (demoConnected === 'true') {
-        setAuthStatus('authenticated');
-        return;
-      }
-
       const response = await fetch('/api/google-drive/status');
       if (response.ok) {
         const data = await response.json();
@@ -55,13 +48,8 @@ export function GoogleDriveAuth({
   };
 
   const handleGoogleAuth = () => {
-    // Simulate Wasper Drive activation
-    setTimeout(() => {
-      setAuthStatus('authenticated');
-      // Store demo connection state
-      localStorage.setItem('google_drive_demo_connected', 'true');
-      alert(`Demo: Wasper Drive activated successfully!\n\n${storageLimit} storage space now available for your projects.\nAll files are managed and backed up by the Wasper team.`);
-    }, 1000);
+    // Redirect to Google OAuth
+    window.location.href = '/api/google-drive/auth';
   };
 
   return (
@@ -216,9 +204,13 @@ export function GoogleDriveAuth({
               </Button>
               
               <Button 
-                onClick={() => {
-                  localStorage.removeItem('google_drive_demo_connected');
-                  setAuthStatus('not_authenticated');
+                onClick={async () => {
+                  try {
+                    await fetch('/api/google-drive/logout', { method: 'POST' });
+                    setAuthStatus('not_authenticated');
+                  } catch (error) {
+                    console.error('Logout failed:', error);
+                  }
                 }}
                 variant="outline"
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
