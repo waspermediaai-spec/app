@@ -27,18 +27,18 @@ export default function AccountManagerDashboard() {
   
   interface PendingClient {
     id: number;
-    business_name: string;
-    contact_person: string;
+    businessName: string;
+    contactPerson: string;
     email: string;
     phone: string;
     industry: string;
-    business_size: string;
-    monthly_budget: number;
-    subscription_tier: string;
-    onboarding_status: string;
-    created_at: string;
-    business_goals: string[];
-    current_marketing_challenges: string[];
+    businessSize: string;
+    monthlyBudget: number;
+    subscriptionTier: string;
+    onboardingStatus: string;
+    createdAt: string;
+    businessGoals: string[];
+    currentMarketingChallenges: string[];
   }
 
   const [pendingClients, setPendingClients] = useState<PendingClient[]>([]);
@@ -194,14 +194,14 @@ export default function AccountManagerDashboard() {
                         <div>
                           <CardTitle className="flex items-center gap-2" style={{ color: '#333132' }}>
                             <Building className="w-5 h-5" />
-                            {client.business_name}
+                            {client.businessName}
                           </CardTitle>
                           <p className="text-sm text-gray-600 mt-1">
-                            Submitted {formatDate(client.created_at)}
+                            Submitted {formatDate(client.createdAt)}
                           </p>
                         </div>
                         <Badge variant="outline" className="text-orange-600 border-orange-300">
-                          {client.subscription_tier.toUpperCase()} Plan
+                          {client.subscriptionTier.toUpperCase()} Plan
                         </Badge>
                       </div>
                     </CardHeader>
@@ -212,7 +212,7 @@ export default function AccountManagerDashboard() {
                           <div className="flex items-center gap-2 text-sm">
                             <UserCheck className="w-4 h-4 text-gray-400" />
                             <span className="font-medium">Contact:</span>
-                            <span>{client.contact_person}</span>
+                            <span>{client.contactPerson}</span>
                           </div>
                           <div className="flex items-center gap-2 text-sm">
                             <Mail className="w-4 h-4 text-gray-400" />
@@ -234,24 +234,24 @@ export default function AccountManagerDashboard() {
                           <div className="flex items-center gap-2 text-sm">
                             <Users className="w-4 h-4 text-gray-400" />
                             <span className="font-medium">Size:</span>
-                            <span className="capitalize">{client.business_size}</span>
+                            <span className="capitalize">{client.businessSize}</span>
                           </div>
                           <div className="flex items-center gap-2 text-sm">
                             <Euro className="w-4 h-4 text-gray-400" />
                             <span className="font-medium">Budget:</span>
                             <span className="font-semibold text-green-700">
-                              {formatCurrency(client.monthly_budget)}/month
+                              {formatCurrency(client.monthlyBudget)}/month
                             </span>
                           </div>
                         </div>
                       </div>
 
                       {/* Business Goals */}
-                      {client.business_goals && client.business_goals.length > 0 && (
+                      {client.businessGoals && client.businessGoals.length > 0 && (
                         <div>
                           <h5 className="font-medium text-sm mb-2" style={{ color: '#333132' }}>Business Goals:</h5>
                           <div className="flex flex-wrap gap-2">
-                            {client.business_goals.map((goal, index) => (
+                            {client.businessGoals.map((goal, index) => (
                               <Badge key={index} variant="secondary" className="text-xs">
                                 {goal}
                               </Badge>
@@ -261,11 +261,11 @@ export default function AccountManagerDashboard() {
                       )}
 
                       {/* Marketing Challenges */}
-                      {client.current_marketing_challenges && client.current_marketing_challenges.length > 0 && (
+                      {client.currentMarketingChallenges && client.currentMarketingChallenges.length > 0 && (
                         <div>
                           <h5 className="font-medium text-sm mb-2" style={{ color: '#333132' }}>Current Challenges:</h5>
                           <div className="flex flex-wrap gap-2">
-                            {client.current_marketing_challenges.map((challenge, index) => (
+                            {client.currentMarketingChallenges.map((challenge, index) => (
                               <Badge key={index} variant="outline" className="text-xs">
                                 {challenge}
                               </Badge>
@@ -312,10 +312,10 @@ export default function AccountManagerDashboard() {
                       <div>
                         <CardTitle className="flex items-center gap-2" style={{ color: '#333132' }}>
                           <Building className="w-5 h-5" />
-                          {client.business_name}
+                          {client.businessName}
                         </CardTitle>
                         <p className="text-sm text-gray-600">
-                          Approved • {client.industry} • {formatCurrency(client.monthly_budget)}/month
+                          Approved • {client.industry} • {formatCurrency(client.monthlyBudget)}/month
                         </p>
                       </div>
                       <Badge variant="default" className="bg-green-100 text-green-800">
@@ -326,10 +326,10 @@ export default function AccountManagerDashboard() {
                   <CardContent>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>{client.contact_person}</span>
+                        <span>{client.contactPerson}</span>
                         <span>{client.email}</span>
                         <Badge variant="outline">
-                          {client.subscription_tier.toUpperCase()}
+                          {client.subscriptionTier.toUpperCase()}
                         </Badge>
                       </div>
                       <Button variant="outline" size="sm">
