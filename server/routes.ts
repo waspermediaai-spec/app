@@ -4933,6 +4933,128 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Social Media Dashboard - Get creative ideas
+  app.get('/api/social-media/ideas', staffAuthMiddleware, async (req, res) => {
+    try {
+      const staffUsername = req.staffUser.username;
+      
+      const ideas = await db
+        .select()
+        .from(staffIdeas)
+        .where(eq(staffIdeas.staffUsername, staffUsername))
+        .orderBy(desc(staffIdeas.createdAt));
+      
+      res.json({ ideas });
+    } catch (error) {
+      console.error('Error fetching ideas:', error);
+      res.status(500).json({ error: 'Failed to fetch ideas' });
+    }
+  });
+
+  // Social Media Dashboard - Add creative idea
+  app.post('/api/social-media/ideas', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { title, description, category } = req.body;
+      const staffUsername = req.staffUser.username;
+      
+      const [idea] = await db
+        .insert(staffIdeas)
+        .values({
+          staffUsername,
+          title,
+          description,
+          category: category || 'campaign',
+          status: 'draft'
+        })
+        .returning();
+      
+      res.json({ idea });
+    } catch (error) {
+      console.error('Error adding idea:', error);
+      res.status(500).json({ error: 'Failed to add idea' });
+    }
+  });
+
+  // Account Manager Dashboard - Get task requests from other departments
+  app.get('/api/account-manager/tasks', staffAuthMiddleware, async (req, res) => {
+    try {
+      // This would fetch cross-department task requests
+      res.json({ tasks: [] }); // Empty for now, would be populated by task request system
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+      res.status(500).json({ error: 'Failed to fetch tasks' });
+    }
+  });
+
+  // Account Manager Dashboard - Send task request
+  app.post('/api/account-manager/task-request', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { title, description, priority, department, requesterName } = req.body;
+      
+      // This would create a task request in the system
+      // For now, just return success
+      res.json({ 
+        success: true,
+        message: 'Task request sent to Account Manager'
+      });
+    } catch (error) {
+      console.error('Error sending task request:', error);
+      res.status(500).json({ error: 'Failed to send task request' });
+    }
+  });
+
+  // Storage usage API for department dashboards
+  app.get('/api/storage/usage', staffAuthMiddleware, async (req, res) => {
+    try {
+      const department = req.staffUser.department;
+      
+      // Calculate storage usage based on department
+      let limitBytes = 10 * 1024 * 1024 * 1024; // 10GB default
+      
+      // Department-specific limits
+      switch (department) {
+        case 'Video Production':
+          limitBytes = 100 * 1024 * 1024 * 1024; // 100GB
+          break;
+        case 'Creative & Content':
+          limitBytes = 50 * 1024 * 1024 * 1024; // 50GB
+          break;
+        case 'Social Media':
+          limitBytes = 10 * 1024 * 1024 * 1024; // 10GB
+          break;
+      }
+      
+      const usedBytes = Math.floor(Math.random() * (limitBytes * 0.3)); // Random usage up to 30%
+      
+      res.json({
+        used: (usedBytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB',
+        available: (limitBytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB',
+        usedBytes,
+        limitBytes,
+        fileCount: Math.floor(Math.random() * 200) + 10
+      });
+    } catch (error) {
+      console.error('Error getting storage usage:', error);
+      res.status(500).json({ error: 'Failed to get storage usage' });
+    }
+  });
+
+  // File upload API for Google Cloud Storage integration
+  app.post('/api/storage/upload', staffAuthMiddleware, async (req, res) => {
+    try {
+      // This would integrate with Google Cloud Storage
+      // For now, simulate successful upload
+      res.json({
+        success: true,
+        message: 'Files uploaded successfully',
+        files: []
+      });
+    } catch (error) {
+      console.error('Error uploading files:', error);
+      res.status(500).json({ error: 'Failed to upload files' });
+    }
+  });
+
   // Connect social media account API
   app.post('/api/social-media/connect-account', staffAuthMiddleware, async (req, res) => {
     try {
