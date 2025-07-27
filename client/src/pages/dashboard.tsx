@@ -1399,6 +1399,38 @@ export default function DashboardPage() {
           {/* Strategy Plans Tab */}
           <TabsContent value="plans" className="space-y-6 mt-8">
             <div className="space-y-6">
+              {/* Business Profile Completion Banner - Also shown in Plans tab */}
+              {!hasCompletedOnboarding && (
+                <Card className="border-2" style={{ borderColor: '#F5C72E', backgroundColor: '#FFFBF0' }}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                          <Building className="w-6 h-6" style={{ color: '#333132' }} />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-lg" style={{ color: '#333132' }}>
+                            Complete Your Business Profile for Personalized Strategies
+                          </h3>
+                          <p className="text-gray-700 mt-1">
+                            Get AI-powered marketing plans tailored specifically to your business type, industry, and goals. 
+                            Our intelligent questionnaire helps you discover your marketing needs even if you're new to marketing.
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        onClick={() => setShowDelayedOnboardingModal(true)}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90 whitespace-nowrap ml-4"
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        Complete Profile Now
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
                   AI-Powered Marketing Plans
