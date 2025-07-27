@@ -3,7 +3,20 @@ import { useLocation } from 'wouter';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { format } from 'date-fns';
+import NotificationBell from '@/components/ui/notification-bell';
+import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import { 
   Home,
   Users,
@@ -15,134 +28,344 @@ import {
   Euro,
   LogOut,
   UserCheck,
-  FileText
+  FileText,
+  Plus,
+  Calendar as CalendarIcon,
+  MessageSquare,
+  Lightbulb,
+  Send,
+  Edit,
+  Trash2,
+  Eye,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  User,
+  Settings,
+  Bell,
+  Bot,
+  CalendarDays,
+  ClipboardList,
+  Target,
+  Timer,
+  UserMinus,
+  UserPlus,
+  MessageCircle,
+  ExternalLink,
+  PieChart,
+  TrendingUp,
+  Star,
+  Zap,
+  Save,
+  RefreshCw
 } from 'lucide-react';
+
+// Types for the comprehensive Account Manager Dashboard
+interface Task {
+  id: number;
+  taskTitle: string;
+  taskDescription: string;
+  assignedToStaff: string;
+  taskPriority: 'low' | 'medium' | 'high' | 'urgent';
+  dueDate: Date;
+  status: 'pending' | 'in_progress' | 'completed' | 'overdue';
+  whatsappSent: boolean;
+  staffWhatsappNumber?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface StaffAttendance {
+  id: number;
+  staffUsername: string;
+  workDate: string;
+  checkInTime: Date;
+  checkOutTime?: Date;
+  totalHours?: number;
+  attendanceStatus: 'present' | 'late' | 'absent' | 'half_day';
+  notes?: string;
+}
+
+interface StaffLeave {
+  id: number;
+  staffUsername: string;
+  leaveType: 'annual' | 'sick' | 'personal' | 'maternity' | 'emergency';
+  startDate: string;
+  endDate: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  requestDate: Date;
+  approvedBy?: string;
+  approvalDate?: Date;
+  notes?: string;
+}
+
+interface CalendarEvent {
+  id: number;
+  managerId: string;
+  eventTitle: string;
+  eventDescription?: string;
+  eventDate: string;
+  eventTime: string;
+  eventType: 'meeting' | 'deadline' | 'reminder' | 'client_call' | 'staff_review';
+  attendees?: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface Idea {
+  id: number;
+  managerId: string;
+  ideaTitle: string;
+  ideaDescription: string;
+  category: 'process_improvement' | 'client_service' | 'marketing' | 'efficiency' | 'innovation';
+  status: 'draft' | 'under_review' | 'approved' | 'implemented' | 'rejected';
+  priority: 'low' | 'medium' | 'high';
+  estimatedImpact?: string;
+  implementationNotes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface StaffNotification {
+  id: number;
+  recipientUsername: string;
+  senderUsername: string;
+  title: string;
+  message: string;
+  notificationType: 'task_assignment' | 'deadline_reminder' | 'approval_request' | 'general_update';
+  priority: 'low' | 'medium' | 'high';
+  sentViaEmail: boolean;
+  recipientEmail: string;
+  isRead: boolean;
+  readAt?: Date;
+  createdAt: Date;
+}
+
+interface InvoiceChecklist {
+  id: number;
+  managerId: string;
+  invoiceMonth: string;
+  clientInvoicesReviewed: boolean;
+  staffInvoicesProcessed: boolean;
+  paymentScheduleConfirmed: boolean;
+  vatReturnsSubmitted: boolean;
+  expenseReportsApproved: boolean;
+  monthlyReportGenerated: boolean;
+  completionPercentage: number;
+  notes?: string;
+  lastUpdated: Date;
+}
+
+interface StaffMember {
+  username: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+  whatsappNumber: string;
+  location: string;
+  currency: string;
+}
 
 export default function AccountManagerDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   
-  const [activeTab, setActiveTab] = useState('pending');
-  const [loading, setLoading] = useState(true);
+  // Main navigation state
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [loading, setLoading] = useState(false);
   
-  interface PendingClient {
-    id: number;
-    businessName: string;
-    contactPerson: string;
-    email: string;
-    phone: string;
-    industry: string;
-    businessSize: string;
-    monthlyBudget: number;
-    subscriptionTier: string;
-    onboardingStatus: string;
-    createdAt: string;
-    businessGoals: string[];
-    currentMarketingChallenges: string[];
-  }
+  // Form states for various features
+  const [newTask, setNewTask] = useState({ taskTitle: '', taskDescription: '', assignedToStaff: '', taskPriority: 'medium', dueDate: new Date() });
+  const [newCalendarEvent, setNewCalendarEvent] = useState({ eventTitle: '', eventDescription: '', eventDate: '', eventTime: '', eventType: 'meeting', attendees: '' });
+  const [newIdea, setNewIdea] = useState({ ideaTitle: '', ideaDescription: '', category: 'process_improvement', priority: 'medium' });
+  const [aiMessage, setAiMessage] = useState('');
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedStaff, setSelectedStaff] = useState('');
+  
+  // Data fetching hooks using React Query
+  const { data: tasks = [], refetch: refetchTasks } = useQuery({
+    queryKey: ['/api/account-manager/tasks'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/tasks').then(res => res.json()),
+    refetchInterval: 30000
+  });
 
-  const [pendingClients, setPendingClients] = useState<PendingClient[]>([]);
-  const [approvedClients, setApprovedClients] = useState<PendingClient[]>([]);
+  const { data: staffAttendance = [] } = useQuery({
+    queryKey: ['/api/account-manager/attendance', format(currentDate, 'yyyy-MM-dd')],
+    queryFn: () => apiRequest('GET', `/api/account-manager/attendance?date=${format(currentDate, 'yyyy-MM-dd')}`).then(res => res.json())
+  });
 
-  useEffect(() => {
-    loadPendingClients();
-    loadApprovedClients();
-  }, []);
+  const { data: staffLeave = [] } = useQuery({
+    queryKey: ['/api/account-manager/leave'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/leave').then(res => res.json())
+  });
 
-  const loadPendingClients = async () => {
-    try {
-      const token = localStorage.getItem('staff_token');
-      if (!token) {
-        setLocation('/staff-login');
-        return;
-      }
+  const { data: calendarEvents = [] } = useQuery({
+    queryKey: ['/api/account-manager/calendar'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/calendar').then(res => res.json())
+  });
 
-      const response = await fetch('/api/client-onboarding/pending', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
+  const { data: ideas = [] } = useQuery({
+    queryKey: ['/api/account-manager/ideas'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/ideas').then(res => res.json())
+  });
 
-      if (response.ok) {
-        const data = await response.json();
-        setPendingClients(data.clients || []);
-      } else if (response.status === 401) {
-        setLocation('/staff-login');
-      }
-    } catch (error) {
-      console.error('Error loading pending clients:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to load pending clients',
-        variant: 'destructive'
-      });
-    } finally {
-      setLoading(false);
+  const { data: staffList = [] } = useQuery({
+    queryKey: ['/api/account-manager/staff-list'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/staff-list').then(res => res.json())
+  });
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['/api/account-manager/notifications'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/notifications').then(res => res.json())
+  });
+
+  const { data: invoiceChecklist = [] } = useQuery({
+    queryKey: ['/api/account-manager/invoice-checklist'],
+    queryFn: () => apiRequest('GET', '/api/account-manager/invoice-checklist').then(res => res.json())
+  });
+
+  // Mutations for data updates
+  const createTaskMutation = useMutation({
+    mutationFn: (taskData: any) => apiRequest('POST', '/api/account-manager/tasks', taskData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/tasks'] });
+      setNewTask({ taskTitle: '', taskDescription: '', assignedToStaff: '', taskPriority: 'medium', dueDate: new Date() });
+      toast({ title: 'Task Created', description: 'New task has been assigned to staff member.' });
     }
-  };
+  });
 
-  const loadApprovedClients = async () => {
-    try {
-      const token = localStorage.getItem('staff_token');
-      const response = await fetch('/api/client-onboarding/approved', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setApprovedClients(data.clients || []);
-      }
-    } catch (error) {
-      console.error('Error loading approved clients:', error);
+  const createCalendarEventMutation = useMutation({
+    mutationFn: (eventData: any) => apiRequest('POST', '/api/account-manager/calendar', eventData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/calendar'] });
+      setNewCalendarEvent({ eventTitle: '', eventDescription: '', eventDate: '', eventTime: '', eventType: 'meeting', attendees: '' });
+      toast({ title: 'Event Created', description: 'Calendar event has been added.' });
     }
-  };
+  });
 
-  const approveClient = async (clientId: number) => {
-    try {
-      const token = localStorage.getItem('staff_token');
-      const response = await fetch(`/api/client-onboarding/${clientId}/approve`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          accountManagerId: 1 // Admin ID
-        })
-      });
-
-      if (response.ok) {
-        toast({
-          title: 'Client Approved',
-          description: 'Client has been approved and can now access services',
-        });
-        
-        // Reload data
-        loadPendingClients();
-        loadApprovedClients();
-      } else {
-        throw new Error('Approval failed');
-      }
-    } catch (error) {
-      toast({
-        title: 'Approval Failed',
-        description: 'Failed to approve client',
-        variant: 'destructive'
-      });
+  const createIdeaMutation = useMutation({
+    mutationFn: (ideaData: any) => apiRequest('POST', '/api/account-manager/ideas', ideaData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/ideas'] });
+      setNewIdea({ ideaTitle: '', ideaDescription: '', category: 'process_improvement', priority: 'medium' });
+      toast({ title: 'Idea Added', description: 'Your idea has been saved to the panel.' });
     }
-  };
+  });
 
+  const sendWhatsAppTaskMutation = useMutation({
+    mutationFn: (data: { taskId: number; staffWhatsappNumber: string }) => 
+      apiRequest('POST', '/api/account-manager/send-whatsapp-task', data),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/tasks'] });
+      toast({ title: 'WhatsApp Sent', description: `Task notification sent to ${data.whatsappNumber}` });
+    }
+  });
+
+  // Helper functions
   const handleLogout = () => {
-    localStorage.removeItem('admin_token');
+    localStorage.removeItem('staff_token');
     toast({
       title: 'Logged Out',
       description: 'You have been logged out successfully',
     });
     setLocation('/admin-login');
+  };
+
+  const handleCreateTask = () => {
+    if (!newTask.taskTitle || !newTask.assignedToStaff) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in task title and assign to staff member.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    const taskData = {
+      ...newTask,
+      managerId: 'sidra.manager',
+      status: 'pending',
+      whatsappSent: false,
+      dueDate: newTask.dueDate.toISOString()
+    };
+
+    createTaskMutation.mutate(taskData);
+  };
+
+  const handleSendWhatsAppTask = (taskId: number, staffMember: StaffMember) => {
+    sendWhatsAppTaskMutation.mutate({
+      taskId,
+      staffWhatsappNumber: staffMember.whatsappNumber
+    });
+  };
+
+  const handleCreateCalendarEvent = () => {
+    if (!newCalendarEvent.eventTitle || !newCalendarEvent.eventDate) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in event title and date.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    const eventData = {
+      ...newCalendarEvent,
+      managerId: 'sidra.manager'
+    };
+
+    createCalendarEventMutation.mutate(eventData);
+  };
+
+  const handleCreateIdea = () => {
+    if (!newIdea.ideaTitle || !newIdea.ideaDescription) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in idea title and description.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    const ideaData = {
+      ...newIdea,
+      managerId: 'sidra.manager',
+      status: 'draft'
+    };
+
+    createIdeaMutation.mutate(ideaData);
+  };
+
+  const handleAIAssistant = async () => {
+    if (!aiMessage.trim()) return;
+
+    try {
+      const response = await apiRequest('POST', '/api/account-manager/ai-assistant', {
+        message: aiMessage,
+        context: `Account Manager Dashboard - Current Tab: ${activeTab}`
+      });
+      
+      const data = await response.json();
+      
+      if (data.response) {
+        toast({
+          title: 'AI Assistant Response',
+          description: data.response.substring(0, 100) + '...',
+        });
+      }
+      
+      setAiMessage('');
+    } catch (error) {
+      toast({
+        title: 'AI Assistant Error',
+        description: 'AI Assistant is temporarily unavailable.',
+        variant: 'destructive'
+      });
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -162,236 +385,1009 @@ export default function AccountManagerDashboard() {
     });
   };
 
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent': return 'bg-red-100 text-red-800 border-red-200';
+      case 'high': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'low': return 'bg-green-100 text-green-800 border-green-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return 'bg-green-100 text-green-800 border-green-200';
+      case 'in_progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'overdue': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  // Comprehensive tabs for Account Manager Dashboard
   const tabs = [
-    { id: 'pending', label: 'Pending Approvals', icon: Clock },
-    { id: 'approved', label: 'Approved Clients', icon: CheckCircle },
-    { id: 'overview', label: 'Overview', icon: Home }
+    { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
+    { id: 'tasks', label: 'Task Management', icon: CheckCircle },
+    { id: 'attendance', label: 'Staff Check-In/Out', icon: UserCheck },
+    { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
+    { id: 'ai', label: 'AI Chatbot', icon: Bot },
+    { id: 'invoices', label: 'Invoice Checklist', icon: FileText },
+    { id: 'whatsapp', label: 'WhatsApp Access', icon: MessageSquare },
+    { id: 'ideas', label: 'Idea Panel', icon: Lightbulb },
+    { id: 'notifications', label: 'Email & Dashboard', icon: Bell },
+    { id: 'holidays', label: 'Holiday Tracking', icon: CalendarDays }
   ];
 
   const getTabContent = () => {
     switch (activeTab) {
-      case 'pending':
+      case 'dashboard':
         return (
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
-              Pending Client Approvals ({pendingClients.length})
-            </h3>
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Account Manager Dashboard Overview</h3>
             
-            {pendingClients.length === 0 ? (
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <Card>
-                <CardContent className="p-6 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-green-600 mb-4" />
-                  <h4 className="text-lg font-medium text-gray-900 mb-2">All Caught Up!</h4>
-                  <p className="text-gray-600">No pending client approvals at the moment.</p>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <CheckCircle className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Active Tasks</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>{tasks.filter((t: Task) => t.status === 'pending' || t.status === 'in_progress').length}</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            ) : (
-              <div className="space-y-4">
-                {pendingClients.map((client) => (
-                  <Card key={client.id} className="border-l-4 border-orange-400">
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Users className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Staff Present</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>{staffAttendance.filter((a: StaffAttendance) => a.attendanceStatus === 'present').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <CalendarIcon className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Today's Events</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>{calendarEvents.filter((e: CalendarEvent) => e.eventDate === format(new Date(), 'yyyy-MM-dd')).length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Lightbulb className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Active Ideas</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>{ideas.filter((i: Idea) => i.status === 'under_review' || i.status === 'approved').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Activity */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="w-5 h-5" />
+                    Recent Tasks
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {tasks.slice(0, 5).map((task: Task) => (
+                      <div key={task.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                         <div>
-                          <CardTitle className="flex items-center gap-2" style={{ color: '#333132' }}>
-                            <Building className="w-5 h-5" />
-                            {client.businessName}
-                          </CardTitle>
-                          <p className="text-sm text-gray-600 mt-1">
-                            Submitted {formatDate(client.createdAt)}
-                          </p>
+                          <p className="font-medium text-sm">{task.taskTitle}</p>
+                          <p className="text-xs text-gray-600">Assigned to: {task.assignedToStaff}</p>
                         </div>
-                        <Badge variant="outline" className="text-orange-600 border-orange-300">
-                          {client.subscriptionTier.toUpperCase()} Plan
+                        <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <UserCheck className="w-5 h-5" />
+                    Today's Attendance
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {staffAttendance.slice(0, 5).map((attendance: StaffAttendance) => (
+                      <div key={attendance.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <p className="font-medium text-sm">{attendance.staffUsername}</p>
+                          <p className="text-xs text-gray-600">Check-in: {attendance.checkInTime ? format(new Date(attendance.checkInTime), 'HH:mm') : 'Not checked in'}</p>
+                        </div>
+                        <Badge className={attendance.attendanceStatus === 'present' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                          {attendance.attendanceStatus}
                         </Badge>
                       </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {/* Contact Information */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-sm">
-                            <UserCheck className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Contact:</span>
-                            <span>{client.contactPerson}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Mail className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Email:</span>
-                            <span>{client.email}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Phone className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Phone:</span>
-                            <span>{client.phone || 'Not provided'}</span>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-sm">
-                            <Building className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Industry:</span>
-                            <span>{client.industry}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Users className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Size:</span>
-                            <span className="capitalize">{client.businessSize}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Euro className="w-4 h-4 text-gray-400" />
-                            <span className="font-medium">Budget:</span>
-                            <span className="font-semibold text-green-700">
-                              {formatCurrency(client.monthlyBudget)}/month
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Business Goals */}
-                      {client.businessGoals && client.businessGoals.length > 0 && (
-                        <div>
-                          <h5 className="font-medium text-sm mb-2" style={{ color: '#333132' }}>Business Goals:</h5>
-                          <div className="flex flex-wrap gap-2">
-                            {client.businessGoals.map((goal, index) => (
-                              <Badge key={index} variant="secondary" className="text-xs">
-                                {goal}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Marketing Challenges */}
-                      {client.currentMarketingChallenges && client.currentMarketingChallenges.length > 0 && (
-                        <div>
-                          <h5 className="font-medium text-sm mb-2" style={{ color: '#333132' }}>Current Challenges:</h5>
-                          <div className="flex flex-wrap gap-2">
-                            {client.currentMarketingChallenges.map((challenge, index) => (
-                              <Badge key={index} variant="outline" className="text-xs">
-                                {challenge}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Actions */}
-                      <div className="flex gap-3 pt-4 border-t">
-                        <Button
-                          onClick={() => approveClient(client.id)}
-                          className="flex-1"
-                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        >
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          Approve Client
-                        </Button>
-                        <Button variant="outline" className="flex-1">
-                          <FileText className="w-4 h-4 mr-2" />
-                          View Full Details
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-
-      case 'approved':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
-              Approved Clients ({approvedClients.length})
-            </h3>
-            
-            <div className="grid gap-4">
-              {approvedClients.map((client) => (
-                <Card key={client.id} className="border-l-4 border-green-400">
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="flex items-center gap-2" style={{ color: '#333132' }}>
-                          <Building className="w-5 h-5" />
-                          {client.businessName}
-                        </CardTitle>
-                        <p className="text-sm text-gray-600">
-                          Approved • {client.industry} • {formatCurrency(client.monthlyBudget)}/month
-                        </p>
-                      </div>
-                      <Badge variant="default" className="bg-green-100 text-green-800">
-                        Active
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>{client.contactPerson}</span>
-                        <span>{client.email}</span>
-                        <Badge variant="outline">
-                          {client.subscriptionTier.toUpperCase()}
-                        </Badge>
-                      </div>
-                      <Button variant="outline" size="sm">
-                        View Dashboard
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         );
 
-      case 'overview':
+      case 'tasks':
         return (
           <div className="space-y-6">
-            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Account Manager Overview</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Task Management & Assignment</h3>
+              <NotificationBell />
+            </div>
             
+            {/* Create New Task */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Assign New Task
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Task Title</label>
+                    <Input
+                      placeholder="Enter task title..."
+                      value={newTask.taskTitle}
+                      onChange={(e) => setNewTask({...newTask, taskTitle: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Assign to Staff</label>
+                    <Select value={newTask.assignedToStaff} onValueChange={(value) => setNewTask({...newTask, assignedToStaff: value})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select staff member" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {staffList.map((staff: StaffMember) => (
+                          <SelectItem key={staff.username} value={staff.username}>
+                            {staff.name} ({staff.department})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Task Description</label>
+                  <textarea
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows={3}
+                    placeholder="Describe the task details..."
+                    value={newTask.taskDescription}
+                    onChange={(e) => setNewTask({...newTask, taskDescription: e.target.value})}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Priority</label>
+                    <Select value={newTask.taskPriority} onValueChange={(value) => setNewTask({...newTask, taskPriority: value})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low Priority</SelectItem>
+                        <SelectItem value="medium">Medium Priority</SelectItem>
+                        <SelectItem value="high">High Priority</SelectItem>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Due Date</label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" className="w-full justify-start text-left font-normal">
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {newTask.dueDate ? format(newTask.dueDate, 'PPP') : 'Pick a date'}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0">
+                        <Calendar
+                          mode="single"
+                          selected={newTask.dueDate}
+                          onSelect={(date) => date && setNewTask({...newTask, dueDate: date})}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={handleCreateTask}
+                  disabled={createTaskMutation.isPending}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {createTaskMutation.isPending ? 'Creating Task...' : 'Create & Assign Task'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Active Tasks List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5" />
+                  Active Tasks ({tasks.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {tasks.map((task: Task) => (
+                    <div key={task.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg" style={{ color: '#333132' }}>{task.taskTitle}</h4>
+                          <p className="text-gray-600 mt-1">{task.taskDescription}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge className={getPriorityColor(task.taskPriority)}>{task.taskPriority}</Badge>
+                          <Badge className={getStatusColor(task.status)}>{task.status}</Badge>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 mb-3">
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4" />
+                          <span>Assigned: {task.assignedToStaff}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          <span>Due: {format(new Date(task.dueDate), 'MMM dd, yyyy')}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MessageSquare className="w-4 h-4" />
+                          <span>WhatsApp: {task.whatsappSent ? 'Sent' : 'Not sent'}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        {!task.whatsappSent && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const staff = staffList.find((s: StaffMember) => s.username === task.assignedToStaff);
+                              if (staff) handleSendWhatsAppTask(task.id, staff);
+                            }}
+                            disabled={sendWhatsAppTaskMutation.isPending}
+                          >
+                            <MessageSquare className="w-4 h-4 mr-2" />
+                            Send WhatsApp
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline">
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit Task
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Eye className="w-4 h-4 mr-2" />
+                          View Details
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {tasks.length === 0 && (
+                    <div className="text-center py-8">
+                      <CheckCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No tasks assigned yet</p>
+                      <p className="text-sm text-gray-500 mt-2">Create your first task above to get started</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'attendance':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Staff Check-In/Out Tracking</h3>
+              <div className="flex items-center gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {format(currentDate, 'PPP')}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={currentDate}
+                      onSelect={(date) => date && setCurrentDate(date)}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+            
+            {/* Attendance Summary */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium" style={{ color: '#333132' }}>Pending Approvals</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-orange-600">{pendingClients.length}</div>
-                  <p className="text-xs text-gray-600 mt-1">Awaiting review</p>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium" style={{ color: '#333132' }}>Active Clients</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-green-600">{approvedClients.length}</div>
-                  <p className="text-xs text-gray-600 mt-1">Approved & active</p>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium" style={{ color: '#333132' }}>Monthly Revenue</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>
-                    {formatCurrency(approvedClients.reduce((sum, client) => sum + client.monthlyBudget, 0))}
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                      <UserCheck className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Present</p>
+                      <p className="text-xl font-bold text-green-600">{staffAttendance.filter((a: StaffAttendance) => a.attendanceStatus === 'present').length}</p>
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">From approved clients</p>
                 </CardContent>
               </Card>
               
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium" style={{ color: '#333132' }}>Conversion Rate</CardTitle>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
+                      <Clock className="w-5 h-5 text-yellow-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Late</p>
+                      <p className="text-xl font-bold text-yellow-600">{staffAttendance.filter((a: StaffAttendance) => a.attendanceStatus === 'late').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                      <UserMinus className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Absent</p>
+                      <p className="text-xl font-bold text-red-600">{staffAttendance.filter((a: StaffAttendance) => a.attendanceStatus === 'absent').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                      <Timer className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Half Day</p>
+                      <p className="text-xl font-bold text-blue-600">{staffAttendance.filter((a: StaffAttendance) => a.attendanceStatus === 'half_day').length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Attendance Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Staff Attendance Details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {staffAttendance.map((attendance: StaffAttendance) => (
+                    <div key={attendance.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-4">
+                        <div className="flex-1">
+                          <p className="font-medium">{attendance.staffUsername}</p>
+                          <p className="text-sm text-gray-600">
+                            Check-in: {attendance.checkInTime ? format(new Date(attendance.checkInTime), 'HH:mm') : 'Not checked in'}
+                            {attendance.checkOutTime && ` • Check-out: ${format(new Date(attendance.checkOutTime), 'HH:mm')}`}
+                          </p>
+                          {attendance.totalHours && (
+                            <p className="text-sm text-gray-600">Total Hours: {attendance.totalHours.toFixed(1)}h</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge className={
+                          attendance.attendanceStatus === 'present' ? 'bg-green-100 text-green-800' :
+                          attendance.attendanceStatus === 'late' ? 'bg-yellow-100 text-yellow-800' :
+                          attendance.attendanceStatus === 'absent' ? 'bg-red-100 text-red-800' :
+                          'bg-blue-100 text-blue-800'
+                        }>
+                          {attendance.attendanceStatus}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {staffAttendance.length === 0 && (
+                    <div className="text-center py-8">
+                      <UserCheck className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No attendance data for selected date</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'calendar':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Calendar & Notes Management</h3>
+            </div>
+            
+            {/* Create New Event */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Schedule New Event
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Event Title</label>
+                    <Input
+                      placeholder="Enter event title..."
+                      value={newCalendarEvent.eventTitle}
+                      onChange={(e) => setNewCalendarEvent({...newCalendarEvent, eventTitle: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Event Type</label>
+                    <Select value={newCalendarEvent.eventType} onValueChange={(value) => setNewCalendarEvent({...newCalendarEvent, eventType: value})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="meeting">Team Meeting</SelectItem>
+                        <SelectItem value="client_call">Client Call</SelectItem>
+                        <SelectItem value="review">Review Session</SelectItem>
+                        <SelectItem value="training">Training</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Event Description</label>
+                  <textarea
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows={3}
+                    placeholder="Describe the event details..."
+                    value={newCalendarEvent.eventDescription}
+                    onChange={(e) => setNewCalendarEvent({...newCalendarEvent, eventDescription: e.target.value})}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Date</label>
+                    <Input
+                      type="date"
+                      value={newCalendarEvent.eventDate}
+                      onChange={(e) => setNewCalendarEvent({...newCalendarEvent, eventDate: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Time</label>
+                    <Input
+                      type="time"
+                      value={newCalendarEvent.eventTime}
+                      onChange={(e) => setNewCalendarEvent({...newCalendarEvent, eventTime: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Attendees</label>
+                    <Input
+                      placeholder="Enter attendee names..."
+                      value={newCalendarEvent.attendees}
+                      onChange={(e) => setNewCalendarEvent({...newCalendarEvent, attendees: e.target.value})}
+                    />
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={handleCreateCalendarEvent}
+                  disabled={createCalendarEventMutation.isPending}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  <CalendarIcon className="w-4 h-4 mr-2" />
+                  {createCalendarEventMutation.isPending ? 'Creating Event...' : 'Create Calendar Event'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Calendar Events */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CalendarIcon className="w-5 h-5" />
+                  Upcoming Events ({calendarEvents.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {calendarEvents.map((event: CalendarEvent) => (
+                    <div key={event.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg" style={{ color: '#333132' }}>{event.eventTitle}</h4>
+                          <p className="text-gray-600 text-sm mt-1">{event.eventDescription}</p>
+                        </div>
+                        <Badge className={
+                          event.eventType === 'meeting' ? 'bg-blue-100 text-blue-800' :
+                          event.eventType === 'client_call' ? 'bg-green-100 text-green-800' :
+                          event.eventType === 'review' ? 'bg-purple-100 text-purple-800' :
+                          event.eventType === 'training' ? 'bg-orange-100 text-orange-800' :
+                          'bg-gray-100 text-gray-800'
+                        }>
+                          {event.eventType.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <CalendarIcon className="w-4 h-4" />
+                          <span>{format(new Date(event.eventDate), 'MMM dd, yyyy')}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          <span>{event.eventTime}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          <span>{event.attendees || 'No attendees specified'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {calendarEvents.length === 0 && (
+                    <div className="text-center py-8">
+                      <CalendarIcon className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No events scheduled</p>
+                      <p className="text-sm text-gray-500 mt-2">Create your first event above</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'ai':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>AI Assistant Chatbot</h3>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bot className="w-5 h-5" />
+                  Wasper AI Account Manager Assistant
+                </CardTitle>
+                <p className="text-sm text-gray-600 mt-2">Get help with staff management, task planning, and operational questions.</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Ask AI Assistant</label>
+                  <textarea
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows={4}
+                    placeholder="Ask me anything about staff management, task assignment, calendar planning, or operational questions..."
+                    value={aiMessage}
+                    onChange={(e) => setAiMessage(e.target.value)}
+                  />
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <Button 
+                    onClick={handleAIAssistant}
+                    disabled={!aiMessage.trim()}
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                  >
+                    <Bot className="w-4 h-4 mr-2" />
+                    Ask AI Assistant
+                  </Button>
+                  <Button variant="outline" onClick={() => setAiMessage('')}>
+                    Clear
+                  </Button>
+                </div>
+                
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <p className="text-sm text-gray-600">
+                    <strong>Sample questions you can ask:</strong><br />
+                    • "How should I prioritize today's tasks?"<br />
+                    • "What's the best way to schedule a team meeting?"<br />
+                    • "Help me create a task assignment strategy"<br />
+                    • "Suggest improvements for staff attendance tracking"
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'invoices':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Invoice Checklist Management</h3>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="w-5 h-5" />
+                  Monthly Invoice Checklist
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {invoiceChecklist.map((item: any) => (
+                    <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={item.completed}
+                          className="w-4 h-4 text-blue-600 rounded"
+                          readOnly
+                        />
+                        <div>
+                          <p className="font-medium">{item.taskName}</p>
+                          <p className="text-sm text-gray-600">{item.description}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge className={item.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                          {item.completed ? 'Completed' : 'Pending'}
+                        </Badge>
+                        <span className="text-sm text-gray-500">Due: {item.dueDate}</span>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {invoiceChecklist.length === 0 && (
+                    <div className="text-center py-8">
+                      <FileText className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No invoice tasks for this month</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'whatsapp':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>WhatsApp Access & Communication</h3>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  Staff WhatsApp Directory
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {staffList.map((staff: StaffMember) => (
+                    <div key={staff.username} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center gap-4">
+                        <div>
+                          <p className="font-medium">{staff.name}</p>
+                          <p className="text-sm text-gray-600">{staff.department} • {staff.location}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600">{staff.whatsappNumber}</span>
+                        <Button size="sm" variant="outline">
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          Send Message
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {staffList.length === 0 && (
+                    <div className="text-center py-8">
+                      <MessageSquare className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No staff WhatsApp contacts available</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'ideas':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Idea Panel & Innovation</h3>
+            </div>
+            
+            {/* Submit New Idea */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Submit New Idea
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Idea Title</label>
+                    <Input
+                      placeholder="Enter idea title..."
+                      value={newIdea.ideaTitle}
+                      onChange={(e) => setNewIdea({...newIdea, ideaTitle: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Category</label>
+                    <Select value={newIdea.category} onValueChange={(value) => setNewIdea({...newIdea, category: value})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="process_improvement">Process Improvement</SelectItem>
+                        <SelectItem value="client_service">Client Service</SelectItem>
+                        <SelectItem value="team_efficiency">Team Efficiency</SelectItem>
+                        <SelectItem value="technology">Technology</SelectItem>
+                        <SelectItem value="cost_reduction">Cost Reduction</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Idea Description</label>
+                  <textarea
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows={4}
+                    placeholder="Describe your idea in detail..."
+                    value={newIdea.ideaDescription}
+                    onChange={(e) => setNewIdea({...newIdea, ideaDescription: e.target.value})}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Priority Level</label>
+                  <Select value={newIdea.priority} onValueChange={(value) => setNewIdea({...newIdea, priority: value})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low Priority</SelectItem>
+                      <SelectItem value="medium">Medium Priority</SelectItem>
+                      <SelectItem value="high">High Priority</SelectItem>
+                      <SelectItem value="critical">Critical</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <Button 
+                  onClick={handleCreateIdea}
+                  disabled={createIdeaMutation.isPending}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  <Lightbulb className="w-4 h-4 mr-2" />
+                  {createIdeaMutation.isPending ? 'Submitting Idea...' : 'Submit Idea'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Ideas List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="w-5 h-5" />
+                  Submitted Ideas ({ideas.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {ideas.map((idea: Idea) => (
+                    <div key={idea.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg" style={{ color: '#333132' }}>{idea.ideaTitle}</h4>
+                          <p className="text-gray-600 text-sm mt-1">{idea.ideaDescription}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge className={getPriorityColor(idea.priority)}>{idea.priority}</Badge>
+                          <Badge className={getStatusColor(idea.status)}>{idea.status}</Badge>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <span>Category: {idea.category.replace('_', ' ')}</span>
+                        <span>Submitted: {format(new Date(idea.createdAt), 'MMM dd, yyyy')}</span>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {ideas.length === 0 && (
+                    <div className="text-center py-8">
+                      <Lightbulb className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No ideas submitted yet</p>
+                      <p className="text-sm text-gray-500 mt-2">Submit your first idea above</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'notifications':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Email & Dashboard Notifications</h3>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="w-5 h-5" />
+                  Recent Notifications ({notifications.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {notifications.map((notification: any) => (
+                    <div key={notification.id} className="flex items-start gap-4 p-4 border rounded-lg">
+                      <div className="w-2 h-2 rounded-full bg-blue-500 mt-3 flex-shrink-0"></div>
+                      <div className="flex-1">
+                        <p className="font-medium">{notification.title}</p>
+                        <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
+                        <p className="text-xs text-gray-500 mt-2">{format(new Date(notification.createdAt), 'MMM dd, yyyy HH:mm')}</p>
+                      </div>
+                      <Badge className={notification.read ? 'bg-gray-100 text-gray-800' : 'bg-blue-100 text-blue-800'}>
+                        {notification.read ? 'Read' : 'Unread'}
+                      </Badge>
+                    </div>
+                  ))}
+                  
+                  {notifications.length === 0 && (
+                    <div className="text-center py-8">
+                      <Bell className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600">No notifications yet</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
+      case 'holidays':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Holiday Tracking & Leave Management</h3>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Current Leave Requests */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarDays className="w-5 h-5" />
+                    Current Leave Requests
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-blue-600">
-                    {pendingClients.length + approvedClients.length > 0 
-                      ? Math.round((approvedClients.length / (pendingClients.length + approvedClients.length)) * 100)
-                      : 0}%
+                  <div className="space-y-3">
+                    {staffLeave.map((leave: any) => (
+                      <div key={leave.id} className="border rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="font-medium">{leave.staffUsername}</p>
+                          <Badge className={
+                            leave.status === 'approved' ? 'bg-green-100 text-green-800' :
+                            leave.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                          }>
+                            {leave.status}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                          {format(new Date(leave.startDate), 'MMM dd')} - {format(new Date(leave.endDate), 'MMM dd, yyyy')}
+                        </p>
+                        <p className="text-sm text-gray-600">{leave.leaveType} • {leave.totalDays} days</p>
+                        {leave.reason && (
+                          <p className="text-xs text-gray-500 mt-1">Reason: {leave.reason}</p>
+                        )}
+                      </div>
+                    ))}
+                    
+                    {staffLeave.length === 0 && (
+                      <div className="text-center py-6">
+                        <CalendarDays className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                        <p className="text-sm text-gray-600">No leave requests</p>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">Approval rate</p>
+                </CardContent>
+              </Card>
+
+              {/* Holiday Calendar */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    Upcoming Company Holidays
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="border rounded-lg p-3">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium">Christmas Day</p>
+                        <span className="text-sm text-gray-600">Dec 25, 2025</span>
+                      </div>
+                      <p className="text-sm text-gray-600">Public Holiday</p>
+                    </div>
+                    
+                    <div className="border rounded-lg p-3">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium">New Year's Day</p>
+                        <span className="text-sm text-gray-600">Jan 1, 2026</span>
+                      </div>
+                      <p className="text-sm text-gray-600">Public Holiday</p>
+                    </div>
+                    
+                    <div className="border rounded-lg p-3">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium">St. Patrick's Day</p>
+                        <span className="text-sm text-gray-600">Mar 17, 2026</span>
+                      </div>
+                      <p className="text-sm text-gray-600">Public Holiday</p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -399,38 +1395,40 @@ export default function AccountManagerDashboard() {
         );
 
       default:
-        return <div>Loading...</div>;
+        return (
+          <div className="text-center py-8">
+            <p className="text-gray-600">Select a tab to view content</p>
+          </div>
+        );
     }
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-xl font-semibold" style={{ color: '#333132' }}>
+          <div className="flex justify-between items-center py-6">
+            <div>
+              <h1 className="text-3xl font-bold" style={{ color: '#333132' }}>
                 Account Manager Dashboard
               </h1>
+              <p className="mt-1 text-sm text-gray-600">
+                Comprehensive staff coordination and client management hub
+              </p>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
-              className="flex items-center gap-2"
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </Button>
+            <div className="flex items-center gap-4">
+              <NotificationBell />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="flex items-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </header>

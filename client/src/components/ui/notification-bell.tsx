@@ -1,117 +1,130 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface Notification {
   id: number;
   type: 'info' | 'success' | 'warning' | 'update';
   title: string;
   message: string;
+  isRead: boolean;
   timestamp: string;
-  read: boolean;
 }
 
 interface NotificationBellProps {
-  dashboardType: 'essential' | 'growth' | 'impact';
+  dashboardType: 'essential' | 'growth' | 'impact' | 'account-manager';
 }
 
-const NotificationBell: React.FC<NotificationBellProps> = ({ dashboardType }) => {
+export default function NotificationBell({ dashboardType }: NotificationBellProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    // Load notifications based on dashboard type
     loadNotifications();
   }, [dashboardType]);
 
   const loadNotifications = () => {
-    // Sample notifications based on dashboard type
-    const baseNotifications: Notification[] = [
-      {
-        id: 1,
-        type: 'info',
-        title: 'Welcome to Wasper AI',
-        message: 'Your dashboard is ready to use. Start exploring your marketing tools.',
-        timestamp: new Date().toISOString(),
-        read: false
-      }
-    ];
-
-    if (dashboardType === 'growth') {
-      baseNotifications.push(
+    // Dashboard-specific notifications
+    const notificationsByType = {
+      essential: [
+        {
+          id: 1,
+          type: 'info' as const,
+          title: 'Welcome to Essential Plan',
+          message: 'Your plan includes weekly AI-generated marketing checklists and basic analytics.',
+          isRead: false,
+          timestamp: '2 hours ago'
+        },
         {
           id: 2,
-          type: 'success',
-          title: 'Team Collaboration Enabled',
-          message: 'You can now invite team members to collaborate on your Growth plan.',
-          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-          read: false
+          type: 'update' as const,
+          title: 'New Feature Available',
+          message: 'Integration add-on now available for €79/month. Connect your social platforms!',
+          isRead: false,
+          timestamp: '1 day ago'
+        }
+      ],
+      growth: [
+        {
+          id: 1,
+          type: 'success' as const,
+          title: 'Growth Plan Active',
+          message: 'All integrations included! Your social media accounts are now connected.',
+          isRead: false,
+          timestamp: '3 hours ago'
+        },
+        {
+          id: 2,
+          type: 'info' as const,
+          title: 'Calendar Booking Confirmed',
+          message: 'Your consultation is scheduled for next week. Check your email for details.',
+          isRead: true,
+          timestamp: '2 days ago'
+        }
+      ],
+      impact: [
+        {
+          id: 1,
+          type: 'update' as const,
+          title: 'Video Team Available',
+          message: 'Our video production team is ready for your shoot booking. Schedule anytime!',
+          isRead: false,
+          timestamp: '1 hour ago'
+        },
+        {
+          id: 2,
+          type: 'success' as const,
+          title: 'WhatsApp Support Active',
+          message: 'Direct WhatsApp access now available for Impact clients. 2-hour response guaranteed.',
+          isRead: false,
+          timestamp: '4 hours ago'
+        }
+      ],
+      'account-manager': [
+        {
+          id: 1,
+          type: 'warning' as const,
+          title: 'Pending Client Approvals',
+          message: '3 new client onboarding submissions require your review and approval.',
+          isRead: false,
+          timestamp: '30 minutes ago'
+        },
+        {
+          id: 2,
+          type: 'info' as const,
+          title: 'Staff Leave Request',
+          message: 'john.smith has requested leave for next Friday. Please review in Staff Management.',
+          isRead: false,
+          timestamp: '2 hours ago'
         },
         {
           id: 3,
-          type: 'update',
-          title: 'New Analytics Features',
-          message: 'Advanced analytics tools are now available in your dashboard.',
-          timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-          read: true
+          type: 'update' as const,
+          title: 'Monthly Invoice Review',
+          message: 'July invoice checklist is 80% complete. VAT returns still pending.',
+          isRead: true,
+          timestamp: '1 day ago'
         }
-      );
-    }
+      ]
+    };
 
-    if (dashboardType === 'impact') {
-      baseNotifications.push(
-        {
-          id: 2,
-          type: 'success',
-          title: 'Enterprise Features Activated',
-          message: 'Your Impact plan includes dedicated account management and premium support.',
-          timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-          read: false
-        },
-        {
-          id: 3,
-          type: 'info',
-          title: 'Shoot Booking Available',
-          message: 'You can now book professional video shoots through your dashboard.',
-          timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-          read: false
-        },
-        {
-          id: 4,
-          type: 'warning',
-          title: 'Account Manager Assignment',
-          message: 'Your dedicated account manager will contact you within 24 hours.',
-          timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-          read: true
-        }
-      );
-    }
-
-    setNotifications(baseNotifications);
+    setNotifications(notificationsByType[dashboardType] || []);
   };
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
-  const markAsRead = (id: number) => {
+  const markAsRead = (notificationId: number) => {
     setNotifications(prev => 
-      prev.map(n => n.id === id ? { ...n, read: true } : n)
+      prev.map(n => 
+        n.id === notificationId ? { ...n, isRead: true } : n
+      )
     );
   };
 
-  const markAllAsRead = () => {
-    setNotifications(prev => 
-      prev.map(n => ({ ...n, read: true }))
-    );
-  };
-
-  const deleteNotification = (id: number) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-  };
-
-  const getNotificationColor = (type: string) => {
+  const getTypeColor = (type: string) => {
     switch (type) {
       case 'success': return 'text-green-600';
       case 'warning': return 'text-orange-600';
@@ -120,28 +133,23 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ dashboardType }) =>
     }
   };
 
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Just now';
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-    return date.toLocaleDateString();
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case 'success': return '✅';
+      case 'warning': return '⚠️';
+      case 'update': return '🔄';
+      default: return 'ℹ️';
+    }
   };
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="relative p-2 hover:bg-gray-50"
-        >
-          <Bell className="w-5 h-5 text-gray-600" />
+        <Button variant="ghost" size="sm" className="relative">
+          <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
             <Badge 
-              className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+              className="absolute -top-2 -right-2 w-5 h-5 flex items-center justify-center p-0 text-xs"
               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
             >
               {unreadCount}
@@ -149,76 +157,58 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ dashboardType }) =>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent 
-        className="w-80 p-0" 
-        align="end"
-        side="bottom"
-        sideOffset={8}
-      >
-        <Card className="border-0 shadow-lg">
+      
+      <PopoverContent className="w-80 p-0" align="end">
+        <Card className="shadow-lg">
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-medium">
-                Notifications
-              </CardTitle>
+            <CardTitle className="text-lg flex items-center justify-between">
+              Notifications
               {unreadCount > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={markAllAsRead}
-                  className="text-xs"
-                >
-                  Mark all read
-                </Button>
+                <Badge variant="secondary" className="text-xs">
+                  {unreadCount} new
+                </Badge>
               )}
-            </div>
+            </CardTitle>
           </CardHeader>
+          
           <CardContent className="p-0">
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-gray-500 text-sm">
+              <div className="p-4 text-center text-gray-500">
                 No notifications
               </div>
             ) : (
-              <div className="max-h-96 overflow-y-auto">
+              <div className="max-h-80 overflow-y-auto">
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer ${
-                      !notification.read ? 'bg-blue-50' : ''
+                    className={`p-4 border-b last:border-b-0 cursor-pointer hover:bg-gray-50 ${
+                      !notification.isRead ? 'bg-blue-50' : ''
                     }`}
                     onClick={() => markAsRead(notification.id)}
                   >
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start gap-3">
+                      <span className="text-lg">
+                        {getTypeIcon(notification.type)}
+                      </span>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h4 className={`text-sm font-medium ${getNotificationColor(notification.type)}`}>
+                        <div className="flex items-center justify-between mb-1">
+                          <p className={`font-medium text-sm ${getTypeColor(notification.type)}`}>
                             {notification.title}
-                          </h4>
-                          {!notification.read && (
+                          </p>
+                          {!notification.isRead && (
                             <div 
-                              className="w-2 h-2 rounded-full" 
+                              className="w-2 h-2 rounded-full"
                               style={{ backgroundColor: '#F5C72E' }}
                             />
                           )}
                         </div>
-                        <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                        <p className="text-sm text-gray-600 leading-relaxed">
                           {notification.message}
                         </p>
                         <p className="text-xs text-gray-400 mt-2">
-                          {formatTimestamp(notification.timestamp)}
+                          {notification.timestamp}
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteNotification(notification.id);
-                        }}
-                        className="ml-2 p-1 h-auto opacity-0 group-hover:opacity-100 hover:opacity-100"
-                      >
-                        <X className="w-3 h-3" />
-                      </Button>
                     </div>
                   </div>
                 ))}
@@ -229,6 +219,4 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ dashboardType }) =>
       </PopoverContent>
     </Popover>
   );
-};
-
-export default NotificationBell;
+}

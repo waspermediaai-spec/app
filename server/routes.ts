@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -4187,6 +4187,543 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
   // Register collaboration routes
   registerCollaborationRoutes(app);
+
+  // ===============================================
+  // ACCOUNT MANAGER DASHBOARD API ROUTES
+  // ===============================================
+
+  // Task Management Routes
+  app.get('/api/account-manager/tasks', staffAuthMiddleware, async (req, res) => {
+    try {
+      const tasks = await db.select().from(accountManagerTasks)
+        .orderBy(desc(accountManagerTasks.createdAt));
+      res.json(tasks);
+    } catch (error) {
+      console.error('Fetch tasks error:', error);
+      res.status(500).json({ error: 'Failed to fetch tasks' });
+    }
+  });
+
+  app.post('/api/account-manager/tasks', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertAccountManagerTaskSchema.parse(req.body);
+      const [task] = await db.insert(accountManagerTasks)
+        .values(validatedData)
+        .returning();
+      res.json(task);
+    } catch (error) {
+      console.error('Create task error:', error);
+      res.status(500).json({ error: 'Failed to create task' });
+    }
+  });
+
+  app.put('/api/account-manager/tasks/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const [task] = await db.update(accountManagerTasks)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(accountManagerTasks.id, parseInt(id)))
+        .returning();
+      res.json(task);
+    } catch (error) {
+      console.error('Update task error:', error);
+      res.status(500).json({ error: 'Failed to update task' });
+    }
+  });
+
+  // WhatsApp Task Notification
+  app.post('/api/account-manager/send-whatsapp-task', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { taskId, staffWhatsappNumber } = req.body;
+      
+      // Get task details
+      const [task] = await db.select().from(accountManagerTasks)
+        .where(eq(accountManagerTasks.id, taskId));
+      
+      if (!task) {
+        return res.status(404).json({ error: 'Task not found' });
+      }
+
+      // Update task with WhatsApp sent status
+      await db.update(accountManagerTasks)
+        .set({ 
+          whatsappSent: true, 
+          staffWhatsappNumber,
+          updatedAt: new Date()
+        })
+        .where(eq(accountManagerTasks.id, taskId));
+
+      // In production, integrate with WhatsApp Business API
+      console.log(`📱 WhatsApp task notification sent to ${staffWhatsappNumber} for task: ${task.taskTitle}`);
+      
+      res.json({ 
+        success: true, 
+        message: `Task notification sent to ${task.assignedToStaff}`,
+        whatsappNumber: staffWhatsappNumber
+      });
+    } catch (error) {
+      console.error('WhatsApp task notification error:', error);
+      res.status(500).json({ error: 'Failed to send WhatsApp notification' });
+    }
+  });
+
+  // Staff Attendance Routes
+  app.get('/api/account-manager/attendance', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { date, staffUsername } = req.query;
+      let query = db.select().from(staffAttendance);
+      
+      if (date) {
+        query = query.where(eq(staffAttendance.workDate, date as string));
+      }
+      if (staffUsername) {
+        query = query.where(eq(staffAttendance.staffUsername, staffUsername as string));
+      }
+      
+      const attendance = await query.orderBy(desc(staffAttendance.checkInTime));
+      res.json(attendance);
+    } catch (error) {
+      console.error('Fetch attendance error:', error);
+      res.status(500).json({ error: 'Failed to fetch attendance' });
+    }
+  });
+
+  app.post('/api/account-manager/attendance/check-in', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertStaffAttendanceSchema.parse(req.body);
+      const [attendance] = await db.insert(staffAttendance)
+        .values(validatedData)
+        .returning();
+      res.json(attendance);
+    } catch (error) {
+      console.error('Check-in error:', error);
+      res.status(500).json({ error: 'Failed to record check-in' });
+    }
+  });
+
+  app.put('/api/account-manager/attendance/:id/check-out', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { checkOutTime, totalHours, notes } = req.body;
+      
+      const [attendance] = await db.update(staffAttendance)
+        .set({ 
+          checkOutTime: new Date(checkOutTime), 
+          totalHours,
+          notes
+        })
+        .where(eq(staffAttendance.id, parseInt(id)))
+        .returning();
+      
+      res.json(attendance);
+    } catch (error) {
+      console.error('Check-out error:', error);
+      res.status(500).json({ error: 'Failed to record check-out' });
+    }
+  });
+
+  // Staff Leave Management Routes
+  app.get('/api/account-manager/leave', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { status, staffUsername } = req.query;
+      let query = db.select().from(staffLeave);
+      
+      if (status) {
+        query = query.where(eq(staffLeave.status, status as string));
+      }
+      if (staffUsername) {
+        query = query.where(eq(staffLeave.staffUsername, staffUsername as string));
+      }
+      
+      const leaves = await query.orderBy(desc(staffLeave.requestDate));
+      res.json(leaves);
+    } catch (error) {
+      console.error('Fetch leave error:', error);
+      res.status(500).json({ error: 'Failed to fetch leave requests' });
+    }
+  });
+
+  app.post('/api/account-manager/leave', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertStaffLeaveSchema.parse(req.body);
+      const [leave] = await db.insert(staffLeave)
+        .values(validatedData)
+        .returning();
+      res.json(leave);
+    } catch (error) {
+      console.error('Create leave request error:', error);
+      res.status(500).json({ error: 'Failed to create leave request' });
+    }
+  });
+
+  app.put('/api/account-manager/leave/:id/approve', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, approvedBy, notes } = req.body;
+      
+      const [leave] = await db.update(staffLeave)
+        .set({ 
+          status, 
+          approvedBy, 
+          notes, 
+          approvalDate: new Date()
+        })
+        .where(eq(staffLeave.id, parseInt(id)))
+        .returning();
+      
+      res.json(leave);
+    } catch (error) {
+      console.error('Approve leave error:', error);
+      res.status(500).json({ error: 'Failed to approve leave request' });
+    }
+  });
+
+  // Manager Calendar Routes
+  app.get('/api/account-manager/calendar', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { managerId, eventDate, eventType } = req.query;
+      let query = db.select().from(managerCalendar);
+      
+      if (managerId) {
+        query = query.where(eq(managerCalendar.managerId, managerId as string));
+      }
+      if (eventDate) {
+        query = query.where(eq(managerCalendar.eventDate, eventDate as string));
+      }
+      if (eventType) {
+        query = query.where(eq(managerCalendar.eventType, eventType as string));
+      }
+      
+      const events = await query.orderBy(asc(managerCalendar.eventDate));
+      res.json(events);
+    } catch (error) {
+      console.error('Fetch calendar error:', error);
+      res.status(500).json({ error: 'Failed to fetch calendar events' });
+    }
+  });
+
+  app.post('/api/account-manager/calendar', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertManagerCalendarSchema.parse(req.body);
+      const [event] = await db.insert(managerCalendar)
+        .values(validatedData)
+        .returning();
+      res.json(event);
+    } catch (error) {
+      console.error('Create calendar event error:', error);
+      res.status(500).json({ error: 'Failed to create calendar event' });
+    }
+  });
+
+  app.put('/api/account-manager/calendar/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const [event] = await db.update(managerCalendar)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(managerCalendar.id, parseInt(id)))
+        .returning();
+      res.json(event);
+    } catch (error) {
+      console.error('Update calendar event error:', error);
+      res.status(500).json({ error: 'Failed to update calendar event' });
+    }
+  });
+
+  // Idea Panel Routes
+  app.get('/api/account-manager/ideas', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { managerId, category, status } = req.query;
+      let query = db.select().from(ideaPanel);
+      
+      if (managerId) {
+        query = query.where(eq(ideaPanel.managerId, managerId as string));
+      }
+      if (category) {
+        query = query.where(eq(ideaPanel.category, category as string));
+      }
+      if (status) {
+        query = query.where(eq(ideaPanel.status, status as string));
+      }
+      
+      const ideas = await query.orderBy(desc(ideaPanel.createdAt));
+      res.json(ideas);
+    } catch (error) {
+      console.error('Fetch ideas error:', error);
+      res.status(500).json({ error: 'Failed to fetch ideas' });
+    }
+  });
+
+  app.post('/api/account-manager/ideas', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertIdeaPanelSchema.parse(req.body);
+      const [idea] = await db.insert(ideaPanel)
+        .values(validatedData)
+        .returning();
+      res.json(idea);
+    } catch (error) {
+      console.error('Create idea error:', error);
+      res.status(500).json({ error: 'Failed to create idea' });
+    }
+  });
+
+  app.put('/api/account-manager/ideas/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const [idea] = await db.update(ideaPanel)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(ideaPanel.id, parseInt(id)))
+        .returning();
+      res.json(idea);
+    } catch (error) {
+      console.error('Update idea error:', error);
+      res.status(500).json({ error: 'Failed to update idea' });
+    }
+  });
+
+  // Staff Notifications Routes
+  app.get('/api/account-manager/notifications', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { recipientUsername, senderUsername, notificationType } = req.query;
+      let query = db.select().from(staffNotifications);
+      
+      if (recipientUsername) {
+        query = query.where(eq(staffNotifications.recipientUsername, recipientUsername as string));
+      }
+      if (senderUsername) {
+        query = query.where(eq(staffNotifications.senderUsername, senderUsername as string));
+      }
+      if (notificationType) {
+        query = query.where(eq(staffNotifications.notificationType, notificationType as string));
+      }
+      
+      const notifications = await query.orderBy(desc(staffNotifications.createdAt));
+      res.json(notifications);
+    } catch (error) {
+      console.error('Fetch notifications error:', error);
+      res.status(500).json({ error: 'Failed to fetch notifications' });
+    }
+  });
+
+  app.post('/api/account-manager/notifications', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertStaffNotificationSchema.parse(req.body);
+      const [notification] = await db.insert(staffNotifications)
+        .values(validatedData)
+        .returning();
+
+      // Send email if requested
+      if (validatedData.sentViaEmail) {
+        try {
+          await sendBulkMarketingEmail(
+            [{ email: validatedData.recipientEmail, name: validatedData.recipientUsername }],
+            validatedData.title,
+            validatedData.message
+          );
+          console.log(`📧 Notification email sent to ${validatedData.recipientEmail}`);
+        } catch (emailError) {
+          console.error('Email notification failed:', emailError);
+        }
+      }
+      
+      res.json(notification);
+    } catch (error) {
+      console.error('Create notification error:', error);
+      res.status(500).json({ error: 'Failed to create notification' });
+    }
+  });
+
+  app.put('/api/account-manager/notifications/:id/read', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [notification] = await db.update(staffNotifications)
+        .set({ 
+          isRead: true, 
+          readAt: new Date()
+        })
+        .where(eq(staffNotifications.id, parseInt(id)))
+        .returning();
+      res.json(notification);
+    } catch (error) {
+      console.error('Mark notification read error:', error);
+      res.status(500).json({ error: 'Failed to mark notification as read' });
+    }
+  });
+
+  // Invoice Checklist Routes
+  app.get('/api/account-manager/invoice-checklist', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { managerId, invoiceMonth } = req.query;
+      let query = db.select().from(invoiceChecklist);
+      
+      if (managerId) {
+        query = query.where(eq(invoiceChecklist.managerId, managerId as string));
+      }
+      if (invoiceMonth) {
+        query = query.where(eq(invoiceChecklist.invoiceMonth, invoiceMonth as string));
+      }
+      
+      const checklists = await query.orderBy(desc(invoiceChecklist.lastUpdated));
+      res.json(checklists);
+    } catch (error) {
+      console.error('Fetch invoice checklist error:', error);
+      res.status(500).json({ error: 'Failed to fetch invoice checklist' });
+    }
+  });
+
+  app.post('/api/account-manager/invoice-checklist', staffAuthMiddleware, async (req, res) => {
+    try {
+      const validatedData = insertInvoiceChecklistSchema.parse(req.body);
+      const [checklist] = await db.insert(invoiceChecklist)
+        .values(validatedData)
+        .returning();
+      res.json(checklist);
+    } catch (error) {
+      console.error('Create invoice checklist error:', error);
+      res.status(500).json({ error: 'Failed to create invoice checklist' });
+    }
+  });
+
+  app.put('/api/account-manager/invoice-checklist/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // Calculate completion percentage
+      const completionFields = [
+        'clientInvoicesReviewed',
+        'staffInvoicesProcessed',
+        'paymentScheduleConfirmed',
+        'vatReturnsSubmitted',
+        'expenseReportsApproved',
+        'monthlyReportGenerated'
+      ];
+      
+      const completedCount = completionFields.filter(field => updates[field] === true).length;
+      const completionPercentage = Math.round((completedCount / completionFields.length) * 100);
+      
+      const [checklist] = await db.update(invoiceChecklist)
+        .set({ 
+          ...updates, 
+          completionPercentage,
+          lastUpdated: new Date()
+        })
+        .where(eq(invoiceChecklist.id, parseInt(id)))
+        .returning();
+      
+      res.json(checklist);
+    } catch (error) {
+      console.error('Update invoice checklist error:', error);
+      res.status(500).json({ error: 'Failed to update invoice checklist' });
+    }
+  });
+
+  // AI Assistant for Account Manager
+  app.post('/api/account-manager/ai-assistant', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { message, context } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(503).json({ 
+          error: 'AI Assistant not configured',
+          fallbackResponse: 'AI Assistant is not available at the moment. Please check your query with the system administrator.'
+        });
+      }
+
+      const systemPrompt = `You are an AI assistant specifically designed for Account Managers at Wasper Media, a digital marketing agency. Your role is to help with:
+
+1. Client management and communication strategies
+2. Staff coordination and task management
+3. Project planning and workflow optimization
+4. Financial planning and invoice management
+5. Team productivity and performance insights
+6. Marketing industry best practices
+
+Provide practical, actionable advice that's relevant to managing both client relationships and internal creative design staff. Keep responses professional but conversational.
+
+Current context: ${context || 'General account management query'}`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message }
+        ],
+        max_tokens: 500,
+        temperature: 0.7,
+      });
+
+      const response = completion.choices[0].message.content;
+      
+      res.json({ 
+        response,
+        context: 'Account Manager AI Assistant',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('AI Assistant error:', error);
+      res.status(500).json({ 
+        error: 'AI Assistant temporarily unavailable',
+        fallbackResponse: 'I apologize, but the AI Assistant is temporarily unavailable. Please try again later or contact technical support.'
+      });
+    }
+  });
+
+  // Staff List with WhatsApp Numbers
+  app.get('/api/account-manager/staff-list', staffAuthMiddleware, async (req, res) => {
+    try {
+      const staffMembers = getAllStaffMembers();
+      
+      // Add mock WhatsApp numbers for demonstration
+      const staffWithWhatsApp = Object.entries(staffMembers).map(([username, data]) => ({
+        username,
+        name: data.name,
+        role: data.role,
+        department: data.department,
+        email: data.email,
+        whatsappNumber: `+353${Math.floor(800000000 + Math.random() * 100000000)}`, // Mock Irish numbers
+        location: data.location,
+        currency: data.currency
+      }));
+      
+      res.json(staffWithWhatsApp);
+    } catch (error) {
+      console.error('Fetch staff list error:', error);
+      res.status(500).json({ error: 'Failed to fetch staff list' });
+    }
+  });
+
+  // Holiday Calendar
+  app.get('/api/account-manager/holidays', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { year } = req.query;
+      const currentYear = year ? parseInt(year as string) : new Date().getFullYear();
+      
+      // Irish public holidays for the current year
+      const holidays = [
+        { date: `${currentYear}-01-01`, name: "New Year's Day", type: "public" },
+        { date: `${currentYear}-03-17`, name: "St. Patrick's Day", type: "public" },
+        { date: `${currentYear}-04-18`, name: "Easter Monday", type: "public" },
+        { date: `${currentYear}-05-06`, name: "May Bank Holiday", type: "public" },
+        { date: `${currentYear}-06-03`, name: "June Bank Holiday", type: "public" },
+        { date: `${currentYear}-08-05`, name: "August Bank Holiday", type: "public" },
+        { date: `${currentYear}-10-28`, name: "October Bank Holiday", type: "public" },
+        { date: `${currentYear}-12-25`, name: "Christmas Day", type: "public" },
+        { date: `${currentYear}-12-26`, name: "St. Stephen's Day", type: "public" }
+      ];
+      
+      res.json(holidays);
+    } catch (error) {
+      console.error('Fetch holidays error:', error);
+      res.status(500).json({ error: 'Failed to fetch holidays' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
