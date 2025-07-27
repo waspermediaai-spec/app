@@ -469,7 +469,22 @@ export default function DashboardPage() {
             currentChallenges: ['Limited marketing budget', 'Need better digital presence']
           }
         });
-        setHasCompletedOnboarding(true);
+        
+        // FOR TESTING: Clear onboarding status to show modal
+        localStorage.removeItem('onboarding_completed');
+        
+        // Check if demo user has completed onboarding
+        const hasOnboarding = localStorage.getItem('onboarding_completed') === 'true';
+        
+        if (!hasOnboarding) {
+          // Set up 4-second delay for the business profile modal
+          setTimeout(() => {
+            setShowDelayedOnboardingModal(true);
+          }, 4000);
+          setHasCompletedOnboarding(false);
+        } else {
+          setHasCompletedOnboarding(true);
+        }
         
         // Create/update demo user in storage
         await createDemoUser();
