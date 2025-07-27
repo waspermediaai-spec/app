@@ -238,7 +238,7 @@ export default function FinancialManagementSystem() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card>
           <CardContent className="p-6 text-center">
-            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-green-600 font-bold text-xl">€</div>
+            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2"></div>
             <p className="text-2xl font-bold text-green-600">
               €{monthlyRevenue.toLocaleString()}
             </p>
@@ -249,7 +249,7 @@ export default function FinancialManagementSystem() {
         
         <Card>
           <CardContent className="p-6 text-center">
-            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-red-600 font-bold text-xl">€</div>
+            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2"></div>
             <p className="text-2xl font-bold text-red-600">
               €{totalCosts.toLocaleString()}
             </p>
@@ -260,7 +260,7 @@ export default function FinancialManagementSystem() {
         
         <Card>
           <CardContent className="p-6 text-center">
-            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">€</div>
+            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2"></div>
             <p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
               €{Math.abs(netProfit).toLocaleString()}
             </p>
@@ -270,7 +270,7 @@ export default function FinancialManagementSystem() {
         
         <Card>
           <CardContent className="p-6 text-center">
-            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2 text-purple-600 font-bold text-xl">%</div>
+            <div className="w-8 h-8 flex items-center justify-center mx-auto mb-2"></div>
             <p className="text-2xl font-bold text-purple-600">
               {profitMargin.toFixed(1)}%
             </p>
