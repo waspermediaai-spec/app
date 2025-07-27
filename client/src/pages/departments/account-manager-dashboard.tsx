@@ -1645,12 +1645,12 @@ export default function AccountManagerDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                  className={`py-3 px-4 mx-1 rounded-lg font-medium text-sm flex items-center gap-2 transition-all duration-200 ${
                     isActive
-                      ? 'border-yellow-400 text-yellow-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      ? 'text-black shadow-md'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}
-                  style={isActive ? { borderColor: '#F5C72E', color: '#F5C72E' } : {}}
+                  style={isActive ? { backgroundColor: '#F5C72E' } : {}}
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
