@@ -335,22 +335,17 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
             >
               <CardContent className="p-0">
                 <div className="relative aspect-square">
-                  {idea.imageUrl ? (
+                  {idea.imageUrl && idea.imageUrl.startsWith('data:') ? (
                     <img
                       src={idea.imageUrl}
                       alt={idea.title}
                       className="w-full h-full object-cover rounded-lg"
                       loading="lazy"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        target.nextElementSibling!.classList.remove('hidden');
-                      }}
                     />
                   ) : null}
                   
-                  {/* Beautiful placeholder when no image */}
-                  <div className={`w-full h-full rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E] ${idea.imageUrl ? 'hidden' : ''}`}>
+                  {/* Beautiful placeholder when no image or invalid URL */}
+                  <div className={`w-full h-full rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E] ${idea.imageUrl && idea.imageUrl.startsWith('data:') ? 'hidden' : ''}`}>
                     <div className="text-center p-4">
                       {idea.category === 'branding' && <Zap className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
                       {idea.category === 'social_media' && <MessageSquare className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
@@ -444,11 +439,27 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
 
                 <TabsContent value="preview" className="mt-4">
                   <div className="space-y-4">
-                    <img
-                      src={selectedIdea.imageUrl || '/placeholder-image.jpg'}
-                      alt={selectedIdea.title}
-                      className="w-full max-h-96 object-contain rounded-lg bg-gray-50"
-                    />
+                    {selectedIdea.imageUrl && selectedIdea.imageUrl.startsWith('data:') ? (
+                      <img
+                        src={selectedIdea.imageUrl}
+                        alt={selectedIdea.title}
+                        className="w-full max-h-96 object-contain rounded-lg bg-gray-50"
+                      />
+                    ) : (
+                      <div className="w-full h-96 rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E]">
+                        <div className="text-center p-8">
+                          {selectedIdea.category === 'branding' && <Zap className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          {selectedIdea.category === 'social_media' && <MessageSquare className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          {selectedIdea.category === 'web_design' && <Monitor className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          {selectedIdea.category === 'print' && <FileText className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          {selectedIdea.category === 'packaging' && <Package className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          {!['branding', 'social_media', 'web_design', 'print', 'packaging'].includes(selectedIdea.category) && <Lightbulb className="w-16 h-16 text-[#333132] mx-auto mb-4" />}
+                          
+                          <h4 className="text-2xl font-bold text-[#333132] mb-2">{selectedIdea.title}</h4>
+                          <p className="text-lg text-[#333132] opacity-80 capitalize">{selectedIdea.category.replace('_', ' ')}</p>
+                        </div>
+                      </div>
+                    )}
                     {selectedIdea.description && (
                       <p className="text-gray-700">{selectedIdea.description}</p>
                     )}

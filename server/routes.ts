@@ -5506,9 +5506,10 @@ Current context: ${context || 'General account management query'}`;
 
       const { staffId, staffName, department, title, description, category, tags, notes, isPrivate } = req.body;
       
-      // Upload to Google Cloud Storage (simulated for development)
+      // For development: store base64 image data directly in database
+      const imageBuffer = req.file.buffer;
+      const base64Image = `data:${req.file.mimetype};base64,${imageBuffer.toString('base64')}`;
       const storageId = `idea_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      const imageUrl = `https://storage.googleapis.com/wasper-creative-ideas/ideas/${department}/${staffId}/${storageId}_${req.file.originalname}`;
       
       const [newIdea] = await db.insert(creativeIdeas).values({
         staffId,
@@ -5518,8 +5519,8 @@ Current context: ${context || 'General account management query'}`;
         description,
         category,
         tags: tags ? JSON.parse(tags) : [],
-        imageUrl,
-        thumbnailUrl: imageUrl, // Same as imageUrl for now
+        imageUrl: base64Image, // Store base64 data URL for immediate display
+        thumbnailUrl: base64Image, // Same as imageUrl for now
         fileSize: req.file.size,
         fileType: req.file.mimetype,
         storageId,
