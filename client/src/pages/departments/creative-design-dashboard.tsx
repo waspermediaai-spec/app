@@ -111,7 +111,7 @@ const CreativeDesignDashboard = () => {
     startDate: '',
     endDate: '',
     reason: '',
-    type: 'annual'
+    type: 'sick'
   });
   
   const { toast } = useToast();
@@ -487,7 +487,7 @@ const CreativeDesignDashboard = () => {
                   size="sm"
                 >
                   <Calendar className="w-4 h-4 mr-2" />
-                  Request Holiday
+                  Request
                 </Button>
               </div>
             </div>
@@ -954,7 +954,7 @@ const CreativeDesignDashboard = () => {
       <Dialog open={showHolidayModal} onOpenChange={setShowHolidayModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Request Holiday</DialogTitle>
+            <DialogTitle>Request</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -982,7 +982,6 @@ const CreativeDesignDashboard = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="annual">Annual Leave</SelectItem>
                   <SelectItem value="sick">Sick Leave</SelectItem>
                   <SelectItem value="personal">Personal Leave</SelectItem>
                   <SelectItem value="emergency">Emergency Leave</SelectItem>
