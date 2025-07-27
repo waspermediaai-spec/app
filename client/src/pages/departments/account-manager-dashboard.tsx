@@ -9,8 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+// Calendar and Popover components removed to fix layout issues
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
@@ -1151,7 +1150,7 @@ export default function AccountManagerDashboard() {
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center">
-                          <Calendar className="w-5 h-5 text-yellow-600" />
+                          <CalendarIcon className="w-5 h-5 text-yellow-600" />
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-600">On Leave Today</p>
@@ -1686,7 +1685,7 @@ export default function AccountManagerDashboard() {
                               <span className="text-gray-600">Assigned to: <span className="font-medium text-blue-600">{task.assignedToStaff}</span></span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Calendar className="w-4 h-4 text-purple-500" />
+                              <CalendarIcon className="w-4 h-4 text-purple-500" />
                               <span className="text-gray-600">Due: <span className="font-medium">{new Date(task.dueDate).toLocaleDateString()}</span></span>
                             </div>
                           </div>
