@@ -1607,14 +1607,14 @@ export default function AccountManagerDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow">
+      <header className="shadow" style={{ backgroundColor: '#F5C72E' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-3xl font-bold" style={{ color: '#333132' }}>
+              <h1 className="text-3xl font-bold text-black">
                 Account Manager Dashboard
               </h1>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-sm text-black opacity-80">
                 Comprehensive staff coordination and client management hub
               </p>
             </div>
@@ -1624,7 +1624,7 @@ export default function AccountManagerDashboard() {
                 variant="outline"
                 size="sm"
                 onClick={handleLogout}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 bg-white text-black border-black hover:bg-gray-100"
               >
                 <LogOut className="w-4 h-4" />
                 Logout
