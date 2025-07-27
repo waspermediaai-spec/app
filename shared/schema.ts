@@ -69,21 +69,22 @@ export const bankPayments = pgTable("bank_payments", {
 // Client onboarding questionnaire data for Growth and Impact plans
 export const clientOnboarding = pgTable("client_onboarding", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id).notNull(),
+  userId: integer("user_id").references(() => users.id),
   businessName: text("business_name").notNull(),
-  businessType: text("business_type").notNull(),
+  contactPerson: text("contact_person").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
   industry: text("industry").notNull(),
+  businessSize: text("business_size").notNull(),
+  monthlyBudget: integer("monthly_budget").notNull(),
   targetAudience: text("target_audience").notNull(),
-  marketingGoals: jsonb("marketing_goals").notNull(), // Array of goals
-  currentChallenges: jsonb("current_challenges").notNull(), // Array of challenges
-  monthlyBudget: integer("monthly_budget"), // Budget in euros
-  teamSize: integer("team_size"),
-  currentMarketingChannels: jsonb("current_marketing_channels"), // Array of channels
-  competitorAnalysis: jsonb("competitor_analysis"), // Competitor data
-  brandGuidelines: jsonb("brand_guidelines"), // Colors, fonts, tone
+  businessGoals: jsonb("business_goals").notNull(), // Array of goals
+  currentMarketingChallenges: jsonb("current_marketing_challenges").notNull(), // Array of challenges
+  preferredCommunicationChannels: jsonb("preferred_communication_channels"), // Array of channels
   socialMediaPreferences: jsonb("social_media_preferences"), // Platform preferences and content types
-  contactPerson: jsonb("contact_person").notNull(), // {name, email, phone, role}
-  additionalNotes: text("additional_notes"),
+  websiteUrl: text("website_url"),
+  competitorWebsites: jsonb("competitor_websites"), // Array of competitor URLs
+  brandGuidelines: jsonb("brand_guidelines"), // Colors, fonts, tone
   subscriptionTier: text("subscription_tier").notNull(), // growth, impact
   onboardingStatus: text("onboarding_status").default("pending"), // pending, in_progress, completed
   approvedByAccountManager: boolean("approved_by_account_manager").default(false),
