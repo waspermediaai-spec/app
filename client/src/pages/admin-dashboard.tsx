@@ -20,7 +20,14 @@ import {
   TrendingUp,
   DollarSign,
   Target,
-  X
+  X,
+  CheckCircle,
+  Clock,
+  Phone,
+  Building,
+  Euro,
+  UserCheck,
+  FileText
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -82,6 +89,245 @@ interface ShootBooking {
   videoTeamMember?: string;
   submittedAt: string;
 }
+
+interface PendingClient {
+  id: number;
+  businessName: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  industry: string;
+  businessSize: string;
+  monthlyBudget: number;
+  subscriptionTier: string;
+  onboardingStatus: string;
+  createdAt: string;
+  businessGoals: string[];
+  currentMarketingChallenges: string[];
+}
+
+// Client Management Component for Admin
+const ClientManagement: React.FC = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState('pending');
+
+  // Fetch pending clients
+  const { data: pendingClients = [], isLoading: pendingLoading } = useQuery({
+    queryKey: ['/api/client-onboarding/pending'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/client-onboarding/pending');
+      if (!response.ok) throw new Error('Failed to fetch pending clients');
+      const data = await response.json();
+      return data.clients || [];
+    }
+  });
+
+  // Fetch approved clients
+  const { data: approvedClients = [], isLoading: approvedLoading } = useQuery({
+    queryKey: ['/api/client-onboarding/approved'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/client-onboarding/approved');
+      if (!response.ok) throw new Error('Failed to fetch approved clients');
+      const data = await response.json();
+      return data.clients || [];
+    }
+  });
+
+  // Approve client mutation
+  const approvalMutation = useMutation({
+    mutationFn: async (clientId: number) => {
+      const response = await apiRequest('POST', `/api/client-onboarding/${clientId}/approve`, {
+        accountManagerId: 1
+      });
+      if (!response.ok) throw new Error('Failed to approve client');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Client Approved',
+        description: 'Client has been approved and can now access services',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/client-onboarding/pending'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/client-onboarding/approved'] });
+    }
+  });
+
+  const formatBudget = (amount: number) => {
+    return `€${amount.toLocaleString()}`;
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-IE', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  const getTierColor = (tier: string) => {
+    switch (tier) {
+      case 'Essential': return 'bg-blue-100 text-blue-800';
+      case 'Growth': return 'bg-green-100 text-green-800';
+      case 'Impact': return 'bg-purple-100 text-purple-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <UserCheck className="w-5 h-5" />
+            <span>Client Onboarding Management</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="pending" className="flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                Pending Approval ({pendingClients.length})
+              </TabsTrigger>
+              <TabsTrigger value="approved" className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                Approved Clients ({approvedClients.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="pending">
+              {pendingLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin w-8 h-8 border-4 border-yellow-500 border-t-transparent rounded-full mx-auto" />
+                  <p className="mt-2 text-gray-600">Loading pending clients...</p>
+                </div>
+              ) : pendingClients.length === 0 ? (
+                <div className="text-center py-8">
+                  <Clock className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-lg font-medium mb-2">No Pending Clients</h3>
+                  <p className="text-gray-600">All client onboarding requests have been processed.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {pendingClients.map((client: PendingClient) => (
+                    <Card key={client.id} className="border-l-4 border-l-yellow-400">
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold">{client.businessName}</h3>
+                            <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
+                              <span className="flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                {client.contactPerson}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Mail className="w-4 h-4" />
+                                {client.email}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Building className="w-4 h-4" />
+                                {client.industry}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <Badge className={getTierColor(client.subscriptionTier)}>
+                              {client.subscriptionTier}
+                            </Badge>
+                            <div className="text-sm text-gray-600 mt-1">
+                              {formatDate(client.createdAt)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                          <div>
+                            <label className="text-sm font-medium text-gray-700">Business Size</label>
+                            <p className="text-sm">{client.businessSize}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-gray-700">Monthly Budget</label>
+                            <p className="text-sm font-semibold text-green-600">{formatBudget(client.monthlyBudget)}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-gray-700">Phone</label>
+                            <p className="text-sm">{client.phone}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button
+                            onClick={() => approvalMutation.mutate(client.id)}
+                            disabled={approvalMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            {approvalMutation.isPending ? 'Approving...' : 'Approve Client'}
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="approved">
+              {approvedLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full mx-auto" />
+                  <p className="mt-2 text-gray-600">Loading approved clients...</p>
+                </div>
+              ) : approvedClients.length === 0 ? (
+                <div className="text-center py-8">
+                  <CheckCircle className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-lg font-medium mb-2">No Approved Clients</h3>
+                  <p className="text-gray-600">No clients have been approved yet.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {approvedClients.map((client: PendingClient) => (
+                    <Card key={client.id} className="border-l-4 border-l-green-400">
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <h3 className="text-lg font-semibold">{client.businessName}</h3>
+                            <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
+                              <span className="flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                {client.contactPerson}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Mail className="w-4 h-4" />
+                                {client.email}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Building className="w-4 h-4" />
+                                {client.industry}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <Badge className={getTierColor(client.subscriptionTier)}>
+                              {client.subscriptionTier}
+                            </Badge>
+                            <div className="text-sm text-green-600 mt-1 font-medium">
+                              ✓ Active
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
 
 // Shoot Booking Approvals Component for Admin
 const ShootBookingApprovals: React.FC = () => {
@@ -587,9 +833,10 @@ const AdminDashboard = () => {
 
         {/* Main Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="wasper-ai" style={{ backgroundColor: activeTab === 'wasper-ai' ? '#F5C72E' : '', color: activeTab === 'wasper-ai' ? '#333132' : '' }}>Wasper AI</TabsTrigger>
+            <TabsTrigger value="client-management" style={{ backgroundColor: activeTab === 'client-management' ? '#F5C72E' : '', color: activeTab === 'client-management' ? '#333132' : '' }}>Client Management</TabsTrigger>
             <TabsTrigger value="revenue">Revenue & Costs</TabsTrigger>
             <TabsTrigger value="staff">Wasper Media Staff</TabsTrigger>
             <TabsTrigger value="shoot-approvals" style={{ backgroundColor: activeTab === 'shoot-approvals' ? '#F5C72E' : '', color: activeTab === 'shoot-approvals' ? '#333132' : '' }}>Shoot Approvals</TabsTrigger>
@@ -774,6 +1021,10 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="client-management">
+            <ClientManagement />
           </TabsContent>
 
           <TabsContent value="revenue">
