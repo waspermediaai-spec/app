@@ -3195,8 +3195,16 @@ const ImpactDashboard = () => {
                   
                   {/* Google Drive Integration */}
                   <div className="mt-6 space-y-6">
-                    <GoogleDriveAuth />
-                    <GoogleDriveFileBrowser />
+                    <GoogleDriveAuth 
+                      planType="Impact" 
+                      storageLimit="50GB" 
+                      companyName={userProfile?.businessName || 'Impact Enterprise Ltd'} 
+                    />
+                    <GoogleDriveFileBrowser 
+                      planType="Impact" 
+                      storageLimit="50GB" 
+                      companyName={userProfile?.businessName || 'Impact Enterprise Ltd'} 
+                    />
                   </div>
 
                   {/* Enterprise Features Banner */}

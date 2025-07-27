@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import NotificationBell from '@/components/ui/notification-bell';
+import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
+import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 import { 
   MessageSquare, 
   FileText, 
@@ -893,16 +895,45 @@ const GrowthDashboard = () => {
           </TabsContent>
 
           <TabsContent value="resources" className="mt-6">
-            <Card className="p-6">
-              <div className="text-center py-12">
-                <BookOpen className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
-                <h3 className="text-2xl font-bold mb-4">Premium Templates & Tools</h3>
-                <p className="text-gray-600 mb-6">Access to advanced marketing templates, automation tools, and industry resources</p>
-                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  Full Template Library Access
-                </Badge>
-              </div>
-            </Card>
+            <div className="space-y-6">
+              <Card className="p-6">
+                <div className="text-center py-12">
+                  <BookOpen className="w-16 h-16 mx-auto mb-4" style={{ color: '#F5C72E' }} />
+                  <h3 className="text-2xl font-bold mb-4">Premium Templates & Tools</h3>
+                  <p className="text-gray-600 mb-6">Access to advanced marketing templates, automation tools, and industry resources</p>
+                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    Full Template Library Access
+                  </Badge>
+                </div>
+              </Card>
+
+              {/* Wasper Drive Storage Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Wasper Drive Storage
+                  </CardTitle>
+                  <CardContent>
+                    <p className="text-gray-600 mb-6">Your dedicated cloud storage space - 25GB included with Growth Plan</p>
+                  </CardContent>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    <GoogleDriveAuth 
+                      planType="Growth" 
+                      storageLimit="25GB" 
+                      companyName={userProfile?.businessName || 'Growth Tech Solutions'} 
+                    />
+                    <GoogleDriveFileBrowser 
+                      planType="Growth" 
+                      storageLimit="25GB" 
+                      companyName={userProfile?.businessName || 'Growth Tech Solutions'} 
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="billing" className="mt-6">

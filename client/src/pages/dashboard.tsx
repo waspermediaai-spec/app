@@ -21,6 +21,8 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import Footer from '@/components/layout/footer';
 import NotificationBell from '@/components/ui/notification-bell';
+import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
+import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 import { 
   Calendar, 
   Target, 
@@ -2776,6 +2778,33 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                       </div>
                     </div>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Wasper Drive Storage Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Wrench className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                  Wasper Drive Storage
+                </CardTitle>
+                <CardDescription>
+                  Your dedicated cloud storage space - 5GB included with Essential Plan
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <GoogleDriveAuth 
+                    planType="Essential" 
+                    storageLimit="5GB" 
+                    companyName={userProfile?.businessName || 'Demo Company Ltd'} 
+                  />
+                  <GoogleDriveFileBrowser 
+                    planType="Essential" 
+                    storageLimit="5GB" 
+                    companyName={userProfile?.businessName || 'Demo Company Ltd'} 
+                  />
                 </div>
               </CardContent>
             </Card>

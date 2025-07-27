@@ -15,8 +15,18 @@ interface DriveFile {
   shared: boolean;
 }
 
-export function GoogleDriveFileBrowser() {
-  const [currentPath, setCurrentPath] = useState('/Wasper Drive/Impact Enterprise Ltd');
+interface GoogleDriveFileBrowserProps {
+  planType?: 'Essential' | 'Growth' | 'Impact';
+  storageLimit?: string;
+  companyName?: string;
+}
+
+export function GoogleDriveFileBrowser({ 
+  planType = 'Impact', 
+  storageLimit = '10GB',
+  companyName = 'Impact Enterprise Ltd'
+}: GoogleDriveFileBrowserProps) {
+  const [currentPath, setCurrentPath] = useState(`/Wasper Drive/${companyName}`);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
 
@@ -26,10 +36,10 @@ export function GoogleDriveFileBrowser() {
     { id: '2', name: 'Brand Guidelines', type: 'folder', modified: '1 day ago', owner: 'Wasper Creative', shared: true },
     { id: '3', name: 'Content Calendar Q1.xlsx', type: 'file', size: '2.4 MB', modified: '3 hours ago', owner: 'Wasper Social Media', shared: false },
     { id: '4', name: 'Strategy Document.pdf', type: 'file', size: '8.7 MB', modified: '1 day ago', owner: 'Wasper Account Manager', shared: true },
-    { id: '5', name: 'Meeting Notes', type: 'folder', modified: '2 days ago', owner: 'Impact Enterprise Ltd', shared: false },
+    { id: '5', name: 'Meeting Notes', type: 'folder', modified: '2 days ago', owner: companyName, shared: false },
     { id: '6', name: 'Logo Variations.zip', type: 'file', size: '15.2 MB', modified: '3 days ago', owner: 'Wasper Creative', shared: true },
     { id: '7', name: 'Performance Reports', type: 'folder', modified: '1 week ago', owner: 'Wasper Analytics', shared: true },
-    { id: '8', name: 'Client Feedback.docx', type: 'file', size: '1.1 MB', modified: '2 weeks ago', owner: 'Impact Enterprise Ltd', shared: false },
+    { id: '8', name: 'Client Feedback.docx', type: 'file', size: '1.1 MB', modified: '2 weeks ago', owner: companyName, shared: false },
   ];
 
   const filteredFiles = demoFiles.filter(file => 
@@ -63,7 +73,7 @@ export function GoogleDriveFileBrowser() {
           Wasper Drive File Browser
         </CardTitle>
         <CardDescription>
-          Browse, manage, and organize files in your allocated 10GB Wasper Drive storage space
+          Browse, manage, and organize files in your allocated {storageLimit} Wasper Drive storage space
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -183,7 +193,7 @@ export function GoogleDriveFileBrowser() {
         <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium">Wasper Drive Usage</span>
-            <span className="text-xs text-yellow-700">2.8 GB / 10 GB allocated</span>
+            <span className="text-xs text-yellow-700">2.8 GB / {storageLimit} allocated</span>
           </div>
           <div className="w-full bg-yellow-200 rounded-full h-2">
             <div className="bg-yellow-600 h-2 rounded-full" style={{ width: '28%' }}></div>

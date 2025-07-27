@@ -3,7 +3,17 @@ import { Badge } from "@/components/ui/badge";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function GoogleDriveAuth() {
+interface GoogleDriveAuthProps {
+  planType?: 'Essential' | 'Growth' | 'Impact';
+  storageLimit?: string;
+  companyName?: string;
+}
+
+export function GoogleDriveAuth({ 
+  planType = 'Impact', 
+  storageLimit = '10GB',
+  companyName = 'Impact Enterprise Ltd'
+}: GoogleDriveAuthProps) {
   const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated' | 'setup_required'>('checking');
 
   useEffect(() => {
@@ -50,7 +60,7 @@ export function GoogleDriveAuth() {
       setAuthStatus('authenticated');
       // Store demo connection state
       localStorage.setItem('google_drive_demo_connected', 'true');
-      alert('Demo: Wasper Drive activated successfully!\n\n10GB storage space now available for your projects.\nAll files are managed and backed up by the Wasper team.');
+      alert(`Demo: Wasper Drive activated successfully!\n\n${storageLimit} storage space now available for your projects.\nAll files are managed and backed up by the Wasper team.`);
     }, 1000);
   };
 
@@ -97,10 +107,10 @@ export function GoogleDriveAuth() {
               <h4 className="text-sm font-medium text-yellow-800 mb-2">Your Wasper Drive Allocation:</h4>
               <div className="flex items-center justify-between">
                 <div className="text-xs text-yellow-700">
-                  <span className="font-medium">10GB</span> dedicated storage space included with your plan
+                  <span className="font-medium">{storageLimit}</span> dedicated storage space included with your plan
                 </div>
                 <div className="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
-                  Impact Plan
+                  {planType} Plan
                 </div>
               </div>
             </div>
@@ -113,7 +123,7 @@ export function GoogleDriveAuth() {
                 <span>📁</span> Organized client project folders
               </div>
               <div className="flex items-center gap-2">
-                <span>📤</span> Bulk file uploads up to 10GB total
+                <span>📤</span> Bulk file uploads up to {storageLimit} total
               </div>
               <div className="flex items-center gap-2">
                 <span>🔗</span> Secure file sharing with clients
@@ -133,7 +143,7 @@ export function GoogleDriveAuth() {
               className="w-full"
               style={{ backgroundColor: '#F5C72E', color: '#333132' }}
             >
-              Activate Wasper Drive (10GB)
+              Activate Wasper Drive ({storageLimit})
             </Button>
           </div>
         )}
@@ -142,10 +152,10 @@ export function GoogleDriveAuth() {
           <div className="space-y-3">
             <div className="bg-green-50 p-3 rounded-lg border border-green-200 mb-3">
               <p className="text-sm text-green-800 font-medium">
-                ✅ Wasper Drive Active: Impact Enterprise Ltd
+                ✅ Wasper Drive Active: {companyName}
               </p>
               <p className="text-xs text-green-700 mt-1">
-                Using your allocated 10GB Wasper storage space. Managed by Wasper Media with full backup protection.
+                Using your allocated {storageLimit} Wasper storage space. Managed by Wasper Media with full backup protection.
               </p>
             </div>
             <p className="text-sm text-gray-700">
@@ -154,14 +164,14 @@ export function GoogleDriveAuth() {
             
             <div className="grid grid-cols-2 gap-2">
               <Button 
-                onClick={() => alert('Demo: Creating project folders in your Wasper Drive\n• /Impact Enterprise Ltd/Campaigns\n• /Impact Enterprise Ltd/Assets\n• /Impact Enterprise Ltd/Reports\n• Managed by Wasper team')}
+                onClick={() => alert(`Demo: Creating project folders in your Wasper Drive\n• /${companyName}/Campaigns\n• /${companyName}/Assets\n• /${companyName}/Reports\n• Managed by Wasper team`)}
                 className="bg-green-600 hover:bg-green-700 text-xs p-2 h-auto"
               >
                 📁 Organize Project Folders
               </Button>
               
               <Button 
-                onClick={() => alert('Demo: Uploading to your Wasper Drive\n• Up to 10GB total storage\n• Campaign assets\n• Brand guidelines\n• Content calendar\n• All files backed up by Wasper')}
+                onClick={() => alert(`Demo: Uploading to your Wasper Drive\n• Up to ${storageLimit} total storage\n• Campaign assets\n• Brand guidelines\n• Content calendar\n• All files backed up by Wasper`)}
                 className="bg-blue-600 hover:bg-blue-700 text-xs p-2 h-auto"
               >
                 📤 Upload to Wasper Drive
