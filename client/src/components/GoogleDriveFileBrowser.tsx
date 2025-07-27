@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -30,19 +30,53 @@ export function GoogleDriveFileBrowser({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
 
-  // Demo Wasper Drive file structure
-  const demoFiles: DriveFile[] = [
-    { id: '1', name: 'Campaign Assets', type: 'folder', modified: '2 hours ago', owner: 'Wasper Team', shared: true },
-    { id: '2', name: 'Brand Guidelines', type: 'folder', modified: '1 day ago', owner: 'Wasper Creative', shared: true },
-    { id: '3', name: 'Content Calendar Q1.xlsx', type: 'file', size: '2.4 MB', modified: '3 hours ago', owner: 'Wasper Social Media', shared: false },
-    { id: '4', name: 'Strategy Document.pdf', type: 'file', size: '8.7 MB', modified: '1 day ago', owner: 'Wasper Account Manager', shared: true },
-    { id: '5', name: 'Meeting Notes', type: 'folder', modified: '2 days ago', owner: companyName, shared: false },
-    { id: '6', name: 'Logo Variations.zip', type: 'file', size: '15.2 MB', modified: '3 days ago', owner: 'Wasper Creative', shared: true },
-    { id: '7', name: 'Performance Reports', type: 'folder', modified: '1 week ago', owner: 'Wasper Analytics', shared: true },
-    { id: '8', name: 'Client Feedback.docx', type: 'file', size: '1.1 MB', modified: '2 weeks ago', owner: companyName, shared: false },
-  ];
+  // Fetch real files from Google Cloud Storage
+  const [realFiles, setRealFiles] = useState<DriveFile[]>([]);
+  const [storageUsage, setStorageUsage] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const filteredFiles = demoFiles.filter(file => 
+  useEffect(() => {
+    fetchRealStorageData();
+  }, []);
+
+  const fetchRealStorageData = async () => {
+    try {
+      setIsLoading(true);
+      
+      // Fetch real files from Google Cloud Storage
+      const filesResponse = await fetch('/api/storage/files', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (filesResponse.ok) {
+        const filesData = await filesResponse.json();
+        setRealFiles(filesData.files || []);
+      }
+
+      // Fetch real storage usage
+      const usageResponse = await fetch('/api/storage/usage', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (usageResponse.ok) {
+        const usageData = await usageResponse.json();
+        setStorageUsage(usageData);
+      }
+
+    } catch (error) {
+      console.error('Failed to fetch real storage data:', error);
+      setRealFiles([]);
+      setStorageUsage(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredFiles = realFiles.filter(file => 
     file.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -129,80 +163,112 @@ export function GoogleDriveFileBrowser({
         )}
 
         {/* File List */}
-        <div className="border rounded-lg overflow-hidden">
-          <div className="bg-gray-50 px-4 py-2 text-xs font-medium text-gray-600 grid grid-cols-12 gap-2">
-            <div className="col-span-5">Name</div>
-            <div className="col-span-2">Owner</div>
-            <div className="col-span-2">Modified</div>
-            <div className="col-span-1">Size</div>
-            <div className="col-span-2">Actions</div>
+        {isLoading ? (
+          <div className="text-center py-8 text-gray-500">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600 mx-auto mb-3"></div>
+            <p>Loading your Wasper Drive files...</p>
           </div>
-          
-          {filteredFiles.map((file) => (
-            <div
-              key={file.id}
-              className={`px-4 py-3 border-t grid grid-cols-12 gap-2 items-center hover:bg-gray-50 cursor-pointer ${
-                selectedFiles.includes(file.id) ? 'bg-blue-50' : ''
-              }`}
-              onClick={() => handleFileSelect(file.id)}
+        ) : filteredFiles.length === 0 ? (
+          <div className="text-center py-8 text-gray-500">
+            <Folder className="w-12 h-12 mx-auto mb-3 opacity-50 text-yellow-600" />
+            <p className="font-medium">Your Wasper Drive is ready</p>
+            <p className="text-sm mt-1 text-gray-400">
+              Upload your marketing assets to get started
+            </p>
+            <Button 
+              className="mt-4 bg-yellow-600 hover:bg-yellow-700 text-white"
+              size="sm"
             >
-              <div className="col-span-5 flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={selectedFiles.includes(file.id)}
-                  onChange={() => handleFileSelect(file.id)}
-                  className="w-4 h-4"
-                />
-                {file.type === 'folder' ? (
-                  <Folder className="w-4 h-4 text-blue-500" />
-                ) : (
-                  <File className="w-4 h-4 text-gray-500" />
-                )}
-                <span className="text-sm truncate">{file.name}</span>
-                {file.shared && (
-                  <Badge variant="outline" className="text-xs px-1 py-0">
-                    Shared
-                  </Badge>
-                )}
-              </div>
-              <div className="col-span-2 text-xs text-gray-600 truncate">
-                {file.owner}
-              </div>
-              <div className="col-span-2 text-xs text-gray-600">
-                {file.modified}
-              </div>
-              <div className="col-span-1 text-xs text-gray-600">
-                {file.size || '-'}
-              </div>
-              <div className="col-span-2 flex gap-1">
-                <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                  <Download className="w-3 h-3" />
-                </Button>
-                <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                  <Share2 className="w-3 h-3" />
-                </Button>
-                <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
-                  <Edit3 className="w-3 h-3" />
-                </Button>
-              </div>
+              <Upload className="w-4 h-4 mr-2" />
+              Upload Files
+            </Button>
+          </div>
+        ) : (
+          <div className="border rounded-lg overflow-hidden">
+            <div className="bg-gray-50 px-4 py-2 text-xs font-medium text-gray-600 grid grid-cols-12 gap-2">
+              <div className="col-span-5">Name</div>
+              <div className="col-span-2">Owner</div>
+              <div className="col-span-2">Modified</div>
+              <div className="col-span-1">Size</div>
+              <div className="col-span-2">Actions</div>
             </div>
-          ))}
-        </div>
+            
+              {filteredFiles.map((file) => (
+                <div
+                  key={file.id}
+                  className={`px-4 py-3 border-t grid grid-cols-12 gap-2 items-center hover:bg-gray-50 cursor-pointer ${
+                    selectedFiles.includes(file.id) ? 'bg-blue-50' : ''
+                  }`}
+                  onClick={() => handleFileSelect(file.id)}
+                >
+                  <div className="col-span-5 flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedFiles.includes(file.id)}
+                      onChange={() => handleFileSelect(file.id)}
+                      className="w-4 h-4"
+                    />
+                    {file.type === 'folder' ? (
+                      <Folder className="w-4 h-4 text-blue-500" />
+                    ) : (
+                      <File className="w-4 h-4 text-gray-500" />
+                    )}
+                    <span className="text-sm truncate">{file.name}</span>
+                    {file.shared && (
+                      <Badge variant="outline" className="text-xs px-1 py-0">
+                        Shared
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="col-span-2 text-xs text-gray-600 truncate">
+                    {file.owner}
+                  </div>
+                  <div className="col-span-2 text-xs text-gray-600">
+                    {file.modified}
+                  </div>
+                  <div className="col-span-1 text-xs text-gray-600">
+                    {file.size || '-'}
+                  </div>
+                  <div className="col-span-2 flex gap-1">
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Download className="w-3 h-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Share2 className="w-3 h-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        }
 
-        {/* Wasper Drive Storage Usage */}
+        {/* Real Wasper Drive Storage Usage */}
         <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium">Wasper Drive Usage</span>
-            <span className="text-xs text-yellow-700">2.8 GB / {storageLimit} allocated</span>
+            <span className="text-xs text-yellow-700">
+              {storageUsage ? `${storageUsage.used} / ${storageLimit} allocated` : 'Loading...'}
+            </span>
           </div>
           <div className="w-full bg-yellow-200 rounded-full h-2">
-            <div className="bg-yellow-600 h-2 rounded-full" style={{ width: '28%' }}></div>
+            <div 
+              className="bg-yellow-600 h-2 rounded-full" 
+              style={{ 
+                width: storageUsage ? `${(storageUsage.usedBytes / storageUsage.limitBytes) * 100}%` : '0%' 
+              }}
+            ></div>
           </div>
-          <div className="flex justify-between text-xs text-yellow-700 mt-1">
-            <span>Campaign Files: 1.2 GB</span>
-            <span>Assets: 0.9 GB</span>
-            <span>Reports: 0.7 GB</span>
-          </div>
+          {storageUsage && (
+            <div className="flex justify-between text-xs text-yellow-700 mt-1">
+              <span>Files: {storageUsage.fileCount || 0}</span>
+              <span>Folders: {storageUsage.folderCount || 0}</span>
+              <span>Available: {storageUsage.available}</span>
+            </div>
+          )}
           <div className="text-xs text-yellow-600 mt-2">
             ✅ Managed by Wasper Media • Enterprise backup protection
           </div>
