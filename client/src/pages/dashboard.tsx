@@ -54,7 +54,8 @@ import {
   PenTool,
   Calculator,
   Building,
-  Megaphone
+  Megaphone,
+  Sparkles
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -96,8 +97,23 @@ export default function DashboardPage() {
     marketingBudget: '',
     teamSize: '',
     websiteUrl: '',
-    socialMediaPlatforms: []
+    socialMediaPlatforms: [],
+    businessLocation: '',
+    competitorNames: '',
+    brandVoice: '',
+    contentTypes: []
   });
+
+  // AI assistance states
+  const [aiSuggestions, setAiSuggestions] = useState({
+    targetAudience: [],
+    primaryGoal: [],
+    currentChallenges: [],
+    socialMediaPlatforms: [],
+    contentTypes: []
+  });
+  const [loadingAiSuggestions, setLoadingAiSuggestions] = useState(false);
+  const [activeAiField, setActiveAiField] = useState<string | null>(null);
 
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
@@ -852,6 +868,43 @@ export default function DashboardPage() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Generate AI suggestions for form fields
+  const generateAiSuggestions = async (fieldName: string, businessContext: any) => {
+    try {
+      setLoadingAiSuggestions(true);
+      setActiveAiField(fieldName);
+
+      const response = await fetch('/api/ai/form-suggestions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fieldName,
+          businessContext: {
+            companyName: businessContext.companyName,
+            businessType: businessContext.businessType,
+            industry: businessContext.industry,
+            businessLocation: businessContext.businessLocation
+          }
+        }),
+      });
+
+      if (response.ok) {
+        const suggestions = await response.json();
+        setAiSuggestions(prev => ({
+          ...prev,
+          [fieldName]: suggestions.suggestions || []
+        }));
+      }
+    } catch (error) {
+      console.error('Error generating AI suggestions:', error);
+    } finally {
+      setLoadingAiSuggestions(false);
+      setActiveAiField(null);
     }
   };
 
@@ -3659,34 +3712,112 @@ ${typeof competitorAnalysis.analysis === 'object'
 
             <div>
               <label className="block text-sm font-medium mb-2">Target Audience *</label>
-              <textarea
-                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
-                rows={3}
-                placeholder="Describe your ideal customers (age, location, interests, etc.)"
-                value={businessQuestionnaireData.targetAudience}
-                onChange={(e) => setBusinessQuestionnaireData(prev => ({
-                  ...prev, targetAudience: e.target.value
-                }))}
-              />
+              <div className="space-y-2">
+                <textarea
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  rows={3}
+                  placeholder="Describe your ideal customers (age, location, interests, etc.)"
+                  value={businessQuestionnaireData.targetAudience}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, targetAudience: e.target.value
+                  }))}
+                />
+                <button
+                  type="button"
+                  onClick={() => generateAiSuggestions('targetAudience', businessQuestionnaireData)}
+                  disabled={!businessQuestionnaireData.businessType || !businessQuestionnaireData.industry || loadingAiSuggestions}
+                  className="text-sm bg-blue-50 text-blue-600 px-3 py-1 rounded-md hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                >
+                  {loadingAiSuggestions && activeAiField === 'targetAudience' ? (
+                    <>
+                      <div className="w-3 h-3 border border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                      Getting AI suggestions...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3" />
+                      Get AI suggestions for target audience
+                    </>
+                  )}
+                </button>
+                {aiSuggestions.targetAudience.length > 0 && (
+                  <div className="bg-blue-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-blue-800 mb-2">AI Suggestions:</p>
+                    <div className="space-y-1">
+                      {aiSuggestions.targetAudience.map((suggestion: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => setBusinessQuestionnaireData(prev => ({
+                            ...prev, targetAudience: suggestion
+                          }))}
+                          className="block w-full text-left text-sm bg-white p-2 rounded border hover:bg-blue-50 transition-colors"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div>
               <label className="block text-sm font-medium mb-2">Primary Marketing Goal *</label>
-              <select
-                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
-                value={businessQuestionnaireData.primaryGoal}
-                onChange={(e) => setBusinessQuestionnaireData(prev => ({
-                  ...prev, primaryGoal: e.target.value
-                }))}
-              >
-                <option value="">Select Primary Goal</option>
-                <option value="Increase brand awareness">Increase brand awareness</option>
-                <option value="Generate more leads">Generate more leads</option>
-                <option value="Boost sales">Boost sales</option>
-                <option value="Improve customer retention">Improve customer retention</option>
-                <option value="Launch new product/service">Launch new product/service</option>
-                <option value="Expand to new markets">Expand to new markets</option>
-              </select>
+              <div className="space-y-2">
+                <select
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                  value={businessQuestionnaireData.primaryGoal}
+                  onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                    ...prev, primaryGoal: e.target.value
+                  }))}
+                >
+                  <option value="">Select Primary Goal</option>
+                  <option value="Increase brand awareness">Increase brand awareness</option>
+                  <option value="Generate more leads">Generate more leads</option>
+                  <option value="Boost sales">Boost sales</option>
+                  <option value="Improve customer retention">Improve customer retention</option>
+                  <option value="Launch new product/service">Launch new product/service</option>
+                  <option value="Expand to new markets">Expand to new markets</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => generateAiSuggestions('primaryGoal', businessQuestionnaireData)}
+                  disabled={!businessQuestionnaireData.businessType || !businessQuestionnaireData.industry || loadingAiSuggestions}
+                  className="text-sm bg-green-50 text-green-600 px-3 py-1 rounded-md hover:bg-green-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                >
+                  {loadingAiSuggestions && activeAiField === 'primaryGoal' ? (
+                    <>
+                      <div className="w-3 h-3 border border-green-600 border-t-transparent rounded-full animate-spin"></div>
+                      Getting AI suggestions...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3" />
+                      Get AI suggestions for marketing goals
+                    </>
+                  )}
+                </button>
+                {aiSuggestions.primaryGoal.length > 0 && (
+                  <div className="bg-green-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-green-800 mb-2">AI Suggestions:</p>
+                    <div className="space-y-1">
+                      {aiSuggestions.primaryGoal.map((suggestion: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => setBusinessQuestionnaireData(prev => ({
+                            ...prev, primaryGoal: suggestion
+                          }))}
+                          className="block w-full text-left text-sm bg-white p-2 rounded border hover:bg-green-50 transition-colors"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div>
@@ -3709,6 +3840,270 @@ ${typeof competitorAnalysis.analysis === 'object'
             </div>
 
             <div>
+              <label className="block text-sm font-medium mb-2">Business Location *</label>
+              <input
+                type="text"
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                placeholder="e.g., Dublin, Ireland or your target geographic area"
+                value={businessQuestionnaireData.businessLocation}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, businessLocation: e.target.value
+                }))}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Preferred Marketing Platforms</label>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {['Facebook', 'Instagram', 'LinkedIn', 'Twitter/X', 'TikTok', 'YouTube', 'Google Ads', 'Email Marketing'].map((platform) => (
+                    <label key={platform} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={businessQuestionnaireData.socialMediaPlatforms.includes(platform)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              socialMediaPlatforms: [...prev.socialMediaPlatforms, platform]
+                            }));
+                          } else {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              socialMediaPlatforms: prev.socialMediaPlatforms.filter(p => p !== platform)
+                            }));
+                          }
+                        }}
+                        className="rounded border-gray-300 text-yellow-400 focus:ring-yellow-400"
+                      />
+                      <span className="text-sm">{platform}</span>
+                    </label>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => generateAiSuggestions('socialMediaPlatforms', businessQuestionnaireData)}
+                  disabled={!businessQuestionnaireData.businessType || !businessQuestionnaireData.industry || loadingAiSuggestions}
+                  className="text-sm bg-purple-50 text-purple-600 px-3 py-1 rounded-md hover:bg-purple-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                >
+                  {loadingAiSuggestions && activeAiField === 'socialMediaPlatforms' ? (
+                    <>
+                      <div className="w-3 h-3 border border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+                      Getting AI suggestions...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3" />
+                      Get AI platform recommendations
+                    </>
+                  )}
+                </button>
+                {aiSuggestions.socialMediaPlatforms.length > 0 && (
+                  <div className="bg-purple-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-purple-800 mb-2">AI Platform Recommendations:</p>
+                    <div className="space-y-1">
+                      {aiSuggestions.socialMediaPlatforms.map((platform: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            if (!businessQuestionnaireData.socialMediaPlatforms.includes(platform)) {
+                              setBusinessQuestionnaireData(prev => ({
+                                ...prev,
+                                socialMediaPlatforms: [...prev.socialMediaPlatforms, platform]
+                              }));
+                            }
+                          }}
+                          className="block w-full text-left text-sm bg-white p-2 rounded border hover:bg-purple-50 transition-colors"
+                        >
+                          {platform}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Current Marketing Challenges</label>
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 gap-2">
+                  {['Limited budget', 'No marketing experience', 'Time constraints', 'Generating leads', 'Brand awareness', 'Content creation', 'Social media management', 'Measuring ROI'].map((challenge) => (
+                    <label key={challenge} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={businessQuestionnaireData.currentChallenges.includes(challenge)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              currentChallenges: [...prev.currentChallenges, challenge]
+                            }));
+                          } else {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              currentChallenges: prev.currentChallenges.filter(c => c !== challenge)
+                            }));
+                          }
+                        }}
+                        className="rounded border-gray-300 text-yellow-400 focus:ring-yellow-400"
+                      />
+                      <span className="text-sm">{challenge}</span>
+                    </label>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => generateAiSuggestions('currentChallenges', businessQuestionnaireData)}
+                  disabled={!businessQuestionnaireData.businessType || !businessQuestionnaireData.industry || loadingAiSuggestions}
+                  className="text-sm bg-red-50 text-red-600 px-3 py-1 rounded-md hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                >
+                  {loadingAiSuggestions && activeAiField === 'currentChallenges' ? (
+                    <>
+                      <div className="w-3 h-3 border border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                      Getting AI suggestions...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3" />
+                      Discover potential challenges
+                    </>
+                  )}
+                </button>
+                {aiSuggestions.currentChallenges.length > 0 && (
+                  <div className="bg-red-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-red-800 mb-2">AI Challenge Insights:</p>
+                    <div className="space-y-1">
+                      {aiSuggestions.currentChallenges.map((challenge: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            if (!businessQuestionnaireData.currentChallenges.includes(challenge)) {
+                              setBusinessQuestionnaireData(prev => ({
+                                ...prev,
+                                currentChallenges: [...prev.currentChallenges, challenge]
+                              }));
+                            }
+                          }}
+                          className="block w-full text-left text-sm bg-white p-2 rounded border hover:bg-red-50 transition-colors"
+                        >
+                          {challenge}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Known Competitors</label>
+              <input
+                type="text"
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                placeholder="e.g., Company A, Company B (comma separated)"
+                value={businessQuestionnaireData.competitorNames}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, competitorNames: e.target.value
+                }))}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Brand Voice & Style</label>
+              <select
+                className="w-full p-3 border rounded-lg focus:outline-none focus:border-yellow-400"
+                value={businessQuestionnaireData.brandVoice}
+                onChange={(e) => setBusinessQuestionnaireData(prev => ({
+                  ...prev, brandVoice: e.target.value
+                }))}
+              >
+                <option value="">Select Brand Voice</option>
+                <option value="Professional & Formal">Professional & Formal</option>
+                <option value="Friendly & Conversational">Friendly & Conversational</option>
+                <option value="Fun & Playful">Fun & Playful</option>
+                <option value="Authoritative & Expert">Authoritative & Expert</option>
+                <option value="Inspirational & Motivating">Inspirational & Motivating</option>
+                <option value="Casual & Relatable">Casual & Relatable</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Content Types You're Interested In</label>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {['Blog posts', 'Social media posts', 'Videos', 'Images/Graphics', 'Email newsletters', 'Podcasts', 'Case studies', 'Webinars'].map((contentType) => (
+                    <label key={contentType} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={businessQuestionnaireData.contentTypes.includes(contentType)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              contentTypes: [...prev.contentTypes, contentType]
+                            }));
+                          } else {
+                            setBusinessQuestionnaireData(prev => ({
+                              ...prev,
+                              contentTypes: prev.contentTypes.filter(t => t !== contentType)
+                            }));
+                          }
+                        }}
+                        className="rounded border-gray-300 text-yellow-400 focus:ring-yellow-400"
+                      />
+                      <span className="text-sm">{contentType}</span>
+                    </label>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => generateAiSuggestions('contentTypes', businessQuestionnaireData)}
+                  disabled={!businessQuestionnaireData.businessType || !businessQuestionnaireData.industry || loadingAiSuggestions}
+                  className="text-sm bg-indigo-50 text-indigo-600 px-3 py-1 rounded-md hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                >
+                  {loadingAiSuggestions && activeAiField === 'contentTypes' ? (
+                    <>
+                      <div className="w-3 h-3 border border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                      Getting AI suggestions...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3" />
+                      Get content recommendations
+                    </>
+                  )}
+                </button>
+                {aiSuggestions.contentTypes.length > 0 && (
+                  <div className="bg-indigo-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-indigo-800 mb-2">AI Content Recommendations:</p>
+                    <div className="space-y-1">
+                      {aiSuggestions.contentTypes.map((contentType: string, index: number) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => {
+                            if (!businessQuestionnaireData.contentTypes.includes(contentType)) {
+                              setBusinessQuestionnaireData(prev => ({
+                                ...prev,
+                                contentTypes: [...prev.contentTypes, contentType]
+                              }));
+                            }
+                          }}
+                          className="block w-full text-left text-sm bg-white p-2 rounded border hover:bg-indigo-50 transition-colors"
+                        >
+                          {contentType}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
               <label className="block text-sm font-medium mb-2">Website URL</label>
               <input
                 type="url"
@@ -3726,7 +4121,7 @@ ${typeof competitorAnalysis.analysis === 'object'
                 onClick={async () => {
                   if (!businessQuestionnaireData.companyName || !businessQuestionnaireData.businessType || 
                       !businessQuestionnaireData.industry || !businessQuestionnaireData.targetAudience || 
-                      !businessQuestionnaireData.primaryGoal) {
+                      !businessQuestionnaireData.primaryGoal || !businessQuestionnaireData.businessLocation) {
                     toast({
                       title: "Missing Information",
                       description: "Please fill in all required fields (*)",

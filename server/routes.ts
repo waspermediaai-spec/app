@@ -540,7 +540,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI-powered competitor analysis using business profile
+  // AI-powered form suggestions to help users discover their marketing needs
+  app.post('/api/ai/form-suggestions', async (req, res) => {
+    try {
+      const { fieldName, businessContext } = req.body;
+
+      if (!fieldName || !businessContext) {
+        return res.status(400).json({ error: 'Field name and business context are required' });
+      }
+
+      // Generate field-specific AI suggestions based on business context
+      let prompt = '';
+      
+      switch (fieldName) {
+        case 'targetAudience':
+          prompt = `Based on a ${businessContext.businessType} business in the ${businessContext.industry} industry located in ${businessContext.businessLocation || 'your area'}, suggest 3-4 specific target audience descriptions. Each should be detailed and include demographics, interests, and pain points. Return as JSON: {"suggestions": ["audience 1", "audience 2", ...]}`;
+          break;
+        
+        case 'primaryGoal':
+          prompt = `For a ${businessContext.businessType} business in the ${businessContext.industry} industry, suggest 4-5 specific marketing goals that would be most relevant and effective. Focus on goals that are achievable and measurable. Return as JSON: {"suggestions": ["goal 1", "goal 2", ...]}`;
+          break;
+        
+        case 'socialMediaPlatforms':
+          prompt = `For a ${businessContext.businessType} business in the ${businessContext.industry} industry, recommend the 4-5 most effective marketing platforms and channels. Consider both digital and traditional options that would reach their target audience effectively. Return as JSON: {"suggestions": ["platform 1", "platform 2", ...]}`;
+          break;
+        
+        case 'currentChallenges':
+          prompt = `What are the 5-6 most common marketing challenges that ${businessContext.businessType} businesses in the ${businessContext.industry} industry typically face? Focus on practical, real-world challenges. Return as JSON: {"suggestions": ["challenge 1", "challenge 2", ...]}`;
+          break;
+        
+        case 'contentTypes':
+          prompt = `For a ${businessContext.businessType} business in the ${businessContext.industry} industry, recommend 4-6 content types that would be most effective for reaching and engaging their target audience. Consider what formats work best in this industry. Return as JSON: {"suggestions": ["content type 1", "content type 2", ...]}`;
+          break;
+        
+        default:
+          return res.status(400).json({ error: 'Invalid field name' });
+      }
+
+      const openaiResponse = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a marketing expert helping small businesses understand their marketing needs. Provide practical, actionable suggestions in JSON format only."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 500
+      });
+
+      const aiContent = openaiResponse.choices[0]?.message?.content;
+      if (!aiContent) {
+        throw new Error('No AI response generated');
+      }
+
+      // Parse the JSON response to extract suggestions
+      let suggestions;
+      try {
+        const parsed = JSON.parse(aiContent);
+        suggestions = parsed.suggestions || [];
+      } catch (parseError) {
+        console.error('AI JSON parse error:', parseError);
+        suggestions = [];
+      }
+
+      res.json({ suggestions: suggestions.slice(0, 6) }); // Limit to 6 suggestions
+    } catch (error) {
+      console.error('Error generating AI form suggestions:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate AI suggestions',
+        message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
+      });
+    }
+  });
+
   app.post("/api/ai/competitor-analysis", async (req, res) => {
     try {
       const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, location } = req.body;
