@@ -1637,7 +1637,7 @@ export default function AccountManagerDashboard() {
       {/* Navigation Tabs */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex space-x-8">
+          <nav className="flex flex-wrap gap-2 py-2 overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1645,15 +1645,16 @@ export default function AccountManagerDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-3 px-4 mx-1 rounded-lg font-medium text-sm flex items-center gap-2 transition-all duration-200 ${
+                  className={`py-2 px-3 rounded-lg font-medium text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
                     isActive
                       ? 'text-black shadow-md'
                       : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}
                   style={isActive ? { backgroundColor: '#F5C72E' } : {}}
                 >
-                  <Icon className="w-4 h-4" />
-                  {tab.label}
+                  <Icon className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
                 </button>
               );
             })}
