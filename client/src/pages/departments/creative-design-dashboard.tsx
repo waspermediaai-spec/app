@@ -195,6 +195,11 @@ const CreativeDesignDashboard = () => {
 
   // Auto-logout functionality
   useEffect(() => {
+    // Skip auto-logout if sessionTimeout is 0 (Never)
+    if (sessionTimeout === 0) {
+      return;
+    }
+
     const checkActivity = () => {
       if (Date.now() - lastActivity > sessionTimeout * 1000) {
         toast({
@@ -859,6 +864,7 @@ const CreativeDesignDashboard = () => {
                   <SelectItem value="600">10 minutes</SelectItem>
                   <SelectItem value="900">15 minutes</SelectItem>
                   <SelectItem value="1800">30 minutes</SelectItem>
+                  <SelectItem value="0">Never</SelectItem>
                 </SelectContent>
               </Select>
             </div>
