@@ -4725,6 +4725,66 @@ Current context: ${context || 'General account management query'}`;
     }
   });
 
+  // Get approved clients for Account Manager Dashboard
+  app.get('/api/account-manager/approved-clients', staffAuthMiddleware, async (req, res) => {
+    try {
+      const approvedClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, true))
+        .orderBy(clientOnboarding.approvalDate);
+      
+      res.json({ clients: approvedClients });
+    } catch (error) {
+      console.error('Fetch approved clients error:', error);
+      res.status(500).json({ error: 'Failed to fetch approved clients' });
+    }
+  });
+
+  // Update client assignment to Account Manager
+  app.put('/api/account-manager/clients/:id/assign', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { accountManagerId, notes } = req.body;
+      
+      const [updatedClient] = await db
+        .update(clientOnboarding)
+        .set({ 
+          accountManagerId,
+          onboardingStatus: 'in_progress',
+          updatedAt: new Date()
+        })
+        .where(eq(clientOnboarding.id, parseInt(id)))
+        .returning();
+      
+      res.json({ success: true, client: updatedClient });
+    } catch (error) {
+      console.error('Assign client error:', error);
+      res.status(500).json({ error: 'Failed to assign client' });
+    }
+  });
+
+  // Mark client onboarding as completed
+  app.put('/api/account-manager/clients/:id/complete', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const [updatedClient] = await db
+        .update(clientOnboarding)
+        .set({ 
+          onboardingStatus: 'completed',
+          updatedAt: new Date()
+        })
+        .where(eq(clientOnboarding.id, parseInt(id)))
+        .returning();
+      
+      res.json({ success: true, client: updatedClient });
+    } catch (error) {
+      console.error('Complete client onboarding error:', error);
+      res.status(500).json({ error: 'Failed to complete client onboarding' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

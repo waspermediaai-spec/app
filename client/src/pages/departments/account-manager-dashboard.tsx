@@ -385,6 +385,15 @@ export default function AccountManagerDashboard() {
     retry: false
   });
 
+  // Fetch approved clients for the Account Manager
+  const { data: clientsData = { clients: [] }, isLoading: clientsLoading } = useQuery({
+    queryKey: ['/api/account-manager/approved-clients'],
+    queryFn: () => authenticatedFetch('/api/account-manager/approved-clients'),
+    retry: false
+  });
+
+  const approvedClients = clientsData.clients || [];
+
   // Mutations for data updates
   const createTaskMutation = useMutation({
     mutationFn: (taskData: any) => apiRequest('POST', '/api/account-manager/tasks', taskData),
@@ -419,6 +428,24 @@ export default function AccountManagerDashboard() {
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/account-manager/tasks'] });
       toast({ title: 'WhatsApp Sent', description: `Task notification sent to ${data.whatsappNumber}` });
+    }
+  });
+
+  const assignClientMutation = useMutation({
+    mutationFn: (data: { clientId: number; accountManagerId: string; notes?: string }) => 
+      apiRequest('PUT', `/api/account-manager/clients/${data.clientId}/assign`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/approved-clients'] });
+      toast({ title: 'Client Assigned', description: 'Client has been assigned to Account Manager' });
+    }
+  });
+
+  const completeClientOnboardingMutation = useMutation({
+    mutationFn: (clientId: number) => 
+      apiRequest('PUT', `/api/account-manager/clients/${clientId}/complete`, {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/account-manager/approved-clients'] });
+      toast({ title: 'Onboarding Complete', description: 'Client onboarding has been marked as completed' });
     }
   });
 
@@ -565,6 +592,7 @@ export default function AccountManagerDashboard() {
   // Comprehensive tabs for Account Manager Dashboard
   const tabs = [
     { id: 'dashboard', label: 'Dashboard Overview', icon: Home },
+    { id: 'clients', label: 'Client Management', icon: User },
     { id: 'tasks', label: 'Task Management', icon: CheckCircle },
     { id: 'attendance', label: 'Staff Check-In/Out', icon: UserCheck },
     { id: 'calendar', label: 'Calendar & Notes', icon: CalendarIcon },
@@ -706,6 +734,176 @@ export default function AccountManagerDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </div>
+        );
+
+      case 'clients':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Client Management</h3>
+              <NotificationBell dashboardType="account-manager" />
+            </div>
+            
+            {/* Client Statistics */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <User className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Total Clients</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>{approvedClients.length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Clock className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Pending</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>
+                        {approvedClients.filter((c: any) => c.onboardingStatus === 'pending').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <Users className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">In Progress</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>
+                        {approvedClients.filter((c: any) => c.onboardingStatus === 'in_progress').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                      <CheckCircle className="w-6 h-6" style={{ color: '#333132' }} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Completed</p>
+                      <p className="text-2xl font-bold" style={{ color: '#333132' }}>
+                        {approvedClients.filter((c: any) => c.onboardingStatus === 'completed').length}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Client List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <User className="w-5 h-5" />
+                  Approved Clients
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {clientsLoading ? (
+                  <div className="space-y-4">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="border rounded-lg p-4 animate-pulse">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-2">
+                            <LoadingSkeleton className="h-6 bg-gray-200 rounded w-48" />
+                            <LoadingSkeleton className="h-4 bg-gray-200 rounded w-32" />
+                            <LoadingSkeleton className="h-4 bg-gray-200 rounded w-40" />
+                          </div>
+                          <LoadingSkeleton className="h-8 bg-gray-200 rounded w-24" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : approvedClients.length === 0 ? (
+                  <div className="text-center py-8">
+                    <User className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                    <p className="text-gray-600">No approved clients yet</p>
+                    <p className="text-sm text-gray-500">Clients will appear here after admin approval</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {approvedClients.map((client: any) => (
+                      <div key={client.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold text-lg">{client.businessName}</h4>
+                              <Badge className={
+                                client.onboardingStatus === 'completed' ? 'bg-green-100 text-green-800' :
+                                client.onboardingStatus === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                                'bg-yellow-100 text-yellow-800'
+                              }>
+                                {client.onboardingStatus || 'pending'}
+                              </Badge>
+                            </div>
+                            <p className="text-gray-600">
+                              <strong>Contact:</strong> {client.contactName} ({client.email})
+                            </p>
+                            <p className="text-gray-600">
+                              <strong>Plan:</strong> {client.selectedPlan} - <strong>Industry:</strong> {client.industry}
+                            </p>
+                            <p className="text-gray-600">
+                              <strong>Monthly Budget:</strong> {client.monthlyBudget} - <strong>Team Size:</strong> {client.teamSize}
+                            </p>
+                            {client.approvalDate && (
+                              <p className="text-sm text-gray-500">
+                                Approved: {format(new Date(client.approvalDate), 'PPP')}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex flex-col gap-2">
+                            {client.onboardingStatus !== 'completed' && (
+                              <Button
+                                size="sm"
+                                onClick={() => completeClientOnboardingMutation.mutate(client.id)}
+                                disabled={completeClientOnboardingMutation.isPending}
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              >
+                                {completeClientOnboardingMutation.isPending ? 'Completing...' : 'Mark Complete'}
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setLocation(`/client-details/${client.id}`)}
+                            >
+                              View Details
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        {client.goals && (
+                          <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                            <p className="text-sm font-medium text-gray-700">Primary Goals:</p>
+                            <p className="text-sm text-gray-600 mt-1">{client.goals}</p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         );
 
