@@ -241,6 +241,8 @@ export default function AccountManagerDashboard() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [newMessage, setNewMessage] = useState<string>('');
   const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [selectedTaskChat, setSelectedTaskChat] = useState<number | null>(null);
+  const [newChatMessage, setNewChatMessage] = useState('');
   
   // Authentication check and token management
   useEffect(() => {
@@ -609,6 +611,26 @@ export default function AccountManagerDashboard() {
       case 'overdue': return 'bg-red-100 text-red-800 border-red-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
+  };
+
+  const handleSendChatMessage = () => {
+    if (!newChatMessage.trim() || !selectedTaskChat) return;
+    
+    const newMessage = {
+      id: Date.now(),
+      taskId: selectedTaskChat,
+      content: newChatMessage,
+      sender: 'Account Manager',
+      timestamp: new Date().toISOString()
+    };
+    
+    setChatMessages(prev => [...prev, newMessage]);
+    setNewChatMessage('');
+    
+    toast({
+      title: 'Message Sent',
+      description: 'Your message has been added to the task chat',
+    });
   };
 
   // Comprehensive tabs for Account Manager Dashboard
@@ -1670,35 +1692,53 @@ export default function AccountManagerDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {tasks.slice(0, 10).map((task: Task) => (
-                    <div key={task.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <div className="flex items-start justify-between mb-3">
+                    <div key={task.id} className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-xl p-5 hover:shadow-lg transition-all duration-300 hover:border-yellow-300">
+                      <div className="flex items-start justify-between mb-4">
                         <div className="flex-1">
-                          <h4 className="font-medium text-gray-900 mb-1">{task.title}</h4>
-                          <p className="text-sm text-gray-600 mb-2">{task.description}</p>
-                          <div className="flex items-center gap-4 text-sm">
-                            <span className="text-gray-500">Assigned to: <span className="font-medium">{task.assignedToStaff}</span></span>
-                            <span className="text-gray-500">Due: {new Date(task.dueDate).toLocaleDateString()}</span>
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <h4 className="font-semibold text-gray-900 text-lg">{task.title}</h4>
+                          </div>
+                          <p className="text-gray-600 mb-3 leading-relaxed">{task.description}</p>
+                          <div className="flex items-center gap-6 text-sm">
+                            <div className="flex items-center gap-2">
+                              <User className="w-4 h-4 text-blue-500" />
+                              <span className="text-gray-600">Assigned to: <span className="font-medium text-blue-600">{task.assignedToStaff}</span></span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4 text-purple-500" />
+                              <span className="text-gray-600">Due: <span className="font-medium">{new Date(task.dueDate).toLocaleDateString()}</span></span>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex flex-col gap-2 ml-4">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority || 'medium')}`}>
+                        <div className="flex flex-col gap-2 ml-6">
+                          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${getPriorityColor(task.priority || 'medium')}`}>
                             {task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Medium'}
                           </span>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status || 'pending')}`}>
+                          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusColor(task.status || 'pending')}`}>
                             {task.status ? task.status.replace('_', ' ').charAt(0).toUpperCase() + task.status.replace('_', ' ').slice(1) : 'Pending'}
                           </span>
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
+                      <div className="flex items-center gap-3 pt-4 border-t border-gray-200">
+                        <Button
+                          size="sm"
+                          onClick={() => handleWhatsAppMessage(task.assignedToStaff, `Update on task: ${task.title}`)}
+                          className="bg-green-500 hover:bg-green-600 text-white border-0 shadow-md"
+                        >
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          WhatsApp
+                        </Button>
+                        
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => handleWhatsAppMessage(task.assignedToStaff, `Update on task: ${task.title}`)}
-                          className="text-green-600 border-green-200 hover:bg-green-50"
+                          onClick={() => setSelectedTaskChat(task.id)}
+                          className="text-blue-600 border-blue-200 hover:bg-blue-50"
                         >
-                          <MessageSquare className="w-4 h-4 mr-2" />
-                          Send WhatsApp
+                          <MessageCircle className="w-4 h-4 mr-2" />
+                          Chat
                         </Button>
                         
                         {selectedFiles.length > 0 && (
@@ -1706,25 +1746,101 @@ export default function AccountManagerDashboard() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleFileShare(selectedFiles, task.assignedToStaff)}
-                            className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                            className="text-purple-600 border-purple-200 hover:bg-purple-50"
                           >
                             <Upload className="w-4 h-4 mr-2" />
                             Share Files
                           </Button>
                         )}
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-orange-600 border-orange-200 hover:bg-orange-50 ml-auto"
+                        >
+                          <Clock className="w-4 h-4 mr-2" />
+                          Track Time
+                        </Button>
                       </div>
                     </div>
                   ))}
 
                   {tasks.length === 0 && (
-                    <div className="text-center py-8">
-                      <CheckCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                      <p className="text-gray-600">No tasks assigned yet</p>
+                    <div className="text-center py-12">
+                      <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-yellow-600" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-gray-800 mb-2">No Active Tasks</h3>
+                      <p className="text-gray-600">Create a new task above to get started with team collaboration</p>
                     </div>
                   )}
                 </div>
               </CardContent>
             </Card>
+
+            {/* Chat Interface for Selected Task */}
+            {selectedTaskChat && (
+              <Card className="mt-6">
+                <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+                  <CardTitle className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <MessageCircle className="w-5 h-5" />
+                      Task Chat
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setSelectedTaskChat(null)}
+                      className="text-white hover:bg-blue-700"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="h-64 overflow-y-auto bg-gray-50 p-4 space-y-3">
+                    {chatMessages.filter(msg => msg.taskId === selectedTaskChat).map((msg) => (
+                      <div key={msg.id} className={`flex ${msg.sender === 'Account Manager' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-xs px-4 py-2 rounded-lg ${
+                          msg.sender === 'Account Manager' 
+                            ? 'bg-blue-500 text-white' 
+                            : 'bg-white text-gray-800 border'
+                        }`}>
+                          <div className="text-xs opacity-75 mb-1">{msg.sender}</div>
+                          <div>{msg.content}</div>
+                          <div className="text-xs opacity-75 mt-1">{new Date(msg.timestamp).toLocaleTimeString()}</div>
+                        </div>
+                      </div>
+                    ))}
+                    {chatMessages.filter(msg => msg.taskId === selectedTaskChat).length === 0 && (
+                      <div className="text-center text-gray-500 py-8">
+                        <MessageCircle className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                        <p>No messages yet. Start the conversation!</p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-4 border-t bg-white">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={newChatMessage}
+                        onChange={(e) => setNewChatMessage(e.target.value)}
+                        placeholder="Type your message..."
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onKeyPress={(e) => e.key === 'Enter' && handleSendChatMessage()}
+                      />
+                      <Button
+                        onClick={handleSendChatMessage}
+                        disabled={!newChatMessage.trim()}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                      >
+                        <Send className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         );
 

@@ -268,6 +268,116 @@ export const collaborationProgress = pgTable("collaboration_progress", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Account Manager Tasks System
+export const accountManagerTasks = pgTable("account_manager_tasks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  assignedToStaff: text("assigned_to_staff").notNull(),
+  priority: text("priority").default("medium").notNull(), // low, medium, high
+  status: text("status").default("pending").notNull(), // pending, in_progress, completed
+  dueDate: timestamp("due_date").notNull(),
+  createdBy: text("created_by").default("account_manager").notNull(),
+  completedAt: timestamp("completed_at"),
+  files: jsonb("files").default([]).notNull(), // Array of file attachments
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Staff Attendance Tracking
+export const staffAttendance = pgTable("staff_attendance", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  date: timestamp("date").notNull(),
+  checkInTime: timestamp("check_in_time"),
+  checkOutTime: timestamp("check_out_time"),
+  status: text("status").default("absent").notNull(), // present, absent, late, half_day
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Staff Leave Requests
+export const staffLeave = pgTable("staff_leave", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  staffName: text("staff_name").notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  leaveType: text("leave_type").notNull(), // vacation, sick, personal, emergency
+  reason: text("reason"),
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
+  approvedBy: text("approved_by"),
+  approvedAt: timestamp("approved_at"),
+  daysRequested: integer("days_requested").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Manager Calendar Events
+export const managerCalendar = pgTable("manager_calendar", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  eventType: text("event_type").notNull(), // meeting, deadline, reminder, client_call
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  attendees: jsonb("attendees").default([]).notNull(), // Array of staff usernames
+  location: text("location"),
+  isRecurring: boolean("is_recurring").default(false),
+  status: text("status").default("scheduled").notNull(), // scheduled, completed, cancelled
+  createdBy: text("created_by").default("account_manager").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Idea Panel for Creative Suggestions
+export const ideaPanel = pgTable("idea_panel", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // marketing, process, client_service, efficiency
+  submittedBy: text("submitted_by").notNull(),
+  priority: text("priority").default("medium").notNull(), // low, medium, high
+  status: text("status").default("open").notNull(), // open, under_review, approved, implemented, rejected
+  votes: integer("votes").default(0).notNull(),
+  implementation: text("implementation"),
+  implementedAt: timestamp("implemented_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Staff Notifications System
+export const staffNotifications = pgTable("staff_notifications", {
+  id: serial("id").primaryKey(),
+  recipientUsername: text("recipient_username").notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(), // task_assignment, leave_update, general, urgent
+  isRead: boolean("is_read").default(false),
+  actionRequired: boolean("action_required").default(false),
+  actionUrl: text("action_url"),
+  sentBy: text("sent_by").default("system").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  readAt: timestamp("read_at"),
+});
+
+// Invoice Checklist for Staff
+export const invoiceChecklist = pgTable("invoice_checklist", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  month: integer("month").notNull(),
+  year: integer("year").notNull(),
+  location: text("location").notNull(), // Ireland, Pakistan
+  currency: text("currency").notNull(), // EUR, PKR
+  amount: integer("amount").notNull(), // Amount in smallest currency unit
+  description: text("description"),
+  status: text("status").default("pending").notNull(), // pending, submitted, approved, paid
+  submittedAt: timestamp("submitted_at"),
+  approvedAt: timestamp("approved_at"),
+  paidAt: timestamp("paid_at"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Complete the accountSeats table properly
 export const accountSeatsComplete = pgTable("account_seats_complete", {
   id: serial("id").primaryKey(),
@@ -595,127 +705,7 @@ export const insertStaffActivitySchema = createInsertSchema(staffActivity);
 export type StaffActivity = typeof staffActivity.$inferSelect;
 export type InsertStaffActivity = z.infer<typeof insertStaffActivitySchema>;
 
-// Account Manager Tasks and Assignments
-export const accountManagerTasks = pgTable("account_manager_tasks", {
-  id: serial("id").primaryKey(),
-  taskTitle: text("task_title").notNull(),
-  taskDescription: text("task_description").notNull(),
-  assignedToStaff: text("assigned_to_staff").notNull(), // Staff username
-  assignedBy: text("assigned_by").notNull(), // Account manager username
-  clientId: integer("client_id").references(() => users.id),
-  priority: text("priority").default("medium"), // low, medium, high, urgent
-  status: text("status").default("pending"), // pending, in-progress, completed, cancelled
-  dueDate: timestamp("due_date"),
-  whatsappSent: boolean("whatsapp_sent").default(false),
-  staffWhatsappNumber: text("staff_whatsapp_number"),
-  taskLink: text("task_link"),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
 
-// Staff Check-in/Check-out Times
-export const staffAttendance = pgTable("staff_attendance", {
-  id: serial("id").primaryKey(),
-  staffUsername: text("staff_username").notNull(),
-  staffName: text("staff_name").notNull(),
-  checkInTime: timestamp("check_in_time").notNull(),
-  checkOutTime: timestamp("check_out_time"),
-  workDate: text("work_date").notNull(), // YYYY-MM-DD format
-  totalHours: integer("total_hours_minutes").default(0), // Total minutes worked
-  location: text("location").default("remote"), // office, remote, hybrid
-  notes: text("notes"),
-  isLate: boolean("is_late").default(false),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-// Staff Leave/Absence Management
-export const staffLeave = pgTable("staff_leave", {
-  id: serial("id").primaryKey(),
-  staffUsername: text("staff_username").notNull(),
-  staffName: text("staff_name").notNull(),
-  leaveType: text("leave_type").notNull(), // sick, vacation, personal, emergency
-  leaveReason: text("leave_reason"),
-  startDate: text("start_date").notNull(), // YYYY-MM-DD
-  endDate: text("end_date").notNull(), // YYYY-MM-DD
-  totalDays: integer("total_days").notNull(),
-  status: text("status").default("pending"), // pending, approved, rejected
-  approvedBy: text("approved_by"), // Account manager username
-  requestDate: timestamp("request_date").defaultNow().notNull(),
-  approvalDate: timestamp("approval_date"),
-  notes: text("notes"),
-});
-
-// Account Manager Calendar and Notes
-export const managerCalendar = pgTable("manager_calendar", {
-  id: serial("id").primaryKey(),
-  managerId: text("manager_id").notNull(), // Account manager username
-  eventDate: text("event_date").notNull(), // YYYY-MM-DD
-  eventTime: text("event_time"), // HH:MM format
-  eventTitle: text("event_title").notNull(),
-  eventDescription: text("event_description"),
-  eventType: text("event_type").default("note"), // note, meeting, deadline, reminder
-  isHoliday: boolean("is_holiday").default(false),
-  holidayName: text("holiday_name"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-// Idea Panel/References
-export const ideaPanel = pgTable("idea_panel", {
-  id: serial("id").primaryKey(),
-  managerId: text("manager_id").notNull(),
-  ideaTitle: text("idea_title").notNull(),
-  ideaDescription: text("idea_description").notNull(),
-  referenceUrls: jsonb("reference_urls"), // Array of URLs
-  referenceFiles: jsonb("reference_files"), // Array of file paths/URLs
-  tags: jsonb("tags"), // Array of tags for categorization
-  category: text("category").default("general"), // creative, strategy, process, client
-  priority: text("priority").default("low"), // low, medium, high
-  status: text("status").default("idea"), // idea, in-development, implemented, archived
-  assignedTo: text("assigned_to"), // Staff username if assigned
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-// Staff Notifications and Reminders
-export const staffNotifications = pgTable("staff_notifications", {
-  id: serial("id").primaryKey(),
-  recipientUsername: text("recipient_username").notNull(),
-  recipientEmail: text("recipient_email").notNull(),
-  senderUsername: text("sender_username").notNull(),
-  notificationType: text("notification_type").notNull(), // task, reminder, announcement, deadline
-  title: text("title").notNull(),
-  message: text("message").notNull(),
-  isRead: boolean("is_read").default(false),
-  sentViaEmail: boolean("sent_via_email").default(false),
-  sentViaDashboard: boolean("sent_via_dashboard").default(true),
-  sentViaWhatsapp: boolean("sent_via_whatsapp").default(false),
-  whatsappNumber: text("whatsapp_number"),
-  priority: text("priority").default("normal"), // low, normal, high, urgent
-  actionRequired: boolean("action_required").default(false),
-  actionLink: text("action_link"),
-  expiresAt: timestamp("expires_at"),
-  readAt: timestamp("read_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-// Invoice Checklist for Account Manager
-export const invoiceChecklist = pgTable("invoice_checklist", {
-  id: serial("id").primaryKey(),
-  managerId: text("manager_id").notNull(),
-  invoiceMonth: text("invoice_month").notNull(), // YYYY-MM format
-  clientInvoicesReviewed: boolean("client_invoices_reviewed").default(false),
-  staffInvoicesProcessed: boolean("staff_invoices_processed").default(false),
-  paymentScheduleConfirmed: boolean("payment_schedule_confirmed").default(false),
-  vatReturnsSubmitted: boolean("vat_returns_submitted").default(false),
-  expenseReportsApproved: boolean("expense_reports_approved").default(false),
-  monthlyReportGenerated: boolean("monthly_report_generated").default(false),
-  additionalNotes: text("additional_notes"),
-  completionPercentage: integer("completion_percentage").default(0),
-  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
 
 // Insert schemas for new tables
 export const insertAccountManagerTaskSchema = createInsertSchema(accountManagerTasks).omit({
