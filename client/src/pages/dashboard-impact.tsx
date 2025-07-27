@@ -68,9 +68,11 @@ import {
   BookOpen as Book,
   X,
   AlertTriangle,
+  AlertCircle,
   Upload,
   Camera,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Edit
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -1301,10 +1303,14 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-10 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-11 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
+            </TabsTrigger>
+            <TabsTrigger value="businessprofile" className="flex items-center gap-1 text-xs">
+              <Building className="w-3 h-3" />
+              Business Profile
             </TabsTrigger>
             <TabsTrigger value="plans" className="flex items-center gap-1 text-xs">
               <FileText className="w-3 h-3" />
@@ -1484,6 +1490,249 @@ const ImpactDashboard = () => {
                   <VideoCreator />
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="businessprofile" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Business Profile & Onboarding
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Impact Plan
+                </Badge>
+              </div>
+
+              {/* Onboarding Status Card */}
+              <Card className="border-2" style={{ borderColor: onboardingStatus === 'completed' ? '#10B981' : '#F5C72E' }}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building className="w-5 h-5" style={{ color: onboardingStatus === 'completed' ? '#10B981' : '#F5C72E' }} />
+                    Business Profile Status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {onboardingStatus === 'loading' ? (
+                      <div className="flex items-center gap-2">
+                        <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                        <span>Checking profile status...</span>
+                      </div>
+                    ) : onboardingStatus === 'completed' ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 text-green-600">
+                          <CheckCircle2 className="w-5 h-5" />
+                          <span className="font-medium">Business profile completed</span>
+                        </div>
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                          <h4 className="font-medium text-green-800 mb-2">Profile Information</h4>
+                          <div className="grid md:grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <span className="font-medium">Business Name:</span> {onboardingData.businessName}
+                            </div>
+                            <div>
+                              <span className="font-medium">Contact Person:</span> {onboardingData.contactPerson}
+                            </div>
+                            <div>
+                              <span className="font-medium">Industry:</span> {onboardingData.industry}
+                            </div>
+                            <div>
+                              <span className="font-medium">Business Size:</span> {onboardingData.businessSize}
+                            </div>
+                            <div>
+                              <span className="font-medium">Monthly Budget:</span> {onboardingData.monthlyBudget}
+                            </div>
+                            <div>
+                              <span className="font-medium">Website:</span> {onboardingData.websiteUrl || 'Not provided'}
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => setShowOnboardingModal(true)}
+                          variant="outline"
+                          className="w-full"
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Update Business Profile
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 text-orange-600">
+                          <AlertCircle className="w-5 h-5" />
+                          <span className="font-medium">Business profile incomplete</span>
+                        </div>
+                        <p className="text-gray-600">
+                          Complete your business profile to unlock personalized marketing strategies, 
+                          competitive analysis, and automated task recommendations tailored to your industry and goals.
+                        </p>
+                        <Button
+                          onClick={() => setShowOnboardingModal(true)}
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          className="w-full"
+                        >
+                          <Building className="w-4 h-4 mr-2" />
+                          Complete Business Profile
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Business Goals & Challenges Overview */}
+              {onboardingStatus === 'completed' && (
+                <div className="grid md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Target className="w-5 h-5" />
+                        Business Goals
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        {onboardingData.businessGoals.map((goal, index) => (
+                          <div key={index} className="flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-green-500" />
+                            <span className="text-sm">{goal}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5" />
+                        Current Challenges
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        {onboardingData.currentMarketingChallenges.map((challenge, index) => (
+                          <div key={index} className="flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 text-orange-500" />
+                            <span className="text-sm">{challenge}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Social Media Preferences */}
+              {onboardingStatus === 'completed' && onboardingData.socialMediaPreferences.platforms.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Social Media Strategy
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-medium mb-2">Preferred Platforms</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {onboardingData.socialMediaPreferences.platforms.map((platform, index) => (
+                            <Badge key={index} variant="outline" className="text-xs">
+                              {platform}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-medium mb-2">Content Types</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {onboardingData.socialMediaPreferences.contentTypes.map((type, index) => (
+                            <Badge key={index} variant="secondary" className="text-xs">
+                              {type}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      {onboardingData.socialMediaPreferences.postingFrequency && (
+                        <div>
+                          <h4 className="font-medium mb-2">Posting Frequency</h4>
+                          <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                            {onboardingData.socialMediaPreferences.postingFrequency}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Competitor Analysis */}
+              {onboardingStatus === 'completed' && onboardingData.competitorWebsites.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Search className="w-5 h-5" />
+                      Competitor Intelligence
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <h4 className="font-medium mb-2">Tracked Competitors</h4>
+                      {onboardingData.competitorWebsites.map((website, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <Globe className="w-4 h-4 text-blue-500" />
+                          <a 
+                            href={website} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:underline"
+                          >
+                            {website}
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Brand Guidelines */}
+              {onboardingStatus === 'completed' && (onboardingData.brandGuidelines.primaryColors || onboardingData.brandGuidelines.fonts || onboardingData.brandGuidelines.toneOfVoice) && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <PenTool className="w-5 h-5" />
+                      Brand Guidelines
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      {onboardingData.brandGuidelines.primaryColors && (
+                        <div>
+                          <h4 className="font-medium mb-2">Primary Colors</h4>
+                          <p className="text-sm text-gray-600">{onboardingData.brandGuidelines.primaryColors}</p>
+                        </div>
+                      )}
+                      {onboardingData.brandGuidelines.fonts && (
+                        <div>
+                          <h4 className="font-medium mb-2">Fonts</h4>
+                          <p className="text-sm text-gray-600">{onboardingData.brandGuidelines.fonts}</p>
+                        </div>
+                      )}
+                      {onboardingData.brandGuidelines.toneOfVoice && (
+                        <div>
+                          <h4 className="font-medium mb-2">Tone of Voice</h4>
+                          <p className="text-sm text-gray-600">{onboardingData.brandGuidelines.toneOfVoice}</p>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </TabsContent>
 
