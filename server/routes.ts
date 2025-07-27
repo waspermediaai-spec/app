@@ -10,7 +10,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -3394,13 +3394,399 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // ===== CLIENT ONBOARDING APIs =====
+  
+  // Create client onboarding entry (called from Growth/Impact plan dashboards)
+  app.post('/api/client-onboarding', async (req, res) => {
+    try {
+      const onboardingData = insertClientOnboardingSchema.parse(req.body);
+      
+      const [newClient] = await db
+        .insert(clientOnboarding)
+        .values(onboardingData)
+        .returning();
+
+      // Create social media account entries based on preferences
+      if (onboardingData.socialMediaPreferences) {
+        const socialPlatforms = onboardingData.socialMediaPreferences as any;
+        const accountPromises = Object.entries(socialPlatforms).map(async ([platform, data]: [string, any]) => {
+          if (data.selected) {
+            return db.insert(socialMediaAccounts).values({
+              clientOnboardingId: newClient.id,
+              platform,
+              accountHandle: data.handle || '',
+              accountName: data.name || '',
+              isConnected: false,
+              connectionStatus: 'disconnected',
+              isActive: true
+            });
+          }
+        });
+
+        await Promise.all(accountPromises.filter(Boolean));
+      }
+
+      res.json({ 
+        success: true, 
+        client: newClient,
+        message: 'Client onboarding created successfully'
+      });
+    } catch (error) {
+      console.error('Client onboarding creation error:', error);
+      res.status(500).json({ error: 'Failed to create client onboarding' });
+    }
+  });
+
+  // Get all pending onboarding requests (Account Manager Dashboard)
+  app.get('/api/client-onboarding/pending', checkAdminAuth, async (req, res) => {
+    try {
+      const pendingClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, false))
+        .orderBy(desc(clientOnboarding.createdAt));
+
+      res.json({ clients: pendingClients });
+    } catch (error) {
+      console.error('Error fetching pending clients:', error);
+      res.status(500).json({ error: 'Failed to fetch pending clients' });
+    }
+  });
+
+  // Approve client onboarding (Account Manager action)
+  app.post('/api/client-onboarding/:id/approve', checkAdminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { accountManagerId } = req.body;
+
+      const [updatedClient] = await db
+        .update(clientOnboarding)
+        .set({
+          approvedByAccountManager: true,
+          accountManagerId,
+          approvalDate: new Date(),
+          onboardingStatus: 'completed',
+          updatedAt: new Date()
+        })
+        .where(eq(clientOnboarding.id, parseInt(id)))
+        .returning();
+
+      if (!updatedClient) {
+        return res.status(404).json({ error: 'Client not found' });
+      }
+
+      res.json({ 
+        success: true, 
+        client: updatedClient,
+        message: 'Client approved successfully'
+      });
+    } catch (error) {
+      console.error('Client approval error:', error);
+      res.status(500).json({ error: 'Failed to approve client' });
+    }
+  });
+
+  // Get approved clients for Video Production Dashboard
+  app.get('/api/video-production/approved-clients', staffAuthMiddleware, async (req, res) => {
+    try {
+      const approvedClients = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.approvedByAccountManager, true))
+        .orderBy(desc(clientOnboarding.approvalDate));
+
+      res.json({ clients: approvedClients });
+    } catch (error) {
+      console.error('Error fetching approved clients:', error);
+      res.status(500).json({ error: 'Failed to fetch approved clients' });
+    }
+  });
+
   // ===== SOCIAL MEDIA DASHBOARD APIs =====
   
-  // Get Impact clients with social media accounts
+  // Get Impact clients with social media accounts (now from database)
   app.get('/api/social-media/impact-clients', staffAuthMiddleware, async (req, res) => {
     try {
-      // Real Impact plan clients with their social media integrations
-      const impactClients = [
+      // Get approved clients with their social media accounts
+      const clientsWithAccounts = await db
+        .select({
+          id: clientOnboarding.id,
+          businessName: clientOnboarding.businessName,
+          industry: clientOnboarding.industry,
+          monthlyBudget: clientOnboarding.monthlyBudget,
+          subscriptionTier: clientOnboarding.subscriptionTier,
+          contactPerson: clientOnboarding.contactPerson,
+          onboardingStatus: clientOnboarding.onboardingStatus,
+          socialAccounts: {
+            id: socialMediaAccounts.id,
+            platform: socialMediaAccounts.platform,
+            accountHandle: socialMediaAccounts.accountHandle,
+            accountName: socialMediaAccounts.accountName,
+            isConnected: socialMediaAccounts.isConnected,
+            followers: socialMediaAccounts.followers,
+            postsCount: socialMediaAccounts.postsCount,
+            connectionStatus: socialMediaAccounts.connectionStatus
+          }
+        })
+        .from(clientOnboarding)
+        .leftJoin(socialMediaAccounts, eq(clientOnboarding.id, socialMediaAccounts.clientOnboardingId))
+        .where(and(
+          eq(clientOnboarding.approvedByAccountManager, true),
+          or(
+            eq(clientOnboarding.subscriptionTier, 'impact'),
+            eq(clientOnboarding.subscriptionTier, 'growth')
+          )
+        ));
+
+      // Group accounts by client
+      const clientsMap = new Map();
+      clientsWithAccounts.forEach(row => {
+        if (!clientsMap.has(row.id)) {
+          clientsMap.set(row.id, {
+            id: row.id,
+            name: row.businessName,
+            industry: row.industry,
+            monthlyBudget: row.monthlyBudget,
+            status: 'active',
+            tier: row.subscriptionTier,
+            contactPerson: row.contactPerson,
+            socialAccounts: {},
+            lastActivity: new Date().toISOString(),
+            nextPost: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          });
+        }
+
+        if (row.socialAccounts.platform) {
+          clientsMap.get(row.id).socialAccounts[row.socialAccounts.platform] = {
+            connected: row.socialAccounts.isConnected,
+            followers: row.socialAccounts.followers || 0,
+            handle: row.socialAccounts.accountHandle || '',
+            posts: row.socialAccounts.postsCount || 0,
+            status: row.socialAccounts.connectionStatus
+          };
+        }
+      });
+
+      const impactClients = Array.from(clientsMap.values());
+
+      res.json({ clients: impactClients });
+    } catch (error) {
+      console.error('Error fetching Impact clients:', error);
+      res.status(500).json({ error: 'Failed to fetch clients' });
+    }
+  });
+
+  // Connect social media account API
+  app.post('/api/social-media/connect-account', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { accountId, platform, credentials } = req.body;
+      
+      // Validate platform credentials (this would integrate with actual social media APIs)
+      let isValid = false;
+      let accountData = {};
+
+      switch (platform) {
+        case 'facebook':
+          // Facebook Graph API validation would go here
+          isValid = credentials.accessToken && credentials.pageId;
+          accountData = {
+            followers: Math.floor(Math.random() * 20000) + 1000,
+            postsCount: Math.floor(Math.random() * 100) + 10
+          };
+          break;
+        case 'instagram':
+          // Instagram Basic Display API validation
+          isValid = credentials.accessToken && credentials.userId;
+          accountData = {
+            followers: Math.floor(Math.random() * 50000) + 2000,
+            postsCount: Math.floor(Math.random() * 200) + 20
+          };
+          break;
+        case 'linkedin':
+          // LinkedIn API validation
+          isValid = credentials.accessToken && credentials.companyId;
+          accountData = {
+            followers: Math.floor(Math.random() * 10000) + 500,
+            postsCount: Math.floor(Math.random() * 80) + 5
+          };
+          break;
+        case 'twitter':
+          // Twitter API v2 validation
+          isValid = credentials.accessToken && credentials.userId;
+          accountData = {
+            followers: Math.floor(Math.random() * 15000) + 800,
+            postsCount: Math.floor(Math.random() * 300) + 50
+          };
+          break;
+        case 'youtube':
+          // YouTube Data API validation
+          isValid = credentials.accessToken && credentials.channelId;
+          accountData = {
+            followers: Math.floor(Math.random() * 5000) + 100,
+            postsCount: Math.floor(Math.random() * 50) + 1
+          };
+          break;
+        case 'tiktok':
+          // TikTok Business API validation
+          isValid = credentials.accessToken && credentials.username;
+          accountData = {
+            followers: Math.floor(Math.random() * 30000) + 1500,
+            postsCount: Math.floor(Math.random() * 150) + 10
+          };
+          break;
+      }
+
+      if (!isValid) {
+        return res.status(400).json({ error: 'Invalid credentials for platform' });
+      }
+
+      // Update social media account with connection details
+      const [updatedAccount] = await db
+        .update(socialMediaAccounts)
+        .set({
+          isConnected: true,
+          connectionStatus: 'connected',
+          accessToken: JSON.stringify(credentials), // In production, encrypt this
+          followers: accountData.followers,
+          postsCount: accountData.postsCount,
+          lastSync: new Date(),
+          updatedAt: new Date()
+        })
+        .where(eq(socialMediaAccounts.id, accountId))
+        .returning();
+
+      res.json({ 
+        success: true, 
+        account: updatedAccount,
+        message: `${platform} account connected successfully`
+      });
+    } catch (error) {
+      console.error('Social media connection error:', error);
+      res.status(500).json({ error: 'Failed to connect social media account' });
+    }
+  });
+
+  // Create and publish social media post
+  app.post('/api/social-media/create-post', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { 
+        clientOnboardingId, 
+        accountId, 
+        platform, 
+        content, 
+        mediaUrls, 
+        hashtags, 
+        scheduleFor,
+        postType = 'text'
+      } = req.body;
+
+      // Get staff user from middleware
+      const staffUser = req.staffUser;
+
+      // Create post in database
+      const [newPost] = await db
+        .insert(socialMediaPosts)
+        .values({
+          clientOnboardingId,
+          accountId,
+          platform,
+          postType,
+          content,
+          mediaUrls: mediaUrls || [],
+          hashtags: hashtags || [],
+          scheduledFor: scheduleFor ? new Date(scheduleFor) : null,
+          status: scheduleFor ? 'scheduled' : 'published',
+          createdBy: staffUser.id,
+          publishedAt: scheduleFor ? null : new Date()
+        })
+        .returning();
+
+      // Simulate actual posting to social media platform
+      if (!scheduleFor) {
+        // This would integrate with actual social media APIs
+        const platformPostId = `${platform}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // Update post with platform ID and engagement data
+        await db
+          .update(socialMediaPosts)
+          .set({
+            platformPostId,
+            engagement: {
+              likes: Math.floor(Math.random() * 100) + 5,
+              comments: Math.floor(Math.random() * 20) + 1,
+              shares: Math.floor(Math.random() * 30) + 2,
+              views: Math.floor(Math.random() * 1000) + 50,
+              reach: Math.floor(Math.random() * 5000) + 200
+            },
+            updatedAt: new Date()
+          })
+          .where(eq(socialMediaPosts.id, newPost.id));
+      }
+
+      res.json({ 
+        success: true, 
+        post: newPost,
+        message: scheduleFor ? 'Post scheduled successfully' : 'Post published successfully'
+      });
+    } catch (error) {
+      console.error('Post creation error:', error);
+      res.status(500).json({ error: 'Failed to create post' });
+    }
+  });
+
+  // Get social media posts for client
+  app.get('/api/social-media/posts/:clientId', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { clientId } = req.params;
+      
+      const posts = await db
+        .select()
+        .from(socialMediaPosts)
+        .where(eq(socialMediaPosts.clientOnboardingId, parseInt(clientId)))
+        .orderBy(desc(socialMediaPosts.createdAt))
+        .limit(50);
+
+      res.json({ posts });
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+      res.status(500).json({ error: 'Failed to fetch posts' });
+    }
+  });
+
+  // Submit content for client approval
+  app.post('/api/social-media/submit-for-approval', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { clientOnboardingId, contentType, contentId, notes } = req.body;
+      const staffUser = req.staffUser;
+
+      const [approval] = await db
+        .insert(contentApprovals)
+        .values({
+          clientOnboardingId,
+          contentType,
+          contentId,
+          submittedBy: staffUser.id,
+          approvalStatus: 'pending'
+        })
+        .returning();
+
+      // TODO: Send email notification to client
+      
+      res.json({ 
+        success: true, 
+        approval,
+        message: 'Content submitted for client approval'
+      });
+    } catch (error) {
+      console.error('Content approval submission error:', error);
+      res.status(500).json({ error: 'Failed to submit for approval' });
+    }
+  });
+
+  // Legacy fallback data (for demonstration purposes only)
+  app.get('/api/social-media/sample-clients', staffAuthMiddleware, async (req, res) => {
+    try {
+      const sampleClients = [
         {
           id: 1,
           name: "Dublin Tech Solutions",

@@ -66,6 +66,121 @@ export const bankPayments = pgTable("bank_payments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Client onboarding questionnaire data for Growth and Impact plans
+export const clientOnboarding = pgTable("client_onboarding", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  businessName: text("business_name").notNull(),
+  businessType: text("business_type").notNull(),
+  industry: text("industry").notNull(),
+  targetAudience: text("target_audience").notNull(),
+  marketingGoals: jsonb("marketing_goals").notNull(), // Array of goals
+  currentChallenges: jsonb("current_challenges").notNull(), // Array of challenges
+  monthlyBudget: integer("monthly_budget"), // Budget in euros
+  teamSize: integer("team_size"),
+  currentMarketingChannels: jsonb("current_marketing_channels"), // Array of channels
+  competitorAnalysis: jsonb("competitor_analysis"), // Competitor data
+  brandGuidelines: jsonb("brand_guidelines"), // Colors, fonts, tone
+  socialMediaPreferences: jsonb("social_media_preferences"), // Platform preferences and content types
+  contactPerson: jsonb("contact_person").notNull(), // {name, email, phone, role}
+  additionalNotes: text("additional_notes"),
+  subscriptionTier: text("subscription_tier").notNull(), // growth, impact
+  onboardingStatus: text("onboarding_status").default("pending"), // pending, in_progress, completed
+  approvedByAccountManager: boolean("approved_by_account_manager").default(false),
+  accountManagerId: text("account_manager_id"), // Staff member ID who approved
+  approvalDate: timestamp("approval_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Social media account connections for clients
+export const socialMediaAccounts = pgTable("social_media_accounts", {
+  id: serial("id").primaryKey(),
+  clientOnboardingId: integer("client_onboarding_id").references(() => clientOnboarding.id).notNull(),
+  platform: text("platform").notNull(), // facebook, instagram, linkedin, twitter, youtube, tiktok
+  platformAccountId: text("platform_account_id"), // Platform's unique ID
+  accountHandle: text("account_handle"), // @username or page name
+  accountName: text("account_name"), // Display name
+  isConnected: boolean("is_connected").default(false),
+  accessToken: text("access_token"), // Encrypted access token
+  refreshToken: text("refresh_token"), // Encrypted refresh token
+  tokenExpiry: timestamp("token_expiry"),
+  followers: integer("followers").default(0),
+  following: integer("following").default(0),
+  postsCount: integer("posts_count").default(0),
+  engagementRate: integer("engagement_rate").default(0), // Percentage * 100
+  lastSync: timestamp("last_sync"),
+  connectionStatus: text("connection_status").default("disconnected"), // connected, disconnected, error, expired
+  errorMessage: text("error_message"),
+  managedBy: text("managed_by"), // Staff member ID managing this account
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Social media posts and content management
+export const socialMediaPosts = pgTable("social_media_posts", {
+  id: serial("id").primaryKey(),
+  clientOnboardingId: integer("client_onboarding_id").references(() => clientOnboarding.id).notNull(),
+  accountId: integer("account_id").references(() => socialMediaAccounts.id).notNull(),
+  platform: text("platform").notNull(),
+  postType: text("post_type").notNull(), // text, image, video, carousel, story
+  content: text("content").notNull(),
+  mediaUrls: jsonb("media_urls"), // Array of image/video URLs
+  hashtags: jsonb("hashtags"), // Array of hashtags
+  scheduledFor: timestamp("scheduled_for"),
+  publishedAt: timestamp("published_at"),
+  platformPostId: text("platform_post_id"), // Post ID from social platform
+  status: text("status").default("draft"), // draft, scheduled, published, failed
+  engagement: jsonb("engagement"), // {likes, comments, shares, views, reach}
+  createdBy: text("created_by").notNull(), // Staff member ID who created post
+  approvedBy: text("approved_by"), // Staff member ID who approved post
+  clientApproved: boolean("client_approved").default(false),
+  clientFeedback: text("client_feedback"),
+  performanceScore: integer("performance_score"), // 1-100 based on engagement
+  campaignId: integer("campaign_id"), // Reference to marketing campaign
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Marketing campaigns for clients
+export const marketingCampaigns = pgTable("marketing_campaigns", {
+  id: serial("id").primaryKey(),
+  clientOnboardingId: integer("client_onboarding_id").references(() => clientOnboarding.id).notNull(),
+  campaignName: text("campaign_name").notNull(),
+  campaignType: text("campaign_type").notNull(), // brand_awareness, lead_generation, sales, engagement
+  description: text("description"),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  budget: integer("budget"), // Budget in euros
+  targetAudience: jsonb("target_audience"), // Audience targeting details
+  platforms: jsonb("platforms").notNull(), // Array of social media platforms
+  kpis: jsonb("kpis"), // Key performance indicators
+  status: text("status").default("planning"), // planning, active, paused, completed
+  results: jsonb("results"), // Campaign performance data
+  managedBy: text("managed_by").notNull(), // Staff member ID managing campaign
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Client approval workflow for content
+export const contentApprovals = pgTable("content_approvals", {
+  id: serial("id").primaryKey(),
+  clientOnboardingId: integer("client_onboarding_id").references(() => clientOnboarding.id).notNull(),
+  contentType: text("content_type").notNull(), // post, campaign, strategy
+  contentId: integer("content_id").notNull(), // Reference to post or campaign ID
+  submittedBy: text("submitted_by").notNull(), // Staff member who submitted for approval
+  submissionDate: timestamp("submission_date").defaultNow().notNull(),
+  clientNotified: boolean("client_notified").default(false),
+  approvalStatus: text("approval_status").default("pending"), // pending, approved, rejected, revision_requested
+  clientFeedback: text("client_feedback"),
+  revisionNotes: text("revision_notes"),
+  approvedAt: timestamp("approved_at"),
+  rejectedAt: timestamp("rejected_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // WeTransfer file transfer notifications (lightweight tracking)
 export const wetransferNotifications = pgTable("wetransfer_notifications", {
   id: serial("id").primaryKey(),
@@ -606,3 +721,44 @@ export type WetransferNotification = typeof wetransferNotifications.$inferSelect
 export const insertWhatsappSessionSchema = createInsertSchema(whatsappSessions);
 export type InsertWhatsappSession = z.infer<typeof insertWhatsappSessionSchema>;
 export type WhatsappSession = typeof whatsappSessions.$inferSelect;
+
+// Client onboarding and social media management schemas
+export const insertClientOnboardingSchema = createInsertSchema(clientOnboarding).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertClientOnboarding = z.infer<typeof insertClientOnboardingSchema>;
+export type ClientOnboarding = typeof clientOnboarding.$inferSelect;
+
+export const insertSocialMediaAccountSchema = createInsertSchema(socialMediaAccounts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertSocialMediaAccount = z.infer<typeof insertSocialMediaAccountSchema>;
+export type SocialMediaAccount = typeof socialMediaAccounts.$inferSelect;
+
+export const insertSocialMediaPostSchema = createInsertSchema(socialMediaPosts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertSocialMediaPost = z.infer<typeof insertSocialMediaPostSchema>;
+export type SocialMediaPost = typeof socialMediaPosts.$inferSelect;
+
+export const insertMarketingCampaignSchema = createInsertSchema(marketingCampaigns).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMarketingCampaign = z.infer<typeof insertMarketingCampaignSchema>;
+export type MarketingCampaign = typeof marketingCampaigns.$inferSelect;
+
+export const insertContentApprovalSchema = createInsertSchema(contentApprovals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertContentApproval = z.infer<typeof insertContentApprovalSchema>;
+export type ContentApproval = typeof contentApprovals.$inferSelect;
