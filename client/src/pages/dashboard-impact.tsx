@@ -83,6 +83,7 @@ import hustleBrandVoiceImg from "@assets/Screenshot 2025-07-21 at 21.00.44_17531
 import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_1752853232218.png";
 import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
 import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
+import wasperLogo from "@assets/Screenshot 2025-07-27 at 20.34.19_1753644865095.png";
 
 // Available time slots for strategy calls
 const availableSlots = [
@@ -179,6 +180,7 @@ const ImpactDashboard = () => {
   const [showPlanningCallModal, setShowPlanningCallModal] = useState(false);
   const [availableSlots, setAvailableSlots] = useState<any[]>([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [showDelayedOnboardingModal, setShowDelayedOnboardingModal] = useState(false);
   const [shootBookingData, setShootBookingData] = useState({
     shootType: 'video',
     preferredDate1: '',
@@ -303,16 +305,25 @@ const ImpactDashboard = () => {
           setOnboardingData(data.onboardingData);
         } else {
           setOnboardingStatus('pending');
-          setShowOnboardingModal(true); // Show mandatory form immediately
+          // Set up 4-second delay for the business profile modal
+          setTimeout(() => {
+            setShowDelayedOnboardingModal(true);
+          }, 4000);
         }
       } else {
         setOnboardingStatus('pending');
-        setShowOnboardingModal(true);
+        // Set up 4-second delay for the business profile modal
+        setTimeout(() => {
+          setShowDelayedOnboardingModal(true);
+        }, 4000);
       }
     } catch (error) {
       console.error('Error checking onboarding status:', error);
       setOnboardingStatus('pending');
-      setShowOnboardingModal(true);
+      // Set up 4-second delay for the business profile modal
+      setTimeout(() => {
+        setShowDelayedOnboardingModal(true);
+      }, 4000);
     }
   };
 
@@ -5110,6 +5121,78 @@ const ImpactDashboard = () => {
                 </div>
               </>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delayed Business Profile Modal with Animation */}
+      <Dialog open={showDelayedOnboardingModal} onOpenChange={(open) => {
+        if (!open) {
+          setShowDelayedOnboardingModal(false);
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3 justify-center">
+              <div className="flex items-center gap-3">
+                <div className="animate-pulse">
+                  <img 
+                    src={wasperLogo} 
+                    alt="Wasper.ai" 
+                    className="w-12 h-12 rounded-lg animate-bounce"
+                    style={{ animationDuration: '2s' }}
+                  />
+                </div>
+                <div>
+                  <div className="text-lg font-bold" style={{ color: '#333132' }}>
+                    Complete Your Business Profile
+                  </div>
+                  <div className="text-sm text-gray-600">
+                    Unlock your personalized marketing strategy
+                  </div>
+                </div>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 text-center">
+            <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Building className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                <span className="font-medium" style={{ color: '#333132' }}>
+                  Just 2 minutes to get started
+                </span>
+              </div>
+              <p className="text-sm text-gray-700">
+                Complete your business profile to access AI-powered marketing strategies, 
+                competitor analysis, and personalized task recommendations.
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                onClick={() => {
+                  setShowDelayedOnboardingModal(false);
+                  setShowOnboardingModal(true);
+                }}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="flex-1 hover:opacity-90"
+              >
+                <Building className="w-4 h-4 mr-2" />
+                Complete Profile
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowDelayedOnboardingModal(false)}
+                className="flex-1"
+              >
+                Maybe Later
+              </Button>
+            </div>
+
+            <p className="text-xs text-gray-500">
+              You can always complete this later in the Business Profile tab
+            </p>
           </div>
         </DialogContent>
       </Dialog>
