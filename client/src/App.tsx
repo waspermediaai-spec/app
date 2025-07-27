@@ -28,6 +28,7 @@ import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 import SocialMediaDashboard from "@/pages/departments/social-media-dashboard";
 import AccountManagementDashboard from "@/pages/departments/account-management-dashboard";
 import AccountManagerDashboard from "@/pages/departments/account-manager-dashboard";
+import ClientDetails from "@/pages/client-details";
 import AnalyticsDashboard from "@/pages/departments/analytics-dashboard";
 import BusinessIntelligenceDashboard from "@/pages/departments/business-intelligence-dashboard";
 import CaptionWritingDashboard from "@/pages/departments/caption-writing-dashboard";
@@ -77,6 +78,7 @@ function Router() {
       <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
       <Route path="/account-management-dashboard" component={AccountManagementDashboard} />
       <Route path="/account-manager-dashboard" component={AccountManagerDashboard} />
+      <Route path="/client-details/:id" component={ClientDetails} />
       <Route path="/analytics-dashboard" component={AnalyticsDashboard} />
       <Route path="/business-intelligence-dashboard" component={BusinessIntelligenceDashboard} />
       <Route path="/caption-writing-dashboard" component={CaptionWritingDashboard} />

@@ -862,9 +862,6 @@ export default function AccountManagerDashboard() {
                             <p className="text-gray-600">
                               <strong>Plan:</strong> {client.selectedPlan} - <strong>Industry:</strong> {client.industry}
                             </p>
-                            <p className="text-gray-600">
-                              <strong>Monthly Budget:</strong> {client.monthlyBudget} - <strong>Team Size:</strong> {client.teamSize}
-                            </p>
                             {client.approvalDate && (
                               <p className="text-sm text-gray-500">
                                 Approved: {format(new Date(client.approvalDate), 'PPP')}

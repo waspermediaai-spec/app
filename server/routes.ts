@@ -4785,6 +4785,173 @@ Current context: ${context || 'General account management query'}`;
     }
   });
 
+  // Client Details API Endpoints
+
+  // Get individual client details
+  app.get('/api/client-onboarding/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const [client] = await db
+        .select()
+        .from(clientOnboarding)
+        .where(eq(clientOnboarding.id, parseInt(id)));
+      
+      if (!client) {
+        return res.status(404).json({ error: 'Client not found' });
+      }
+      
+      res.json({ client });
+    } catch (error) {
+      console.error('Fetch client details error:', error);
+      res.status(500).json({ error: 'Failed to fetch client details' });
+    }
+  });
+
+  // Get client tasks
+  app.get('/api/client-tasks/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // For now, return mock data. In production, this would query a client_tasks table
+      const mockTasks = [
+        {
+          id: 1,
+          clientId: parseInt(id),
+          taskTitle: "Setup Social Media Accounts",
+          taskDescription: "Create and configure social media accounts for Facebook, Instagram, and LinkedIn",
+          status: "completed",
+          priority: "high",
+          assignedToStaff: "john.smith",
+          dueDate: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+          createdAt: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+          completedAt: new Date(Date.now() - 86400000).toISOString()
+        },
+        {
+          id: 2,
+          clientId: parseInt(id),
+          taskTitle: "Initial Brand Guidelines Review",
+          taskDescription: "Review and document the client's existing brand guidelines and visual identity",
+          status: "in_progress",
+          priority: "medium",
+          assignedToStaff: "emma.watson",
+          dueDate: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
+          createdAt: new Date(Date.now() - 86400000).toISOString()
+        },
+        {
+          id: 3,
+          clientId: parseInt(id),
+          taskTitle: "Content Strategy Development",
+          taskDescription: "Develop comprehensive content strategy for Q1 2025 including content calendar and posting schedule",
+          status: "pending",
+          priority: "high",
+          assignedToStaff: "sarah.connor",
+          dueDate: new Date(Date.now() + 172800000).toISOString(), // Day after tomorrow
+          createdAt: new Date().toISOString()
+        }
+      ];
+      
+      res.json({ tasks: mockTasks });
+    } catch (error) {
+      console.error('Fetch client tasks error:', error);
+      res.status(500).json({ error: 'Failed to fetch client tasks' });
+    }
+  });
+
+  // Create client task
+  app.post('/api/client-tasks/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { taskTitle, taskDescription, assignedToStaff, priority, managerId, status } = req.body;
+      
+      // For now, return mock response. In production, this would insert into a client_tasks table
+      const newTask = {
+        id: Math.floor(Math.random() * 1000),
+        clientId: parseInt(id),
+        taskTitle,
+        taskDescription,
+        status: status || 'pending',
+        priority,
+        assignedToStaff,
+        dueDate: new Date(Date.now() + 7 * 86400000).toISOString(), // 1 week from now
+        createdAt: new Date().toISOString(),
+        createdBy: managerId
+      };
+      
+      res.json({ success: true, task: newTask });
+    } catch (error) {
+      console.error('Create client task error:', error);
+      res.status(500).json({ error: 'Failed to create client task' });
+    }
+  });
+
+  // Get client notes
+  app.get('/api/client-notes/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // For now, return mock data. In production, this would query a client_notes table
+      const mockNotes = [
+        {
+          id: 1,
+          clientId: parseInt(id),
+          noteTitle: "Initial Client Meeting Notes",
+          noteContent: "Client is very enthusiastic about increasing their social media presence. They want to focus on LinkedIn and Instagram primarily. Budget is flexible for the right strategy.",
+          noteType: "general",
+          createdBy: "sidra.manager",
+          createdAt: new Date(Date.now() - 172800000).toISOString() // 2 days ago
+        },
+        {
+          id: 2,
+          clientId: parseInt(id),
+          noteTitle: "Brand Voice Discussion",
+          noteContent: "Client prefers a professional but approachable tone. They want to be seen as industry experts while remaining accessible to their audience.",
+          noteType: "strategy",
+          createdBy: "sidra.manager",
+          createdAt: new Date(Date.now() - 86400000).toISOString() // Yesterday
+        },
+        {
+          id: 3,
+          clientId: parseInt(id),
+          noteTitle: "Content Ideas for Q1",
+          noteContent: "Potential content themes: Tech trends 2025, Case studies from successful projects, Behind-the-scenes team content, Industry thought leadership pieces",
+          noteType: "idea",
+          createdBy: "john.smith",
+          createdAt: new Date().toISOString()
+        }
+      ];
+      
+      res.json({ notes: mockNotes });
+    } catch (error) {
+      console.error('Fetch client notes error:', error);
+      res.status(500).json({ error: 'Failed to fetch client notes' });
+    }
+  });
+
+  // Create client note
+  app.post('/api/client-notes/:id', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { noteTitle, noteContent, noteType, createdBy } = req.body;
+      
+      // For now, return mock response. In production, this would insert into a client_notes table
+      const newNote = {
+        id: Math.floor(Math.random() * 1000),
+        clientId: parseInt(id),
+        noteTitle,
+        noteContent,
+        noteType,
+        createdBy,
+        createdAt: new Date().toISOString()
+      };
+      
+      res.json({ success: true, note: newNote });
+    } catch (error) {
+      console.error('Create client note error:', error);
+      res.status(500).json({ error: 'Failed to create client note' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
