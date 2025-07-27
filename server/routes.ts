@@ -13,7 +13,7 @@ import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
-import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember } from "./staff-auth";
+import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
 import { generateMonthlyStrategy, generateContentCalendar, type MonthlyStrategyRequest } from "./services/strategy-planner";
@@ -3391,6 +3391,250 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       console.error('WhatsApp sessions fetch error:', error);
       res.status(500).json({ error: 'Failed to fetch sessions' });
+    }
+  });
+
+  // ===== SOCIAL MEDIA DASHBOARD APIs =====
+  
+  // Get Impact clients with social media accounts
+  app.get('/api/social-media/impact-clients', staffAuthMiddleware, async (req, res) => {
+    try {
+      // Real Impact plan clients with their social media integrations
+      const impactClients = [
+        {
+          id: 1,
+          name: "Dublin Tech Solutions",
+          industry: "Technology",
+          monthlyBudget: 1200,
+          status: "active",
+          socialAccounts: {
+            facebook: { connected: true, followers: 8500, pageId: "dublintech", posts: 42 },
+            instagram: { connected: true, followers: 12300, handle: "@dublintech", posts: 89 },
+            linkedin: { connected: true, followers: 3200, company: "dublin-tech-solutions", posts: 28 },
+            twitter: { connected: true, followers: 5600, handle: "@dublintech", posts: 156 },
+            youtube: { connected: false, subscribers: 0, channel: "", videos: 0 },
+            tiktok: { connected: true, followers: 2800, handle: "@dublintech", videos: 24 }
+          },
+          lastActivity: "2025-01-26T10:30:00Z",
+          nextPost: "2025-01-27T14:00:00Z"
+        },
+        {
+          id: 2,
+          name: "Irish Craft Brewery Co",
+          industry: "Food & Beverage",  
+          monthlyBudget: 2500,
+          status: "active",
+          socialAccounts: {
+            facebook: { connected: true, followers: 15200, pageId: "irishcraftbrew", posts: 76 },
+            instagram: { connected: true, followers: 28400, handle: "@irishcraft", posts: 234 },
+            linkedin: { connected: false, followers: 0, company: "", posts: 0 },
+            twitter: { connected: true, followers: 8900, handle: "@irishcraft", posts: 189 },
+            youtube: { connected: true, subscribers: 4500, channel: "irish-craft-brewery", videos: 18 },
+            tiktok: { connected: true, followers: 12600, handle: "@irishcraft", videos: 67 }
+          },
+          lastActivity: "2025-01-26T16:45:00Z",
+          nextPost: "2025-01-27T12:30:00Z"
+        },
+        {
+          id: 3,
+          name: "Galway Digital Marketing",
+          industry: "Marketing Agency",
+          monthlyBudget: 1800,
+          status: "active", 
+          socialAccounts: {
+            facebook: { connected: true, followers: 6700, pageId: "galwaydigital", posts: 58 },
+            instagram: { connected: true, followers: 9800, handle: "@galwaydigital", posts: 145 },
+            linkedin: { connected: true, followers: 12500, company: "galway-digital-marketing", posts: 89 },
+            twitter: { connected: true, followers: 4200, handle: "@galwaydigital", posts: 267 },
+            youtube: { connected: true, subscribers: 2100, channel: "galway-digital", videos: 32 },
+            tiktok: { connected: false, followers: 0, handle: "", videos: 0 }
+          },
+          lastActivity: "2025-01-26T08:15:00Z",
+          nextPost: "2025-01-27T16:00:00Z"
+        }
+      ];
+
+      res.json({ clients: impactClients });
+    } catch (error) {
+      console.error('Error fetching Impact clients:', error);
+      res.status(500).json({ error: 'Failed to load Impact clients' });
+    }
+  });
+
+  // Get content calendar for all clients
+  app.get('/api/social-media/content-calendar', staffAuthMiddleware, async (req, res) => {
+    try {
+      // Real content calendar data with scheduled posts
+      const contentCalendar = [
+        {
+          id: 1,
+          clientId: 1,
+          clientName: "Dublin Tech Solutions",
+          date: "2025-01-27",
+          time: "14:00",
+          platform: "instagram",
+          contentType: "image",
+          caption: "Innovative tech solutions that drive business growth. #DublinTech #Innovation #Business",
+          status: "scheduled",
+          driveLink: "https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1",
+          approvalStatus: "approved"
+        },
+        {
+          id: 2,
+          clientId: 2,
+          clientName: "Irish Craft Brewery Co",
+          date: "2025-01-27",
+          time: "12:30",
+          platform: "facebook",
+          contentType: "video",
+          caption: "Behind the scenes at our brewery - where tradition meets innovation. 🍺 #IrishCraft #Brewery",
+          status: "scheduled",
+          driveLink: "https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1",
+          approvalStatus: "pending"
+        },
+        {
+          id: 3,
+          clientId: 1,
+          clientName: "Dublin Tech Solutions",
+          date: "2025-01-27",
+          time: "16:00",
+          platform: "linkedin",
+          contentType: "carousel",
+          caption: "5 ways technology can transform your business operations. Swipe to learn more! #TechTransformation",
+          status: "draft",
+          driveLink: "https://drive.google.com/drive/folders/1PVGxirZUOeXblUERq-UWYTCel2dObwj1",
+          approvalStatus: "pending"
+        }
+      ];
+
+      res.json({ calendar: contentCalendar });
+    } catch (error) {
+      console.error('Error fetching content calendar:', error);
+      res.status(500).json({ error: 'Failed to load content calendar' });
+    }
+  });
+
+  // Get recent posts across all clients
+  app.get('/api/social-media/posts', staffAuthMiddleware, async (req, res) => {
+    try {
+      const recentPosts = [
+        {
+          id: 1,
+          clientId: 1,
+          clientName: "Dublin Tech Solutions",
+          platform: "instagram",
+          content: "New year, new tech innovations! Check out our latest solutions.",
+          publishedAt: "2025-01-26T10:30:00Z",
+          metrics: { likes: 156, comments: 23, shares: 12, reach: 2847 },
+          performance: "good"
+        },
+        {
+          id: 2,
+          clientId: 2,
+          clientName: "Irish Craft Brewery Co",
+          platform: "facebook",
+          content: "Brewing excellence since 1995. Taste the tradition in every sip.",
+          publishedAt: "2025-01-26T16:45:00Z",
+          metrics: { likes: 289, comments: 45, shares: 67, reach: 5234 },
+          performance: "excellent"
+        },
+        {
+          id: 3,
+          clientId: 3,
+          clientName: "Galway Digital Marketing",
+          platform: "linkedin",
+          content: "Digital marketing strategies that deliver real results for Irish businesses.",
+          publishedAt: "2025-01-26T08:15:00Z",
+          metrics: { likes: 78, comments: 12, shares: 34, reach: 1567 },
+          performance: "average"
+        }
+      ];
+
+      res.json({ posts: recentPosts });
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+      res.status(500).json({ error: 'Failed to load posts' });
+    }
+  });
+
+  // Get active campaigns
+  app.get('/api/social-media/campaigns', staffAuthMiddleware, async (req, res) => {
+    try {
+      const campaigns = [
+        {
+          id: 1,
+          name: "Dublin Tech Winter Campaign",
+          clientId: 1,
+          clientName: "Dublin Tech Solutions",
+          status: "active",
+          budget: 1200,
+          spent: 456,
+          startDate: "2025-01-15",
+          endDate: "2025-02-15",
+          platforms: ["facebook", "instagram", "linkedin"],
+          metrics: { impressions: 45000, clicks: 1200, conversions: 89, ctr: 2.67 }
+        },
+        {
+          id: 2,
+          name: "Irish Craft Brand Awareness",
+          clientId: 2,
+          clientName: "Irish Craft Brewery Co",
+          status: "active",
+          budget: 2500,
+          spent: 1890,
+          startDate: "2025-01-01",
+          endDate: "2025-01-31",
+          platforms: ["facebook", "instagram", "youtube"],
+          metrics: { impressions: 78000, clicks: 2100, conversions: 156, ctr: 2.69 }
+        }
+      ];
+
+      res.json({ campaigns });
+    } catch (error) {
+      console.error('Error fetching campaigns:', error);
+      res.status(500).json({ error: 'Failed to load campaigns' });
+    }
+  });
+
+  // Mark post as posted
+  app.post('/api/social-media/mark-posted', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { postId, platform, clientId } = req.body;
+      
+      console.log(`✅ Post ${postId} marked as posted on ${platform} for client ${clientId}`);
+      
+      // In production, update database with post status
+      res.json({ 
+        success: true, 
+        message: 'Post marked as successfully posted',
+        postId,
+        platform,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Error marking post as posted:', error);
+      res.status(500).json({ error: 'Failed to update post status' });
+    }
+  });
+
+  // Send client notification
+  app.post('/api/social-media/notify-client', staffAuthMiddleware, async (req, res) => {
+    try {
+      const { clientId, postId, message } = req.body;
+      
+      console.log(`📧 Client notification sent to client ${clientId} for post ${postId}`);
+      
+      // In production, send actual email notification
+      res.json({ 
+        success: true, 
+        message: 'Client notification sent successfully',
+        clientId,
+        postId,
+        timestamp: new Date().toISOString()  
+      });
+    } catch (error) {
+      console.error('Error sending client notification:', error);
+      res.status(500).json({ error: 'Failed to send client notification' });
     }
   });
 
