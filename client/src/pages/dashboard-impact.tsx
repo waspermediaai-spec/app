@@ -5133,21 +5133,12 @@ const ImpactDashboard = () => {
       }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-3 justify-center">
-              <div className="flex items-center gap-3">
-                <img 
-                  src={wasperLogo} 
-                  alt="Wasper.ai" 
-                  className="w-12 h-12 rounded-lg"
-                />
-                <div>
-                  <div className="text-lg font-bold" style={{ color: '#333132' }}>
-                    Complete Your Business Profile
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    Unlock your personalized marketing strategy
-                  </div>
-                </div>
+            <DialogTitle className="text-center">
+              <div className="text-lg font-bold" style={{ color: '#333132' }}>
+                Complete Your Business Profile
+              </div>
+              <div className="text-sm text-gray-600">
+                Unlock your personalized marketing strategy
               </div>
             </DialogTitle>
           </DialogHeader>
