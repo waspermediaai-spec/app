@@ -212,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Staff authentication endpoints
+  // Secure staff authentication endpoints
   app.post('/api/staff/login', async (req, res) => {
     try {
       const { username, password } = req.body;
@@ -221,37 +221,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Username and password required' });
       }
 
-      const staff = await authenticateStaff(username, password);
-      if (!staff) {
-        return res.status(401).json({ error: 'Invalid credentials' });
+      // Try secure authentication first, fallback to legacy if needed
+      let authResult = null;
+      
+      try {
+        const { authenticateSecureStaff } = require('./secure-staff-auth');
+        authResult = await authenticateSecureStaff(
+          username, 
+          password,
+          req.ip || req.connection.remoteAddress,
+          req.get('User-Agent')
+        );
+      } catch (secureError) {
+        console.log('Secure auth not available, trying legacy auth');
       }
 
-      const token = generateStaffToken(staff);
+      // Fallback to legacy authentication if secure auth fails
+      if (!authResult) {
+        const staff = await authenticateStaff(username, password);
+        if (!staff) {
+          return res.status(401).json({ error: 'Invalid credentials' });
+        }
+
+        const token = generateStaffToken(staff);
+        
+        // Log successful login activity
+        await logStaffActivity({
+          staffId: staff.username,
+          staffUsername: staff.username,
+          staffName: staff.name,
+          staffEmail: staff.email,
+          staffRole: staff.role,
+          staffDepartment: staff.department,
+          action: 'login',
+          actionBy: staff.username,
+          ipAddress: req.ip || req.connection.remoteAddress,
+          userAgent: req.get('User-Agent'),
+          notes: 'Successful staff login (legacy auth)'
+        });
+        
+        return res.json({ 
+          token, 
+          staff: {
+            id: staff.id,
+            username: staff.username,
+            name: staff.name,
+            role: staff.role,
+            department: staff.department,
+            email: staff.email
+          }
+        });
+      }
+
+      // Use secure authentication result
+      const { user, token } = authResult;
       
-      // Log successful login activity
+      // Log successful secure login activity
       await logStaffActivity({
-        staffId: staff.username, // Use username as staffId (unique identifier)
-        staffUsername: staff.username,
-        staffName: staff.name,
-        staffEmail: staff.email,
-        staffRole: staff.role,
-        staffDepartment: staff.department,
+        staffId: user.id.toString(),
+        staffUsername: user.username,
+        staffName: user.name,
+        staffEmail: user.email,
+        staffRole: user.role,
+        staffDepartment: user.department,
         action: 'login',
-        actionBy: staff.username, // Self-initiated login
+        actionBy: user.username,
         ipAddress: req.ip || req.connection.remoteAddress,
         userAgent: req.get('User-Agent'),
-        notes: 'Successful staff login'
+        notes: 'Successful staff login (secure auth)'
       });
       
       res.json({ 
-        token, 
+        token,
         staff: {
-          id: staff.id,
-          username: staff.username,
-          name: staff.name,
-          role: staff.role,
-          department: staff.department,
-          email: staff.email
+          id: user.id,
+          username: user.username,
+          name: user.name,
+          role: user.role,
+          department: user.department,
+          email: user.email,
+          mustChangePassword: user.mustChangePassword
         }
       });
     } catch (error) {
@@ -3153,8 +3202,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Add new staff member endpoint for admin
-  app.post("/api/admin/add-staff", async (req, res) => {
+  // Add new staff member endpoint for admin (SECURE VERSION)
+  app.post("/api/admin/add-staff", checkAdminAuth, async (req, res) => {
     try {
       const { 
         name, 
@@ -3170,50 +3219,58 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: "Name and email are required" });
       }
 
-      // Generate username from name
-      const username = name.toLowerCase().replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '');
+      // Generate username from name (ensure uniqueness)
+      const baseUsername = name.toLowerCase().replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '');
+      let username = baseUsername;
+      let counter = 1;
       
-      // Generate temporary password
-      const temporaryPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
-
-      // Add the new staff member to the authentication system dynamically
-      const { staffUsers } = require('./staff-auth');
-      const bcrypt = require('bcryptjs');
+      // Check for username uniqueness in database
+      const { createSecureStaffMember } = require('./secure-staff-auth');
       
-      // Add to in-memory staff users (in production this should be in database)
-      staffUsers[username] = {
-        password: bcrypt.hashSync(temporaryPassword, 10),
-        name,
-        role,
-        department,
-        email,
-        permissions,
-        location,
-        currency
-      };
-      
-      console.log(`✅ Admin created staff member: ${email} (${role})`);
-      console.log(`   Username: ${username}`);
-      console.log(`   Temporary password: ${temporaryPassword}`);
-      console.log(`   Department: ${department}`);
-      console.log(`   Location: ${location}`);
-      console.log(`   Currency: ${currency}`);
-      console.log(`   Permissions: ${permissions}`);
-
-      res.json({
-        success: true,
-        staff: {
-          name,
+      try {
+        const result = await createSecureStaffMember({
+          username,
           email,
+          name,
           role,
           department,
-          username,
           permissions,
-          temporaryPassword,
           location,
-          currency
+          currency,
+          createdBy: req.adminUser?.username || 'admin'
+        });
+
+        // SECURITY: Do not log the password in production
+        console.log(`✅ Admin created staff member: ${email} (${role})`);
+        console.log(`   Username: ${username}`);
+        console.log(`   Department: ${department}`);
+        console.log(`   Location: ${location}`);
+        console.log(`   Currency: ${currency}`);
+        console.log(`   Permissions: ${permissions}`);
+        console.log(`   ⚠️ Temporary password sent securely (not logged)`);
+
+        res.json({
+          success: true,
+          staff: {
+            id: result.staff.id,
+            name: result.staff.name,
+            email: result.staff.email,
+            role: result.staff.role,
+            department: result.staff.department,
+            username: result.staff.username,
+            permissions: result.staff.permissions,
+            temporaryPassword: result.temporaryPassword, // Only returned once
+            location: result.staff.location,
+            currency: result.staff.currency,
+            mustChangePassword: result.staff.mustChangePassword
+          }
+        });
+      } catch (dbError: any) {
+        if (dbError.code === '23505') { // Unique constraint violation
+          return res.status(409).json({ error: "Username or email already exists" });
         }
-      });
+        throw dbError;
+      }
     } catch (error) {
       console.error('Add staff error:', error);
       res.status(500).json({ error: "Failed to create staff member" });

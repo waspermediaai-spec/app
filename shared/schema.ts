@@ -268,6 +268,38 @@ export const collaborationProgress = pgTable("collaboration_progress", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Secure Staff Authentication System
+export const staffMembers = pgTable("staff_members", {
+  id: serial("id").primaryKey(),
+  username: text("username").unique().notNull(),
+  email: text("email").unique().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  department: text("department").notNull(),
+  permissions: text("permissions").default("standard").notNull(), // standard, manager, admin
+  location: text("location").default("ireland").notNull(), // ireland, pakistan
+  currency: text("currency").default("EUR").notNull(), // EUR, PKR
+  isActive: boolean("is_active").default(true).notNull(),
+  mustChangePassword: boolean("must_change_password").default(true).notNull(),
+  lastLogin: timestamp("last_login"),
+  createdBy: text("created_by").notNull(), // Admin who created this user
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Staff login sessions for security
+export const staffSessions = pgTable("staff_sessions", {
+  id: serial("id").primaryKey(),
+  staffId: integer("staff_id").references(() => staffMembers.id).notNull(),
+  sessionToken: text("session_token").unique().notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  expiresAt: timestamp("expires_at").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Account Manager Tasks System
 export const accountManagerTasks = pgTable("account_manager_tasks", {
   id: serial("id").primaryKey(),
