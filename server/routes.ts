@@ -3560,7 +3560,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Account Manager Dashboard - Get pending clients
-  app.get('/api/client-onboarding/pending', async (req, res) => {
+  app.get('/api/client-onboarding/pending', staffAuthMiddleware, async (req, res) => {
     try {
       const pendingClients = await db
         .select()
@@ -3575,7 +3575,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Account Manager Dashboard - Get approved clients  
-  app.get('/api/client-onboarding/approved', async (req, res) => {
+  app.get('/api/client-onboarding/approved', staffAuthMiddleware, async (req, res) => {
     try {
       const approvedClients = await db
         .select()
@@ -3590,7 +3590,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Account Manager Dashboard - Approve client
-  app.post('/api/client-onboarding/:id/approve', async (req, res) => {
+  app.post('/api/client-onboarding/:id/approve', staffAuthMiddleware, async (req, res) => {
     try {
       const clientId = parseInt(req.params.id);
       const { accountManagerId } = req.body;
