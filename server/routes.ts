@@ -6591,35 +6591,44 @@ Current context: ${context || 'General account management query'}`;
 
       const { staffId, staffName, department, title, description, category, tags, notes, isPrivate } = req.body;
       
-      // Try Google Cloud Storage first, fallback to base64 if authentication fails
+      // Check department storage limits before processing
+      const { CloudStorageService } = await import('./google-cloud-storage');
+      const cloudStorage = new CloudStorageService();
+      
+      // Validate storage availability before upload
+      const storageUsage = await cloudStorage.getStorageUsage(department);
+      const fileSizeInBytes = req.file.size;
+      
+      if (storageUsage.used + fileSizeInBytes > storageUsage.limit) {
+        return res.status(413).json({ 
+          error: 'Department storage limit exceeded', 
+          message: `Upload would exceed ${department} storage limit. Current usage: ${Math.round(storageUsage.used / (1024 * 1024))}MB / ${Math.round(storageUsage.limit / (1024 * 1024))}MB`,
+          needsMoreStorage: true,
+          currentUsage: storageUsage.used,
+          storageLimit: storageUsage.limit,
+          fileSize: fileSizeInBytes
+        });
+      }
+      
+      // Upload to Google Cloud Storage (no fallback allowed)
       let imageUrl: string;
       let fileSize: number = req.file.size;
       let fileType: string = req.file.mimetype;
       let storageId: string | null = null;
       
       try {
-        const { CloudStorageService } = await import('./google-cloud-storage');
-        const cloudStorage = new CloudStorageService();
-        
         const uploadResult = await cloudStorage.uploadIdea(req.file, staffId, department);
         imageUrl = uploadResult.imageUrl;
         storageId = uploadResult.storageId;
         
         console.log('✅ Successfully uploaded to Google Cloud Storage:', uploadResult.imageUrl);
       } catch (storageError: any) {
-        console.log('⚠️ Google Cloud Storage failed, using base64 fallback:', storageError.message);
-        
-        // Fallback to base64 storage for development/demo purposes
-        imageUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
-        
-        // Check storage limits manually for base64 fallback
-        if (req.file.size > 5 * 1024 * 1024) { // 5MB limit for base64
-          return res.status(413).json({ 
-            error: 'File too large for fallback storage', 
-            message: 'Please reduce file size or configure Google Cloud Storage properly',
-            needsMoreStorage: true 
-          });
-        }
+        console.error('❌ Google Cloud Storage upload failed:', storageError.message);
+        return res.status(500).json({ 
+          error: 'Storage service unavailable', 
+          message: 'Unable to upload file to secure storage. Please try again later or contact support.',
+          storageError: storageError.message
+        });
       }
       
       const [newIdea] = await db.insert(creativeIdeas).values({

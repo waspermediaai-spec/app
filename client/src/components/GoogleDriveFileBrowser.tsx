@@ -43,8 +43,8 @@ export function GoogleDriveFileBrowser({
     try {
       setIsLoading(true);
       
-      // Fetch real files from Google Cloud Storage
-      const filesResponse = await fetch('/api/storage/files', {
+      // Fetch real files from department-specific Google Cloud Storage
+      const filesResponse = await fetch(`/api/storage/files/${companyName}`, {
         method: 'GET',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' }
@@ -55,8 +55,8 @@ export function GoogleDriveFileBrowser({
         setRealFiles(filesData.files || []);
       }
 
-      // Fetch real storage usage
-      const usageResponse = await fetch('/api/storage/usage', {
+      // Fetch department-specific storage usage
+      const usageResponse = await fetch(`/api/storage/usage/${companyName}`, {
         method: 'GET',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' }

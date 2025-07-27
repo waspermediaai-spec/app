@@ -84,14 +84,26 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
       toast({ title: 'Success', description: 'Creative idea uploaded successfully!' });
     },
     onError: (error: any) => {
-      if (error.response?.status === 413) {
+      console.error('Upload error:', error);
+      
+      if (error.message?.includes('413') || error.message?.includes('storage limit')) {
         toast({ 
           title: 'Storage Limit Exceeded', 
-          description: 'Your department storage is full. Please request more storage to continue uploading.',
+          description: 'Your department storage is full. Check the Files tab to manage storage or request more space.',
+          variant: 'destructive' 
+        });
+      } else if (error.message?.includes('Storage service unavailable')) {
+        toast({ 
+          title: 'Storage Service Required', 
+          description: 'Secure Google Cloud Storage is required for file uploads. Please contact your system administrator.',
           variant: 'destructive' 
         });
       } else {
-        toast({ title: 'Error', description: 'Failed to upload creative idea', variant: 'destructive' });
+        toast({ 
+          title: 'Upload Failed', 
+          description: 'Unable to upload file to secure storage. Please try again or check the Files tab.',
+          variant: 'destructive' 
+        });
       }
     },
   });
@@ -256,6 +268,21 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
 
   return (
     <div className="space-y-6">
+      {/* Unified Storage Security Notice */}
+      <div className="bg-blue-50 p-3 rounded-lg border border-blue-200 flex items-center gap-3">
+        <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
+          <Upload className="w-4 h-4 text-white" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-medium text-blue-900">
+            Secure Google Cloud Storage Integration
+          </p>
+          <p className="text-xs text-blue-700">
+            All creative ideas are stored securely using your department's allocated storage. View detailed usage in the Files tab.
+          </p>
+        </div>
+      </div>
+
       {/* Storage Usage Bar */}
       <StorageUsageBar 
         department={department}
