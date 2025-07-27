@@ -5108,6 +5108,185 @@ Current context: ${context || 'General account management query'}`;
     }
   });
 
+  // ===============================================
+  // CREATIVE DESIGN DASHBOARD API ROUTES
+  // ===============================================
+
+  // Get staff notes for creative design team
+  app.get('/api/creative-design/notes/:staffUsername', async (req, res) => {
+    try {
+      const { staffUsername } = req.params;
+      const notes = await db
+        .select()
+        .from(staffNotes)
+        .where(eq(staffNotes.staffUsername, staffUsername))
+        .orderBy(desc(staffNotes.createdAt));
+      
+      res.json({ notes });
+    } catch (error) {
+      console.error('Error fetching staff notes:', error);
+      res.status(500).json({ error: 'Failed to fetch notes' });
+    }
+  });
+
+  // Create new staff note
+  app.post('/api/creative-design/notes', async (req, res) => {
+    try {
+      const noteData = req.body;
+      const result = await db
+        .insert(staffNotes)
+        .values(noteData)
+        .returning();
+      
+      res.json({ success: true, note: result[0] });
+    } catch (error) {
+      console.error('Error creating staff note:', error);
+      res.status(500).json({ error: 'Failed to create note' });
+    }
+  });
+
+  // Get staff ideas for creative design team
+  app.get('/api/creative-design/ideas/:staffUsername', async (req, res) => {
+    try {
+      const { staffUsername } = req.params;
+      const ideas = await db
+        .select()
+        .from(staffIdeas)
+        .where(eq(staffIdeas.staffUsername, staffUsername))
+        .orderBy(desc(staffIdeas.createdAt));
+      
+      res.json({ ideas });
+    } catch (error) {
+      console.error('Error fetching staff ideas:', error);
+      res.status(500).json({ error: 'Failed to fetch ideas' });
+    }
+  });
+
+  // Create new staff idea
+  app.post('/api/creative-design/ideas', async (req, res) => {
+    try {
+      const ideaData = req.body;
+      const result = await db
+        .insert(staffIdeas)
+        .values(ideaData)
+        .returning();
+      
+      res.json({ success: true, idea: result[0] });
+    } catch (error) {
+      console.error('Error creating staff idea:', error);
+      res.status(500).json({ error: 'Failed to create idea' });
+    }
+  });
+
+  // Submit staff invoice for approval
+  app.post('/api/creative-design/invoices', upload.single('invoiceFile'), async (req, res) => {
+    try {
+      const invoiceData = JSON.parse(req.body.invoiceData);
+      let filePath = null;
+
+      // Upload file to Google Cloud Storage if provided
+      if (req.file) {
+        const fileName = `invoice_${invoiceData.staffUsername}_${Date.now()}_${req.file.originalname}`;
+        const uploadResult = await googleCloudStorage.uploadFile(
+          req.file.buffer,
+          fileName,
+          req.file.mimetype,
+          `staff-invoices/${invoiceData.staffUsername}`
+        );
+        filePath = uploadResult.fileName;
+      }
+
+      // Use existing staff invoice schema
+      const result = await db
+        .insert(staffInvoices)
+        .values({
+          staffUsername: invoiceData.staffUsername,
+          staffName: invoiceData.staffName,
+          staffEmail: invoiceData.staffEmail || '',
+          staffRole: 'Creative Designer',
+          staffDepartment: invoiceData.department,
+          invoiceMonth: invoiceData.period.split(' ')[0], // Extract month
+          invoiceYear: parseInt(invoiceData.period.split(' ')[1]), // Extract year
+          amountEur: invoiceData.amount, // Amount in cents
+          description: invoiceData.description,
+          invoiceFileUrl: filePath,
+          invoiceFileName: req.file?.originalname,
+          status: 'pending'
+        })
+        .returning();
+      
+      res.json({ 
+        success: true, 
+        message: 'Invoice submitted for approval',
+        invoice: result[0] 
+      });
+    } catch (error) {
+      console.error('Error submitting staff invoice:', error);
+      res.status(500).json({ error: 'Failed to submit invoice' });
+    }
+  });
+
+  // Get staff invoices for creative design team
+  app.get('/api/creative-design/invoices/:staffUsername', async (req, res) => {
+    try {
+      const { staffUsername } = req.params;
+      const invoices = await db
+        .select()
+        .from(staffInvoices)
+        .where(eq(staffInvoices.staffUsername, staffUsername))
+        .orderBy(desc(staffInvoices.submittedAt));
+      
+      res.json({ invoices });
+    } catch (error) {
+      console.error('Error fetching staff invoices:', error);
+      res.status(500).json({ error: 'Failed to fetch invoices' });
+    }
+  });
+
+  // Get tasks assigned to creative design staff from account manager
+  app.get('/api/creative-design/tasks/:staffUsername', async (req, res) => {
+    try {
+      const { staffUsername } = req.params;
+      const tasks = await db
+        .select()
+        .from(accountManagerTasks)
+        .where(eq(accountManagerTasks.assignedTo, staffUsername))
+        .orderBy(desc(accountManagerTasks.createdAt));
+      
+      res.json({ tasks });
+    } catch (error) {
+      console.error('Error fetching creative design tasks:', error);
+      res.status(500).json({ error: 'Failed to fetch tasks' });
+    }
+  });
+
+  // Update task status from creative design dashboard
+  app.patch('/api/creative-design/tasks/:taskId', async (req, res) => {
+    try {
+      const { taskId } = req.params;
+      const { status, notes } = req.body;
+      
+      const result = await db
+        .update(accountManagerTasks)
+        .set({
+          status,
+          notes,
+          updatedAt: new Date()
+        })
+        .where(eq(accountManagerTasks.id, parseInt(taskId)))
+        .returning();
+      
+      if (result.length === 0) {
+        return res.status(404).json({ error: 'Task not found' });
+      }
+
+      res.json({ success: true, task: result[0] });
+    } catch (error) {
+      console.error('Error updating task status:', error);
+      res.status(500).json({ error: 'Failed to update task' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -898,6 +898,53 @@ export type MonthlyFinancialSummary = typeof monthlyFinancialSummary.$inferSelec
 export type BankPayment = typeof bankPayments.$inferSelect;
 export type InsertBankPayment = z.infer<typeof insertBankPaymentSchema>;
 
+// Staff notes for creative design team
+export const staffNotes = pgTable("staff_notes", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  category: text("category").default("personal").notNull(), // 'personal', 'project', 'client', 'idea'
+  tags: jsonb("tags").default([]), // Array of tags
+  isPrivate: boolean("is_private").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Staff creative ideas
+export const staffIdeas = pgTable("staff_ideas", {
+  id: serial("id").primaryKey(),
+  staffUsername: text("staff_username").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").default("branding").notNull(), // 'branding', 'social', 'print', 'digital', 'ui/ux'
+  status: text("status").default("draft").notNull(), // 'draft', 'reviewing', 'approved', 'implemented'
+  images: jsonb("images").default([]), // Array of image URLs
+  tags: jsonb("tags").default([]), // Array of tags
+  isShared: boolean("is_shared").default(false), // Share with team
+  likes: integer("likes").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertStaffNoteSchema = createInsertSchema(staffNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStaffIdeaSchema = createInsertSchema(staffIdeas).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type StaffNote = typeof staffNotes.$inferSelect;
+export type InsertStaffNote = z.infer<typeof insertStaffNoteSchema>;
+
+export type StaffIdea = typeof staffIdeas.$inferSelect;
+export type InsertStaffIdea = z.infer<typeof insertStaffIdeaSchema>;
+
 // Calendar booking exports
 export * from "./calendar-schema";
 

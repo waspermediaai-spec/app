@@ -73,6 +73,7 @@ function Router() {
       <Route path="/staff-login" component={StaffLogin} />
       <Route path="/staff-dashboard" component={SocialMediaDashboard} />
       <Route path="/video-production-dashboard" component={VideoProductionDashboard} />
+      <Route path="/creative-design-dashboard" component={CreativeDesignDashboard} />
       
       {/* Department Dashboards */}
       <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
