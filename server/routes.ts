@@ -618,6 +618,194 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comprehensive AI-powered marketing plan with actionable checklist
+  app.post('/api/ai/comprehensive-marketing-plan', async (req, res) => {
+    try {
+      const { businessProfile, competitorAnalysis, includeChecklist } = req.body;
+
+      if (!businessProfile) {
+        return res.status(400).json({ error: 'Business profile is required' });
+      }
+
+      const competitorInsights = competitorAnalysis ? 
+        `\n\nCOMPETITOR INTELLIGENCE:\n${JSON.stringify(competitorAnalysis, null, 2)}` : 
+        '\n\nNo competitor analysis available - focus on general market best practices.';
+
+      const prompt = `Create a comprehensive marketing plan for ${businessProfile.companyName}, designed specifically for business owners who need step-by-step guidance.
+
+BUSINESS PROFILE:
+- Company: ${businessProfile.companyName}
+- Type: ${businessProfile.businessType}
+- Industry: ${businessProfile.industry}
+- Location: ${businessProfile.businessLocation}
+- Target Audience: ${businessProfile.targetAudience}
+- Primary Goal: ${businessProfile.primaryGoal}
+- Budget: ${businessProfile.marketingBudget}
+- Preferred Platforms: ${businessProfile.socialMediaPlatforms?.join(', ') || 'Not specified'}
+- Current Challenges: ${businessProfile.currentChallenges?.join(', ') || 'Not specified'}
+- Brand Voice: ${businessProfile.brandVoice || 'Not specified'}
+- Content Types: ${businessProfile.contentTypes?.join(', ') || 'Not specified'}
+
+${competitorInsights}
+
+Create a JSON response with these sections:
+
+{
+  "monthlyStrategy": {
+    "title": "30-Day Marketing Strategy for [Company Name]",
+    "overview": "Executive summary of the strategy",
+    "keyObjectives": ["3-4 specific, measurable objectives"],
+    "targetMetrics": {
+      "brandAwareness": "specific target",
+      "salesGrowth": "specific target",
+      "trustBuilding": "specific target"
+    },
+    "strategicPillars": [
+      {
+        "pillar": "Brand Building",
+        "description": "How to build brand awareness",
+        "tactics": ["specific actionable tactics"]
+      },
+      {
+        "pillar": "Sales Growth", 
+        "description": "How to improve sales",
+        "tactics": ["specific actionable tactics"]
+      },
+      {
+        "pillar": "Trust & Credibility",
+        "description": "How to build customer trust",
+        "tactics": ["specific actionable tactics"]
+      }
+    ]
+  },
+  "contentCalendar": {
+    "title": "30-Day Content Calendar",
+    "weeks": [
+      {
+        "week": 1,
+        "theme": "Brand Introduction",
+        "posts": [
+          {
+            "day": "Monday",
+            "platform": "Instagram",
+            "contentType": "Image",
+            "caption": "Ready-to-use caption",
+            "hashtags": ["relevant", "hashtags"],
+            "cta": "Call to action"
+          }
+        ]
+      }
+    ]
+  },
+  "actionableChecklist": {
+    "title": "Step-by-Step Marketing Implementation Guide",
+    "description": "Simple checklist for business owners with no marketing experience",
+    "weeks": [
+      {
+        "weekNumber": 1,
+        "focus": "Foundation Setup",
+        "tasks": [
+          {
+            "task": "Set up Google My Business profile",
+            "description": "Detailed step-by-step instructions",
+            "timeRequired": "30 minutes",
+            "difficulty": "Easy",
+            "impact": "High",
+            "resources": ["specific links or tools needed"]
+          }
+        ]
+      }
+    ]
+  }
+}
+
+Focus on:
+1. Practical, actionable advice for non-marketers
+2. Clear step-by-step instructions
+3. Strategies that improve sales, branding, and trust
+4. Budget-conscious recommendations
+5. Platform-specific content that works for their industry
+6. Easy-to-follow weekly progression`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a senior marketing strategist who specializes in helping small business owners succeed with practical, easy-to-implement marketing strategies. Focus on actionable advice that drives sales, builds brand awareness, and establishes trust."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 4000
+      });
+
+      const aiContent = response.choices[0]?.message?.content;
+      if (!aiContent) {
+        throw new Error('No AI response generated');
+      }
+
+      const planData = JSON.parse(aiContent);
+      res.json(planData);
+    } catch (error) {
+      console.error('Error generating comprehensive marketing plan:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate comprehensive marketing plan',
+        message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
+      });
+    }
+  });
+
+  // Generate weekly tasks from comprehensive marketing plan
+  app.post('/api/ai/weekly-tasks-from-plan', async (req, res) => {
+    try {
+      const { checklist, businessProfile, userId } = req.body;
+
+      if (!checklist || !businessProfile) {
+        return res.status(400).json({ error: 'Checklist and business profile are required' });
+      }
+
+      // Convert the comprehensive checklist into weekly tasks format
+      const currentWeek = Math.ceil((Date.now() - new Date().getTime()) / (7 * 24 * 60 * 60 * 1000)) % 4 + 1;
+      const weekData = checklist.weeks?.find((w: any) => w.weekNumber === currentWeek) || checklist.weeks?.[0];
+
+      if (!weekData) {
+        return res.status(400).json({ error: 'No week data available in checklist' });
+      }
+
+      const tasksData = {
+        id: userId,
+        userId: userId,
+        weekNumber: currentWeek,
+        title: `${weekData.focus} - Week ${currentWeek}`,
+        description: `Focus on ${weekData.focus.toLowerCase()} for ${businessProfile.companyName}`,
+        businessName: businessProfile.companyName,
+        currentWeek: currentWeek,
+        startDate: new Date().toISOString(),
+        tasks: weekData.tasks.map((task: any, index: number) => ({
+          id: index + 1,
+          title: task.task,
+          description: task.description,
+          completed: false,
+          priority: task.impact === 'High' ? 'high' : task.impact === 'Medium' ? 'medium' : 'low',
+          estimatedTime: task.timeRequired || '30 minutes',
+          category: weekData.focus
+        }))
+      };
+
+      res.json(tasksData);
+    } catch (error) {
+      console.error('Error generating weekly tasks from plan:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate weekly tasks',
+        message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
+      });
+    }
+  });
+
   app.post("/api/ai/competitor-analysis", async (req, res) => {
     try {
       const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, location } = req.body;

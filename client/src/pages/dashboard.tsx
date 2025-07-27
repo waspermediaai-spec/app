@@ -908,6 +908,80 @@ export default function DashboardPage() {
     }
   };
 
+  // Generate comprehensive AI-powered marketing plan with actionable checklist
+  const generateComprehensiveMarketingPlan = async (profileData: any, competitorData: any = null) => {
+    try {
+      toast({
+        title: "Creating Your Master Marketing Plan",
+        description: "AI is analyzing your business profile and competitor data to create a comprehensive strategy with actionable steps...",
+      });
+
+      const response = await fetch('/api/ai/comprehensive-marketing-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          businessProfile: profileData,
+          competitorAnalysis: competitorData,
+          includeChecklist: true
+        }),
+      });
+
+      if (response.ok) {
+        const planData = await response.json();
+        
+        // Store the comprehensive plan
+        localStorage.setItem('comprehensive_marketing_plan', JSON.stringify(planData));
+        
+        // Update the monthly strategy and content calendar with enhanced data
+        setMonthlyStrategy(planData.monthlyStrategy);
+        setContentCalendar(planData.contentCalendar);
+        
+        // Create actionable weekly tasks from the plan
+        await generateWeeklyTasksFromPlan(planData.actionableChecklist, profileData);
+        
+        toast({
+          title: "Master Marketing Plan Complete!",
+          description: "Your personalized strategy, content calendar, and weekly action checklist are ready!",
+        });
+      }
+    } catch (error) {
+      console.error('Error generating comprehensive marketing plan:', error);
+      toast({
+        title: "Plan Generation Error",
+        description: "Failed to create your marketing plan. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Generate weekly tasks from comprehensive marketing plan
+  const generateWeeklyTasksFromPlan = async (checklist: any, profileData: any) => {
+    try {
+      const response = await fetch('/api/ai/weekly-tasks-from-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          checklist,
+          businessProfile: profileData,
+          userId: getUserId()
+        }),
+      });
+
+      if (response.ok) {
+        const tasksData = await response.json();
+        setWeeklyTasksData(tasksData);
+        setCurrentWeekTasks(tasksData.tasks || []);
+        setLoadingTasks(false);
+      }
+    } catch (error) {
+      console.error('Error generating weekly tasks from plan:', error);
+    }
+  };
+
   // Generate personalized marketing assets using business profile data
   const generatePersonalizedMarketingAssets = async (profileData: any) => {
     try {
@@ -1433,10 +1507,10 @@ export default function DashboardPage() {
 
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                  AI-Powered Marketing Plans
+                  AI-Powered Master Marketing Plans
                 </h2>
                 <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  Step 2: Strategy Foundation
+                  Step 2: Complete Strategy + Action Checklist
                 </Badge>
               </div>
 
@@ -1493,12 +1567,28 @@ export default function DashboardPage() {
                   {!monthlyStrategy ? (
                     <div className="space-y-4">
                       <p className="text-gray-600">
-                        Generate a comprehensive monthly marketing strategy tailored to your business goals and market position.
+                        AI analyzes your business profile and competitor data to create a complete marketing strategy with actionable weekly tasks. 
+                        Perfect for business owners who need step-by-step guidance to improve sales, branding, and customer trust.
                       </p>
                       
                       <div className="grid md:grid-cols-2 gap-4">
                         <Button 
-                          onClick={() => generateMonthlyStrategy(false)}
+                          onClick={() => {
+                            // Generate comprehensive plan using questionnaire data only
+                            const storedQuestionnaireData = localStorage.getItem('business_questionnaire_data');
+                            const businessProfile = storedQuestionnaireData ? JSON.parse(storedQuestionnaireData) : null;
+                            
+                            if (businessProfile) {
+                              generateComprehensiveMarketingPlan(businessProfile, null);
+                            } else {
+                              toast({
+                                title: "Complete Your Business Profile First",
+                                description: "We need your business information to create the best marketing plan for you.",
+                                variant: "destructive"
+                              });
+                              setShowDelayedOnboardingModal(true);
+                            }
+                          }}
                           disabled={loadingStrategy}
                           className="h-20 flex flex-col items-center justify-center"
                           variant="outline"
@@ -1511,14 +1601,38 @@ export default function DashboardPage() {
                           ) : (
                             <>
                               <FileText className="w-6 h-6 mb-2" />
-                              Basic Strategy Plan
-                              <span className="text-xs text-gray-500">Based on your business profile</span>
+                              Master Marketing Plan
+                              <span className="text-xs text-gray-500">Strategy + Action Checklist</span>
                             </>
                           )}
                         </Button>
                         
                         <Button 
-                          onClick={() => generateMonthlyStrategy(true)}
+                          onClick={() => {
+                            // Generate comprehensive plan with both questionnaire and competitor data
+                            const storedQuestionnaireData = localStorage.getItem('business_questionnaire_data');
+                            const storedCompetitorData = localStorage.getItem('competitor_analysis');
+                            const businessProfile = storedQuestionnaireData ? JSON.parse(storedQuestionnaireData) : null;
+                            const competitorData = storedCompetitorData ? JSON.parse(storedCompetitorData) : null;
+                            
+                            if (businessProfile && competitorData) {
+                              generateComprehensiveMarketingPlan(businessProfile, competitorData);
+                            } else if (businessProfile) {
+                              toast({
+                                title: "Complete Competitor Analysis First",
+                                description: "For the best results, analyze your competitors first in the Competitor tab.",
+                                variant: "destructive"
+                              });
+                              setActiveTab('competitor');
+                            } else {
+                              toast({
+                                title: "Complete Your Business Profile First",
+                                description: "We need your business information to create the best marketing plan for you.",
+                                variant: "destructive"
+                              });
+                              setShowDelayedOnboardingModal(true);
+                            }
+                          }}
                           disabled={loadingStrategy || !competitorAnalysis}
                           className="h-20 flex flex-col items-center justify-center"
                           style={{ backgroundColor: competitorAnalysis ? '#F5C72E' : undefined, color: competitorAnalysis ? '#333132' : undefined }}
@@ -1532,9 +1646,9 @@ export default function DashboardPage() {
                           ) : (
                             <>
                               <Crown className="w-6 h-6 mb-2" />
-                              Competitive Strategy Plan
+                              Ultimate Marketing Plan
                               <span className="text-xs opacity-70">
-                                {competitorAnalysis ? 'With competitor insights' : 'Complete competitor analysis first'}
+                                {competitorAnalysis ? 'Profile + Competitor Intelligence' : 'Complete competitor analysis first'}
                               </span>
                             </>
                           )}
@@ -4168,8 +4282,11 @@ ${typeof competitorAnalysis.analysis === 'object'
                   setHasCompletedOnboarding(true);
                   setShowDelayedOnboardingModal(false);
                   
-                  // Generate AI-powered marketing assets using the profile data
-                  await generatePersonalizedMarketingAssets(businessQuestionnaireData);
+                  // Generate comprehensive AI-powered marketing plan with competitor data if available
+                  const storedCompetitorData = localStorage.getItem('competitor_analysis');
+                  const competitorData = storedCompetitorData ? JSON.parse(storedCompetitorData) : null;
+                  
+                  await generateComprehensiveMarketingPlan(businessQuestionnaireData, competitorData);
                   
                   toast({
                     title: "Profile Complete!",
