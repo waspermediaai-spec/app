@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload, Heart, Eye, MessageSquare, Plus, Search, Filter, Camera, Image as ImageIcon } from 'lucide-react';
+import { Upload, Heart, Eye, MessageSquare, Plus, Search, Filter, Camera, Image as ImageIcon, Zap, Monitor, FileText, Package, Lightbulb } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { CreativeIdea } from '@shared/schema';
 
@@ -335,12 +335,35 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
             >
               <CardContent className="p-0">
                 <div className="relative aspect-square">
-                  <img
-                    src={idea.imageUrl || '/placeholder-image.jpg'}
-                    alt={idea.title}
-                    className="w-full h-full object-cover rounded-lg"
-                    loading="lazy"
-                  />
+                  {idea.imageUrl ? (
+                    <img
+                      src={idea.imageUrl}
+                      alt={idea.title}
+                      className="w-full h-full object-cover rounded-lg"
+                      loading="lazy"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling!.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  
+                  {/* Beautiful placeholder when no image */}
+                  <div className={`w-full h-full rounded-lg flex flex-col items-center justify-center bg-gradient-to-br from-[#F5C72E] to-[#E5B71E] ${idea.imageUrl ? 'hidden' : ''}`}>
+                    <div className="text-center p-4">
+                      {idea.category === 'branding' && <Zap className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      {idea.category === 'social_media' && <MessageSquare className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      {idea.category === 'web_design' && <Monitor className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      {idea.category === 'print' && <FileText className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      {idea.category === 'packaging' && <Package className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      {!['branding', 'social_media', 'web_design', 'print', 'packaging'].includes(idea.category) && <Lightbulb className="w-8 h-8 text-[#333132] mx-auto mb-2" />}
+                      
+                      <h4 className="text-sm font-semibold text-[#333132] text-center leading-tight">{idea.title}</h4>
+                      <p className="text-xs text-[#333132] opacity-80 mt-1 capitalize">{idea.category.replace('_', ' ')}</p>
+                    </div>
+                  </div>
+                  
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 rounded-lg flex items-end">
                     <div className="w-full p-2 translate-y-full group-hover:translate-y-0 transition-transform duration-200">
                       <p className="text-white text-xs font-medium truncate">{idea.title}</p>
