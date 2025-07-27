@@ -852,8 +852,184 @@ const SocialMediaDashboard: React.FC = () => {
           </div>
         );
 
+      case 'analytics':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Social Media Analytics</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Total Reach</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>847K</div>
+                  <p className="text-xs text-green-600">+12% from last month</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Engagement Rate</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>4.2%</div>
+                  <p className="text-xs text-green-600">+0.8% from last month</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Posts Published</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>156</div>
+                  <p className="text-xs text-blue-600">This month</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Client Performance */}
+            <div className="space-y-4">
+              <h4 className="font-semibold" style={{ color: '#333132' }}>Client Performance</h4>
+              {impactClients.map(client => (
+                <Card key={client.id}>
+                  <CardHeader>
+                    <CardTitle className="text-sm">{client.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-4 gap-4 text-sm">
+                      <div>
+                        <div className="text-gray-600">Followers</div>
+                        <div className="font-semibold">
+                          {Object.values(client.socialAccounts || {}).reduce((acc: number, account: any) => 
+                            acc + (account.followers || 0), 0).toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Posts</div>
+                        <div className="font-semibold">
+                          {Object.values(client.socialAccounts || {}).reduce((acc: number, account: any) => 
+                            acc + (account.posts || 0), 0)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Engagement</div>
+                        <div className="font-semibold">3.8%</div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Reach</div>
+                        <div className="font-semibold">42K</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'files':
+        return (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>File Storage Management</h3>
+              <div className="flex items-center gap-4">
+                <div className="text-sm text-gray-600">
+                  Storage: {storageInfo.used} / {storageInfo.available}
+                </div>
+                <Progress 
+                  value={(storageInfo.usedBytes / storageInfo.limitBytes) * 100} 
+                  className="w-24"
+                />
+              </div>
+            </div>
+
+            {/* File Upload Area */}
+            <Card>
+              <CardHeader>
+                <CardTitle style={{ color: '#333132' }}>Upload Files</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div 
+                  className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-yellow-400 transition-colors"
+                  onClick={() => fileInputRef.current?.click()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleFileUpload(e.dataTransfer.files);
+                  }}
+                  onDragOver={(e) => e.preventDefault()}
+                >
+                  <Upload className="mx-auto h-12 w-12 text-gray-400" />
+                  <p className="mt-2 text-sm text-gray-600">
+                    Click to upload or drag and drop
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Images, videos, documents (max 25MB each)
+                  </p>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  className="hidden"
+                  accept="image/*,video/*,.pdf,.doc,.docx"
+                  onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+                />
+                {isUploading && (
+                  <div className="mt-4">
+                    <Progress value={uploadProgress} />
+                    <p className="text-sm text-gray-600 mt-1">Uploading files...</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Storage Statistics */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Department Limit</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>{storageInfo.available}</div>
+                  <p className="text-xs text-gray-600">Allocated storage</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Files Stored</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>{storageInfo.fileCount || 0}</div>
+                  <p className="text-xs text-gray-600">Total files</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Usage</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: storageInfo.usedBytes > storageInfo.limitBytes * 0.8 ? '#EF4444' : '#F5C72E' }}>
+                    {Math.round((storageInfo.usedBytes / storageInfo.limitBytes) * 100)}%
+                  </div>
+                  <p className="text-xs text-gray-600">Storage used</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
       default:
-        return <div>Select a tab to view content</div>;
+        return (
+          <div className="text-center py-12">
+            <FileImage className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Select a tab to view content</h3>
+            <p className="text-gray-600">Choose from Overview, Content Calendar, Creative Ideas, Account Manager, Analytics, or File Storage</p>
+          </div>
+        );
     }
   };
 
