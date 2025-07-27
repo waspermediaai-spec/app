@@ -143,7 +143,7 @@ export function IdeaGallery({ staffId, staffName, department }: IdeaGalleryProps
   };
 
   // Filter ideas based on search and category
-  const filteredIdeas = ideas.filter((idea: CreativeIdea) => {
+  const filteredIdeas = (ideas || []).filter((idea: CreativeIdea) => {
     const matchesSearch = !searchQuery || 
       idea.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       idea.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
