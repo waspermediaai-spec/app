@@ -5,8 +5,9 @@ import SubscriptionPlans from "@/components/pricing/subscription-plans";
 import Testimonials from "@/components/sections/testimonials";
 import AnalyticsDebugPanel from "@/components/debug/analytics-panel";
 import { useLocation } from "wouter";
-import { TrendingUp, Check } from "lucide-react";
+import { TrendingUp, Check, Shield } from "lucide-react";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -46,6 +47,19 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      
+      {/* Temporary Admin Navigation Button */}
+      <div className="fixed top-4 right-4 z-50">
+        <Button
+          onClick={() => navigate('/admin-login')}
+          className="bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark font-medium shadow-lg"
+          size="sm"
+        >
+          <Shield className="w-4 h-4 mr-2" />
+          Admin Access
+        </Button>
+      </div>
+      
       <main>
         <HeroChatSection />
         <section id="pricing" className="py-20 bg-gray-50">
