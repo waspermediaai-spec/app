@@ -66,7 +66,9 @@ const AdminLogin = () => {
         });
 
         // Redirect to specialized dashboard based on role or department
-        if (staffData.staff.role === 'Social Media Manager' || staffData.staff.department === 'Social Media') {
+        if (staffData.staff.role === 'Account Manager' || staffData.staff.department === 'Account Management') {
+          setLocation('/account-manager-dashboard');
+        } else if (staffData.staff.role === 'Social Media Manager' || staffData.staff.department === 'Social Media') {
           setLocation('/social-media-dashboard');
         } else if (staffData.staff.role === 'Video Production' || staffData.staff.department === 'Video Production') {
           setLocation('/video-production-dashboard');
