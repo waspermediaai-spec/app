@@ -502,104 +502,105 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex justify-between items-center">
+        {/* Wasper Golden Header */}
+        <div className="bg-[#F5C72E] px-6 py-4 mb-6 flex justify-between items-center rounded-lg shadow-sm">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-[#333132] mb-2">
               Master Admin Dashboard
             </h1>
-            <p className="text-gray-600">
+            <p className="text-[#333132] font-medium">
               Wasper Media Company - Dublin Operations Center
             </p>
           </div>
           <Button 
             onClick={handleLogout}
             variant="outline"
-            className="flex items-center gap-2 hover:bg-red-50 hover:border-red-200 hover:text-red-600"
+            className="flex items-center gap-2 hover:bg-red-50 hover:border-red-200 hover:text-red-600 bg-white border-[#333132] text-[#333132]"
           >
             <LogOut className="w-4 h-4" />
             Logout
           </Button>
         </div>
 
-        {/* Main Navigation Tabs */}
-        <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger 
-              value="wasper-ai" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'wasper-ai' ? '#F5C72E' : '',
-                color: activeSection === 'wasper-ai' ? '#333132' : '',
-                fontWeight: activeSection === 'wasper-ai' ? '600' : ''
-              }}
-            >
-              <BarChart3 className="w-4 h-4" />
-              Wasper AI Business
-            </TabsTrigger>
-            <TabsTrigger 
-              value="client-management" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'client-management' ? '#F5C72E' : '',
-                color: activeSection === 'client-management' ? '#333132' : '',
-                fontWeight: activeSection === 'client-management' ? '600' : ''
-              }}
-            >
-              <UserCheck className="w-4 h-4" />
-              Client Management
-            </TabsTrigger>
-            <TabsTrigger 
-              value="revenue" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'revenue' ? '#F5C72E' : '',
-                color: activeSection === 'revenue' ? '#333132' : '',
-                fontWeight: activeSection === 'revenue' ? '600' : ''
-              }}
-            >
-              <CreditCard className="w-4 h-4" />
-              Revenue & Costs
-            </TabsTrigger>
-            <TabsTrigger 
-              value="calendar" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'calendar' ? '#F5C72E' : '',
-                color: activeSection === 'calendar' ? '#333132' : '',
-                fontWeight: activeSection === 'calendar' ? '600' : ''
-              }}
-            >
-              <Calendar className="w-4 h-4" />
-              Planning Calls
-            </TabsTrigger>
-            <TabsTrigger 
-              value="wasper-staff" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'wasper-staff' ? '#F5C72E' : '',
-                color: activeSection === 'wasper-staff' ? '#333132' : '',
-                fontWeight: activeSection === 'wasper-staff' ? '600' : ''
-              }}
-            >
-              <Users className="w-4 h-4" />
-              Wasper Media Staff
-            </TabsTrigger>
-            <TabsTrigger 
-              value="wasper-media" 
-              className="flex items-center gap-2"
-              style={{
-                backgroundColor: activeSection === 'wasper-media' ? '#F5C72E' : '',
-                color: activeSection === 'wasper-media' ? '#333132' : '',
-                fontWeight: activeSection === 'wasper-media' ? '600' : ''
-              }}
-            >
-              <Target className="w-4 h-4" />
-              Wasper Media
-            </TabsTrigger>
-          </TabsList>
+        <div className="px-6">
+          {/* Main Navigation Tabs */}
+          <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
+            <TabsList className="grid w-full grid-cols-6">
+              <TabsTrigger 
+                value="wasper-ai" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'wasper-ai' ? '#F5C72E' : '',
+                  color: activeSection === 'wasper-ai' ? '#333132' : '',
+                  fontWeight: activeSection === 'wasper-ai' ? '600' : ''
+                }}
+              >
+                <BarChart3 className="w-4 h-4" />
+                Wasper AI Business
+              </TabsTrigger>
+              <TabsTrigger 
+                value="client-management" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'client-management' ? '#F5C72E' : '',
+                  color: activeSection === 'client-management' ? '#333132' : '',
+                  fontWeight: activeSection === 'client-management' ? '600' : ''
+                }}
+              >
+                <UserCheck className="w-4 h-4" />
+                Client Management
+              </TabsTrigger>
+              <TabsTrigger 
+                value="revenue" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'revenue' ? '#F5C72E' : '',
+                  color: activeSection === 'revenue' ? '#333132' : '',
+                  fontWeight: activeSection === 'revenue' ? '600' : ''
+                }}
+              >
+                <CreditCard className="w-4 h-4" />
+                Revenue & Costs
+              </TabsTrigger>
+              <TabsTrigger 
+                value="calendar" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'calendar' ? '#F5C72E' : '',
+                  color: activeSection === 'calendar' ? '#333132' : '',
+                  fontWeight: activeSection === 'calendar' ? '600' : ''
+                }}
+              >
+                <Calendar className="w-4 h-4" />
+                Planning Calls
+              </TabsTrigger>
+              <TabsTrigger 
+                value="wasper-staff" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'wasper-staff' ? '#F5C72E' : '',
+                  color: activeSection === 'wasper-staff' ? '#333132' : '',
+                  fontWeight: activeSection === 'wasper-staff' ? '600' : ''
+                }}
+              >
+                <Users className="w-4 h-4" />
+                Wasper Media Staff
+              </TabsTrigger>
+              <TabsTrigger 
+                value="wasper-media" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'wasper-media' ? '#F5C72E' : '',
+                  color: activeSection === 'wasper-media' ? '#333132' : '',
+                  fontWeight: activeSection === 'wasper-media' ? '600' : ''
+                }}
+              >
+                <Target className="w-4 h-4" />
+                Wasper Media
+              </TabsTrigger>
+            </TabsList>
 
 
 
@@ -2597,6 +2598,7 @@ const AdminDashboard = () => {
             </div>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
     </div>
   );
