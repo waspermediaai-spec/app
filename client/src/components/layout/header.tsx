@@ -72,14 +72,6 @@ export default function Header() {
               >
                 Launch Wasper
               </button>
-              {/* TEMPORARY - Remove before deployment */}
-              <button
-                onClick={() => navigate('/admin-login')}
-                className="text-red-600 hover:text-white hover:bg-red-600 transition-all font-bold px-3 py-1 rounded border border-red-600 text-sm"
-                title="Temporary admin access - remove before deployment"
-              >
-                ADMIN
-              </button>
               <button
                 onClick={() => navigate('/about')}
                 className="text-gray-700 hover:text-wasper-dark hover:bg-wasper-gold transition-all font-bold px-4 py-2 rounded-lg"
@@ -150,17 +142,6 @@ export default function Header() {
                 className="block w-full text-left px-3 py-2 text-gray-700 hover:text-wasper-gold transition-colors font-bold"
               >
                 Get in Touch
-              </button>
-              {/* TEMPORARY - Remove before deployment */}
-              <button
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  navigate('/admin-login');
-                }}
-                className="block w-full text-left px-3 py-2 text-red-600 hover:text-red-800 transition-colors font-bold border-t border-red-200 mt-2 pt-2"
-                title="Temporary admin access - remove before deployment"
-              >
-                🔧 ADMIN ACCESS (TEMP)
               </button>
             </div>
           </div>
