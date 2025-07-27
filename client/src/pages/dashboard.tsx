@@ -53,7 +53,8 @@ import {
   Instagram,
   PenTool,
   Calculator,
-  Megaphone
+  Megaphone,
+  Building
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -83,6 +84,8 @@ export default function DashboardPage() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [showSupportEmailForm, setShowSupportEmailForm] = useState(false);
+  const [showDelayedOnboardingModal, setShowDelayedOnboardingModal] = useState(false);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
 
   const [supportEmailData, setSupportEmailData] = useState({
     subject: '',
@@ -483,11 +486,14 @@ export default function DashboardPage() {
       const hasOnboarding = localStorage.getItem('onboarding_completed') === 'true';
       
       if (!hasOnboarding) {
-        navigate('/onboarding');
-        return;
+        // Set up 4-second delay for the business profile modal
+        setTimeout(() => {
+          setShowDelayedOnboardingModal(true);
+        }, 4000);
+        setHasCompletedOnboarding(false);
+      } else {
+        setHasCompletedOnboarding(true);
       }
-
-      setHasCompletedOnboarding(true);
       loadUserData();
     } catch (error) {
       console.error('Error checking user status:', error);
@@ -3268,6 +3274,66 @@ Long-term: ${monthlyStrategy.recommendations.longTerm.join(', ')}`;
                 </div>
               </div>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delayed Business Profile Modal */}
+      <Dialog open={showDelayedOnboardingModal} onOpenChange={(open) => {
+        if (!open) {
+          setShowDelayedOnboardingModal(false);
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              <div className="text-lg font-bold" style={{ color: '#333132' }}>
+                Complete Your Business Profile
+              </div>
+              <div className="text-sm text-gray-600">
+                Unlock your personalized marketing strategy
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 text-center">
+            <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Building className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                <span className="font-medium" style={{ color: '#333132' }}>
+                  Just a few minutes to get started
+                </span>
+              </div>
+              <p className="text-sm text-gray-700">
+                Complete your business profile to access marketing strategies, 
+                competitor analysis, personalized task recommendations, and much more.
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                onClick={() => {
+                  setShowDelayedOnboardingModal(false);
+                  navigate('/onboarding');
+                }}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="flex-1 hover:opacity-90"
+              >
+                <Building className="w-4 h-4 mr-2" />
+                Complete Profile
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowDelayedOnboardingModal(false)}
+                className="flex-1"
+              >
+                Maybe Later
+              </Button>
+            </div>
+
+            <p className="text-xs text-gray-500">
+              You can always complete this later by visiting the onboarding page
+            </p>
           </div>
         </DialogContent>
       </Dialog>
