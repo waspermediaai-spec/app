@@ -2,11 +2,20 @@ import { google } from 'googleapis';
 
 // Initialize Google Drive API with service account credentials
 const initializeDriveAPI = () => {
-  if (!process.env.GOOGLE_CLOUD_CLIENT_EMAIL || !process.env.GOOGLE_CLOUD_PRIVATE_KEY || !process.env.GOOGLE_CLOUD_PROJECT_ID) {
+  if (!process.env.GOOGLE_API_KEY && (!process.env.GOOGLE_CLOUD_CLIENT_EMAIL || !process.env.GOOGLE_CLOUD_PRIVATE_KEY)) {
     console.warn('Google Drive API credentials not configured. Using demo mode.');
     return null;
   }
 
+  // Use API Key if available (simpler setup)
+  if (process.env.GOOGLE_API_KEY) {
+    return google.drive({ 
+      version: 'v3', 
+      auth: process.env.GOOGLE_API_KEY 
+    });
+  }
+
+  // Fallback to service account
   const auth = new google.auth.JWT(
     process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
     undefined,
