@@ -3176,7 +3176,22 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       // Generate temporary password
       const temporaryPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
 
-      // For now, we'll store this in memory. In production, this would be stored in the database
+      // Add the new staff member to the authentication system dynamically
+      const { staffUsers } = require('./staff-auth');
+      const bcrypt = require('bcryptjs');
+      
+      // Add to in-memory staff users (in production this should be in database)
+      staffUsers[username] = {
+        password: bcrypt.hashSync(temporaryPassword, 10),
+        name,
+        role,
+        department,
+        email,
+        permissions,
+        location,
+        currency
+      };
+      
       console.log(`✅ Admin created staff member: ${email} (${role})`);
       console.log(`   Username: ${username}`);
       console.log(`   Temporary password: ${temporaryPassword}`);

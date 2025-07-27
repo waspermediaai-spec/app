@@ -17,7 +17,7 @@ export interface StaffUser {
 }
 
 // Staff members database (in production, this would be in the database)
-const staffUsers: Record<string, { 
+export const staffUsers: Record<string, { 
   password: string; 
   name: string; 
   role: string; 
@@ -164,6 +164,16 @@ const staffUsers: Record<string, {
     department: 'Wasper AI Business',
     email: 'business@wasper.ai',
     permissions: 'manager',
+    location: 'ireland',
+    currency: 'EUR'
+  },
+  'dace': {
+    password: bcrypt.hashSync('azbr9olh3tdnvhl5', 10),
+    name: 'Dace',
+    role: 'Social Media Manager',
+    department: 'Social Media',
+    email: 'dace@waspermedia.ie',
+    permissions: 'standard',
     location: 'ireland',
     currency: 'EUR'
   },
