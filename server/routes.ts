@@ -3507,29 +3507,10 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   // Get Impact clients with social media accounts (now from database)
   app.get('/api/social-media/impact-clients', staffAuthMiddleware, async (req, res) => {
     try {
-      // Get approved clients with their social media accounts
-      const clientsWithAccounts = await db
-        .select({
-          id: clientOnboarding.id,
-          businessName: clientOnboarding.businessName,
-          industry: clientOnboarding.industry,
-          monthlyBudget: clientOnboarding.monthlyBudget,
-          subscriptionTier: clientOnboarding.subscriptionTier,
-          contactPerson: clientOnboarding.contactPerson,
-          onboardingStatus: clientOnboarding.onboardingStatus,
-          socialAccounts: {
-            id: socialMediaAccounts.id,
-            platform: socialMediaAccounts.platform,
-            accountHandle: socialMediaAccounts.accountHandle,
-            accountName: socialMediaAccounts.accountName,
-            isConnected: socialMediaAccounts.isConnected,
-            followers: socialMediaAccounts.followers,
-            postsCount: socialMediaAccounts.postsCount,
-            connectionStatus: socialMediaAccounts.connectionStatus
-          }
-        })
+      // Get approved clients first
+      const approvedClients = await db
+        .select()
         .from(clientOnboarding)
-        .leftJoin(socialMediaAccounts, eq(clientOnboarding.id, socialMediaAccounts.clientOnboardingId))
         .where(and(
           eq(clientOnboarding.approvedByAccountManager, true),
           or(
@@ -3538,36 +3519,38 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           )
         ));
 
-      // Group accounts by client
-      const clientsMap = new Map();
-      clientsWithAccounts.forEach(row => {
-        if (!clientsMap.has(row.id)) {
-          clientsMap.set(row.id, {
-            id: row.id,
-            name: row.businessName,
-            industry: row.industry,
-            monthlyBudget: row.monthlyBudget,
-            status: 'active',
-            tier: row.subscriptionTier,
-            contactPerson: row.contactPerson,
-            socialAccounts: {},
-            lastActivity: new Date().toISOString(),
-            nextPost: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-          });
-        }
+      // Get social media accounts for each client
+      const impactClients = [];
+      for (const client of approvedClients) {
+        const socialAccounts = await db
+          .select()
+          .from(socialMediaAccounts)
+          .where(eq(socialMediaAccounts.clientOnboardingId, client.id));
 
-        if (row.socialAccounts.platform) {
-          clientsMap.get(row.id).socialAccounts[row.socialAccounts.platform] = {
-            connected: row.socialAccounts.isConnected,
-            followers: row.socialAccounts.followers || 0,
-            handle: row.socialAccounts.accountHandle || '',
-            posts: row.socialAccounts.postsCount || 0,
-            status: row.socialAccounts.connectionStatus
+        const socialAccountsMap: any = {};
+        socialAccounts.forEach(account => {
+          socialAccountsMap[account.platform] = {
+            connected: account.isConnected,
+            followers: account.followers || 0,
+            handle: account.accountHandle || '',
+            posts: account.postsCount || 0,
+            status: account.connectionStatus
           };
-        }
-      });
+        });
 
-      const impactClients = Array.from(clientsMap.values());
+        impactClients.push({
+          id: client.id,
+          name: client.businessName,
+          industry: client.industry,
+          monthlyBudget: client.monthlyBudget,
+          status: 'active',
+          tier: client.subscriptionTier,
+          contactPerson: client.contactPerson,
+          socialAccounts: socialAccountsMap,
+          lastActivity: new Date().toISOString(),
+          nextPost: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+        });
+      }
 
       res.json({ clients: impactClients });
     } catch (error) {

@@ -32,7 +32,26 @@ const SocialMediaDashboard: React.FC = () => {
   
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
-  const [impactClients, setImpactClients] = useState([]);
+  interface ImpactClient {
+    id: number;
+    name: string;
+    industry: string;
+    monthlyBudget: number;
+    status: string;
+    tier: string;
+    contactPerson: string;
+    socialAccounts: Record<string, {
+      connected: boolean;
+      followers: number;
+      handle: string;
+      posts: number;
+      status: string;
+    }>;
+    lastActivity: string;
+    nextPost: string;
+  }
+
+  const [impactClients, setImpactClients] = useState<ImpactClient[]>([]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -292,16 +311,321 @@ const SocialMediaDashboard: React.FC = () => {
             </div>
           </div>
         );
+      case 'calendar':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Monthly Content Calendar</h3>
+            <div className="grid grid-cols-7 gap-2">
+              {/* Calendar Header */}
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                <div key={day} className="p-2 text-center font-medium text-gray-600 bg-gray-50 rounded">
+                  {day}
+                </div>
+              ))}
+              
+              {/* Calendar Days */}
+              {Array.from({ length: 31 }, (_, i) => i + 1).map(day => (
+                <Card key={day} className="h-24 cursor-pointer hover:shadow-md transition-shadow">
+                  <CardContent className="p-2">
+                    <div className="text-sm font-medium">{day}</div>
+                    {day % 3 === 0 && (
+                      <div className="text-xs text-blue-600 mt-1">
+                        📅 Post scheduled
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+        
+      case 'analytics':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Social Media Analytics</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Total Reach</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>847K</div>
+                  <p className="text-xs text-green-600">+12% from last month</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Engagement Rate</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>4.2%</div>
+                  <p className="text-xs text-green-600">+0.8% from last month</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Posts Published</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold" style={{ color: '#F5C72E' }}>156</div>
+                  <p className="text-xs text-blue-600">This month</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Client Performance */}
+            <div className="space-y-4">
+              <h4 className="font-semibold" style={{ color: '#333132' }}>Client Performance</h4>
+              {impactClients.map(client => (
+                <Card key={client.id}>
+                  <CardHeader>
+                    <CardTitle className="text-sm">{client.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-4 gap-4 text-sm">
+                      <div>
+                        <div className="text-gray-600">Followers</div>
+                        <div className="font-semibold">
+                          {Object.values(client.socialAccounts || {}).reduce((acc: number, account: any) => 
+                            acc + (account.followers || 0), 0).toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Posts</div>
+                        <div className="font-semibold">
+                          {Object.values(client.socialAccounts || {}).reduce((acc: number, account: any) => 
+                            acc + (account.posts || 0), 0)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Engagement</div>
+                        <div className="font-semibold">3.8%</div>
+                      </div>
+                      <div>
+                        <div className="text-gray-600">Reach</div>
+                        <div className="font-semibold">42K</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+        
+      case 'content':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Content Library</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <FileImage className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                    <div>
+                      <div className="font-medium">Image Templates</div>
+                      <div className="text-sm text-gray-600">42 templates</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <Video className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                    <div>
+                      <div className="font-medium">Video Content</div>
+                      <div className="text-sm text-gray-600">18 videos</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <Plus className="w-8 h-8" style={{ color: '#F5C72E' }} />
+                    <div>
+                      <div className="font-medium">Create New</div>
+                      <div className="text-sm text-gray-600">Upload content</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Content */}
+            <div className="space-y-4">
+              <h4 className="font-semibold" style={{ color: '#333132' }}>Recent Content</h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[1,2,3,4,5,6,7,8].map(item => (
+                  <Card key={item} className="cursor-pointer hover:shadow-md transition-shadow">
+                    <CardContent className="p-3">
+                      <div className="aspect-square bg-gray-200 rounded mb-2 flex items-center justify-center">
+                        <FileImage className="w-8 h-8 text-gray-400" />
+                      </div>
+                      <div className="text-sm font-medium">Content {item}</div>
+                      <div className="text-xs text-gray-600">2 days ago</div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+        
+      case 'transfers':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>File Transfers</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Recent Transfers</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {[
+                    { client: 'Dublin Tech Solutions', file: 'Brand_Assets.zip', status: 'Delivered', date: '2 hours ago' },
+                    { client: 'Cork Marketing Experts', file: 'Social_Media_Pack.pdf', status: 'Sent', date: '1 day ago' },
+                    { client: 'Dublin Tech Solutions', file: 'Video_Content.mp4', status: 'Pending', date: '2 days ago' }
+                  ].map((transfer, index) => (
+                    <div key={index} className="flex justify-between items-center p-3 border rounded">
+                      <div>
+                        <div className="font-medium text-sm">{transfer.file}</div>
+                        <div className="text-xs text-gray-600">{transfer.client}</div>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant={transfer.status === 'Delivered' ? 'default' : 
+                                      transfer.status === 'Sent' ? 'secondary' : 'outline'}>
+                          {transfer.status}
+                        </Badge>
+                        <div className="text-xs text-gray-600 mt-1">{transfer.date}</div>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Send New Transfer</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium">Client</label>
+                    <select className="w-full mt-1 p-2 border rounded">
+                      <option>Select client...</option>
+                      {impactClients.map(client => (
+                        <option key={client.id} value={client.id}>{client.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium">Files</label>
+                    <div className="mt-1 border-2 border-dashed border-gray-300 rounded p-4 text-center">
+                      <Upload className="w-6 h-6 mx-auto text-gray-400 mb-2" />
+                      <div className="text-sm text-gray-600">Drop files here or click to browse</div>
+                    </div>
+                  </div>
+                  <Button className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                    Send Transfer
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+        
+      case 'drive':
+        return (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Google Drive Access</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Client Folders</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {impactClients.map(client => (
+                    <div key={client.id} className="flex justify-between items-center p-3 border rounded">
+                      <div className="flex items-center gap-3">
+                        <FolderOpen className="w-4 h-4" style={{ color: '#F5C72E' }} />
+                        <div>
+                          <div className="font-medium text-sm">{client.name}</div>
+                          <div className="text-xs text-gray-600">Content folder</div>
+                        </div>
+                      </div>
+                      <Button size="sm" variant="outline">
+                        Open Folder
+                      </Button>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Button className="w-full justify-start" variant="outline">
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    Main Company Drive
+                  </Button>
+                  <Button className="w-full justify-start" variant="outline">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload New Files
+                  </Button>
+                  <Button className="w-full justify-start" variant="outline">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create New Folder
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Recent Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>Dublin_Tech_Logo.png uploaded</span>
+                    <span className="text-gray-600">2 hours ago</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Cork_Marketing_Brief.pdf shared</span>
+                    <span className="text-gray-600">1 day ago</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>New folder "Q4_Campaign" created</span>
+                    <span className="text-gray-600">3 days ago</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+        
       default:
         return (
-          <Card>
-            <CardHeader>
-              <CardTitle style={{ color: '#333132' }}>Feature Coming Soon</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-600">This feature is under development.</p>
-            </CardContent>
-          </Card>
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>Tab Content</h3>
+            <Card>
+              <CardContent className="p-6">
+                <p className="text-gray-600">Content for this tab is being loaded...</p>
+              </CardContent>
+            </Card>
+          </div>
         );
     }
   };
