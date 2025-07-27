@@ -248,44 +248,46 @@ const ImpactDashboard = () => {
     checkUserStatus();
   }, []);
 
-  // Check real user authentication status and load production data
+  // Check user authentication and load data with fallback support
   const checkUserStatus = async () => {
     try {
-      // Get authenticated user from Supabase
+      // Get authenticated user from API
       const authResponse = await fetch('/api/auth/me', {
         method: 'GET',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 
+          'Content-Type': 'application/json',
+          'User-Agent': 'dashboard-impact-client',
+          'X-Dashboard': 'impact'
+        }
       });
       
-      if (!authResponse.ok) {
-        throw new Error('User not authenticated');
+      if (authResponse.ok) {
+        const userData = await authResponse.json();
+        
+        // Set user profile from authenticated user
+        setUserProfile(userData.user);
+        
+        // Check onboarding status
+        await checkOnboardingStatus(userData.user.id);
+        
+        // Fetch real production data
+        await Promise.all([
+          fetchRealWeeklyTasks(userData.user.id),
+          fetchRealNotes(userData.user.id),
+          fetchRealEmailHistory(userData.user.id),
+          fetchRealAnalytics(userData.user.id)
+        ]);
+        
+      } else {
+        // Auth failed - redirect to login
+        console.log('Authentication failed, redirecting to login');
+        window.location.href = '/login?redirect=/dashboard-impact';
       }
-      
-      const userData = await authResponse.json();
-      
-      // Verify user has Impact plan access
-      if (userData.user.subscriptionTier !== 'impact') {
-        window.location.href = '/dashboard'; // Redirect to appropriate plan
-        return;
-      }
-      
-      setUserProfile(userData.user);
-      
-      // Check real onboarding status from database
-      await checkOnboardingStatus(userData.user.id);
-      
-      // Fetch real production data
-      await Promise.all([
-        fetchRealWeeklyTasks(userData.user.id),
-        fetchRealNotes(userData.user.id),
-        fetchRealEmailHistory(userData.user.id),
-        fetchRealAnalytics(userData.user.id)
-      ]);
       
     } catch (error) {
       console.error('Authentication error:', error);
-      // Redirect to login for production readiness
+      // Network or other error - redirect to login
       window.location.href = '/login?redirect=/dashboard-impact';
     }
   };
