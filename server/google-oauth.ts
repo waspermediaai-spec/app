@@ -1,22 +1,27 @@
-import { google } from 'googleapis';
+const { google } = require('googleapis');
 
 // OAuth2 configuration for Google Drive
-export const getOAuth2Client = () => {
+const getOAuth2Client = () => {
   if (!process.env.GOOGLE_OAUTH_CLIENT_ID || !process.env.GOOGLE_OAUTH_CLIENT_SECRET) {
     throw new Error('Google OAuth credentials not configured');
   }
 
+  // Get the current domain from Replit environment or default to localhost
+  const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
+    `https://${process.env.REPLIT_DEV_DOMAIN}` : 
+    'http://localhost:5000';
+  
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_OAUTH_CLIENT_ID,
     process.env.GOOGLE_OAUTH_CLIENT_SECRET,
-    `${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:5000'}/auth/google/callback`
+    `${baseUrl}/auth/google/callback`
   );
 
   return oauth2Client;
 };
 
 // Generate authorization URL
-export const getAuthUrl = () => {
+const getAuthUrl = () => {
   const oauth2Client = getOAuth2Client();
   
   const scopes = [
@@ -33,7 +38,7 @@ export const getAuthUrl = () => {
 };
 
 // Exchange authorization code for tokens
-export const getTokensFromCode = async (code: string) => {
+const getTokensFromCode = async (code: string) => {
   const oauth2Client = getOAuth2Client();
   const { tokens } = await oauth2Client.getToken(code);
   oauth2Client.setCredentials(tokens);
@@ -41,8 +46,15 @@ export const getTokensFromCode = async (code: string) => {
 };
 
 // Create Drive API instance with OAuth2
-export const getDriveWithOAuth = (tokens: any) => {
+const getDriveWithOAuth = (tokens: any) => {
   const oauth2Client = getOAuth2Client();
   oauth2Client.setCredentials(tokens);
   return google.drive({ version: 'v3', auth: oauth2Client });
+};
+
+module.exports = {
+  getOAuth2Client,
+  getAuthUrl,
+  getTokensFromCode,
+  getDriveWithOAuth
 };

@@ -3212,15 +3212,51 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Google OAuth routes
+  // Google OAuth routes - Direct implementation to avoid module issues
   app.get('/auth/google', (req, res) => {
     try {
-      const { getAuthUrl } = require('./google-oauth');
-      const authUrl = getAuthUrl();
+      console.log('🔑 Starting Google Drive OAuth flow...');
+      
+      // Check credentials
+      if (!process.env.GOOGLE_OAUTH_CLIENT_ID || !process.env.GOOGLE_OAUTH_CLIENT_SECRET) {
+        console.error('❌ Missing Google OAuth credentials');
+        return res.status(500).json({ 
+          error: 'OAuth credentials not configured' 
+        });
+      }
+      
+      console.log('✅ OAuth credentials found');
+      
+      // Direct OAuth setup using imported google
+      
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
+        `https://${process.env.REPLIT_DEV_DOMAIN}` : 
+        'http://localhost:5000';
+      
+      const oauth2Client = new google.auth.OAuth2(
+        process.env.GOOGLE_OAUTH_CLIENT_ID,
+        process.env.GOOGLE_OAUTH_CLIENT_SECRET,
+        `${baseUrl}/auth/google/callback`
+      );
+      
+      const scopes = [
+        'https://www.googleapis.com/auth/drive',
+        'https://www.googleapis.com/auth/drive.file'
+      ];
+
+      const authUrl = oauth2Client.generateAuthUrl({
+        access_type: 'offline',
+        scope: scopes,
+      });
+      
+      console.log('📧 Generated auth URL:', authUrl);
       res.redirect(authUrl);
     } catch (error) {
-      console.error('OAuth error:', error);
-      res.status(500).json({ error: 'OAuth configuration error' });
+      console.error('❌ OAuth error:', error);
+      res.status(500).json({ 
+        error: 'OAuth configuration error',
+        details: error.message 
+      });
     }
   });
 
@@ -3228,37 +3264,53 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     try {
       const { code } = req.query;
       if (!code) {
-        return res.status(400).json({ error: 'Authorization code required' });
+        console.error('❌ No authorization code received');
+        return res.redirect('/dashboard-impact?google_auth=error&reason=no_code');
       }
 
-      const { getTokensFromCode } = require('./google-oauth');
-      const { tokens } = await getTokensFromCode(code as string);
+      console.log('🔑 Processing OAuth callback with code...');
+      
+      // Direct OAuth handling using imported google
+      
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
+        `https://${process.env.REPLIT_DEV_DOMAIN}` : 
+        'http://localhost:5000';
+      
+      const oauth2Client = new google.auth.OAuth2(
+        process.env.GOOGLE_OAUTH_CLIENT_ID,
+        process.env.GOOGLE_OAUTH_CLIENT_SECRET,
+        `${baseUrl}/auth/google/callback`
+      );
+      
+      // Exchange code for tokens
+      const { tokens } = await oauth2Client.getToken(code as string);
+      oauth2Client.setCredentials(tokens);
       
       // Store tokens in session (in production, use secure storage)
       (req as any).session.googleTokens = tokens;
+      console.log('✅ Tokens stored in session');
       
       // Test folder creation with OAuth tokens
       try {
-        const { getDriveWithOAuth } = require('./google-oauth');
-        const drive = getDriveWithOAuth(tokens);
+        const drive = google.drive({ version: 'v3', auth: oauth2Client });
         
         const testFolder = await drive.files.create({
           requestBody: {
-            name: 'Wasper AI - OAuth Test Folder',
+            name: 'Wasper AI - OAuth Test Folder ' + new Date().toISOString().slice(0, 10),
             mimeType: 'application/vnd.google-apps.folder'
           },
           fields: 'id, name, webViewLink'
         });
         
         console.log('✅ Google Drive OAuth working! Test folder created:', testFolder.data);
+        res.redirect('/dashboard-impact?google_auth=success&folder_id=' + testFolder.data.id);
       } catch (testError) {
-        console.error('OAuth test folder creation failed:', testError);
+        console.error('❌ OAuth test folder creation failed:', testError);
+        res.redirect('/dashboard-impact?google_auth=partial&reason=folder_creation_failed');
       }
-      
-      res.redirect('/dashboard?google_auth=success');
     } catch (error) {
-      console.error('OAuth callback error:', error);
-      res.redirect('/dashboard?google_auth=error');
+      console.error('❌ OAuth callback error:', error);
+      res.redirect('/dashboard-impact?google_auth=error&reason=callback_error');
     }
   });
 

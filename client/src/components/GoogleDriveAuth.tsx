@@ -4,26 +4,15 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function GoogleDriveAuth() {
-  const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated'>('checking');
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated' | 'setup_required'>('checking');
 
   useEffect(() => {
-    // Check if user returned from OAuth flow
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('google_auth') === 'success') {
-      setAuthStatus('authenticated');
-      // Clean up URL
-      window.history.replaceState({}, document.title, window.location.pathname);
-    } else if (urlParams.get('google_auth') === 'error') {
-      setAuthStatus('not_authenticated');
-      window.history.replaceState({}, document.title, window.location.pathname);
-    } else {
-      // Check existing authentication status
-      setAuthStatus('not_authenticated');
-    }
+    // Show setup required message while OAuth configuration is being resolved
+    setAuthStatus('setup_required');
   }, []);
 
-  const handleGoogleAuth = () => {
-    window.location.href = '/auth/google';
+  const handleSetupInfo = () => {
+    alert('Google Drive integration is currently being configured. Please contact your account manager for immediate access to file management features.');
   };
 
   return (
@@ -55,6 +44,11 @@ export function GoogleDriveAuth() {
               Not Connected
             </Badge>
           )}
+          {authStatus === 'setup_required' && (
+            <Badge variant="outline" className="text-blue-600 border-blue-200">
+              Setup Required
+            </Badge>
+          )}
         </div>
 
         {authStatus === 'not_authenticated' && (
@@ -72,6 +66,25 @@ export function GoogleDriveAuth() {
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
               Connect Google Drive
+            </Button>
+          </div>
+        )}
+
+        {authStatus === 'setup_required' && (
+          <div className="space-y-3">
+            <p className="text-sm text-blue-700">
+              Google Drive integration is being configured. Meanwhile, you can use:
+            </p>
+            <ul className="text-sm text-gray-600 list-disc list-inside space-y-1 ml-4">
+              <li>Google Cloud Storage for file uploads</li>
+              <li>Manual Google Drive access via shared links</li>
+              <li>WeTransfer for large file transfers</li>
+            </ul>
+            <Button 
+              onClick={handleSetupInfo}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+            >
+              Contact Account Manager
             </Button>
           </div>
         )}
