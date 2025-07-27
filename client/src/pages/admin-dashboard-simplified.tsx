@@ -519,9 +519,9 @@ const AdminDashboard = () => {
               value="client-management" 
               className="flex items-center gap-2"
               style={{
-                backgroundColor: activeSection === 'client-management' ? '#F5C72E' : '#FF6B35',
-                color: '#FFFFFF',
-                fontWeight: '700'
+                backgroundColor: activeSection === 'client-management' ? '#F5C72E' : '',
+                color: activeSection === 'client-management' ? '#333132' : '',
+                fontWeight: activeSection === 'client-management' ? '600' : ''
               }}
             >
               <UserCheck className="w-4 h-4" />
