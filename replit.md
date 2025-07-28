@@ -177,6 +177,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - Priority support with custom strategy adjustments
 - All platform integrations included (no extra cost)
 - Advanced analytics and industry reports
+- Paid ads campaigns management on Meta, Google, TikTok
 - 25GB Google Cloud Storage allocation
 
 **Impact Plan (€899+/mo + 23% VAT):**
