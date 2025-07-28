@@ -170,11 +170,13 @@ export default function LoginPage() {
                 <p className="text-sm text-gray-600 mb-4">
                   Choose from our flexible pricing options to get started
                 </p>
-                <Link href="/#pricing">
-                  <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }} className="font-semibold">
-                    View Pricing Plans
-                  </Button>
-                </Link>
+                <Button 
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }} 
+                  className="font-semibold"
+                  onClick={() => window.location.href = '/#pricing'}
+                >
+                  View Pricing Plans
+                </Button>
               </CardContent>
             </Card>
           )}
