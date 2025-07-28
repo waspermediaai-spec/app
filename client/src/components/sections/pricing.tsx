@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Check, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
+import { Check, X, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Pricing() {
@@ -31,6 +31,38 @@ export default function Pricing() {
     } else {
       // Other plans go through login/signup first
       navigate(`/login?plan=${planKey}`);
+    }
+  };
+
+  const getExcludedFeatures = (planName: string) => {
+    switch (planName) {
+      case 'Free':
+        return [
+          'Dashboard access',
+          'Task management',
+          'Cloud storage',
+          'Strategy documents',
+          'Human support'
+        ];
+      case 'Essentials':
+        return [
+          'Human support calls',
+          'Paid ads management',
+          'Dedicated account manager',
+          'Video shoots',
+          'Custom campaigns'
+        ];
+      case 'Growth':
+        return [
+          'Dedicated account manager',
+          'Video shoots',
+          'WhatsApp Business integration',
+          'Staff collaboration tools'
+        ];
+      case 'Impact':
+        return []; // Impact has everything
+      default:
+        return [];
     }
   };
 
@@ -172,7 +204,8 @@ export default function Pricing() {
                 
                 {/* Features */}
                 <div className="bg-gray-50 rounded-2xl p-6 mb-8 flex-grow">
-                  <ul className="space-y-4">
+                  {/* Included Features */}
+                  <ul className="space-y-4 mb-4">
                     {plan.features.map((feature, featureIndex) => (
                       <li key={featureIndex} className="flex items-start">
                         <div className="w-6 h-6 bg-wasper-gold rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
@@ -182,6 +215,20 @@ export default function Pricing() {
                       </li>
                     ))}
                   </ul>
+                  
+                  {/* Excluded Features with X marks */}
+                  {getExcludedFeatures(plan.name).length > 0 && (
+                    <ul className="space-y-3 opacity-75 border-t border-gray-200 pt-4">
+                      {getExcludedFeatures(plan.name).map((feature, featureIndex) => (
+                        <li key={featureIndex} className="flex items-start">
+                          <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
+                            <X className="w-4 h-4 text-red-500 font-bold" />
+                          </div>
+                          <span className="text-gray-500 font-medium leading-relaxed line-through">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 
                 {/* CTA Button */}

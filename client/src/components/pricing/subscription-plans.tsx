@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Check, Sparkles, MessageCircle, TrendingUp, Crown, Rocket, Target, Zap, Info } from 'lucide-react';
+import { Check, X, Sparkles, MessageCircle, TrendingUp, Crown, Rocket, Target, Zap, Info } from 'lucide-react';
 import { PLANS } from '@/lib/stripe';
 import { trackEvent } from '@/lib/analytics';
 
@@ -20,6 +20,38 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
     setSelectedPlan(planId);
     trackEvent('subscription_plan_selected', 'pricing', planId);
     onPlanSelect(planId);
+  };
+
+  const getExcludedFeatures = (planId: string) => {
+    switch (planId) {
+      case 'free':
+        return [
+          'Dashboard access',
+          'Task management',
+          'Cloud storage',
+          'Strategy documents',
+          'Human support'
+        ];
+      case 'essentials':
+        return [
+          'Human support calls',
+          'Paid ads management',
+          'Dedicated account manager',
+          'Video shoots',
+          'Custom campaigns'
+        ];
+      case 'growth':
+        return [
+          'Dedicated account manager',
+          'Video shoots',
+          'WhatsApp Business integration',
+          'Staff collaboration tools'
+        ];
+      case 'impact':
+        return []; // Impact has everything
+      default:
+        return [];
+    }
   };
 
   const getPlanComparison = (planId: string) => {
@@ -159,14 +191,29 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
               </div>
 
               {/* Features - flexible content */}
-              <ul className="space-y-3 flex-grow">
-                {plan.features.map((feature, index) => (
-                  <li key={index} className="flex items-start text-sm">
-                    <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-700">{feature}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex-grow">
+                {/* Included Features */}
+                <ul className="space-y-3 mb-4">
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start text-sm">
+                      <Check className="w-4 h-4 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                      <span className="text-gray-700">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                
+                {/* Excluded Features with X marks */}
+                {getExcludedFeatures && getExcludedFeatures(key).length > 0 && (
+                  <ul className="space-y-2 opacity-75">
+                    {getExcludedFeatures && getExcludedFeatures(key).map((feature, index) => (
+                      <li key={index} className="flex items-start text-sm">
+                        <X className="w-4 h-4 text-red-400 mr-3 mt-0.5 flex-shrink-0" />
+                        <span className="text-gray-500 line-through">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               {/* Fixed bottom section - positioned at card bottom */}
               <div className="mt-auto pt-4 text-center">

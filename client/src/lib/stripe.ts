@@ -17,6 +17,7 @@ export const PLANS = {
       'Basic AI conversations',
       'Marketing persona selection'
     ],
+
     stripePriceId: null,
   },
   essentials: {
@@ -34,6 +35,7 @@ export const PLANS = {
       'Automated reminders',
       '5GB Google Cloud Storage'
     ],
+
     stripePriceId: import.meta.env.VITE_STRIPE_ESSENTIALS_PRICE_ID,
   },
   growth: {
@@ -50,6 +52,7 @@ export const PLANS = {
       'Paid ads campaigns management on Meta, Google, TikTok',
       '25GB Google Cloud Storage'
     ],
+
     stripePriceId: import.meta.env.VITE_STRIPE_GROWTH_PRICE_ID,
   },
   impact: {
@@ -67,6 +70,7 @@ export const PLANS = {
       'Custom campaigns',
       '50GB Google Cloud Storage'
     ],
+
     stripePriceId: import.meta.env.VITE_STRIPE_IMPACT_PRICE_ID,
   },
 } as const;
