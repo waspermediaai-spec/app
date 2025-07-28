@@ -347,11 +347,11 @@ export default function LoginPage() {
                   navigate('/');
                   // Small delay to allow navigation to complete, then scroll to chat
                   setTimeout(() => {
-                    const chatSection = document.getElementById('chat');
+                    const chatSection = document.querySelector('[data-chat-section]');
                     if (chatSection) {
                       chatSection.scrollIntoView({ behavior: 'smooth' });
                     }
-                  }, 100);
+                  }, 200);
                 }}
               >
                 Try Free AI Chat Instead
