@@ -339,14 +339,23 @@ export default function LoginPage() {
               <p className="text-sm mb-4" style={{ color: '#333132' }}>
                 Experience our AI marketing assistant with no signup required!
               </p>
-              <Link href="/#chat">
-                <Button 
-                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                  className="w-full font-semibold hover:opacity-90"
-                >
-                  Try Free AI Chat Instead
-                </Button>
-              </Link>
+              <Button 
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="w-full font-semibold hover:opacity-90"
+                onClick={() => {
+                  // Navigate to homepage first
+                  navigate('/');
+                  // Small delay to allow navigation to complete, then scroll to chat
+                  setTimeout(() => {
+                    const chatSection = document.getElementById('chat');
+                    if (chatSection) {
+                      chatSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }, 100);
+                }}
+              >
+                Try Free AI Chat Instead
+              </Button>
             </CardContent>
           </Card>
 
