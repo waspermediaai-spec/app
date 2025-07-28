@@ -338,29 +338,7 @@ export default function LoginPage() {
             </CardContent>
           </Card>
 
-          {/* Demo Login for Testing */}
-          <Card className="border-gray-200">
-            <CardContent className="p-4 text-center">
-              <p className="text-xs text-gray-500 mb-2">For Testing:</p>
-              <Button 
-                variant="outline" 
-                onClick={() => {
-                  setFormData({
-                    ...formData,
-                    email: 'demo@wasper.ai',
-                    password: 'demo123'
-                  });
-                  toast({
-                    title: 'Demo credentials loaded',
-                    description: 'Click Sign In to access the dashboard',
-                  });
-                }}
-                size="sm"
-              >
-                Load Demo Login
-              </Button>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
       
