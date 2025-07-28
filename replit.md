@@ -158,6 +158,36 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - ✅ Database schema redesign with users, task_lists, task_progress, and subscription tables
 - ✅ Environment-safe development (graceful fallbacks when APIs not configured)
 
+#### ✅ Updated Feature Breakdown by Subscription Plan (July 28, 2025)
+**Free Plan (€0/month):**
+- AI chat access with marketing personas
+- No cloud storage allocated
+- No dashboard access
+
+**Essentials Plan (€49/mo + 23% VAT):**
+- Full dashboard access with AI plan builder
+- Weekly task checklists and progress tracking
+- Email support and automated reminders
+- 1GB Google Cloud Storage allocation
+- Optional integrations add-on (+€79/mo)
+
+**Growth Plan (€399/mo + 23% VAT):**
+- Everything in Essentials
+- 30-min strategy call/month
+- Priority support with custom strategy adjustments
+- All platform integrations included (no extra cost)
+- Advanced analytics and industry reports
+- 10GB Google Cloud Storage allocation
+
+**Impact Plan (€899+/mo + 23% VAT):**
+- Everything in Growth
+- Full human + AI service with dedicated account manager
+- Content creation and custom campaigns
+- Video shoots with booking system
+- WhatsApp Business integration
+- Staff collaboration tools and real-time project management
+- 100GB Google Cloud Storage allocation
+
 #### ✅ Recent Improvements (July 22, 2025)
 - ✅ Implemented Essential Plan direct checkout flow (€49 + 23% VAT = €60.27 total)
 - Enhanced pricing buttons: "Start My Plan" → Direct Stripe checkout → Payment success → Email credentials

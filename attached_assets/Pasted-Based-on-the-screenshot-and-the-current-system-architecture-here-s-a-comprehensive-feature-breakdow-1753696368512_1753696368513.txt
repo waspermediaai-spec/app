@@ -1,0 +1,90 @@
+Based on the screenshot and the current system architecture, here's a comprehensive feature breakdown for each subscription plan:
+
+Free Plan (€0/month)
+✅ Chatbot access only
+✅ Basic AI conversations
+✅ Marketing persona selection (Ethical, Digital, Advertising, Social Media, Hamza Firdous)
+✅ Forever Free Promise
+❌ No dashboard access
+❌ No task management
+❌ No strategy documents
+❌ No progress tracking
+Essentials Plan (€49/month + 23% VAT = €60.27)
+✅ Everything in Free Plan
+✅ Full AI plan builder
+✅ Weekly task checklists
+✅ Progress tracking dashboard
+✅ Email support
+✅ Task completion analytics
+✅ Automated reminders
+✅ Business questionnaire & onboarding
+✅ Marketing strategy generation
+✅ Notes system
+✅ Analytics tab (basic)
+✅ Billing management
+✅ Email history
+Optional Add-on: Platform integrations (+€79/month) - Facebook, Google, TikTok, Analytics, Search Console, Mailchimp
+❌ No human support
+❌ No custom campaigns
+❌ No dedicated account manager
+Growth Plan (€399/month + 23% VAT = €490.77)
+✅ Everything in Essentials
+✅ 30-min strategy call/month
+✅ 2 social posts/week
+✅ Priority support
+✅ Custom strategy adjustments
+✅ All platform integrations included (no extra cost)
+✅ Competitor analysis
+✅ Content calendar generation
+✅ Advanced analytics
+✅ Industry reports (Google Trends, Market Insights, Consumer Behavior)
+✅ Templates & Tools library
+✅ Calendar booking system
+✅ Discovery call scheduling
+❌ No dedicated account manager
+❌ No video shoots
+❌ Limited human interaction
+Impact Plan (€899+/month + 23% VAT)
+✅ Everything in Growth
+✅ Full human + AI service
+✅ Content creation
+✅ Dedicated account manager
+✅ Video shoots
+✅ Custom campaigns
+✅ WhatsApp Business integration
+✅ Social media dashboard access
+✅ Google Drive integration
+✅ File transfer management (WeTransfer)
+✅ Shoot booking system with Google Cloud Storage
+✅ Staff collaboration tools
+✅ Monthly content calendar
+✅ Real-time project management
+✅ 2-hour response SLA
+✅ Custom enterprise solutions
+Staff/Department Access
+Account Manager Dashboard:
+
+Client management system
+Task assignment and tracking
+Client onboarding workflow
+Notes and communication history
+Holiday tracking and invoicing
+Creative Design Dashboard:
+
+Design project management
+Ideas repository with Google Cloud Storage
+Task workflow integration
+Invoice submission system
+Social Media Dashboard:
+
+Content calendar and scheduling
+Google Drive integration
+Analytics and performance tracking
+Client-specific social platform management
+Admin Dashboard:
+
+Complete business oversight
+User management and analytics
+Revenue tracking and reporting
+System health monitoring
+Staff management and gamification
