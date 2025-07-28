@@ -173,7 +173,17 @@ export default function LoginPage() {
                 <Button 
                   style={{ backgroundColor: '#F5C72E', color: '#333132' }} 
                   className="font-semibold"
-                  onClick={() => window.location.href = '/#pricing'}
+                  onClick={() => {
+                    // Navigate to homepage first
+                    navigate('/');
+                    // Small delay to allow navigation to complete, then scroll to pricing
+                    setTimeout(() => {
+                      const pricingSection = document.getElementById('pricing');
+                      if (pricingSection) {
+                        pricingSection.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }, 100);
+                  }}
                 >
                   View Pricing Plans
                 </Button>
