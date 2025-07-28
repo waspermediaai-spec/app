@@ -64,7 +64,8 @@ export default function Pricing() {
         "Progress tracking dashboard",
         "Email support",
         "Task completion analytics",
-        "Automated reminders"
+        "Automated reminders",
+        "5GB Google Cloud Storage"
       ],
       buttonText: "Start My Plan",
       buttonColor: "bg-gradient-to-r from-wasper-gold to-orange-500 hover:from-wasper-gold hover:to-orange-600 text-white border-orange-400",
@@ -81,9 +82,10 @@ export default function Pricing() {
       features: [
         "Everything in Essentials",
         "30-min strategy call/month",
-        "2 social posts/week",
+        "Paid ads campaigns management on Meta, Google, TikTok",
         "Priority support",
-        "Custom strategy adjustments"
+        "Custom strategy adjustments",
+        "25GB Google Cloud Storage"
       ],
       buttonText: "Book Consultation",
       buttonColor: "bg-gradient-to-r from-wasper-gold to-wasper-gold hover:from-wasper-gold hover:to-orange-400 text-wasper-dark border-wasper-gold",
@@ -102,7 +104,8 @@ export default function Pricing() {
         "Content creation",
         "Dedicated account manager",
         "Video shoots",
-        "Custom campaigns"
+        "Custom campaigns",
+        "50GB Google Cloud Storage"
       ],
       buttonText: "Book Discovery Call",
       buttonColor: "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark border-wasper-gold",

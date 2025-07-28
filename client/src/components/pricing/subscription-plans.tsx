@@ -33,9 +33,9 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
       { name: "Brand Strategy Calls", free: false, essentials: false, growth: "20 min/month", impact: "120 min/month" },
       { name: "Email Campaign Management", free: false, essentials: false, growth: false, impact: "4/month" },
       { name: "Competitor Analysis Reports", free: false, essentials: "1/month", growth: "1/month", impact: "Handled by our team" },
-      { name: "Paid Ads Management", free: false, essentials: false, growth: "Included (campaigns vary by business needs)", impact: "Managed by our paid ads specialists" },
+      { name: "Paid Ads Management", free: false, essentials: false, growth: "Meta, Google, TikTok campaigns management", impact: "Managed by our paid ads specialists" },
       { name: "Priority Support", free: false, essentials: "4 working days", growth: "2 working days", impact: "Same day" },
-      { name: "Brand Asset Storage", free: false, essentials: false, growth: "1GB", impact: "10GB" },
+      { name: "Google Cloud Storage", free: "No storage", essentials: "5GB", growth: "25GB", impact: "50GB" },
       { name: "Wasper Graphic Design", free: false, essentials: false, growth: false, impact: "Included" }
     ];
 

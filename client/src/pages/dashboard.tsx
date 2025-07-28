@@ -3564,7 +3564,11 @@ ${typeof competitorAnalysis.analysis === 'object'
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
-                    <span className="text-sm">2 social posts/week</span>
+                    <span className="text-sm">Paid ads campaigns management on Meta, Google, TikTok</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                    <span className="text-sm">25GB Google Cloud Storage</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />

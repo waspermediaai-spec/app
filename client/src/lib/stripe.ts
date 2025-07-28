@@ -31,7 +31,8 @@ export const PLANS = {
       'Progress tracking dashboard',
       'Email support',
       'Task completion analytics',
-      'Automated reminders'
+      'Automated reminders',
+      '5GB Google Cloud Storage'
     ],
     stripePriceId: import.meta.env.VITE_STRIPE_ESSENTIALS_PRICE_ID,
   },
@@ -44,9 +45,10 @@ export const PLANS = {
     features: [
       'Everything in Essentials',
       '30-min strategy call/month',
-      '2 social posts/week',
       'Priority support',
-      'Custom strategy adjustments'
+      'Custom strategy adjustments',
+      'Paid ads campaigns management on Meta, Google, TikTok',
+      '25GB Google Cloud Storage'
     ],
     stripePriceId: import.meta.env.VITE_STRIPE_GROWTH_PRICE_ID,
   },
@@ -62,7 +64,8 @@ export const PLANS = {
       'Content creation',
       'Dedicated account manager',
       'Video shoots',
-      'Custom campaigns'
+      'Custom campaigns',
+      '50GB Google Cloud Storage'
     ],
     stripePriceId: import.meta.env.VITE_STRIPE_IMPACT_PRICE_ID,
   },
