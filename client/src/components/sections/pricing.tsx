@@ -38,22 +38,33 @@ export default function Pricing() {
     switch (planName) {
       case 'Free':
         return [
-          'Dashboard access',
-          'Task management',
-          'Cloud storage',
-          'Strategy documents',
-          'Human support'
-        ];
-      case 'Essentials':
-        return [
+          'Full AI plan builder',
+          'Weekly task checklists', 
+          'Progress tracking dashboard',
+          'Email support',
+          'Task completion analytics',
+          'Automated reminders',
+          'Google Cloud Storage',
           'Human support calls',
           'Paid ads management',
           'Dedicated account manager',
           'Video shoots',
           'Custom campaigns'
         ];
+      case 'Essentials':
+        return [
+          'Human support calls',
+          'Paid ads campaigns management on Meta, Google, TikTok',
+          'Dedicated account manager',
+          'Video shoots',
+          'Custom campaigns',
+          'WhatsApp Business integration',
+          'Staff collaboration tools'
+        ];
       case 'Growth':
         return [
+          'Full human + AI service',
+          'Content creation',
           'Dedicated account manager',
           'Video shoots',
           'WhatsApp Business integration',
@@ -224,7 +235,7 @@ export default function Pricing() {
                           <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
                             <X className="w-4 h-4 text-red-500 font-bold" />
                           </div>
-                          <span className="text-gray-500 font-medium leading-relaxed line-through">{feature}</span>
+                          <span className="text-gray-500 font-medium leading-relaxed">{feature}</span>
                         </li>
                       ))}
                     </ul>

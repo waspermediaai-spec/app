@@ -26,22 +26,33 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
     switch (planId) {
       case 'free':
         return [
-          'Dashboard access',
-          'Task management',
-          'Cloud storage',
-          'Strategy documents',
-          'Human support'
-        ];
-      case 'essentials':
-        return [
+          'Full AI plan builder',
+          'Weekly task checklists', 
+          'Progress tracking dashboard',
+          'Email support',
+          'Task completion analytics',
+          'Automated reminders',
+          'Google Cloud Storage',
           'Human support calls',
           'Paid ads management',
           'Dedicated account manager',
           'Video shoots',
           'Custom campaigns'
         ];
+      case 'essentials':
+        return [
+          'Human support calls',
+          'Paid ads management on Meta, Google, TikTok',
+          'Dedicated account manager',
+          'Video shoots',
+          'Custom campaigns',
+          'WhatsApp Business integration',
+          'Staff collaboration tools'
+        ];
       case 'growth':
         return [
+          'Full human + AI service',
+          'Content creation',
           'Dedicated account manager',
           'Video shoots',
           'WhatsApp Business integration',
@@ -208,7 +219,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                     {getExcludedFeatures && getExcludedFeatures(key).map((feature, index) => (
                       <li key={index} className="flex items-start text-sm">
                         <X className="w-4 h-4 text-red-400 mr-3 mt-0.5 flex-shrink-0" />
-                        <span className="text-gray-500 line-through">{feature}</span>
+                        <span className="text-gray-500">{feature}</span>
                       </li>
                     ))}
                   </ul>
