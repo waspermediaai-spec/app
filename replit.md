@@ -168,7 +168,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - Full dashboard access with AI plan builder
 - Weekly task checklists and progress tracking
 - Email support and automated reminders
-- 1GB Google Cloud Storage allocation
+- 5GB Google Cloud Storage allocation
 - Optional integrations add-on (+€79/mo)
 
 **Growth Plan (€399/mo + 23% VAT):**
@@ -177,7 +177,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - Priority support with custom strategy adjustments
 - All platform integrations included (no extra cost)
 - Advanced analytics and industry reports
-- 10GB Google Cloud Storage allocation
+- 25GB Google Cloud Storage allocation
 
 **Impact Plan (€899+/mo + 23% VAT):**
 - Everything in Growth
@@ -186,7 +186,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - Video shoots with booking system
 - WhatsApp Business integration
 - Staff collaboration tools and real-time project management
-- 100GB Google Cloud Storage allocation
+- 50GB Google Cloud Storage allocation
 
 #### ✅ Recent Improvements (July 22, 2025)
 - ✅ Implemented Essential Plan direct checkout flow (€49 + 23% VAT = €60.27 total)
