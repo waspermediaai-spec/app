@@ -33,7 +33,8 @@ export const PLANS = {
       'Email support',
       'Task completion analytics',
       'Automated reminders',
-      '5GB Google Cloud Storage'
+      '5GB Google Cloud Storage',
+      'Platform integrations (+€79/mo)'
     ],
 
     stripePriceId: import.meta.env.VITE_STRIPE_ESSENTIALS_PRICE_ID,
@@ -49,6 +50,8 @@ export const PLANS = {
       '30-min strategy call/month',
       'Priority support',
       'Custom strategy adjustments',
+      'All platform integrations included',
+      'Advanced analytics and industry reports',
       'Paid ads campaigns management on Meta, Google, TikTok',
       '25GB Google Cloud Storage'
     ],
@@ -68,6 +71,8 @@ export const PLANS = {
       'Dedicated account manager',
       'Video shoots',
       'Custom campaigns',
+      'WhatsApp Business integration',
+      'Staff collaboration tools',
       '50GB Google Cloud Storage'
     ],
 

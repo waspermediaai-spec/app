@@ -33,6 +33,7 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
           'Task completion analytics',
           'Automated reminders',
           'Google Cloud Storage',
+          'Platform integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp)',
           'Human support calls',
           'Paid ads management',
           'Dedicated account manager',
@@ -41,7 +42,10 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
         ];
       case 'essentials':
         return [
+          '30-min strategy calls',
           'Human support calls',
+          'All platform integrations (available as +€79/mo add-on)',
+          'Advanced analytics and industry reports',
           'Paid ads management on Meta, Google, TikTok',
           'Dedicated account manager',
           'Video shoots',
