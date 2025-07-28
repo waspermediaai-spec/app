@@ -155,6 +155,15 @@ export default function SubscriptionPlans({ onPlanSelect, currentPlan, isLoading
                   </span>
                 </div>
               )}
+              
+              {/* Human+AI badge for Impact plan */}
+              {key === 'impact' && (
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
+                  <span className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
+                    Human+AI
+                  </span>
+                </div>
+              )}
 
               {/* Header */}
               <div className="text-center mb-6">

@@ -205,6 +205,15 @@ export default function Pricing() {
                   </div>
                 )}
                 
+                {/* Human+AI badge for Impact plan */}
+                {plan.name === 'Impact' && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
+                    <span className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-purple-600">
+                      Human+AI
+                    </span>
+                  </div>
+                )}
+                
                 {/* Icon & Header */}
                 <div className="text-center mb-8">
                   <div className={`w-20 h-20 bg-gradient-to-br ${plan.color} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl transform rotate-3 hover:rotate-0 transition-transform duration-300`}>
