@@ -1910,6 +1910,36 @@ Format as a detailed social media strategy with daily content suggestions. Focus
     }
   });
 
+  // Get user's marketing plans from database
+  app.get('/api/impact/marketing-plans/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Fetch marketing plans from database
+      const plans = await db.select()
+        .from(marketingPlans)
+        .where(eq(marketingPlans.userId, parseInt(userId)))
+        .orderBy(desc(marketingPlans.createdAt))
+        .limit(1);
+
+      if (plans.length === 0) {
+        return res.json({ 
+          hasPlans: false,
+          plans: [] 
+        });
+      }
+
+      res.json({
+        hasPlans: true,
+        plans: plans,
+        latestPlan: plans[0]
+      });
+    } catch (error) {
+      console.error('Error fetching marketing plans:', error);
+      res.status(500).json({ error: 'Failed to fetch marketing plans' });
+    }
+  });
+
   // Get marketing plan status for Impact dashboard
   app.get('/api/impact/marketing-plan-status/:planId', async (req, res) => {
     try {
@@ -5181,10 +5211,88 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       console.log('Questionnaire completion successful with comprehensive AI analysis');
 
+      // Check if user is Impact tier and automatically generate marketing plan
+      let marketingPlanGenerated = false;
+      let marketingPlanId = null;
+      
+      try {
+        // Get user details to check subscription tier
+        const user = await db.select()
+          .from(users)
+          .where(eq(users.id, userId))
+          .limit(1);
+
+        if (user.length > 0 && user[0].subscriptionTier === 'impact') {
+          console.log('Impact tier user detected - automatically generating marketing plan...');
+          
+          // Create business profile from questionnaire data
+          const businessProfile = {
+            company_name: questionnaireData.answers?.businessName || '',
+            businessType: questionnaireData.answers?.businessType || '',
+            industryFocus: questionnaireData.answers?.industry || '',
+            targetAudience: questionnaireData.answers?.targetAudience || '',
+            primaryGoals: Array.isArray(questionnaireData.answers?.primaryGoal) 
+              ? questionnaireData.answers.primaryGoal 
+              : (questionnaireData.answers?.primaryGoal ? [questionnaireData.answers.primaryGoal] : []),
+            currentChallenges: Array.isArray(questionnaireData.answers?.biggestChallenge) 
+              ? questionnaireData.answers.biggestChallenge 
+              : (questionnaireData.answers?.biggestChallenge ? [questionnaireData.answers.biggestChallenge] : []),
+            monthlyBudget: questionnaireData.answers?.marketingBudget || '',
+            geographicFocus: questionnaireData.answers?.businessLocation || 'Ireland',
+            existingMarketingChannels: Array.isArray(questionnaireData.answers?.currentMarketing) 
+              ? questionnaireData.answers.currentMarketing 
+              : (questionnaireData.answers?.currentMarketing ? [questionnaireData.answers.currentMarketing] : []),
+            priorityChannels: Array.isArray(questionnaireData.answers?.preferredChannels) 
+              ? questionnaireData.answers.preferredChannels 
+              : (questionnaireData.answers?.preferredChannels ? [questionnaireData.answers.preferredChannels] : []),
+            contentTypes: Array.isArray(questionnaireData.answers?.preferredContent) 
+              ? questionnaireData.answers.preferredContent 
+              : (questionnaireData.answers?.preferredContent ? [questionnaireData.answers.preferredContent] : []),
+            currentRevenue: questionnaireData.answers?.currentRevenue || '',
+            businessStage: questionnaireData.answers?.businessStage || '',
+            teamSize: questionnaireData.answers?.teamSize || '',
+            salesProcess: questionnaireData.answers?.salesProcess || '',
+            uniqueValue: Array.isArray(questionnaireData.answers?.uniqueValue) 
+              ? questionnaireData.answers.uniqueValue.join(', ') 
+              : (questionnaireData.answers?.uniqueValue || ''),
+            additionalInfo: questionnaireData.additionalNotes || '',
+            // Include AI analysis in business profile
+            aiAnalysisData: enhancedQuestionnaireData.aiAnalysis
+          };
+
+          // Generate comprehensive marketing plan using Grok AI
+          const { generateAIMarketingPlan } = await import('./services/grok-ai');
+          const marketingPlan = await generateAIMarketingPlan(businessProfile);
+          
+          // Store the marketing plan in database
+          const planId = `plan_${userId}_${Date.now()}`;
+          const [newPlan] = await db.insert(marketingPlans)
+            .values({
+              planId: planId,
+              userId: userId,
+              businessProfile: businessProfile,
+              marketingPlan: marketingPlan,
+              status: 'pending_review',
+              generatedWith: 'grok-ai'
+            })
+            .returning();
+
+          marketingPlanGenerated = true;
+          marketingPlanId = newPlan.planId; // Use the planId for external reference
+          
+          console.log(`Marketing plan automatically generated for Impact user ${userId} with plan ID ${marketingPlanId}`);
+        }
+      } catch (error) {
+        console.error('Error generating automatic marketing plan for Impact user:', error);
+        // Don't fail the questionnaire completion if marketing plan generation fails
+      }
+
       res.json({ 
         success: true, 
         message: 'Questionnaire completed successfully with comprehensive AI analysis',
         completionId: completion.id,
+        marketingPlanGenerated: marketingPlanGenerated,
+        marketingPlanId: marketingPlanId,
         aiAnalysis: {
           processedNotes: processedNotes,
           competitorIntelligence: competitorIntelligence,

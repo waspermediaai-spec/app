@@ -347,9 +347,39 @@ const ImpactDashboard = () => {
     }
   };
 
-  // Load marketing plan from localStorage and check status
-  const loadMarketingPlan = () => {
+  // Load marketing plan from localStorage and database
+  const loadMarketingPlan = async () => {
     try {
+      // First, check database for automatically generated plans
+      const userId = 1; // For demo purposes, use user ID 1
+      const response = await fetch(`/api/impact/marketing-plans/${userId}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data.hasPlans && data.latestPlan) {
+          // Use the latest plan from database
+          const dbPlan = data.latestPlan;
+          const planData = {
+            planId: dbPlan.id,
+            plan: dbPlan.marketingPlan,
+            businessProfile: dbPlan.businessProfile,
+            status: dbPlan.status,
+            createdAt: dbPlan.createdAt
+          };
+          
+          setMarketingPlan(planData);
+          setPlanStatus(dbPlan.status);
+          
+          // Save to localStorage for consistency
+          localStorage.setItem('preliminary_marketing_plan', JSON.stringify(planData));
+          localStorage.setItem('current_plan_id', dbPlan.id.toString());
+          
+          console.log('Loaded automatically generated marketing plan:', dbPlan.id);
+          return; // Exit early if we found a database plan
+        }
+      }
+      
+      // Fallback to localStorage if no database plan found
       const savedPlan = localStorage.getItem('preliminary_marketing_plan');
       if (savedPlan) {
         const planData = JSON.parse(savedPlan);

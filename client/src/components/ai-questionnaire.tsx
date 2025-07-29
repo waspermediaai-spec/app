@@ -842,10 +842,18 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       
       onComplete(businessProfile);
       
-      toast({
-        title: 'AI Discovery Complete!',
-        description: 'Your intelligent business profile has been saved. Generating your personalized marketing strategy...',
-      });
+      // Show different success message based on whether marketing plan was auto-generated
+      if (result.marketingPlanGenerated) {
+        toast({
+          title: 'AI Discovery Complete!',
+          description: `Your marketing plan has been automatically generated and is ready for review! Plan ID: ${result.marketingPlanId}`,
+        });
+      } else {
+        toast({
+          title: 'AI Discovery Complete!',
+          description: 'Your intelligent business profile has been saved. Generating your personalized marketing strategy...',
+        });
+      }
     } catch (error) {
       console.error('Error completing questionnaire:', error);
       toast({
@@ -913,8 +921,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         id: currentQuestion.id,
         question: currentQuestion.question,
         type: currentQuestion.type,
-        hasOptions: currentQuestion.options?.length > 0,
-        optionsLength: currentQuestion.options?.length
+        hasOptions: currentQuestion.options ? currentQuestion.options.length > 0 : false,
+        optionsLength: currentQuestion.options ? currentQuestion.options.length : 0
       });
       
       // Check if question has invalid structure
