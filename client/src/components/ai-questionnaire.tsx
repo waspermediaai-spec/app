@@ -837,7 +837,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     });
   };
 
-  // Filter questions based on conditional logic
+  // Filter questions based on conditional logic AND update dynamic options in real-time
   const getVisibleQuestions = () => {
     return questions.filter(question => {
       if (!question.conditional) return true;
@@ -846,6 +846,15 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       const dependentAnswer = answers[dependsOn];
       
       return dependentAnswer === showIf;
+    }).map(question => {
+      // CRITICAL: Apply dynamic options in real-time based on current answers
+      if (question.id === 'targetAudience' && question.dynamicOptions && answers.industry) {
+        return {
+          ...question,
+          options: getIndustrySpecificTargetAudience(answers.industry)
+        };
+      }
+      return question;
     });
   };
 
@@ -862,6 +871,9 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     currentQuestionText: currentQuestion?.question,
     currentQuestionType: currentQuestion?.type,
     currentQuestionOptions: currentQuestion?.options?.length || 0,
+    currentIndustry: answers.industry,
+    isTargetAudienceQuestion: currentQuestion?.id === 'targetAudience',
+    targetAudienceOptions: currentQuestion?.id === 'targetAudience' ? currentQuestion?.options : null,
     allQuestionIds: questions.map(q => q.id),
     visibleQuestionIds: visibleQuestions.map(q => q.id)
   });
