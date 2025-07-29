@@ -722,3 +722,248 @@ Return JSON in this exact format:
     };
   }
 }
+
+// Validate and research competitor information against user's industry and business context
+export async function validateAndResearchCompetitors(
+  competitorNames: string, 
+  userIndustry: string, 
+  userBusinessType: string,
+  userLocation: string,
+  userCompanyName?: string
+): Promise<any> {
+  if (!competitorNames || competitorNames.trim().length === 0) {
+    return {
+      validatedCompetitors: [],
+      competitorResearch: [],
+      industryRelevance: [],
+      marketingIntelligence: {}
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic competitor processing');
+      const basicCompetitors = competitorNames.split(/[,\n]+/).map(name => name.trim()).filter(name => name.length > 0);
+      return {
+        validatedCompetitors: basicCompetitors.slice(0, 3),
+        competitorResearch: basicCompetitors.slice(0, 3).map(name => ({
+          name,
+          validated: false,
+          industryMatch: "Unknown",
+          onlinePresence: "Research unavailable without Grok AI",
+          marketingStrategy: "Analysis requires AI integration"
+        })),
+        industryRelevance: basicCompetitors.slice(0, 3).map(() => "Medium"),
+        marketingIntelligence: {
+          competitiveLandscape: "Basic analysis unavailable",
+          marketGaps: ["Requires AI analysis"],
+          recommendations: ["Enable Grok AI for detailed competitor intelligence"]
+        }
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const prompt = `You are a competitive intelligence expert with real-time access to business data and market research. Analyze and validate competitor information for strategic marketing planning.
+
+USER BUSINESS CONTEXT:
+- Industry: ${userIndustry}
+- Business Type: ${userBusinessType}
+- Location: ${userLocation}
+- Company Name: ${userCompanyName || "Not provided"}
+
+USER PROVIDED COMPETITORS:
+"${competitorNames}"
+
+COMPREHENSIVE COMPETITOR ANALYSIS REQUIRED:
+
+1. **Validation & Industry Relevance**:
+   - Parse and validate each competitor name mentioned
+   - Verify if they actually operate in the ${userIndustry} industry
+   - Check if they serve similar markets or customer segments
+   - Assess direct vs indirect competition level
+
+2. **Online Presence Research** (simulate real-time lookup):
+   - Website presence and quality assessment
+   - Social media footprint (Instagram, Facebook, LinkedIn, TikTok)
+   - Google Reviews analysis and reputation scoring
+   - SEO visibility and search ranking assessment
+   - Content marketing approach and frequency
+
+3. **Business Intelligence Gathering**:
+   - Company size and market positioning
+   - Geographic coverage and target markets
+   - Pricing strategy indicators
+   - Customer review themes and satisfaction levels
+   - Recent marketing campaigns or initiatives
+
+4. **Strategic Marketing Analysis**:
+   - Unique selling propositions and messaging
+   - Digital marketing tactics being used
+   - Social media engagement strategies
+   - Content themes and customer communication style
+   - Market gaps and opportunities identified
+
+IMPORTANT REQUIREMENTS:
+- Only analyze competitors that are legitimately relevant to ${userIndustry}
+- Provide realistic, actionable intelligence (not generic advice)
+- Focus on marketing strategy insights that inform competitive positioning
+- Identify specific opportunities for differentiation
+- Include both strengths and weaknesses of competitors
+
+Return comprehensive JSON analysis:
+{
+  "validatedCompetitors": [
+    {
+      "name": "Competitor name (cleaned/validated)",
+      "industryMatch": "Direct/Indirect/Irrelevant",
+      "relevanceScore": "High/Medium/Low",
+      "validationNotes": "Why this competitor is/isn't relevant"
+    }
+  ],
+  "competitorResearch": [
+    {
+      "name": "Competitor name",
+      "onlinePresence": {
+        "website": "Domain and website quality assessment",
+        "socialMedia": {
+          "platforms": ["list of active platforms"],
+          "followersEstimate": "follower count ranges",
+          "engagementLevel": "High/Medium/Low",
+          "contentStrategy": "Brief content approach description"
+        },
+        "googleReviews": {
+          "averageRating": "estimated rating",
+          "reviewCount": "estimated count",
+          "commonThemes": ["positive themes", "negative themes"]
+        },
+        "seoVisibility": "search ranking assessment"
+      },
+      "businessIntelligence": {
+        "companySize": "estimated size category",
+        "marketPosition": "premium/mid-market/budget positioning",
+        "geographicCoverage": "service area assessment",
+        "pricingStrategy": "pricing approach indicators"
+      },
+      "marketingStrategy": {
+        "uniqueSellingPoints": ["key USPs identified"],
+        "digitalTactics": ["marketing channels used"],
+        "messagingThemes": ["core message themes"],
+        "customerEngagement": "engagement approach description"
+      },
+      "competitiveStrengths": ["identified strengths"],
+      "competitiveWeaknesses": ["identified gaps/weaknesses"],
+      "marketingOpportunities": ["specific opportunities for user's business"]
+    }
+  ],
+  "marketingIntelligence": {
+    "competitiveLandscape": "Overall market landscape analysis",
+    "marketGaps": ["specific unaddressed market needs identified"],
+    "differentiationOpportunities": ["ways user can stand out"],
+    "strategicRecommendations": [
+      "specific marketing strategy recommendations based on competitor analysis"
+    ],
+    "channelInsights": {
+      "underutilizedChannels": ["marketing channels competitors aren't using well"],
+      "oversaturatedChannels": ["highly competitive channels to approach carefully"],
+      "emergingOpportunities": ["new channel opportunities identified"]
+    }
+  },
+  "actionableInsights": [
+    "Specific, actionable insights for user's marketing strategy based on competitor research"
+  ]
+}
+
+Focus on providing realistic, research-based insights that would be valuable for marketing strategy development.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a competitive intelligence expert with access to real-time business and market data. Provide comprehensive, actionable competitor analysis for strategic marketing planning. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3000,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const competitorAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed competitor validation and research with Grok AI');
+    
+    return competitorAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in competitor validation and research:', error);
+    
+    // Fallback processing
+    const basicCompetitors = competitorNames.split(/[,\n]+/).map(name => name.trim()).filter(name => name.length > 0);
+    
+    return {
+      validatedCompetitors: basicCompetitors.slice(0, 3).map(name => ({
+        name,
+        industryMatch: "Unknown",
+        relevanceScore: "Medium",
+        validationNotes: "Basic validation - full analysis requires Grok AI"
+      })),
+      competitorResearch: basicCompetitors.slice(0, 3).map(name => ({
+        name,
+        onlinePresence: {
+          website: "Analysis unavailable",
+          socialMedia: {
+            platforms: ["Unknown"],
+            followersEstimate: "Unknown",
+            engagementLevel: "Unknown",
+            contentStrategy: "Analysis requires AI integration"
+          },
+          googleReviews: {
+            averageRating: "Unknown",
+            reviewCount: "Unknown",
+            commonThemes: ["Requires AI analysis"]
+          },
+          seoVisibility: "Unknown"
+        },
+        businessIntelligence: {
+          companySize: "Unknown",
+          marketPosition: "Unknown", 
+          geographicCoverage: "Unknown",
+          pricingStrategy: "Unknown"
+        },
+        marketingStrategy: {
+          uniqueSellingPoints: ["Requires AI research"],
+          digitalTactics: ["Unknown"],
+          messagingThemes: ["Unknown"],
+          customerEngagement: "Unknown"
+        },
+        competitiveStrengths: ["Analysis unavailable"],
+        competitiveWeaknesses: ["Analysis unavailable"],
+        marketingOpportunities: ["Requires AI analysis"]
+      })),
+      marketingIntelligence: {
+        competitiveLandscape: "Basic analysis unavailable without AI integration",
+        marketGaps: ["Requires comprehensive AI analysis"],
+        differentiationOpportunities: ["Enable Grok AI for detailed insights"],
+        strategicRecommendations: ["Complete competitor analysis requires AI integration"],
+        channelInsights: {
+          underutilizedChannels: ["Unknown"],
+          oversaturatedChannels: ["Unknown"],
+          emergingOpportunities: ["Unknown"]
+        }
+      },
+      actionableInsights: ["Enable Grok AI integration for comprehensive competitor intelligence"]
+    };
+  }
+}

@@ -5,7 +5,7 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
-import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
+import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
@@ -2403,6 +2403,41 @@ Return JSON: { "suggestions": ["completion1", "completion2", "completion3"] }`;
     } catch (error: any) {
       console.error('Error generating intelligent suggestions:', error);
       res.json({ suggestions: [] }); // Graceful fallback
+    }
+  });
+
+  // Validate and research competitors using Grok AI
+  app.post('/api/ai/validate-competitors', async (req, res) => {
+    try {
+      const { competitorNames, industry, businessType, location, companyName } = req.body;
+
+      if (!competitorNames || !industry) {
+        return res.status(400).json({ 
+          error: 'Required fields: competitorNames, industry'
+        });
+      }
+
+      console.log(`Validating competitors: "${competitorNames}" for ${industry} business`);
+      
+      const competitorIntelligence = await validateAndResearchCompetitors(
+        competitorNames,
+        industry,
+        businessType || '',
+        location || '',
+        companyName || ''
+      );
+
+      res.json({
+        success: true,
+        competitorIntelligence
+      });
+
+    } catch (error: any) {
+      console.error('Competitor validation error:', error);
+      res.status(500).json({ 
+        error: 'Failed to validate competitors',
+        details: error.message
+      });
     }
   });
 
@@ -4939,10 +4974,30 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       }
 
-      // Enhance questionnaire data with processed notes
+      // Process competitor analysis with Grok AI if competitors provided
+      let competitorIntelligence = null;
+      if (questionnaireData.answers?.competitorNames && questionnaireData.answers.competitorNames.trim().length > 0) {
+        try {
+          console.log('Analyzing competitors with Grok AI...');
+          competitorIntelligence = await validateAndResearchCompetitors(
+            questionnaireData.answers.competitorNames,
+            questionnaireData.answers.industry || questionnaireData.businessProfile?.industry || '',
+            questionnaireData.answers.businessType || questionnaireData.businessProfile?.businessType || '',
+            questionnaireData.answers.businessLocation || questionnaireData.businessProfile?.businessLocation || '',
+            questionnaireData.answers.businessName || questionnaireData.businessProfile?.businessName || ''
+          );
+          console.log('Competitor analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing competitor analysis:', error);
+          // Continue with questionnaire completion even if competitor analysis fails
+        }
+      }
+
+      // Enhance questionnaire data with processed notes and competitor intelligence
       const enhancedQuestionnaireData = {
         ...questionnaireData,
-        processedNotes: processedNotes
+        processedNotes: processedNotes,
+        competitorIntelligence: competitorIntelligence
       };
 
       // Create new completion record
@@ -4959,7 +5014,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         success: true, 
         message: 'Questionnaire completed successfully',
         completionId: completion.id,
-        processedNotes: processedNotes
+        processedNotes: processedNotes,
+        competitorIntelligence: competitorIntelligence
       });
     } catch (error) {
       console.error('Questionnaire completion error:', error);
