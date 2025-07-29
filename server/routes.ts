@@ -4580,6 +4580,51 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // AI Impact Onboarding Suggestions endpoint
+  app.post('/api/ai/impact-onboarding-suggestions', async (req, res) => {
+    try {
+      const { field, businessType, industryFocus, subIndustry, businessModel, currentFormData } = req.body;
+      
+      // Define field-specific prompts for Impact plan onboarding
+      const fieldPrompts = {
+        primaryGoals: `For a ${businessType} business in ${industryFocus} ${subIndustry ? `(${subIndustry})` : ''}, suggest 5 specific marketing goals that would drive substantial business growth. Focus on measurable outcomes like revenue growth, market expansion, customer acquisition, brand authority, and competitive advantage.`,
+        currentChallenges: `For a ${businessType} business in ${industryFocus}, what are 5 common marketing challenges they face? Include industry-specific obstacles like market saturation, customer acquisition costs, competition analysis, resource allocation, and scaling issues.`,
+        priorityChannels: `For a ${businessType} business in ${industryFocus} with ${businessModel} model, recommend 6 priority marketing channels that would be most effective. Consider both digital and traditional channels based on their target market and business model.`,
+        successMetrics: `For a ${businessType} business in ${industryFocus}, suggest 5 key performance indicators (KPIs) they should track to measure marketing success. Include both leading and lagging indicators that align with business growth.`,
+        budgetAllocation: `For a ${businessType} business in ${industryFocus}, suggest optimal budget allocation percentages across: paid advertising, content creation, organic growth, tools/software, and team/agency costs.`,
+        competitorAnalysis: `For a ${businessType} business in ${industryFocus}, provide guidance on competitor analysis strategy including key areas to monitor and competitive advantages to focus on.`
+      };
+
+      const prompt = fieldPrompts[field as keyof typeof fieldPrompts];
+      if (!prompt) {
+        return res.status(400).json({ error: 'Invalid field for suggestions' });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are a strategic marketing consultant for Impact-level enterprise clients. Provide specific, actionable recommendations based on industry expertise. Return responses as JSON with a 'suggestions' array containing 5-6 practical suggestions as strings."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 500
+      });
+
+      const response = JSON.parse(completion.choices[0].message.content || '{"suggestions": []}');
+      res.json({ suggestions: response.suggestions || [] });
+
+    } catch (error) {
+      console.error('Error generating Impact onboarding suggestions:', error);
+      res.status(500).json({ error: 'Failed to generate suggestions' });
+    }
+  });
+
   // Client onboarding submission endpoint
   app.post('/api/client-onboarding/submit', async (req, res) => {
     try {

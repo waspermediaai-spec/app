@@ -87,6 +87,18 @@ export const clientOnboarding = pgTable("client_onboarding", {
   brandGuidelines: text("brand_guidelines"), // Single text field, not JSONB
   subscriptionTier: text("subscription_tier").notNull(), // growth, impact
   onboardingStatus: text("onboarding_status").default("pending"), // pending, in_progress, completed
+  
+  // Impact plan specific fields for sophisticated business intelligence
+  budgetAllocation: jsonb("budget_allocation"), // Budget breakdown: paidAds, contentCreation, etc.
+  currentKPIs: text("current_kpis"), // Current KPIs being tracked
+  primaryCompetitors: text("primary_competitors"), // Main competitors list
+  competitiveAdvantage: text("competitive_advantage"), // Unique competitive advantage
+  geographicFocus: text("geographic_focus"), // local, national, european, global
+  marketChallenges: text("market_challenges"), // Biggest market challenges
+  previousMarketing: text("previous_marketing"), // Previous marketing initiatives
+  brandVoice: text("brand_voice"), // Brand voice/personality description
+  contentTypes: text("content_types").array(), // Preferred content types array
+  additionalContext: text("additional_context"), // Additional strategic context
   approvedByAccountManager: boolean("approved_by_account_manager").default(false),
   accountManagerId: text("account_manager_id"), // Staff member ID who approved
   approvalDate: timestamp("approval_date"),
