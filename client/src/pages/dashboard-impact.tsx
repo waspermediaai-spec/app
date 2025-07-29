@@ -340,6 +340,8 @@ const ImpactDashboard = () => {
       const response = await fetch(`/api/questionnaire/status/${userId}`);
       if (response.ok) {
         const status = await response.json();
+        console.log('Questionnaire status data:', status);
+        console.log('Completion data structure:', status.completionData);
         setQuestionnaireStatus(status);
       }
     } catch (error) {
@@ -6430,32 +6432,42 @@ const ImpactDashboard = () => {
             </p>
           </DialogHeader>
           
-          {questionnaireStatus.completionData && (
+          {questionnaireStatus.completionData ? (
             <div className="space-y-6 mt-6">
+              {console.log('Modal completion data:', questionnaireStatus.completionData)}
               {/* Questionnaire Answers */}
               <div className="grid gap-4">
-                {Object.entries(questionnaireStatus.completionData.questionnaireData?.answers || {}).map(([key, value]) => (
-                  <div key={key} className="p-4 bg-gray-50 rounded-lg border">
-                    <h4 className="font-medium text-gray-900 mb-2 capitalize">
-                      {key.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, str => str.toUpperCase())}
-                    </h4>
-                    <div className="text-gray-700">
-                      {Array.isArray(value) ? (
-                        <ul className="list-disc list-inside space-y-1">
-                          {value.map((item: string, index: number) => (
-                            <li key={index}>{item}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p>{String(value)}</p>
-                      )}
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-green-600" />
+                  Your Questionnaire Responses
+                </h3>
+                {questionnaireStatus.completionData.answers ? 
+                  Object.entries(questionnaireStatus.completionData.answers).map(([key, value]) => (
+                    <div key={key} className="p-4 bg-gray-50 rounded-lg border">
+                      <h4 className="font-medium text-gray-900 mb-2 capitalize">
+                        {key.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, str => str.toUpperCase())}
+                      </h4>
+                      <div className="text-gray-700">
+                        {Array.isArray(value) ? (
+                          <ul className="list-disc list-inside space-y-1">
+                            {value.map((item: string, index: number) => (
+                              <li key={index}>{item}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>{String(value)}</p>
+                        )}
+                      </div>
                     </div>
+                  )) :
+                  <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <p className="text-yellow-800">No questionnaire responses found.</p>
                   </div>
-                ))}
+                }
               </div>
 
               {/* AI Analysis Results */}
-              {questionnaireStatus.completionData.questionnaireData?.aiAnalysis && (
+              {questionnaireStatus.completionData.aiAnalysis && (
                 <div className="border-t pt-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                     <Brain className="w-5 h-5 text-blue-600" />
@@ -6463,38 +6475,53 @@ const ImpactDashboard = () => {
                   </h3>
                   
                   <div className="grid gap-4">
-                    {/* Competitor Intelligence */}
-                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence && (
+                    {/* Challenges Analysis */}
+                    {questionnaireStatus.completionData.aiAnalysis.challengesAnalysis && (
                       <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <h4 className="font-medium text-blue-900 mb-2">Competitor Intelligence</h4>
+                        <h4 className="font-medium text-blue-900 mb-2">Marketing Challenges Solutions</h4>
                         <div className="text-sm text-blue-800">
+                          <p><strong>Solutions Generated:</strong> {
+                            questionnaireStatus.completionData.aiAnalysis.challengesAnalysis.solutions?.length || 0
+                          } strategic solutions</p>
+                          {questionnaireStatus.completionData.aiAnalysis.challengesAnalysis.solutions?.slice(0, 1).map((solution: any, index: number) => (
+                            <div key={index} className="mt-2">
+                              <p><strong>Challenge:</strong> {solution.forChallenge}</p>
+                              <p><strong>Top Solution:</strong> {solution.strategicSolutions?.[0]?.solution}</p>
+                              <p><strong>Budget:</strong> {solution.strategicSolutions?.[0]?.budget}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Competitor Intelligence */}
+                    {questionnaireStatus.completionData.aiAnalysis.competitorIntelligence && (
+                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                        <h4 className="font-medium text-green-900 mb-2">Competitor Intelligence</h4>
+                        <div className="text-sm text-green-800">
                           <p><strong>Validated Competitors:</strong> {
-                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence.validatedCompetitors?.length || 0
+                            questionnaireStatus.completionData.aiAnalysis.competitorIntelligence.validatedCompetitors?.length || 0
                           } analyzed</p>
-                          <p><strong>Market Analysis:</strong> {
-                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence.marketingIntelligence?.competitiveLandscape?.slice(0, 150) || 'Analysis completed'
-                          }...</p>
+                          <p><strong>Market Analysis:</strong> Competitive landscape analysis completed</p>
                         </div>
                       </div>
                     )}
 
                     {/* Marketing Channels Analysis */}
-                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.channelAnalysis && (
-                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                        <h4 className="font-medium text-green-900 mb-2">Marketing Channels Analysis</h4>
-                        <div className="text-sm text-green-800">
-                          <p><strong>Recommended Channels:</strong> {
-                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.channelAnalysis.recommendedChannels?.slice(0, 3).join(', ') || 'Analysis completed'
-                          }</p>
+                    {questionnaireStatus.completionData.aiAnalysis.channelAnalysis && (
+                      <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                        <h4 className="font-medium text-purple-900 mb-2">Marketing Channels Analysis</h4>
+                        <div className="text-sm text-purple-800">
+                          <p>Recommended marketing channels analysis completed</p>
                         </div>
                       </div>
                     )}
 
-                    {/* Additional AI Analysis */}
-                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.processedNotes && (
-                      <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                        <h4 className="font-medium text-purple-900 mb-2">Enhanced Business Insights</h4>
-                        <div className="text-sm text-purple-800">
+                    {/* Additional Insights */}
+                    {questionnaireStatus.completionData.aiAnalysis.processedNotes && (
+                      <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <h4 className="font-medium text-yellow-900 mb-2">Enhanced Business Insights</h4>
+                        <div className="text-sm text-yellow-800">
                           <p>AI-processed additional insights from your business notes and goals</p>
                         </div>
                       </div>
@@ -6502,6 +6529,10 @@ const ImpactDashboard = () => {
                   </div>
                 </div>
               )}
+            </div>
+          ) : (
+            <div className="p-4 bg-gray-100 rounded-lg border text-center">
+              <p className="text-gray-600">No questionnaire data available</p>
             </div>
           )}
           
