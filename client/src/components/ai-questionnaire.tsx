@@ -42,6 +42,13 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     standardizedIndustry?: string;
   } | null>(null);
   const [showIndustryValidation, setShowIndustryValidation] = useState(false);
+  const [locationValidation, setLocationValidation] = useState<{
+    isValid: boolean;
+    suggestions?: string[];
+    clarificationMessage?: string;
+    standardizedLocation?: string;
+  } | null>(null);
+  const [showLocationValidation, setShowLocationValidation] = useState(false);
   const { toast } = useToast();
 
   // Function to validate industry input
@@ -67,6 +74,33 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       return validation;
     } catch (error) {
       console.error('Error validating industry:', error);
+      return { isValid: true }; // Graceful fallback
+    }
+  };
+
+  // Function to validate location input - CRITICAL for geographic marketing accuracy
+  const validateLocation = async (locationInput: string) => {
+    try {
+      const response = await fetch('/api/ai/validate-location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locationInput })
+      });
+
+      const validation = await response.json();
+      setLocationValidation(validation);
+      
+      if (!validation.isValid && validation.suggestions) {
+        setShowLocationValidation(true);
+      } else if (validation.isValid && validation.standardizedLocation) {
+        // Auto-update the answer with standardized location
+        setAnswers(prev => ({ ...prev, businessLocation: validation.standardizedLocation }));
+        setShowLocationValidation(false);
+      }
+      
+      return validation;
+    } catch (error) {
+      console.error('Error validating location:', error);
       return { isValid: true }; // Graceful fallback
     }
   };
@@ -423,6 +457,20 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       }, 1500); // Wait 1.5 seconds after user stops typing
     }
 
+    // Special handling for location field - validate as user types
+    if (questionId === 'businessLocation' && typeof value === 'string' && value.length > 2) {
+      // Clear any existing validation when user starts typing again
+      setShowLocationValidation(false);
+      setLocationValidation(null);
+      
+      // Debounced location validation
+      setTimeout(() => {
+        if (answers[questionId] === value) { // Only validate if value hasn't changed
+          validateLocation(value);
+        }
+      }, 1500); // Wait 1.5 seconds after user stops typing
+    }
+
     // Don't generate AI suggestions for obvious personal/business identification questions, numeric inputs, or multi-select
     const noSuggestionsFields = ['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'];
     const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId) && 
@@ -471,6 +519,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
           variant: 'destructive'
         });
         return; // Stop here until industry is clarified
+      }
+    }
+
+    // CRITICAL: Location validation before proceeding - prevents strategy misdirection
+    if (currentQuestion?.id === 'businessLocation' && currentAnswer) {
+      const validation = await validateLocation(currentAnswer);
+      
+      if (!validation.isValid) {
+        // Show location clarification options - don't proceed to next question
+        toast({
+          title: 'Location Clarification Needed',
+          description: 'Please select the correct location from the suggestions below to ensure accurate marketing strategy.',
+          variant: 'destructive'
+        });
+        return; // Stop here until location is clarified
       }
     }
 
@@ -816,6 +879,56 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                       className="text-red-600 hover:text-red-700"
                     >
                       Let me retype the industry
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Location Validation UI - CRITICAL for geographic marketing accuracy */}
+          {showLocationValidation && locationValidation && !locationValidation.isValid && (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mt-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center">
+                  <span className="text-orange-600 text-sm font-bold">📍</span>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-orange-800 font-medium mb-2">Location Clarification Required</h4>
+                  <p className="text-orange-700 text-sm mb-3">
+                    {locationValidation.clarificationMessage || "We need to clarify your business location to provide accurate geographic marketing strategies."}
+                  </p>
+                  <div className="grid gap-2">
+                    {locationValidation.suggestions?.map((suggestion, index) => (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        onClick={() => {
+                          setAnswers(prev => ({ ...prev, businessLocation: suggestion }));
+                          setShowLocationValidation(false);
+                          setLocationValidation(null);
+                          toast({
+                            title: 'Location Confirmed',
+                            description: `Selected: ${suggestion}`,
+                          });
+                        }}
+                        className="w-full text-left justify-start p-3 border-orange-200 hover:border-orange-300 hover:bg-orange-50"
+                      >
+                        {suggestion}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="mt-3 pt-2 border-t border-orange-200">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setShowLocationValidation(false);
+                        setLocationValidation(null);
+                      }}
+                      className="text-orange-600 hover:text-orange-700"
+                    >
+                      Let me retype the location
                     </Button>
                   </div>
                 </div>

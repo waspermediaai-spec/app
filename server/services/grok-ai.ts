@@ -497,3 +497,29 @@ export async function validateIndustryInput(prompt: string): Promise<string> {
     throw error;
   }
 }
+
+// Location validation function - CRITICAL for geographic marketing accuracy
+export async function validateLocationInput(prompt: string): Promise<string> {
+  try {
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        { role: "system", content: "You are a geographic location expert. Always respond with valid JSON only." },
+        { role: "user", content: prompt }
+      ],
+      max_tokens: 300,
+      temperature: 0.3,
+      response_format: { type: "json_object" }
+    });
+
+    return response.choices[0].message.content || '{}';
+  } catch (error) {
+    console.error('Grok AI location validation error:', error);
+    throw error;
+  }
+}

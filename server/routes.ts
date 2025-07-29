@@ -2243,6 +2243,74 @@ If unclear, return: {"isValid": false, "suggestions": ["Option1", "Option2", "Op
     }
   });
 
+  // Location validation and clarification endpoint - CRITICAL for geographic marketing accuracy
+  app.post('/api/ai/validate-location', async (req, res) => {
+    try {
+      const { locationInput } = req.body;
+
+      if (!locationInput || locationInput.trim().length < 2) {
+        return res.json({ isValid: false, suggestions: [] });
+      }
+
+      // Use Grok AI with fallback to OpenAI for location validation
+      let response;
+      try {
+        const grokAI = await import('./services/grok-ai');
+        
+        const prompt = `You are a geographic location expert. A user typed: "${locationInput}"
+
+Task: Determine if this is a clear, recognizable city and country location. If yes, return the standardized location. If unclear, ambiguous, or contains typos, provide 3-5 clarifying options.
+
+Rules:
+1. If the input is clearly recognizable (e.g., "Dublin, Ireland", "New York, USA", "London, UK"), validate it
+2. If it's unclear, misspelled, or ambiguous (e.g., "dybvj", "london", "NYC"), provide clarifying options
+3. Always include both city and country in suggestions
+4. CRITICAL: Geographic accuracy is essential for marketing strategy - wrong location = wrong strategy
+
+Response format:
+{
+  "isValid": true/false,
+  "standardizedLocation": "City, Country" (only if isValid is true),
+  "suggestions": ["City, Country 1", "City, Country 2", "City, Country 3"] (only if isValid is false),
+  "clarificationMessage": "Did you mean one of these locations?" (only if isValid is false)
+}
+
+Examples:
+- "Dublin, Ireland" → {"isValid": true, "standardizedLocation": "Dublin, Ireland"}
+- "dybvj" → {"isValid": false, "suggestions": ["Dublin, Ireland", "Dubai, UAE", "Derby, UK"]}
+- "london" → {"isValid": false, "suggestions": ["London, UK", "London, Canada", "London, USA"]}`;
+
+        response = await grokAI.validateLocationInput(prompt);
+      } catch (grokError) {
+        // Fallback to OpenAI
+        const OpenAI = await import('openai');
+        const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
+        
+        const prompt = `Validate location input: "${locationInput}"
+
+If clear city and country, return: {"isValid": true, "standardizedLocation": "City, Country"}
+If unclear, return: {"isValid": false, "suggestions": ["City, Country 1", "City, Country 2", "City, Country 3"], "clarificationMessage": "Did you mean one of these locations?"}`;
+
+        response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are a geographic location expert. Always respond with valid JSON only." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 300,
+          temperature: 0.3,
+          response_format: { type: "json_object" }
+        });
+      }
+
+      const result = typeof response === 'string' ? JSON.parse(response) : JSON.parse(response.choices[0].message.content || '{}');
+      res.json(result);
+    } catch (error) {
+      console.error('Error validating location:', error);
+      res.status(500).json({ error: 'Failed to validate location' });
+    }
+  });
+
   // AI-powered intelligent auto-complete suggestions for questionnaire
   app.post('/api/ai/intelligent-suggestions', async (req, res) => {
     try {
