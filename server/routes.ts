@@ -807,6 +807,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           (bp.primaryGoal ? [bp.primaryGoal] : []),
         marketingExperience: bp.marketingExperience || '',
         monthlyBudget: bp.marketingBudget || bp.monthlyBudget || '',
+        paidAdsSpend: bp.paidAdsSpend === 'I want to specify exact amount' ? `€${bp.customPaidAdsSpend}/month` : bp.paidAdsSpend || 'Not specified',
         budgetAllocation: {
           description: bp.budgetAllocation?.description || 'Not specified'
         },
@@ -1885,7 +1886,7 @@ Format as a detailed social media strategy with daily content suggestions. Focus
   // AI-powered monthly marketing strategy using business profile
   app.post("/api/ai/monthly-strategy", async (req, res) => {
     try {
-      const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, teamSize, hasCompetitorData } = req.body;
+      const { companyName, businessType, industry, targetAudience, primaryGoal, marketingBudget, paidAdsSpend, customPaidAdsSpend, teamSize, hasCompetitorData } = req.body;
       
       if (!companyName || !businessType || !industry || !targetAudience) {
         return res.status(400).json({ error: "Missing required business profile information" });
@@ -1899,6 +1900,7 @@ Business Context:
 - Target Audience: ${targetAudience}
 - Primary Goal: ${primaryGoal}
 - Marketing Budget: ${marketingBudget}
+- Paid Ads Spend: ${paidAdsSpend === 'I want to specify exact amount' ? `€${customPaidAdsSpend}/month` : paidAdsSpend || 'Not specified'}
 - Team Size: ${teamSize}
 - ${competitorInsight}
 
@@ -2062,6 +2064,8 @@ Format as a professional marketing strategy document with specific, actionable r
       const industry = previousAnswers?.industry || '';
       const businessStage = previousAnswers?.businessStage || '';
       const businessName = previousAnswers?.businessName || '';
+      const paidAdsSpend = previousAnswers?.paidAdsSpend || '';
+      const customPaidAdsSpend = previousAnswers?.customPaidAdsSpend || '';
       
       let prompt = '';
       
@@ -2102,16 +2106,19 @@ Format as a professional marketing strategy document with specific, actionable r
           }
         `;
       } else if (questionType === 'marketing_channels') {
+        const adsSpendContext = paidAdsSpend === 'I want to specify exact amount' ? `€${customPaidAdsSpend}/month` : paidAdsSpend;
         prompt = `
           Based on this business context:
           - Industry: ${industry}
           - Target Audience: ${previousAnswers?.targetAudience || 'Not specified'}
           - Business Stage: ${businessStage}
+          - Paid Ads Budget: ${adsSpendContext || 'Not specified'}
           
           Generate a "What marketing channels are you currently using?" question with 8-12 options.
           
           Include channels that are effective and commonly used in the ${industry} industry.
-          Consider the target audience and what channels they actually use.
+          Consider the target audience, budget level (${adsSpendContext}), and what channels they actually use.
+          Tailor recommendations based on their paid advertising budget capability.
           
           Response format:
           {

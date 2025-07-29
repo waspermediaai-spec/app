@@ -17,6 +17,7 @@ export interface BusinessProfile {
   primaryGoals: string[];
   marketingExperience: string;
   monthlyBudget: string;
+  paidAdsSpend?: string;
   budgetAllocation: {
     description: string;
   };

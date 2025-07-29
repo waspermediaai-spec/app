@@ -16,6 +16,10 @@ interface AIQuestion {
   required: boolean;
   aiContext?: string;
   followUpTrigger?: string;
+  conditional?: {
+    dependsOn: string;
+    showIf: string;
+  };
 }
 
 interface AIQuestionnaireProps {
@@ -195,12 +199,20 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         aiContext: 'marketing_channels'
       },
       {
-        id: 'marketingBudget',
-        question: 'What is your approximate monthly marketing budget?',
+        id: 'paidAdsSpend',
+        question: 'What is your approximate monthly paid ads spend?',
         type: 'select',
-        options: ['Under €500', '€500 - €2,000', '€2,000 - €5,000', '€5,000 - €10,000', '€10,000 - €25,000', 'Over €25,000'],
+        options: ['No paid ads currently', 'Under €500', '€500 - €2,000', '€2,000 - €5,000', '€5,000 - €10,000', '€10,000 - €25,000', 'Over €25,000', 'I want to specify exact amount'],
         required: true,
-        aiContext: 'budget_planning'
+        aiContext: 'paid_ads_budget_planning'
+      },
+      {
+        id: 'customPaidAdsSpend',
+        question: 'Please enter your exact monthly paid ads spend',
+        type: 'text',
+        required: true,
+        aiContext: 'custom_paid_ads_budget',
+        conditional: { dependsOn: 'paidAdsSpend', showIf: 'I want to specify exact amount' }
       },
       {
         id: 'biggestChallenge',
@@ -464,8 +476,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
 
     // Check if the next question needs dynamic generation
     const nextQuestionIndex = currentQuestionIndex + 1;
-    if (nextQuestionIndex < questions.length) {
-      const nextQuestion = questions[nextQuestionIndex];
+    if (nextQuestionIndex < visibleQuestions.length) {
+      const nextQuestion = visibleQuestions[nextQuestionIndex];
       
       // Generate dynamic questions based on industry context
       if (nextQuestion.id.startsWith('dynamic_') && nextQuestion.options?.length === 0) {
@@ -501,7 +513,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
 
     // Move to next question or complete
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < visibleQuestions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
       setAISuggestions([]); // Clear suggestions for new question
     } else {
@@ -545,8 +557,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     });
   };
 
-  const currentQuestion = questions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / Math.max(questions.length, 1)) * 100;
+  // Filter questions based on conditional logic
+  const getVisibleQuestions = () => {
+    return questions.filter(question => {
+      if (!question.conditional) return true;
+      
+      const { dependsOn, showIf } = question.conditional;
+      const dependentAnswer = answers[dependsOn];
+      
+      return dependentAnswer === showIf;
+    });
+  };
+
+  const visibleQuestions = getVisibleQuestions();
+  const currentQuestion = visibleQuestions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / Math.max(visibleQuestions.length, 1)) * 100;
 
   if (!currentQuestion) {
     return (
@@ -572,7 +597,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
               <div>
                 <CardTitle className="text-lg">AI-Powered Business Discovery</CardTitle>
                 <p className="text-sm text-gray-600">
-                  Question {currentQuestionIndex + 1} of {questions.length}
+                  Question {currentQuestionIndex + 1} of {visibleQuestions.length}
                 </p>
               </div>
             </div>
@@ -609,12 +634,29 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         <CardContent className="space-y-6">
           {/* Answer Input */}
           {currentQuestion.type === 'text' && (
-            <Input
-              placeholder="Type your answer..."
-              value={answers[currentQuestion.id] || ''}
-              onChange={(e) => handleAnswerChange(e.target.value)}
-              className="w-full text-lg"
-            />
+            <div className="relative">
+              {currentQuestion.id === 'customPaidAdsSpend' ? (
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-lg">€</span>
+                  <Input
+                    placeholder="Enter amount (e.g., 1500)"
+                    value={answers[currentQuestion.id] || ''}
+                    onChange={(e) => handleAnswerChange(e.target.value)}
+                    className="w-full text-lg pl-8"
+                    type="number"
+                    min="0"
+                    step="50"
+                  />
+                </div>
+              ) : (
+                <Input
+                  placeholder="Type your answer..."
+                  value={answers[currentQuestion.id] || ''}
+                  onChange={(e) => handleAnswerChange(e.target.value)}
+                  className="w-full text-lg"
+                />
+              )}
+            </div>
           )}
 
           {currentQuestion.type === 'textarea' && (
