@@ -2053,33 +2053,40 @@ Format as a professional marketing strategy document with specific, actionable r
     }
   });
 
-  // AI-powered intelligent suggestions for questionnaire
+  // AI-powered intelligent auto-complete suggestions for questionnaire
   app.post('/api/ai/intelligent-suggestions', async (req, res) => {
     try {
       const { questionId, currentAnswer, businessContext, questionType } = req.body;
 
-      if (!currentAnswer || currentAnswer.length < 3) {
+      if (!currentAnswer || currentAnswer.length < 2) {
         return res.json({ suggestions: [] });
       }
 
-      // Use Grok AI for intelligent suggestions with fallback to OpenAI
+      // Use Grok AI for intelligent auto-complete suggestions with fallback to OpenAI
       let response;
       try {
         const grokAI = await import('./services/grok-ai');
         
-        const prompt = `You are an intelligent business questionnaire assistant. Based on the user's partial answer "${currentAnswer}" to the question "${questionId}", generate 3-5 relevant, specific suggestions that would help them complete their answer more effectively.
+        const prompt = `You are an intelligent auto-complete assistant. The user is typing "${currentAnswer}" and needs help completing their answer.
 
-Business Context: ${JSON.stringify(businessContext)}
-Question Type: ${questionType}
+Context:
+- Question: ${questionId}
+- Business Type: ${businessContext.industry || 'general business'}
+- Business Stage: ${businessContext.businessStage || 'general stage'}
+- Question Type: ${questionType}
 
-Focus on:
-1. Industry-specific suggestions for "${businessContext.industry || 'general business'}"
-2. Business stage considerations for "${businessContext.businessStage || 'general stage'}"
-3. Practical, actionable suggestions
-4. Avoid generic answers
+Task: Generate 3-5 text completions that continue from "${currentAnswer}". These should be:
+1. COMPLETIONS of what they're typing, not new questions
+2. Industry-appropriate and professional
+3. Specific and actionable
+4. Complete sentences or phrases that extend their current text
 
-Return a JSON object with an array of suggestions:
-{ "suggestions": ["suggestion1", "suggestion2", "suggestion3"] }`;
+Examples:
+- If typing "young profession" → suggest "young professionals aged 25-35", "young professionals in tech industry"
+- If typing "small business own" → suggest "small business owners seeking growth", "small business owners with limited marketing budget"
+- If typing "social media market" → suggest "social media marketing on Instagram and Facebook", "social media marketing with limited budget"
+
+Return JSON: { "suggestions": ["completion1", "completion2", "completion3"] }`;
 
         response = await grokAI.generateIntelligentSuggestions(prompt);
       } catch (grokError) {
@@ -2087,18 +2094,25 @@ Return a JSON object with an array of suggestions:
         const OpenAI = await import('openai');
         const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
         
-        const prompt = `Generate 3-5 intelligent suggestions for: "${currentAnswer}" (Question: ${questionId})
-        
-Context: ${JSON.stringify(businessContext)}
-Return JSON: { "suggestions": ["suggestion1", "suggestion2"] }`;
+        const prompt = `Auto-complete the text: "${currentAnswer}"
+
+Generate 3-5 intelligent completions that continue from where the user stopped typing. These should be professional business responses appropriate for ${businessContext.industry || 'general business'}.
+
+Examples:
+- "young profession" → "young professionals aged 25-35"
+- "small business own" → "small business owners seeking growth"
+- "social media market" → "social media marketing campaigns"
+
+Return JSON: { "suggestions": ["completion1", "completion2", "completion3"] }`;
 
         response = await openai.chat.completions.create({
           model: "gpt-4o",
           messages: [
-            { role: "system", content: "You are an expert business consultant helping create intelligent questionnaire suggestions." },
+            { role: "system", content: "You are an intelligent auto-complete assistant that helps users finish typing their business-related answers. Provide text completions, not questions." },
             { role: "user", content: prompt }
           ],
-          response_format: { type: "json_object" }
+          response_format: { type: "json_object" },
+          max_tokens: 300
         });
       }
 
