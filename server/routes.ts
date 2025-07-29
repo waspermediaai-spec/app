@@ -2053,6 +2053,103 @@ Format as a professional marketing strategy document with specific, actionable r
     }
   });
 
+  // AI-powered intelligent suggestions for questionnaire
+  app.post('/api/ai/intelligent-suggestions', async (req, res) => {
+    try {
+      const { questionId, currentAnswer, businessContext, questionType } = req.body;
+
+      if (!currentAnswer || currentAnswer.length < 3) {
+        return res.json({ suggestions: [] });
+      }
+
+      // Use Grok AI for intelligent suggestions
+      const { grokAI } = await import('./services/grok-ai');
+      
+      const prompt = `You are an intelligent business questionnaire assistant. Based on the user's partial answer "${currentAnswer}" to the question "${questionId}", generate 3-5 relevant, specific suggestions that would help them complete their answer more effectively.
+
+Business Context: ${JSON.stringify(businessContext)}
+Question Type: ${questionType}
+
+Focus on:
+1. Industry-specific suggestions for "${businessContext.industry || 'general business'}"
+2. Business stage considerations for "${businessContext.businessStage || 'general stage'}"
+3. Practical, actionable suggestions
+4. Avoid generic answers
+
+Return a JSON object with an array of suggestions:
+{ "suggestions": ["suggestion1", "suggestion2", "suggestion3"] }`;
+
+      const response = await grokAI.chat.completions.create({
+        model: "grok-2-1212",
+        messages: [
+          { role: "system", content: "You are an expert business consultant helping create intelligent questionnaire suggestions." },
+          { role: "user", content: prompt }
+        ],
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(response.choices[0].message.content);
+      res.json({ suggestions: result.suggestions || [] });
+
+    } catch (error: any) {
+      console.error('Error generating intelligent suggestions:', error);
+      res.json({ suggestions: [] }); // Graceful fallback
+    }
+  });
+
+  // Generate follow-up questions based on previous answers
+  app.post('/api/ai/generate-follow-up-questions', async (req, res) => {
+    try {
+      const { trigger, answers, currentQuestions } = req.body;
+
+      // Use Grok AI to generate intelligent follow-up questions
+      const { grokAI } = await import('./services/grok-ai');
+      
+      const prompt = `You are an intelligent business questionnaire system. Based on the trigger "${trigger}" and the user's answers so far, generate 2-4 smart follow-up questions that will help create a comprehensive business profile.
+
+Previous Answers: ${JSON.stringify(answers)}
+Already Asked Questions: ${JSON.stringify(currentQuestions)}
+
+For "${trigger}" trigger, focus on:
+- Industry-specific questions for "${answers.industry || 'general business'}"
+- Business stage specific questions for "${answers.businessStage || 'general stage'}"
+- Marketing-relevant follow-ups
+- Questions that lead to actionable insights
+
+Generate questions in this JSON format:
+{
+  "questions": [
+    {
+      "id": "unique_question_id",
+      "question": "What specific question to ask?",
+      "type": "text|textarea|select",
+      "options": ["option1", "option2"],
+      "required": true,
+      "aiContext": "context_description"
+    }
+  ]
+}
+
+Make questions conversational, specific, and avoid duplicating already asked questions.`;
+
+      const response = await grokAI.chat.completions.create({
+        model: "grok-2-1212",
+        messages: [
+          { role: "system", content: "You are an expert business consultant creating intelligent questionnaire follow-ups." },
+          { role: "user", content: prompt }
+        ],
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(response.choices[0].message.content);
+      res.json({ questions: result.questions || [] });
+
+    } catch (error: any) {
+      console.error('Error generating follow-up questions:', error);
+      res.json({ questions: [] }); // Graceful fallback
+    }
+  });
+
   // Analytics endpoint
   app.get("/api/analytics", async (req, res) => {
     try {

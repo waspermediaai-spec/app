@@ -1,0 +1,375 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
+import { Bot, Brain, Lightbulb, Target, Users, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+
+interface AIQuestion {
+  id: string;
+  question: string;
+  type: 'text' | 'textarea' | 'select' | 'multiselect';
+  options?: string[];
+  required: boolean;
+  aiContext?: string;
+  followUpTrigger?: string;
+}
+
+interface AIQuestionnaireProps {
+  onComplete: (profile: any) => void;
+  onClose: () => void;
+}
+
+export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) => {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [questions, setQuestions] = useState<AIQuestion[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [aiSuggestions, setAISuggestions] = useState<string[]>([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const { toast } = useToast();
+
+  // Initial base questions that every business needs
+  const baseQuestions: AIQuestion[] = [
+    {
+      id: 'businessName',
+      question: "What's the name of your business?",
+      type: 'text',
+      required: true,
+      aiContext: 'business_identification'
+    },
+    {
+      id: 'industry',
+      question: "What industry are you in?",
+      type: 'text',
+      required: true,
+      aiContext: 'industry_classification',
+      followUpTrigger: 'industry_specific_questions'
+    },
+    {
+      id: 'businessStage',
+      question: "What stage is your business currently in?",
+      type: 'select',
+      options: ['Just starting (idea stage)', 'Early startup (0-1 years)', 'Growing business (1-5 years)', 'Established business (5+ years)', 'Large enterprise'],
+      required: true,
+      aiContext: 'business_maturity',
+      followUpTrigger: 'stage_specific_questions'
+    }
+  ];
+
+  useEffect(() => {
+    setQuestions(baseQuestions);
+  }, []);
+
+  // Generate AI-powered suggestions based on current context
+  const generateAISuggestions = async (questionId: string, currentAnswer: string, allAnswers: Record<string, any>) => {
+    if (!currentAnswer || currentAnswer.length < 3) return;
+    
+    setLoadingSuggestions(true);
+    try {
+      const response = await fetch('/api/ai/intelligent-suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questionId,
+          currentAnswer,
+          businessContext: allAnswers,
+          questionType: questions[currentQuestionIndex]?.type
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setAISuggestions(data.suggestions || []);
+      }
+    } catch (error) {
+      console.error('Error getting AI suggestions:', error);
+    } finally {
+      setLoadingSuggestions(false);
+    }
+  };
+
+  // Generate follow-up questions based on previous answers
+  const generateFollowUpQuestions = async (trigger: string, answers: Record<string, any>) => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/ai/generate-follow-up-questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trigger,
+          answers,
+          currentQuestions: questions.map(q => q.id)
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.questions && data.questions.length > 0) {
+          setQuestions(prev => [...prev, ...data.questions]);
+        }
+      }
+    } catch (error) {
+      console.error('Error generating follow-up questions:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAnswerChange = (value: any) => {
+    const questionId = questions[currentQuestionIndex]?.id;
+    if (!questionId) return;
+
+    const newAnswers = { ...answers, [questionId]: value };
+    setAnswers(newAnswers);
+
+    // Generate AI suggestions for text inputs
+    if (questions[currentQuestionIndex]?.type === 'text' || questions[currentQuestionIndex]?.type === 'textarea') {
+      generateAISuggestions(questionId, value, newAnswers);
+    }
+  };
+
+  const handleNext = async () => {
+    const currentQuestion = questions[currentQuestionIndex];
+    const currentAnswer = answers[currentQuestion?.id];
+
+    // Validate required fields
+    if (currentQuestion?.required && (!currentAnswer || currentAnswer.trim() === '')) {
+      toast({
+        title: 'Answer Required',
+        description: 'Please provide an answer before continuing.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Generate follow-up questions if this question has a trigger
+    if (currentQuestion?.followUpTrigger && currentAnswer) {
+      await generateFollowUpQuestions(currentQuestion.followUpTrigger, answers);
+    }
+
+    // Move to next question or complete
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1);
+      setAISuggestions([]); // Clear suggestions for new question
+    } else {
+      completeQuestionnaire();
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(prev => prev - 1);
+      setAISuggestions([]);
+    }
+  };
+
+  const completeQuestionnaire = () => {
+    // Create comprehensive business profile from answers
+    const businessProfile = {
+      businessName: answers.businessName,
+      industry: answers.industry,
+      businessStage: answers.businessStage,
+      targetAudience: answers.targetAudience,
+      marketingGoals: answers.marketingGoals,
+      currentChallenges: answers.currentChallenges,
+      marketingBudget: answers.marketingBudget,
+      location: answers.location,
+      completedAt: new Date().toISOString(),
+      aiGenerated: true,
+      fullAnswers: answers
+    };
+
+    onComplete(businessProfile);
+    
+    toast({
+      title: 'AI Discovery Complete!',
+      description: 'Your intelligent business profile has been created. Generating your personalized marketing strategy...',
+    });
+  };
+
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / Math.max(questions.length, 1)) * 100;
+
+  if (!currentQuestion) {
+    return (
+      <Card className="max-w-2xl mx-auto">
+        <CardContent className="p-8 text-center">
+          <div className="animate-spin w-8 h-8 border-2 border-current border-t-transparent rounded-full mx-auto mb-4" />
+          <p>Preparing your intelligent questionnaire...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6">
+      {/* Progress Header */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
+                <Brain className="w-5 h-5" style={{ color: '#333132' }} />
+              </div>
+              <div>
+                <CardTitle className="text-lg">AI-Powered Business Discovery</CardTitle>
+                <p className="text-sm text-gray-600">
+                  Question {currentQuestionIndex + 1} of {questions.length}
+                </p>
+              </div>
+            </div>
+            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+              <Bot className="w-3 h-3 mr-1" />
+              AI Enhanced
+            </Badge>
+          </div>
+          
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">Progress</span>
+              <span className="font-medium">{Math.round(progress)}% Complete</span>
+            </div>
+            <Progress value={progress} className="w-full h-2" />
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* Question Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold text-gray-900">
+            {currentQuestion.question}
+          </CardTitle>
+          {currentQuestion.aiContext && (
+            <div className="flex items-center gap-2 text-blue-600">
+              <Lightbulb className="w-4 h-4" />
+              <span className="text-sm">AI is analyzing your answer to ask better follow-up questions</span>
+            </div>
+          )}
+        </CardHeader>
+        
+        <CardContent className="space-y-4">
+          {/* Answer Input */}
+          {currentQuestion.type === 'text' && (
+            <Input
+              placeholder="Type your answer..."
+              value={answers[currentQuestion.id] || ''}
+              onChange={(e) => handleAnswerChange(e.target.value)}
+              className="w-full text-lg"
+            />
+          )}
+
+          {currentQuestion.type === 'textarea' && (
+            <Textarea
+              placeholder="Provide detailed information..."
+              value={answers[currentQuestion.id] || ''}
+              onChange={(e) => handleAnswerChange(e.target.value)}
+              className="w-full min-h-[100px] text-lg"
+            />
+          )}
+
+          {currentQuestion.type === 'select' && (
+            <div className="grid gap-2">
+              {currentQuestion.options?.map((option, index) => (
+                <Button
+                  key={index}
+                  variant={answers[currentQuestion.id] === option ? "default" : "outline"}
+                  onClick={() => handleAnswerChange(option)}
+                  className="w-full text-left justify-start h-auto p-4"
+                  style={answers[currentQuestion.id] === option ? { backgroundColor: '#F5C72E', color: '#333132' } : {}}
+                >
+                  <div className="flex items-center gap-3">
+                    {answers[currentQuestion.id] === option && <CheckCircle2 className="w-4 h-4" />}
+                    <span>{option}</span>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          )}
+
+          {/* AI Suggestions */}
+          {aiSuggestions.length > 0 && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Bot className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-800">AI Suggestions</span>
+              </div>
+              <div className="grid gap-2">
+                {aiSuggestions.map((suggestion, index) => (
+                  <Button
+                    key={index}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleAnswerChange(suggestion)}
+                    className="text-left justify-start text-blue-700 hover:bg-blue-100"
+                  >
+                    <Target className="w-3 h-3 mr-2" />
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {loadingSuggestions && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                <span className="text-sm text-blue-700">AI is analyzing your answer...</span>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation */}
+          <div className="flex items-center justify-between pt-4">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentQuestionIndex === 0}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Previous
+            </Button>
+            
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={onClose}
+              >
+                Cancel
+              </Button>
+              
+              <Button
+                onClick={handleNext}
+                disabled={loading}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="flex items-center gap-2"
+              >
+                {loading ? (
+                  <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                ) : currentQuestionIndex === questions.length - 1 ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    Complete Discovery
+                  </>
+                ) : (
+                  <>
+                    Next
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default AIQuestionnaire;

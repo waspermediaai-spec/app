@@ -73,7 +73,9 @@ import {
   Upload,
   Camera,
   Image as ImageIcon,
-  Edit
+  Edit,
+  Bot,
+  Brain
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
@@ -84,6 +86,7 @@ import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_175285323
 import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
 import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 import wasperLogo from "@assets/Screenshot 2025-07-27 at 20.34.19_1753644865095.png";
+import AIQuestionnaire from '@/components/ai-questionnaire';
 
 // Available time slots for strategy calls
 const availableSlots = [
@@ -214,7 +217,60 @@ const ImpactDashboard = () => {
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [showPlanDetails, setShowPlanDetails] = useState(false);
   
+  // AI Questionnaire State
+  const [showAIQuestionnaire, setShowAIQuestionnaire] = useState(false);
+  
   const { toast } = useToast();
+
+  // Handle AI questionnaire completion
+  const handleAIQuestionnaireComplete = async (profile: any) => {
+    try {
+      // Save the business profile data
+      localStorage.setItem('business_profile', JSON.stringify(profile));
+      localStorage.setItem('onboarding_completed', 'true');
+      
+      setShowAIQuestionnaire(false);
+      
+      // Generate comprehensive AI-powered marketing plan with competitor data if available
+      const storedCompetitorData = localStorage.getItem('competitor_analysis');
+      const competitorData = storedCompetitorData ? JSON.parse(storedCompetitorData) : null;
+      
+      // Generate the impact plan using the AI profile
+      setLoadingPlan(true);
+      setPlanStatus('generating');
+      
+      const response = await fetch('/api/ai/comprehensive-marketing-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessProfile: profile,
+          competitorData: competitorData,
+          subscriptionTier: 'impact'
+        })
+      });
+      
+      if (response.ok) {
+        const planData = await response.json();
+        setMarketingPlan(planData);
+        setPlanStatus('pending_review');
+        
+        toast({
+          title: "AI Discovery Complete!",
+          description: "Your intelligent marketing plan has been generated and submitted for admin approval. You'll be notified within 24 hours.",
+        });
+      } else {
+        throw new Error('Plan generation failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate marketing plan. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoadingPlan(false);
+    }
+  };
 
   // Calculate if user is eligible for refund (within 3 months)
   const isRefundEligible = userProfile?.createdAt 
@@ -2117,12 +2173,16 @@ const ImpactDashboard = () => {
                           competitive analysis, and automated task recommendations tailored to your industry and goals.
                         </p>
                         <Button
-                          onClick={() => setShowOnboardingModal(true)}
+                          onClick={() => setShowAIQuestionnaire(true)}
                           style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                          className="w-full"
+                          className="w-full flex items-center gap-2"
                         >
-                          <Building className="w-4 h-4 mr-2" />
-                          Complete Business Profile
+                          <Brain className="w-4 h-4" />
+                          Start AI Discovery
+                          <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-700 border-blue-200">
+                            <Bot className="w-3 h-3 mr-1" />
+                            Intelligent
+                          </Badge>
                         </Button>
                       </div>
                     )}
@@ -6680,6 +6740,20 @@ const ImpactDashboard = () => {
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI-Powered Questionnaire Modal */}
+      <Dialog open={showAIQuestionnaire} onOpenChange={(open) => {
+        if (!open) {
+          setShowAIQuestionnaire(false);
+        }
+      }}>
+        <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
+          <AIQuestionnaire
+            onComplete={handleAIQuestionnaireComplete}
+            onClose={() => setShowAIQuestionnaire(false)}
+          />
         </DialogContent>
       </Dialog>
     </div>
