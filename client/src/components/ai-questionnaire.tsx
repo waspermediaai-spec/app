@@ -234,8 +234,15 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const currentQuestion = questions[currentQuestionIndex];
     const currentAnswer = answers[currentQuestion?.id];
 
-    // Validate required fields
-    if (currentQuestion?.required && (!currentAnswer || currentAnswer.trim() === '')) {
+    // Validate required fields - handle different answer types
+    const isAnswerEmpty = () => {
+      if (!currentAnswer) return true;
+      if (Array.isArray(currentAnswer)) return currentAnswer.length === 0;
+      if (typeof currentAnswer === 'string') return currentAnswer.trim() === '';
+      return false;
+    };
+
+    if (currentQuestion?.required && isAnswerEmpty()) {
       toast({
         title: 'Answer Required',
         description: 'Please provide an answer before continuing.',
