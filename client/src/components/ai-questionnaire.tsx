@@ -423,8 +423,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       }, 1500); // Wait 1.5 seconds after user stops typing
     }
 
-    // Don't generate AI suggestions for obvious personal/business identification questions or multi-select
-    const noSuggestionsFields = ['businessName', 'businessLocation', 'industry'];
+    // Don't generate AI suggestions for obvious personal/business identification questions, numeric inputs, or multi-select
+    const noSuggestionsFields = ['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'];
     const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId) && 
                                      questions[currentQuestionIndex]?.type !== 'multi-select' &&
                                      questions[currentQuestionIndex]?.type !== 'select';
@@ -623,7 +623,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
           <CardTitle className="text-xl font-semibold text-gray-900">
             {currentQuestion.question}
           </CardTitle>
-          {currentQuestion.aiContext && !['businessName', 'businessLocation', 'industry'].includes(currentQuestion.id) && (
+          {currentQuestion.aiContext && !['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'].includes(currentQuestion.id) && (
             <div className="flex items-center gap-2 text-blue-600">
               <Lightbulb className="w-4 h-4" />
               <span className="text-sm">AI is analyzing your answer to provide intelligent suggestions</span>
