@@ -146,6 +146,92 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       return;
     }
 
+    // After the first 3 base questions, add comprehensive business questions
+    if (currentQuestionIndex === 2 && questions.length === 3) {
+      const comprehensiveQuestions: AIQuestion[] = [
+        {
+          id: 'primaryGoal',
+          question: 'What is your primary business goal for the next 12 months?',
+          type: 'textarea',
+          required: true,
+          aiContext: 'business_objectives'
+        },
+        {
+          id: 'targetAudience',
+          question: 'Who is your ideal customer? (Demographics, psychographics, behavior)',
+          type: 'textarea',
+          required: true,
+          aiContext: 'customer_profiling'
+        },
+        {
+          id: 'uniqueValue',
+          question: 'What makes your business unique compared to competitors?',
+          type: 'textarea',
+          required: true,
+          aiContext: 'competitive_advantage'
+        },
+        {
+          id: 'currentMarketing',
+          question: 'What marketing channels are you currently using?',
+          type: 'textarea',
+          required: true,
+          aiContext: 'marketing_channels'
+        },
+        {
+          id: 'marketingBudget',
+          question: 'What is your approximate monthly marketing budget?',
+          type: 'select',
+          options: ['Under €500', '€500 - €2,000', '€2,000 - €5,000', '€5,000 - €10,000', '€10,000 - €25,000', 'Over €25,000'],
+          required: true,
+          aiContext: 'budget_planning'
+        },
+        {
+          id: 'biggestChallenge',
+          question: 'What is your biggest marketing challenge right now?',
+          type: 'textarea',
+          required: true,
+          aiContext: 'pain_points'
+        },
+        {
+          id: 'salesProcess',
+          question: 'How do customers typically find and purchase from you?',
+          type: 'textarea',
+          required: true,
+          aiContext: 'sales_funnel'
+        },
+        {
+          id: 'businessLocation',
+          question: 'Where is your business located? (City, country)',
+          type: 'text',
+          required: true,
+          aiContext: 'geographic_targeting'
+        },
+        {
+          id: 'teamSize',
+          question: 'How many people work in your business?',
+          type: 'select',
+          options: ['Just me (solopreneur)', '2-5 employees', '6-25 employees', '26-100 employees', 'Over 100 employees'],
+          required: true,
+          aiContext: 'business_scale'
+        },
+        {
+          id: 'currentRevenue',
+          question: 'What is your approximate annual revenue?',
+          type: 'select',
+          options: ['Under €50k', '€50k - €250k', '€250k - €1M', '€1M - €5M', 'Over €5M'],
+          required: true,
+          aiContext: 'revenue_scale'
+        }
+      ];
+
+      setQuestions(prev => [...prev, ...comprehensiveQuestions]);
+      
+      toast({
+        title: "AI Discovery Expanded",
+        description: "Added 7 comprehensive questions to build your complete business profile.",
+      });
+    }
+
     // Generate follow-up questions if this question has a trigger
     if (currentQuestion?.followUpTrigger && currentAnswer) {
       await generateFollowUpQuestions(currentQuestion.followUpTrigger, answers);
@@ -173,6 +259,16 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       businessName: answers.businessName,
       industry: answers.industry,
       businessStage: answers.businessStage,
+      primaryGoal: answers.primaryGoal,
+      targetAudience: answers.targetAudience,
+      uniqueValue: answers.uniqueValue,
+      currentMarketing: answers.currentMarketing,
+      marketingBudget: answers.marketingBudget,
+      biggestChallenge: answers.biggestChallenge,
+      salesProcess: answers.salesProcess,
+      businessLocation: answers.businessLocation,
+      teamSize: answers.teamSize,
+      currentRevenue: answers.currentRevenue,
       targetAudience: answers.targetAudience,
       marketingGoals: answers.marketingGoals,
       currentChallenges: answers.currentChallenges,

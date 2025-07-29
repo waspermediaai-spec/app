@@ -3237,14 +3237,19 @@ const ImpactDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {competitorAnalysis.recommendations?.map((rec: string, index: number) => (
+                      {(competitorAnalysis.recommendations && Array.isArray(competitorAnalysis.recommendations)) ? competitorAnalysis.recommendations.map((rec: string, index: number) => (
                         <div key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border">
                           <div className="w-6 h-6 rounded-full bg-wasper-gold flex items-center justify-center flex-shrink-0">
                             <span className="text-xs font-bold text-wasper-dark">{index + 1}</span>
                           </div>
                           <p className="text-sm text-gray-700">{rec}</p>
                         </div>
-                      ))}
+                      )) : (
+                        <div className="p-4 text-center text-gray-500">
+                          <Globe className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                          <p>Strategic recommendations will appear here after competitor analysis is complete.</p>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

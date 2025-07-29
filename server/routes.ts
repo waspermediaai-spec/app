@@ -2062,10 +2062,12 @@ Format as a professional marketing strategy document with specific, actionable r
         return res.json({ suggestions: [] });
       }
 
-      // Use Grok AI for intelligent suggestions
-      const { grokAI } = await import('./services/grok-ai');
-      
-      const prompt = `You are an intelligent business questionnaire assistant. Based on the user's partial answer "${currentAnswer}" to the question "${questionId}", generate 3-5 relevant, specific suggestions that would help them complete their answer more effectively.
+      // Use Grok AI for intelligent suggestions with fallback to OpenAI
+      let response;
+      try {
+        const grokAI = await import('./services/grok-ai');
+        
+        const prompt = `You are an intelligent business questionnaire assistant. Based on the user's partial answer "${currentAnswer}" to the question "${questionId}", generate 3-5 relevant, specific suggestions that would help them complete their answer more effectively.
 
 Business Context: ${JSON.stringify(businessContext)}
 Question Type: ${questionType}
@@ -2079,16 +2081,28 @@ Focus on:
 Return a JSON object with an array of suggestions:
 { "suggestions": ["suggestion1", "suggestion2", "suggestion3"] }`;
 
-      const response = await grokAI.chat.completions.create({
-        model: "grok-2-1212",
-        messages: [
-          { role: "system", content: "You are an expert business consultant helping create intelligent questionnaire suggestions." },
-          { role: "user", content: prompt }
-        ],
-        response_format: { type: "json_object" }
-      });
+        response = await grokAI.generateIntelligentSuggestions(prompt);
+      } catch (grokError) {
+        // Fallback to OpenAI
+        const OpenAI = await import('openai');
+        const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
+        
+        const prompt = `Generate 3-5 intelligent suggestions for: "${currentAnswer}" (Question: ${questionId})
+        
+Context: ${JSON.stringify(businessContext)}
+Return JSON: { "suggestions": ["suggestion1", "suggestion2"] }`;
 
-      const result = JSON.parse(response.choices[0].message.content);
+        response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert business consultant helping create intelligent questionnaire suggestions." },
+            { role: "user", content: prompt }
+          ],
+          response_format: { type: "json_object" }
+        });
+      }
+
+      const result = typeof response === 'string' ? JSON.parse(response) : JSON.parse(response.choices[0].message.content);
       res.json({ suggestions: result.suggestions || [] });
 
     } catch (error: any) {
@@ -2102,10 +2116,12 @@ Return a JSON object with an array of suggestions:
     try {
       const { trigger, answers, currentQuestions } = req.body;
 
-      // Use Grok AI to generate intelligent follow-up questions
-      const { grokAI } = await import('./services/grok-ai');
-      
-      const prompt = `You are an intelligent business questionnaire system. Based on the trigger "${trigger}" and the user's answers so far, generate 2-4 smart follow-up questions that will help create a comprehensive business profile.
+      // Use Grok AI to generate intelligent follow-up questions with fallback to OpenAI
+      let response;
+      try {
+        const grokAI = await import('./services/grok-ai');
+        
+        const prompt = `You are an intelligent business questionnaire system. Based on the trigger "${trigger}" and the user's answers so far, generate 2-4 smart follow-up questions that will help create a comprehensive business profile.
 
 Previous Answers: ${JSON.stringify(answers)}
 Already Asked Questions: ${JSON.stringify(currentQuestions)}
@@ -2113,35 +2129,41 @@ Already Asked Questions: ${JSON.stringify(currentQuestions)}
 For "${trigger}" trigger, focus on:
 - Industry-specific questions for "${answers.industry || 'general business'}"
 - Business stage specific questions for "${answers.businessStage || 'general stage'}"
-- Marketing-relevant follow-ups
-- Questions that lead to actionable insights
+- Marketing channels and customer acquisition methods
+- Competitive positioning and unique value propositions
+- Budget constraints and resource availability
+- Target market demographics and psychographics
 
-Generate questions in this JSON format:
-{
-  "questions": [
-    {
-      "id": "unique_question_id",
-      "question": "What specific question to ask?",
-      "type": "text|textarea|select",
-      "options": ["option1", "option2"],
-      "required": true,
-      "aiContext": "context_description"
-    }
-  ]
-}
+Generate questions that will help build a comprehensive marketing strategy. Each question should be specific, actionable, and relevant to creating an effective marketing plan.
 
-Make questions conversational, specific, and avoid duplicating already asked questions.`;
+Return a JSON object with an array of questions:
+{ "questions": [{"id": "q_id", "text": "Question text?", "type": "text", "placeholder": "Example answer"}] }`;
 
-      const response = await grokAI.chat.completions.create({
-        model: "grok-2-1212",
-        messages: [
-          { role: "system", content: "You are an expert business consultant creating intelligent questionnaire follow-ups." },
-          { role: "user", content: prompt }
-        ],
-        response_format: { type: "json_object" }
-      });
+        response = await grokAI.generateFollowUpQuestions(answers, currentQuestions, trigger);
+      } catch (grokError) {
+        // Fallback to OpenAI
+        const OpenAI = await import('openai');
+        const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
+        
+        const prompt = `Generate 2-4 intelligent follow-up questions for business questionnaire.
+        
+Previous answers: ${JSON.stringify(answers)}
+Trigger: ${trigger}
+Already asked: ${JSON.stringify(currentQuestions)}
 
-      const result = JSON.parse(response.choices[0].message.content);
+Return JSON: { "questions": [{"id": "q_id", "text": "Question?", "type": "text", "placeholder": "hint"}] }`;
+
+        response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert business consultant creating intelligent questionnaire follow-ups." },
+            { role: "user", content: prompt }
+          ],
+          response_format: { type: "json_object" }
+        });
+      }
+
+      const result = typeof response === 'string' ? JSON.parse(response) : JSON.parse(response.choices[0].message.content);
       res.json({ questions: result.questions || [] });
 
     } catch (error: any) {
