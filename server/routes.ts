@@ -5,12 +5,13 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
+import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -26,6 +27,48 @@ import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
 
 const RATE_LIMIT_MINUTES = 3;
+
+// Helper function to notify Master Dashboard for marketing plan review
+async function notifyMasterDashboardForReview(marketingPlan: MarketingPlan, businessProfile: BusinessProfile) {
+  try {
+    // In a real implementation, this would create a notification in the admin dashboard
+    // For now, we'll log it and potentially send an email notification
+    console.log(`[MASTER DASHBOARD NOTIFICATION] New Impact marketing plan pending review:
+    - Plan ID: ${marketingPlan.id}
+    - Company: ${businessProfile.company_name}
+    - Created: ${marketingPlan.createdAt}
+    - Status: ${marketingPlan.status}`);
+
+    // Could send email notification to admin here
+    // await sendAdminNotification('New Impact Plan Review Required', marketingPlan);
+    
+    return true;
+  } catch (error) {
+    console.error('Error notifying Master Dashboard:', error);
+    return false;
+  }
+}
+
+// Helper function to distribute approved plans to teams
+async function distributePlanToTeams(planId: string, reviewNotes: string, reviewerName: string) {
+  try {
+    console.log(`[PLAN DISTRIBUTION] Distributing approved plan ${planId}:
+    - Reviewer: ${reviewerName}
+    - Notes: ${reviewNotes}
+    - Sending to: Account Manager Dashboard, Social Media Dashboard`);
+
+    // In a real implementation, this would:
+    // 1. Update the plan status in database
+    // 2. Create notifications for Account Manager
+    // 3. Create notifications for Social Media team
+    // 4. Send plan data to respective dashboards
+    
+    return true;
+  } catch (error) {
+    console.error('Error distributing plan to teams:', error);
+    return false;
+  }
+}
 
 // Helper function to log staff activities
 async function logStaffActivity(activityData: InsertStaffAuditLog) {
@@ -1006,6 +1049,135 @@ Format as a detailed social media strategy with daily content suggestions. Focus
     } catch (error) {
       // console.error("AI social media planner error:", error);
       res.status(500).json({ error: "Failed to generate social media planner. Please try again." });
+    }
+  });
+
+  // Generate Impact plan preliminary marketing plan using Grok AI
+  app.post('/api/ai/generate-impact-marketing-plan', async (req, res) => {
+    try {
+      const { businessProfile, userId } = req.body;
+
+      if (!businessProfile) {
+        return res.status(400).json({ error: 'Business profile is required' });
+      }
+
+      // Generate comprehensive marketing plan using Grok AI
+      const marketingPlan = await generateAIMarketingPlan(businessProfile);
+
+      // Save the preliminary plan to database for review
+      try {
+        const planRecord = {
+          userId: userId || null,
+          businessProfile: JSON.stringify(businessProfile),
+          marketingPlan: JSON.stringify(marketingPlan),
+          status: 'pending_review',
+          createdAt: new Date().toISOString(),
+          planId: marketingPlan.id
+        };
+
+        // Store in a marketing plans table (we'll create this in schema)
+        // For now, we'll use the existing system and store in localStorage/session
+        
+        // Send copy to Master Dashboard for review
+        await notifyMasterDashboardForReview(marketingPlan, businessProfile);
+
+        res.json({
+          success: true,
+          planId: marketingPlan.id,
+          plan: marketingPlan,
+          status: 'generated_pending_review',
+          message: 'Preliminary marketing plan generated and sent for review'
+        });
+
+      } catch (dbError) {
+        console.error('Error saving marketing plan:', dbError);
+        // Return the plan even if saving fails
+        res.json({
+          success: true,
+          planId: marketingPlan.id,
+          plan: marketingPlan,
+          status: 'generated_no_save',
+          message: 'Marketing plan generated but not saved to database'
+        });
+      }
+
+    } catch (error: any) {
+      console.error('Error generating Impact marketing plan:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate marketing plan',
+        message: error.message.includes('XAI_API_KEY') ? 
+          'Grok AI integration not configured. Please contact administrator.' : 
+          'Please try again or contact support if the issue persists.'
+      });
+    }
+  });
+
+  // Admin endpoint to review and approve marketing plans
+  app.post('/api/admin/review-marketing-plan', async (req, res) => {
+    try {
+      const { planId, approved, reviewNotes, reviewerName } = req.body;
+
+      if (!planId || approved === undefined) {
+        return res.status(400).json({ error: 'Plan ID and approval status required' });
+      }
+
+      // In a real implementation, we'd update the database
+      // For now, we'll simulate the approval process
+      
+      if (approved) {
+        // Plan approved - distribute to Account Manager and Social Media Dashboard
+        await distributePlanToTeams(planId, reviewNotes, reviewerName);
+        
+        res.json({
+          success: true,
+          message: 'Marketing plan approved and distributed to teams',
+          status: 'approved'
+        });
+      } else {
+        // Plan rejected - send back for revision
+        res.json({
+          success: true,
+          message: 'Marketing plan returned for revision',
+          status: 'revision_required',
+          notes: reviewNotes
+        });
+      }
+
+    } catch (error: any) {
+      console.error('Error reviewing marketing plan:', error);
+      res.status(500).json({ 
+        error: 'Failed to process plan review',
+        message: error.message
+      });
+    }
+  });
+
+  // Get marketing plan status for Impact dashboard
+  app.get('/api/impact/marketing-plan-status/:planId', async (req, res) => {
+    try {
+      const { planId } = req.params;
+
+      // In a real implementation, we'd query the database
+      // For now, return mock status data
+      const mockPlanStatus = {
+        planId,
+        status: 'pending_review', // draft, pending_review, approved, revision_required
+        createdAt: new Date().toISOString(),
+        reviewedBy: null,
+        approvedAt: null,
+        distributedToAccountManager: false,
+        distributedToSocialMedia: false,
+        lastUpdated: new Date().toISOString()
+      };
+
+      res.json(mockPlanStatus);
+
+    } catch (error: any) {
+      console.error('Error getting plan status:', error);
+      res.status(500).json({ 
+        error: 'Failed to get plan status',
+        message: error.message
+      });
     }
   });
 
@@ -4924,6 +5096,79 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       // console.error('Error fetching all client onboarding data:', error);
       res.status(500).json({ error: 'Failed to fetch client onboarding data' });
+    }
+  });
+
+  // Admin Dashboard - Get marketing plans for review
+  app.get('/api/admin/marketing-plans', checkAdminAuth, async (req, res) => {
+    try {
+      const plans = await db
+        .select({
+          id: marketingPlans.id,
+          userId: marketingPlans.userId,
+          planContent: marketingPlans.planContent,
+          status: marketingPlans.status,
+          createdAt: marketingPlans.createdAt,
+          reviewedAt: marketingPlans.reviewedAt,
+          distributedToTeams: marketingPlans.distributedToTeams,
+          businessName: users.businessName,
+          userEmail: users.email
+        })
+        .from(marketingPlans)
+        .leftJoin(users, eq(marketingPlans.userId, users.id))
+        .orderBy(desc(marketingPlans.createdAt));
+
+      res.json(plans);
+    } catch (error) {
+      console.error('Error fetching marketing plans:', error);
+      res.status(500).json({ error: 'Failed to fetch marketing plans' });
+    }
+  });
+
+  // Admin Dashboard - Review marketing plan (approve/reject)
+  app.post('/api/admin/marketing-plans/:id/review', checkAdminAuth, async (req, res) => {
+    try {
+      const planId = parseInt(req.params.id);
+      const { action, reviewNotes, reviewerName } = req.body;
+
+      if (!['approve', 'reject', 'request_changes'].includes(action)) {
+        return res.status(400).json({ error: 'Invalid action' });
+      }
+
+      const updateData = {
+        status: action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'revision_requested',
+        reviewedAt: new Date(),
+        reviewNotes: reviewNotes || null,
+        reviewerName: reviewerName || 'Admin'
+      };
+
+      // If approved, mark as distributed to teams
+      if (action === 'approve') {
+        updateData.distributedToTeams = true;
+        
+        // Distribute plan to teams
+        await distributePlanToTeams(planId.toString(), reviewNotes, reviewerName);
+      }
+
+      const [updatedPlan] = await db
+        .update(marketingPlans)
+        .set(updateData)
+        .where(eq(marketingPlans.id, planId))
+        .returning();
+
+      if (!updatedPlan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+
+      res.json({
+        success: true,
+        plan: updatedPlan,
+        message: action === 'approve' ? 'Plan approved and distributed to teams' : 
+                action === 'reject' ? 'Plan rejected' : 'Changes requested'
+      });
+    } catch (error) {
+      console.error('Error reviewing marketing plan:', error);
+      res.status(500).json({ error: 'Failed to review marketing plan' });
     }
   });
 

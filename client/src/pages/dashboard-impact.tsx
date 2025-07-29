@@ -205,6 +205,13 @@ const ImpactDashboard = () => {
     referenceLinks: [''],
     attachedFiles: [] as File[]
   });
+  
+  // Marketing Plan State for Impact Dashboard
+  const [marketingPlan, setMarketingPlan] = useState<any>(null);
+  const [planStatus, setPlanStatus] = useState<string>('none'); // none, pending_review, approved, revision_required
+  const [loadingPlan, setLoadingPlan] = useState(false);
+  const [showPlanDetails, setShowPlanDetails] = useState(false);
+  
   const { toast } = useToast();
 
   // Calculate if user is eligible for refund (within 3 months)
@@ -248,7 +255,95 @@ const ImpactDashboard = () => {
 
   useEffect(() => {
     checkUserStatus();
+    loadMarketingPlan();
   }, []);
+
+  // Load marketing plan from localStorage and check status
+  const loadMarketingPlan = () => {
+    try {
+      const savedPlan = localStorage.getItem('preliminary_marketing_plan');
+      if (savedPlan) {
+        const planData = JSON.parse(savedPlan);
+        setMarketingPlan(planData);
+        setPlanStatus(planData.plan?.status || 'pending_review');
+        
+        // Check plan status from server if plan ID exists
+        if (planData.planId) {
+          checkPlanStatus(planData.planId);
+        }
+      }
+    } catch (error) {
+      console.error('Error loading marketing plan:', error);
+    }
+  };
+
+  // Check marketing plan status from server
+  const checkPlanStatus = async (planId: string) => {
+    try {
+      const response = await fetch(`/api/impact/marketing-plan-status/${planId}`);
+      if (response.ok) {
+        const statusData = await response.json();
+        setPlanStatus(statusData.status);
+      }
+    } catch (error) {
+      console.error('Error checking plan status:', error);
+    }
+  };
+
+  // Generate new marketing plan
+  const generateMarketingPlan = async () => {
+    setLoadingPlan(true);
+    try {
+      const profileData = localStorage.getItem('user_profile');
+      if (!profileData) {
+        toast({
+          title: 'Profile Required',
+          description: 'Please complete your business profile first.',
+          variant: 'destructive'
+        });
+        return;
+      }
+
+      const businessProfile = JSON.parse(profileData);
+      
+      const response = await fetch('/api/ai/generate-impact-marketing-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          businessProfile,
+          userId: userProfile?.id
+        }),
+      });
+
+      if (response.ok) {
+        const planData = await response.json();
+        setMarketingPlan(planData);
+        setPlanStatus('pending_review');
+        
+        // Save to localStorage
+        localStorage.setItem('preliminary_marketing_plan', JSON.stringify(planData));
+        
+        toast({
+          title: 'Marketing Plan Generated!',
+          description: 'Your AI-powered marketing strategy has been created and sent for review.',
+        });
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to generate plan');
+      }
+    } catch (error: any) {
+      console.error('Error generating marketing plan:', error);
+      toast({
+        title: 'Plan Generation Failed',
+        description: error.message || 'Failed to generate marketing plan. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingPlan(false);
+    }
+  };
 
   // Check user authentication and load data with fallback support
   const checkUserStatus = async () => {
@@ -1874,6 +1969,318 @@ const ImpactDashboard = () => {
           </TabsContent>
 
           <TabsContent value="plans" className="space-y-6 mt-8">
+            {/* Marketing Plan Status Header */}
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                AI Marketing Plan
+              </h2>
+              <div className="flex items-center gap-3">
+                {planStatus === 'pending_review' && (
+                  <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                    Under Review
+                  </Badge>
+                )}
+                {planStatus === 'approved' && (
+                  <Badge className="bg-green-100 text-green-800 border-green-300">
+                    Approved ✓
+                  </Badge>
+                )}
+                {planStatus === 'revision_required' && (
+                  <Badge className="bg-red-100 text-red-800 border-red-300">
+                    Needs Revision
+                  </Badge>
+                )}
+                <Button
+                  onClick={() => setShowPlanDetails(true)}
+                  disabled={!marketingPlan}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  View Details
+                </Button>
+              </div>
+            </div>
+
+            {/* Marketing Plan Content */}
+            {marketingPlan ? (
+              <div className="space-y-6">
+                {/* Plan Overview Card */}
+                <Card className="border-2" style={{ borderColor: planStatus === 'approved' ? '#10B981' : planStatus === 'revision_required' ? '#EF4444' : '#F5C72E' }}>
+                  <CardHeader className={`${planStatus === 'approved' ? 'bg-green-50' : planStatus === 'revision_required' ? 'bg-red-50' : 'bg-yellow-50'}`}>
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5" />
+                      Preliminary Marketing Plan
+                      <Badge variant="outline" className="ml-auto">
+                        Generated with Grok AI
+                      </Badge>
+                    </CardTitle>
+                    <CardDescription>
+                      AI-powered marketing strategy considering current trends, competitor analysis, and industry specifics
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    {marketingPlan.plan && (
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold text-lg mb-2">Executive Summary</h4>
+                          <p className="text-gray-700 text-sm leading-relaxed">
+                            {marketingPlan.plan.executiveSummary || 'Strategic marketing overview focused on achieving business objectives through data-driven approach and human emotional connection.'}
+                          </p>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <div>
+                            <h5 className="font-medium mb-2 flex items-center gap-2">
+                              <Target className="w-4 h-4 text-blue-500" />
+                              Strategic Objectives
+                            </h5>
+                            <ul className="space-y-1">
+                              {(marketingPlan.plan.strategicObjectives || []).slice(0, 3).map((objective: string, index: number) => (
+                                <li key={index} className="text-sm text-gray-600 flex items-start gap-2">
+                                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 flex-shrink-0"></span>
+                                  {objective}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h5 className="font-medium mb-2 flex items-center gap-2">
+                              <Users className="w-4 h-4 text-green-500" />
+                              Target Audience
+                            </h5>
+                            <div className="text-sm text-gray-600">
+                              <p className="mb-1">{marketingPlan.plan.targetAudienceAnalysis?.primaryPersona || 'Primary persona analysis available'}</p>
+                              <div className="flex flex-wrap gap-1">
+                                {(marketingPlan.plan.targetAudienceAnalysis?.emotionalTriggers || []).slice(0, 2).map((trigger: string, index: number) => (
+                                  <Badge key={index} variant="outline" className="text-xs">
+                                    {trigger}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="border-t pt-4">
+                          <div className="flex items-center justify-between">
+                            <div className="text-sm text-gray-500">
+                              Generated: {new Date(marketingPlan.plan.createdAt || Date.now()).toLocaleDateString()}
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                              <Crown className="w-4 h-4" />
+                              Impact Plan Premium
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Status Information */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Clock className="w-5 h-5" />
+                      Plan Review Process
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span className="text-sm">Plan Generated with Grok AI</span>
+                        <Badge variant="outline" className="text-xs">Completed</Badge>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'pending_review' ? 'bg-yellow-500 animate-pulse' : planStatus === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Master Dashboard Review</span>
+                        <Badge variant="outline" className="text-xs">
+                          {planStatus === 'pending_review' ? 'In Progress' : planStatus === 'approved' ? 'Approved' : 'Pending'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Distribution to Account Manager</span>
+                        <Badge variant="outline" className="text-xs">
+                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Distribution to Social Media Team</span>
+                        <Badge variant="outline" className="text-xs">
+                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {planStatus === 'revision_required' && (
+                  <Card className="border-red-200 bg-red-50">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-red-800">
+                        <AlertTriangle className="w-5 h-5" />
+                        Revision Required
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-red-700 text-sm mb-3">
+                        Your marketing plan requires some adjustments. Our team will contact you within 24 hours to discuss the revisions.
+                      </p>
+                      <Button
+                        onClick={generateMarketingPlan}
+                        disabled={loadingPlan}
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        {loadingPlan ? 'Regenerating...' : 'Generate New Plan'}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            ) : (
+              <Card className="border-2 border-dashed border-gray-300">
+                <CardContent className="p-8 text-center">
+                  <Rocket className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">Generate Your AI Marketing Plan</h3>
+                  <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                    Create a comprehensive marketing strategy using Grok AI with current market trends, competitor analysis, and human emotional approach.
+                  </p>
+                  <Button
+                    onClick={generateMarketingPlan}
+                    disabled={loadingPlan}
+                    size="lg"
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    className="h-12 px-8 text-lg font-semibold"
+                  >
+                    {loadingPlan ? (
+                      <>
+                        <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
+                        Generating with Grok AI...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="w-5 h-5 mr-2" />
+                        Generate Marketing Plan
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Plan will be reviewed by our Master Dashboard team and distributed to your Account Manager
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Marketing Plan Details Modal */}
+            <Dialog open={showPlanDetails} onOpenChange={setShowPlanDetails}>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    Complete Marketing Plan Details
+                  </DialogTitle>
+                </DialogHeader>
+                {marketingPlan?.plan && (
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="font-semibold text-lg mb-2">Executive Summary</h4>
+                      <p className="text-gray-700 text-sm leading-relaxed">
+                        {marketingPlan.plan.executiveSummary}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-lg mb-3">Strategic Objectives</h4>
+                      <ul className="space-y-2">
+                        {(marketingPlan.plan.strategicObjectives || []).map((objective: string, index: number) => (
+                          <li key={index} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span className="text-sm text-gray-700">{objective}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-lg mb-3">Channel Strategy</h4>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div>
+                          <h5 className="font-medium mb-2">Primary Channels</h5>
+                          <ul className="space-y-1">
+                            {(marketingPlan.plan.channelStrategy?.primaryChannels || []).map((channel: string, index: number) => (
+                              <li key={index} className="text-sm text-gray-600 flex items-center gap-2">
+                                <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                {channel}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <h5 className="font-medium mb-2">Budget Allocation</h5>
+                          <div className="space-y-1">
+                            {marketingPlan.plan.channelStrategy?.budgetAllocation && Object.entries(marketingPlan.plan.channelStrategy.budgetAllocation).map(([channel, percentage]: [string, any], index: number) => (
+                              <div key={index} className="flex justify-between text-sm">
+                                <span className="text-gray-600">{channel}:</span>
+                                <span className="font-medium">{percentage}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="font-semibold text-lg mb-3">Expected ROI</h4>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                          <h5 className="font-medium text-green-800">Short-term (3 months)</h5>
+                          <p className="text-sm text-green-700">
+                            {marketingPlan.plan.expectedROI?.shortTerm || 'Projected growth and engagement improvements'}
+                          </p>
+                        </div>
+                        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                          <h5 className="font-medium text-blue-800">Long-term (6-12 months)</h5>
+                          <p className="text-sm text-blue-700">
+                            {marketingPlan.plan.expectedROI?.longTerm || 'Sustained growth and market position strengthening'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {marketingPlan.plan.actionableWeeklyTasks && (
+                      <div>
+                        <h4 className="font-semibold text-lg mb-3">Weekly Action Plan</h4>
+                        <div className="space-y-3">
+                          {marketingPlan.plan.actionableWeeklyTasks.weeks?.slice(0, 2).map((week: any, index: number) => (
+                            <Card key={index} className="p-4">
+                              <h5 className="font-medium mb-2">Week {week.weekNumber}: {week.focus}</h5>
+                              <div className="space-y-2">
+                                {week.tasks?.slice(0, 3).map((task: any, taskIndex: number) => (
+                                  <div key={taskIndex} className="flex items-start gap-2">
+                                    <Badge variant="outline" className="text-xs mt-0.5">
+                                      {task.priority}
+                                    </Badge>
+                                    <span className="text-sm text-gray-700">{task.task}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>

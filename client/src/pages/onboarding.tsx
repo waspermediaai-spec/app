@@ -170,17 +170,62 @@ export default function OnboardingPage() {
         plan: plan
       };
 
-      // Save to localStorage for now
+      // Save to localStorage
       localStorage.setItem('user_profile', JSON.stringify(onboardingData));
       localStorage.setItem('onboarding_completed', 'true');
+
+      // For Impact plans, generate preliminary AI marketing plan
+      if (plan === 'impact') {
+        toast({
+          title: 'Generating Your AI Marketing Plan',
+          description: 'Creating your personalized strategy with current AI trends and competitor analysis...',
+        });
+
+        try {
+          const response = await fetch('/api/ai/generate-impact-marketing-plan', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              businessProfile: onboardingData,
+              userId: user?.id
+            }),
+          });
+
+          if (response.ok) {
+            const planData = await response.json();
+            
+            // Store the preliminary plan
+            localStorage.setItem('preliminary_marketing_plan', JSON.stringify(planData));
+            
+            toast({
+              title: 'Marketing Plan Generated!',
+              description: 'Your preliminary AI marketing plan has been created and sent for review.',
+            });
+          } else {
+            throw new Error('Failed to generate marketing plan');
+          }
+        } catch (planError) {
+          console.error('Error generating marketing plan:', planError);
+          toast({
+            title: 'Plan Generation Warning',
+            description: 'Profile saved successfully, but marketing plan generation failed. You can generate it later from your dashboard.',
+            variant: 'destructive',
+          });
+        }
+      }
 
       toast({
         title: 'Profile Complete!',
         description: 'Your marketing profile has been created successfully.',
       });
 
-      // Navigate to dashboard
-      navigate('/dashboard');
+      // Navigate to appropriate dashboard
+      const dashboardPath = plan === 'impact' ? '/dashboard-impact' : 
+                           plan === 'growth' ? '/dashboard-growth' : '/dashboard';
+      navigate(dashboardPath);
+      
     } catch (error: any) {
       console.error('Error completing onboarding:', error);
       toast({

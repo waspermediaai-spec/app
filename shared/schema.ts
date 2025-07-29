@@ -672,6 +672,50 @@ export const analyticsReports = pgTable("analytics_reports", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Marketing plans generated for Impact clients
+export const marketingPlans = pgTable("marketing_plans", {
+  id: serial("id").primaryKey(),
+  planId: text("plan_id").unique().notNull(), // Unique plan identifier
+  userId: integer("user_id").references(() => users.id),
+  businessProfile: jsonb("business_profile").notNull(), // Complete onboarding data
+  marketingPlan: jsonb("marketing_plan").notNull(), // Complete AI-generated plan
+  status: text("status").default("pending_review").notNull(), // draft, pending_review, approved, revision_required, in_progress
+  generatedWith: text("generated_with").default("grok-ai"), // AI service used (grok-ai, openai)
+  reviewedBy: text("reviewed_by"), // Admin who reviewed the plan
+  reviewNotes: text("review_notes"), // Admin review comments
+  approvedAt: timestamp("approved_at"),
+  distributedToAccountManager: boolean("distributed_to_account_manager").default(false),
+  distributedToSocialMedia: boolean("distributed_to_social_media").default(false),
+  accountManagerNotifiedAt: timestamp("account_manager_notified_at"),
+  socialMediaNotifiedAt: timestamp("social_media_notified_at"),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Plan review notifications for Master Dashboard
+export const planReviewNotifications = pgTable("plan_review_notifications", {
+  id: serial("id").primaryKey(),
+  planId: text("plan_id").references(() => marketingPlans.planId).notNull(),
+  notificationType: text("notification_type").notNull(), // new_plan, revision_requested, approved
+  targetDashboard: text("target_dashboard").notNull(), // master, account_manager, social_media
+  notificationTitle: text("notification_title").notNull(),
+  notificationMessage: text("notification_message").notNull(),
+  isRead: boolean("is_read").default(false),
+  readBy: text("read_by"), // Who marked it as read
+  readAt: timestamp("read_at"),
+  actionRequired: boolean("action_required").default(true),
+  priority: text("priority").default("normal"), // low, normal, high, urgent
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Marketing plans schema exports
+export const insertMarketingPlanSchema = createInsertSchema(marketingPlans);
+export const insertPlanReviewNotificationSchema = createInsertSchema(planReviewNotifications);
+export type InsertMarketingPlan = z.infer<typeof insertMarketingPlanSchema>;
+export type InsertPlanReviewNotification = z.infer<typeof insertPlanReviewNotificationSchema>;
+export type MarketingPlan = typeof marketingPlans.$inferSelect;
+export type PlanReviewNotification = typeof planReviewNotifications.$inferSelect;
+
 // Real content calendar entries
 export const contentCalendarEntries = pgTable("content_calendar_entries", {
   id: serial("id").primaryKey(),

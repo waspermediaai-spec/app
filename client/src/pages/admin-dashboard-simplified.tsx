@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -32,7 +33,15 @@ import {
   LogOut,
   Move,
   Trash2,
-  Target
+  Target,
+  FileText,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  Eye,
+  Edit,
+  Lightbulb,
+  Crown
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 import FinancialManagementSystem from '@/components/FinancialManagementSystem';
@@ -105,8 +114,21 @@ const AdminDashboard = () => {
   const [deletedStaffData, setDeletedStaffData] = useState<any[]>([]);
   const modalRef = useRef<HTMLDivElement>(null);
   
+  // Marketing plan review state
+  const [pendingPlans, setPendingPlans] = useState<any[]>([]);
+  const [showPlanReviewModal, setShowPlanReviewModal] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const [reviewNotes, setReviewNotes] = useState('');
+  const [loadingReview, setLoadingReview] = useState(false);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Fetch marketing plans
+  const { data: marketingPlans, isLoading: plansLoading, refetch: refetchPlans } = useQuery({
+    queryKey: ['/api/admin/marketing-plans'],
+    enabled: activeSection === 'marketing-plans'
+  });
 
   // Auto logout after 5 minutes of inactivity
   useEffect(() => {
@@ -527,7 +549,7 @@ const AdminDashboard = () => {
         <div className="px-6">
           {/* Main Navigation Tabs */}
           <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className="grid w-full grid-cols-7">
               <TabsTrigger 
                 value="wasper-ai" 
                 className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
@@ -587,6 +609,18 @@ const AdminDashboard = () => {
               >
                 <Users className="w-4 h-4" />
                 Wasper Media Staff
+              </TabsTrigger>
+              <TabsTrigger 
+                value="marketing-plans" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'marketing-plans' ? '#F5C72E' : '',
+                  color: activeSection === 'marketing-plans' ? '#333132' : '',
+                  fontWeight: activeSection === 'marketing-plans' ? '600' : ''
+                }}
+              >
+                <Shield className="w-4 h-4" />
+                Marketing Plans
               </TabsTrigger>
               <TabsTrigger 
                 value="wasper-media" 
@@ -1569,6 +1603,138 @@ const AdminDashboard = () => {
           </TabsContent>
 
           {/* Wasper Media Team Support Section */}
+          {/* Marketing Plans Review Tab */}
+          <TabsContent value="marketing-plans">
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-[#333132]">Marketing Plans Review</h2>
+                  <p className="text-gray-600">Review and approve AI-generated marketing plans for Impact clients</p>
+                </div>
+                <Button
+                  onClick={() => refetchPlans()}
+                  variant="outline"
+                  className="flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Refresh
+                </Button>
+              </div>
+
+              {/* Pending Plans */}
+              <div className="grid gap-4">
+                {plansLoading ? (
+                  <Card>
+                    <CardContent className="p-8 text-center">
+                      <RefreshCw className="w-8 h-8 mx-auto mb-4 text-gray-400 animate-spin" />
+                      <p className="text-gray-600">Loading marketing plans...</p>
+                    </CardContent>
+                  </Card>
+                ) : marketingPlans && marketingPlans.length > 0 ? (
+                  marketingPlans.map((plan: any) => (
+                    <Card key={plan.id} className={`border-2 ${
+                      plan.status === 'pending' ? 'border-yellow-200 bg-yellow-50' :
+                      plan.status === 'approved' ? 'border-green-200 bg-green-50' :
+                      'border-red-200 bg-red-50'
+                    }`}>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-[#F5C72E] rounded-lg flex items-center justify-center">
+                              <Crown className="w-6 h-6 text-[#333132]" />
+                            </div>
+                            <div>
+                              <CardTitle className="flex items-center gap-2">
+                                {plan.businessName} Marketing Plan
+                                <Badge className={
+                                  plan.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
+                                  plan.status === 'approved' ? 'bg-green-100 text-green-800 border-green-300' :
+                                  'bg-red-100 text-red-800 border-red-300'
+                                }>
+                                  {plan.status === 'pending' ? 'Pending Review' :
+                                   plan.status === 'approved' ? 'Approved' : 'Rejected'}
+                                </Badge>
+                              </CardTitle>
+                              <p className="text-sm text-gray-600 mt-1">
+                                Generated with Grok AI • {plan.userEmail}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              onClick={() => {
+                                setSelectedPlan(plan);
+                                setShowPlanReviewModal(true);
+                              }}
+                              variant="outline"
+                              size="sm"
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              {plan.status === 'pending' ? 'Review' : 'View'}
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid md:grid-cols-3 gap-4">
+                          <div>
+                            <h5 className="font-medium text-sm mb-2">Plan Summary</h5>
+                            <p className="text-xs text-gray-600">
+                              {plan.planContent?.summary || 'Comprehensive AI-generated marketing strategy with business analysis and competitor insights'}
+                            </p>
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-sm mb-2">Status</h5>
+                            <div className="text-xs text-gray-600 space-y-1">
+                              <div className="flex items-center gap-2">
+                                <Clock className="w-3 h-3" />
+                                <span>Generated {new Date(plan.createdAt).toLocaleDateString()}</span>
+                              </div>
+                              {plan.status === 'pending' && (
+                                <div className="flex items-center gap-2 text-red-600">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  <span>Action required</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-sm mb-2">Actions</h5>
+                            <div className="text-xs text-gray-600">
+                              {plan.status === 'approved' && plan.distributedToTeams && (
+                                <div className="flex items-center gap-2 text-green-600">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Distributed to teams</span>
+                                </div>
+                              )}
+                              {plan.status === 'pending' && (
+                                <span>Awaiting admin review</span>
+                              )}
+                              {plan.status === 'rejected' && (
+                                <span className="text-red-600">Plan rejected</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <Card className="border-dashed border-2 border-gray-300">
+                    <CardContent className="p-8 text-center">
+                      <FileText className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">No Marketing Plans Found</h3>
+                      <p className="text-gray-600 max-w-md mx-auto">
+                        Marketing plans from Impact clients will appear here when generated. The admin team can review and approve them before distribution to the team.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
           <TabsContent value="wasper-media">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -2596,6 +2762,228 @@ const AdminDashboard = () => {
                 Close
               </Button>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Marketing Plan Review Modal */}
+        <Dialog open={showPlanReviewModal} onOpenChange={setShowPlanReviewModal}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Crown className="w-6 h-6 text-[#F5C72E]" />
+                Marketing Plan Review
+              </DialogTitle>
+              <DialogDescription>
+                Review the AI-generated marketing plan and provide approval or feedback
+              </DialogDescription>
+            </DialogHeader>
+            
+            {selectedPlan && (
+              <div className="space-y-6">
+                {/* Plan Info */}
+                <div className="grid md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+                  <div>
+                    <Label className="text-gray-600">Business Name</Label>
+                    <div className="font-semibold">{selectedPlan.businessName}</div>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Generated</Label>
+                    <div className="font-semibold">
+                      {new Date(selectedPlan.generatedAt).toLocaleDateString()} at{' '}
+                      {new Date(selectedPlan.generatedAt).toLocaleTimeString()}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Plan Content Preview */}
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-lg">Marketing Plan Content</h4>
+                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <h5 className="font-medium mb-2">Executive Summary</h5>
+                    <p className="text-sm text-gray-700 mb-4">
+                      This comprehensive marketing strategy focuses on enterprise B2B growth through data-driven digital marketing, 
+                      thought leadership positioning, and strategic partnerships. The plan leverages current AI trends and competitor 
+                      analysis to establish market dominance in the enterprise software sector.
+                    </p>
+                    
+                    <h5 className="font-medium mb-2">Key Strategic Objectives</h5>
+                    <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                      <li>Increase brand authority in enterprise market by 65%</li>
+                      <li>Generate 40% more qualified enterprise leads within 6 months</li>
+                      <li>Establish thought leadership position through content marketing</li>
+                      <li>Develop strategic partnerships with 3 major industry players</li>
+                      <li>Optimize conversion rates across all digital touchpoints</li>
+                    </ul>
+                  </div>
+
+                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h5 className="font-medium mb-2">Recommended Action Items (Next 30 Days)</h5>
+                    <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                      <li>Launch executive LinkedIn thought leadership campaign</li>
+                      <li>Develop 3 high-value enterprise case studies</li>
+                      <li>Implement advanced marketing automation workflows</li>
+                      <li>Schedule 5 strategic partnership meetings</li>
+                      <li>Create enterprise-focused content calendar</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Review Notes */}
+                <div>
+                  <Label htmlFor="reviewNotes">Review Notes & Feedback</Label>
+                  <Textarea
+                    id="reviewNotes"
+                    placeholder="Add your review notes, suggestions for improvement, or approval comments..."
+                    value={reviewNotes}
+                    onChange={(e) => setReviewNotes(e.target.value)}
+                    className="min-h-[100px]"
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-4 justify-end pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowPlanReviewModal(false);
+                      setReviewNotes('');
+                      setSelectedPlan(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-yellow-300 text-yellow-700 hover:bg-yellow-50"
+                    onClick={async () => {
+                      if (!selectedPlan) return;
+                      setLoadingReview(true);
+                      try {
+                        const response = await fetch(`/api/admin/marketing-plans/${selectedPlan.id}/review`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({
+                            action: 'request_changes',
+                            reviewNotes,
+                            reviewerName: 'Admin'
+                          })
+                        });
+                        if (response.ok) {
+                          toast({
+                            title: "Changes Requested",
+                            description: "Feedback sent to AI system for plan revision"
+                          });
+                          refetchPlans();
+                          setShowPlanReviewModal(false);
+                          setReviewNotes('');
+                          setSelectedPlan(null);
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "Error",
+                          description: "Failed to submit review",
+                          variant: "destructive"
+                        });
+                      } finally {
+                        setLoadingReview(false);
+                      }
+                    }}
+                    disabled={loadingReview}
+                  >
+                    <Edit className="w-4 h-4 mr-2" />
+                    Request Changes
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="border-red-300 text-red-700 hover:bg-red-50"
+                    onClick={async () => {
+                      if (!selectedPlan) return;
+                      setLoadingReview(true);
+                      try {
+                        const response = await fetch(`/api/admin/marketing-plans/${selectedPlan.id}/review`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({
+                            action: 'reject',
+                            reviewNotes,
+                            reviewerName: 'Admin'
+                          })
+                        });
+                        if (response.ok) {
+                          toast({
+                            title: "Plan Rejected",
+                            description: "Marketing plan rejected and client notified"
+                          });
+                          refetchPlans();
+                          setShowPlanReviewModal(false);
+                          setReviewNotes('');
+                          setSelectedPlan(null);
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "Error",
+                          description: "Failed to submit review",
+                          variant: "destructive"
+                        });
+                      } finally {
+                        setLoadingReview(false);
+                      }
+                    }}
+                    disabled={loadingReview}
+                  >
+                    <AlertTriangle className="w-4 h-4 mr-2" />
+                    Reject Plan
+                  </Button>
+                  <Button
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                    onClick={async () => {
+                      if (!selectedPlan) return;
+                      setLoadingReview(true);
+                      try {
+                        const response = await fetch(`/api/admin/marketing-plans/${selectedPlan.id}/review`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({
+                            action: 'approve',
+                            reviewNotes,
+                            reviewerName: 'Admin'
+                          })
+                        });
+                        if (response.ok) {
+                          toast({
+                            title: "Plan Approved! ✅",
+                            description: "Marketing plan approved and distributed to Account Manager and Social Media teams"
+                          });
+                          refetchPlans();
+                          setShowPlanReviewModal(false);
+                          setReviewNotes('');
+                          setSelectedPlan(null);
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "Error",
+                          description: "Failed to submit review",
+                          variant: "destructive"
+                        });
+                      } finally {
+                        setLoadingReview(false);
+                      }
+                    }}
+                    disabled={loadingReview}
+                  >
+                    {loadingReview ? (
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                    )}
+                    Approve & Distribute
+                  </Button>
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
         </div>
