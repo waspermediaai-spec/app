@@ -16,6 +16,7 @@ interface AIQuestion {
   required: boolean;
   aiContext?: string;
   followUpTrigger?: string;
+  disableAISuggestions?: boolean;
   conditional?: {
     dependsOn: string;
     showIf: string;
@@ -453,7 +454,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         question: 'Who are your top 3 main competitors? (Optional - helps create better strategies)',
         type: 'textarea',
         required: false,
-        aiContext: 'competitor_identification'
+        aiContext: 'competitor_identification',
+        disableAISuggestions: true // This question needs specific business knowledge, not AI guessing
       },
       {
         id: 'businessSeasonality',
@@ -512,6 +514,12 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   // Generate AI-powered suggestions based on current context
   const generateAISuggestions = async (questionId: string, currentAnswer: string, allAnswers: Record<string, any>) => {
     if (!currentAnswer || currentAnswer.length < 3) return;
+    
+    // Check if AI suggestions are disabled for this question
+    const currentQuestion = questions.find(q => q.id === questionId);
+    if (currentQuestion?.disableAISuggestions) {
+      return; // Skip AI suggestions for questions that need specific business knowledge
+    }
     
     setLoadingSuggestions(true);
     try {
