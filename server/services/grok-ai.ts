@@ -142,10 +142,12 @@ export interface MarketingPlan {
   implementationRoadmap: any;
   expectedROI: any;
   actionableWeeklyTasks: any;
-  // Enhanced fields for trend-aware, emotion-driven, location-specific plans
+  // Enhanced fields for trend-aware, emotion-driven, location-specific plans with comprehensive AI analysis
+  aiAnalysisIntegration?: any;
   currentTrendsIntegration?: any;
   emotionalMarketingStrategy?: any;
   locationIntelligence?: any;
+  comprehensiveAIInsights?: any;
   status: 'draft' | 'pending_review' | 'approved' | 'in_progress';
   createdAt: string;
   reviewedBy?: string;
@@ -157,7 +159,7 @@ export interface MarketingPlan {
 /**
  * Generate comprehensive AI marketing plan using Grok AI with current trends and human emotional approach
  */
-export async function generateAIMarketingPlan(businessProfile: BusinessProfile): Promise<MarketingPlan> {
+export async function generateAIMarketingPlan(businessProfile: BusinessProfile, competitorIntelligence?: any, comprehensiveAIAnalysis?: any): Promise<MarketingPlan> {
   try {
     if (!process.env.XAI_API_KEY) {
       throw new Error('XAI_API_KEY not configured. Please provide the Grok AI API key.');
@@ -167,8 +169,41 @@ export async function generateAIMarketingPlan(businessProfile: BusinessProfile):
     const currentYear = currentDate.getFullYear();
     const currentMonth = currentDate.toLocaleString('default', { month: 'long' });
 
+    // Create comprehensive context from AI analysis
+    const aiAnalysisContext = comprehensiveAIAnalysis ? `
+
+COMPREHENSIVE AI ANALYSIS INTELLIGENCE:
+${comprehensiveAIAnalysis.channelAnalysis ? `
+📊 MARKETING CHANNELS ANALYSIS:
+${JSON.stringify(comprehensiveAIAnalysis.channelAnalysis, null, 2)}` : ''}
+
+${comprehensiveAIAnalysis.challengesAnalysis ? `
+🎯 CHALLENGES & SOLUTIONS ANALYSIS:
+${JSON.stringify(comprehensiveAIAnalysis.challengesAnalysis, null, 2)}` : ''}
+
+${comprehensiveAIAnalysis.acquisitionAnalysis ? `
+🚀 CUSTOMER ACQUISITION ANALYSIS:
+${JSON.stringify(comprehensiveAIAnalysis.acquisitionAnalysis, null, 2)}` : ''}
+
+${comprehensiveAIAnalysis.valuePropositionAnalysis ? `
+💎 VALUE PROPOSITION ANALYSIS:
+${JSON.stringify(comprehensiveAIAnalysis.valuePropositionAnalysis, null, 2)}` : ''}
+
+${comprehensiveAIAnalysis.contentAnalysis ? `
+📝 CONTENT STRATEGY ANALYSIS:
+${JSON.stringify(comprehensiveAIAnalysis.contentAnalysis, null, 2)}` : ''}
+
+${comprehensiveAIAnalysis.processedNotes ? `
+🔍 PROCESSED BUSINESS INSIGHTS:
+${JSON.stringify(comprehensiveAIAnalysis.processedNotes, null, 2)}` : ''}` : '';
+
+    const competitorContext = competitorIntelligence ? `
+
+COMPETITOR INTELLIGENCE:
+${JSON.stringify(competitorIntelligence, null, 2)}` : '';
+
     // Get current market intelligence and location-specific data
-    const currentTrendsPrompt = `As the world's leading marketing strategist with real-time access to ${currentMonth} ${currentYear} marketing trends, emotional psychology expertise, and location-based market intelligence, create an IMPACTFUL marketing plan that will actually drive results for ${businessProfile.company_name}.
+    const currentTrendsPrompt = `As the world's leading marketing strategist with real-time access to ${currentMonth} ${currentYear} marketing trends, emotional psychology expertise, location-based market intelligence, and COMPREHENSIVE AI ANALYSIS, create an IMPACTFUL marketing plan that will actually drive results for ${businessProfile.company_name}.
 
 CRITICAL BUSINESS INTELLIGENCE:
 Company: ${businessProfile.company_name}
@@ -179,10 +214,19 @@ Target Audience: ${businessProfile.targetAudience || 'Not specified'}
 Monthly Budget: ${businessProfile.monthlyBudget}
 Primary Goals: ${businessProfile.primaryGoals?.join(', ') || 'Not specified'}
 Current Challenges: ${businessProfile.currentChallenges?.join(', ') || 'Not specified'}
+${aiAnalysisContext}${competitorContext}
 
-MANDATORY REQUIREMENTS FOR IMPACTFUL RESULTS:
+MANDATORY REQUIREMENTS FOR IMPACTFUL RESULTS USING COMPREHENSIVE AI ANALYSIS:
 
-1. LATEST TRENDS INTEGRATION (${currentMonth} ${currentYear}):
+1. INTEGRATE COMPREHENSIVE AI ANALYSIS FINDINGS:
+   - Use the detailed channel analysis to prioritize most effective marketing channels
+   - Apply challenges analysis insights to address specific business obstacles
+   - Leverage acquisition analysis for optimized customer funnel strategies
+   - Incorporate value proposition analysis for positioning and messaging
+   - Utilize content analysis recommendations for content strategy
+   - Apply processed business insights for personalized recommendations
+
+2. LATEST TRENDS INTEGRATION (${currentMonth} ${currentYear}):
    - Include current AI marketing tools and automation trends
    - Reference latest social media algorithm changes and best practices
    - Incorporate emerging platforms and content formats that are working NOW
@@ -190,33 +234,42 @@ MANDATORY REQUIREMENTS FOR IMPACTFUL RESULTS:
    - Apply latest conversion optimization techniques
    - Include current influencer marketing and partnership trends
 
-2. HUMAN EMOTIONAL CONNECTION:
-   - Identify specific emotional triggers for the target audience
+3. HUMAN EMOTIONAL CONNECTION:
+   - Use value proposition analysis to identify specific emotional triggers for the target audience
    - Create messaging that connects on a deep psychological level
    - Use storytelling frameworks that build genuine relationships
    - Apply behavioral psychology principles for decision-making
-   - Include empathy-driven content strategies
+   - Include empathy-driven content strategies based on content analysis insights
    - Focus on authentic human experiences over sales pitches
 
-3. LOCATION-SPECIFIC STRATEGIES:
+4. LOCATION-SPECIFIC STRATEGIES:
    - Include Irish market cultural nuances and preferences
    - Consider local seasonality, holidays, and events
-   - Reference regional competitors and market dynamics
+   - Reference regional competitors and market dynamics from competitor intelligence
    - Include location-based targeting and geo-specific content
    - Apply Irish consumer behavior patterns and buying habits
    - Consider EU/Irish regulations and compliance requirements
 
-4. RESULTS-DRIVEN APPROACH:
-   - Every strategy must have clear, measurable outcomes
+5. RESULTS-DRIVEN APPROACH:
+   - Every strategy must have clear, measurable outcomes based on AI analysis findings
    - Include specific KPIs with realistic but ambitious targets
    - Provide actionable steps that non-marketers can execute
    - Include timeline for when results should be visible
    - Focus on ROI and revenue impact, not vanity metrics
+   - Address identified challenges with specific solution strategies
 
-Create an IMPACTFUL JSON response that includes current trends, emotional psychology, and location intelligence:
+Create an IMPACTFUL JSON response that incorporates ALL COMPREHENSIVE AI ANALYSIS FINDINGS along with current trends, emotional psychology, and location intelligence:
 
 {
-  "executiveSummary": "Overview focusing on how this plan will drive actual revenue and business growth using latest marketing strategies",
+  "executiveSummary": "Overview focusing on how this plan will drive actual revenue and business growth using comprehensive AI analysis insights, latest marketing strategies, and competitor intelligence",
+  "aiAnalysisIntegration": {
+    "channelOptimization": "How the channel analysis findings are integrated into the strategy",
+    "challengeSolutions": "Specific solutions for identified business challenges from AI analysis",
+    "acquisitionEnhancements": "Customer acquisition improvements based on AI funnel analysis",
+    "valuePropositionRefinements": "Positioning improvements from value proposition analysis",
+    "contentStrategyEnhancements": "Content recommendations from AI content analysis",
+    "businessInsightsApplication": "How processed business insights are applied"
+  },
   "currentTrendsIntegration": {
     "aiMarketingTools": ["Specific AI tools and automation to implement in ${currentMonth} ${currentYear}"],
     "emergingPlatforms": ["New platforms and content formats gaining traction"],
@@ -332,7 +385,7 @@ Create an IMPACTFUL JSON response that includes current trends, emotional psycho
 
     const planData = JSON.parse(aiContent);
     
-    // Create the complete enhanced marketing plan object with trends, emotion, and location intelligence
+    // Create the complete enhanced marketing plan object with comprehensive AI analysis integration
     const marketingPlan: MarketingPlan = {
       id: `plan_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       businessProfile,
@@ -350,10 +403,12 @@ Create an IMPACTFUL JSON response that includes current trends, emotional psycho
       implementationRoadmap: planData.implementationRoadmap,
       expectedROI: planData.expectedROI,
       actionableWeeklyTasks: planData.actionableWeeklyTasks,
-      // New enhanced fields
+      // Enhanced fields with comprehensive AI analysis integration
+      aiAnalysisIntegration: planData.aiAnalysisIntegration,
       currentTrendsIntegration: planData.currentTrendsIntegration,
       emotionalMarketingStrategy: planData.emotionalMarketingStrategy,
       locationIntelligence: planData.locationIntelligence,
+      comprehensiveAIInsights: comprehensiveAIAnalysis,
       status: 'pending_review',
       createdAt: new Date().toISOString()
     };
@@ -964,6 +1019,1025 @@ Focus on providing realistic, research-based insights that would be valuable for
         }
       },
       actionableInsights: ["Enable Grok AI integration for comprehensive competitor intelligence"]
+    };
+  }
+}
+
+// Analyze marketing channels effectiveness based on industry and business type
+export async function analyzeMarketingChannelsEffectiveness(
+  selectedChannels: string[],
+  industry: string,
+  businessType: string,
+  targetAudience: string,
+  budget: string,
+  businessStage: string
+): Promise<any> {
+  if (!selectedChannels || selectedChannels.length === 0) {
+    return {
+      channelAnalysis: [],
+      recommendations: [],
+      industryInsights: {}
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic channel analysis');
+      return {
+        channelAnalysis: selectedChannels.map(channel => ({
+          channel,
+          effectiveness: "Unknown - requires AI analysis",
+          recommendation: "Enable Grok AI for detailed channel analysis"
+        })),
+        recommendations: ["Configure Grok AI for comprehensive channel effectiveness analysis"],
+        industryInsights: {
+          topChannels: ["Unknown"],
+          emergingChannels: ["Unknown"],
+          costEfficiency: "Analysis unavailable"
+        }
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const prompt = `You are a marketing channel effectiveness expert with real-time industry data and performance analytics. Analyze the effectiveness of marketing channels for strategic optimization.
+
+BUSINESS CONTEXT:
+- Industry: ${industry}
+- Business Type: ${businessType}
+- Target Audience: ${targetAudience}
+- Marketing Budget: ${budget}
+- Business Stage: ${businessStage}
+
+CURRENT MARKETING CHANNELS:
+${selectedChannels.map(channel => `- ${channel}`).join('\n')}
+
+COMPREHENSIVE CHANNEL ANALYSIS REQUIRED:
+
+1. **Channel Effectiveness Assessment**:
+   - Analyze each selected channel's performance for ${industry} businesses
+   - ROI potential and cost-effectiveness for ${businessStage} companies
+   - Audience alignment with ${targetAudience} demographics
+   - Budget optimization recommendations for ${budget} range
+
+2. **Industry-Specific Insights**:
+   - Top-performing channels in ${industry} sector
+   - Emerging opportunities and underutilized channels
+   - Seasonal performance patterns and timing strategies
+   - Competitive channel saturation analysis
+
+3. **Strategic Optimization**:
+   - Channel combination synergies and integration opportunities
+   - Resource allocation recommendations based on business stage
+   - Performance measurement metrics for each channel
+   - Scaling strategies as business grows
+
+4. **Actionable Recommendations**:
+   - Channel prioritization based on immediate impact vs long-term growth
+   - Budget allocation percentages for optimal mix
+   - Implementation timeline and resource requirements
+   - Warning signs and channels to avoid or deprioritize
+
+Return comprehensive JSON analysis:
+{
+  "channelAnalysis": [
+    {
+      "channel": "Channel name",
+      "effectivenessScore": "High/Medium/Low",
+      "roiPotential": "Expected ROI assessment",
+      "audienceAlignment": "How well it matches target audience",
+      "budgetEfficiency": "Cost-effectiveness for budget range",
+      "industryPerformance": "Performance in this industry",
+      "recommendations": ["specific optimization tips"],
+      "timeToResults": "Expected timeline for results",
+      "resourceRequirements": "What's needed to succeed"
+    }
+  ],
+  "industryInsights": {
+    "topPerformingChannels": ["most effective channels for industry"],
+    "emergingOpportunities": ["new/underutilized channels"],
+    "saturatedChannels": ["overcrowded channels to approach carefully"],
+    "seasonalTrends": "Timing considerations for industry",
+    "averageROI": "Industry benchmark ROI expectations"
+  },
+  "strategicRecommendations": {
+    "priorityChannels": ["channels to focus on first"],
+    "budgetAllocation": {
+      "channel": "percentage recommendation"
+    },
+    "implementationTimeline": "Recommended rollout strategy",
+    "synergies": ["channel combinations that work well together"],
+    "scalingPath": "How to expand as business grows"
+  },
+  "optimizationOpportunities": [
+    "Specific ways to improve current channel performance"
+  ]
+}
+
+Focus on providing actionable, data-driven insights specific to ${industry} businesses at ${businessStage} stage.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a marketing channel effectiveness expert with access to real-time industry performance data. Provide comprehensive, actionable analysis for marketing channel optimization. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3000,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const channelAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed marketing channels effectiveness analysis with Grok AI');
+    
+    return channelAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in marketing channels analysis:', error);
+    
+    // Fallback processing
+    return {
+      channelAnalysis: selectedChannels.map(channel => ({
+        channel,
+        effectivenessScore: "Medium",
+        roiPotential: "Analysis requires AI integration",
+        audienceAlignment: "Unknown",
+        budgetEfficiency: "Unknown",
+        industryPerformance: "Unknown",
+        recommendations: ["Enable Grok AI for detailed analysis"],
+        timeToResults: "Unknown",
+        resourceRequirements: "Unknown"
+      })),
+      industryInsights: {
+        topPerformingChannels: ["Analysis unavailable"],
+        emergingOpportunities: ["Enable AI for insights"],
+        saturatedChannels: ["Unknown"],
+        seasonalTrends: "Analysis requires AI integration",
+        averageROI: "Unknown"
+      },
+      strategicRecommendations: {
+        priorityChannels: ["Enable AI analysis for recommendations"],
+        budgetAllocation: {},
+        implementationTimeline: "Unknown",
+        synergies: ["Analysis unavailable"],
+        scalingPath: "Unknown"
+      },
+      optimizationOpportunities: ["Configure Grok AI for comprehensive channel optimization analysis"]
+    };
+  }
+}
+
+// Analyze marketing challenges and provide industry-specific solutions
+export async function analyzeMarketingChallenges(
+  selectedChallenges: string[],
+  industry: string,
+  businessType: string,
+  businessStage: string,
+  currentMarketing: string[],
+  competitorIntelligence?: any
+): Promise<any> {
+  if (!selectedChallenges || selectedChallenges.length === 0) {
+    return {
+      challengeAnalysis: [],
+      solutions: [],
+      industryContext: {}
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic challenge analysis');
+      return {
+        challengeAnalysis: selectedChallenges.map(challenge => ({
+          challenge,
+          severity: "Unknown",
+          solutions: ["Enable Grok AI for detailed solutions"]
+        })),
+        solutions: ["Configure Grok AI for comprehensive challenge analysis"],
+        industryContext: {
+          commonChallenges: ["Unknown"],
+          successStrategies: ["Unknown"]
+        }
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const competitorContext = competitorIntelligence ? 
+      `\nCOMPETITOR INTELLIGENCE:
+${JSON.stringify(competitorIntelligence.marketingIntelligence || {}, null, 2)}` : '';
+
+    const prompt = `You are a marketing strategy consultant specializing in challenge resolution for ${industry} businesses. Analyze marketing challenges and provide industry-specific, actionable solutions.
+
+BUSINESS CONTEXT:
+- Industry: ${industry}
+- Business Type: ${businessType}
+- Business Stage: ${businessStage}
+- Current Marketing: ${currentMarketing.join(', ')}
+
+MARKETING CHALLENGES:
+${selectedChallenges.map(challenge => `- ${challenge}`).join('\n')}
+${competitorContext}
+
+COMPREHENSIVE CHALLENGE ANALYSIS REQUIRED:
+
+1. **Challenge Prioritization**:
+   - Severity assessment for each challenge in ${industry} context
+   - Impact on business growth and revenue potential
+   - Interconnections between challenges
+   - Quick wins vs long-term strategic fixes
+
+2. **Industry-Specific Solutions**:
+   - Proven strategies that work in ${industry}
+   - Resource requirements and implementation timelines
+   - Success metrics and measurement methods
+   - Common pitfalls to avoid
+
+3. **Competitive Advantage Opportunities**:
+   - How solving these challenges can differentiate from competitors
+   - Market gaps revealed by common industry challenges
+   - Innovation opportunities in problem-solving approaches
+
+4. **Implementation Roadmap**:
+   - Step-by-step action plans for each challenge
+   - Resource allocation and budget considerations
+   - Timeline and milestones for resolution
+   - Team skills and tools needed
+
+Return comprehensive JSON analysis:
+{
+  "challengeAnalysis": [
+    {
+      "challenge": "Challenge name",
+      "severityLevel": "High/Medium/Low",
+      "impactOnGrowth": "How this affects business growth",
+      "industrySpecifics": "Industry-specific considerations",
+      "rootCauses": ["underlying causes of this challenge"],
+      "interconnections": ["how this relates to other challenges"],
+      "urgency": "Immediate/Short-term/Long-term priority"
+    }
+  ],
+  "solutions": [
+    {
+      "forChallenge": "Challenge name",
+      "strategicSolutions": [
+        {
+          "solution": "Solution name",
+          "description": "Detailed solution description",
+          "implementationSteps": ["step 1", "step 2", "step 3"],
+          "timeframe": "Expected implementation time",
+          "resources": ["required resources"],
+          "budget": "Estimated budget range",
+          "successMetrics": ["how to measure success"],
+          "riskMitigation": ["potential risks and how to avoid them"]
+        }
+      ]
+    }
+  ],
+  "industryContext": {
+    "commonChallenges": ["typical challenges in this industry"],
+    "successfulStrategies": ["proven approaches that work"],
+    "emergingTrends": ["new opportunities to address challenges"],
+    "benchmarks": "Industry performance benchmarks"
+  },
+  "competitiveAdvantages": [
+    "How solving these challenges creates competitive differentiation"
+  ],
+  "implementationRoadmap": {
+    "phase1": "Immediate actions (0-30 days)",
+    "phase2": "Short-term initiatives (1-3 months)",
+    "phase3": "Long-term strategic changes (3-12 months)",
+    "resourcePlanning": "Team and budget allocation strategy"
+  }
+}
+
+Focus on providing specific, actionable solutions tailored to ${industry} businesses at ${businessStage} stage.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a marketing strategy consultant with deep industry expertise. Provide comprehensive, actionable solutions for marketing challenges. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3500,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const challengeAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed marketing challenges analysis with Grok AI');
+    
+    return challengeAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in marketing challenges analysis:', error);
+    
+    // Fallback processing
+    return {
+      challengeAnalysis: selectedChallenges.map(challenge => ({
+        challenge,
+        severityLevel: "Medium",
+        impactOnGrowth: "Analysis requires AI integration",
+        industrySpecifics: "Unknown",
+        rootCauses: ["Enable AI for detailed analysis"],
+        interconnections: ["Unknown"],
+        urgency: "Unknown"
+      })),
+      solutions: selectedChallenges.map(challenge => ({
+        forChallenge: challenge,
+        strategicSolutions: [{
+          solution: "Enable Grok AI Analysis",
+          description: "Configure AI integration for detailed challenge solutions",
+          implementationSteps: ["Contact admin for AI setup"],
+          timeframe: "Unknown",
+          resources: ["AI integration"],
+          budget: "Unknown",
+          successMetrics: ["Unknown"],
+          riskMitigation: ["Unknown"]
+        }]
+      })),
+      industryContext: {
+        commonChallenges: ["Analysis unavailable"],
+        successfulStrategies: ["Enable AI for insights"],
+        emergingTrends: ["Unknown"],
+        benchmarks: "Unknown"
+      },
+      competitiveAdvantages: ["Configure Grok AI for competitive analysis"],
+      implementationRoadmap: {
+        phase1: "Enable AI integration",
+        phase2: "Unknown",
+        phase3: "Unknown",
+        resourcePlanning: "Unknown"
+      }
+    };
+  }
+}
+
+// Analyze customer acquisition channels and suggest optimized funnels
+export async function analyzeCustomerAcquisition(
+  selectedChannels: string[],
+  targetAudience: string,
+  businessType: string,
+  industry: string,
+  salesProcess: string,
+  currentRevenue: string
+): Promise<any> {
+  if (!selectedChannels || selectedChannels.length === 0) {
+    return {
+      acquisitionAnalysis: [],
+      funnelOptimization: {},
+      channelRecommendations: []
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic acquisition analysis');
+      return {
+        acquisitionAnalysis: selectedChannels.map(channel => ({
+          channel,
+          effectiveness: "Unknown",
+          optimization: ["Enable Grok AI for detailed analysis"]
+        })),
+        funnelOptimization: {
+          awareness: "Unknown",
+          consideration: "Unknown",
+          conversion: "Unknown"
+        },
+        channelRecommendations: ["Configure Grok AI for acquisition optimization"]
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const prompt = `You are a customer acquisition specialist with expertise in conversion optimization and funnel design. Analyze acquisition channels and design optimized customer journeys.
+
+BUSINESS CONTEXT:
+- Industry: ${industry}
+- Business Type: ${businessType}
+- Target Audience: ${targetAudience}
+- Current Sales Process: ${salesProcess}
+- Revenue Stage: ${currentRevenue}
+
+CURRENT ACQUISITION CHANNELS:
+${selectedChannels.map(channel => `- ${channel}`).join('\n')}
+
+COMPREHENSIVE ACQUISITION ANALYSIS REQUIRED:
+
+1. **Channel Performance Analysis**:
+   - Effectiveness of each channel for ${targetAudience}
+   - Cost per acquisition potential and ROI expectations
+   - Conversion rates and customer quality assessment
+   - Integration opportunities between channels
+
+2. **Funnel Optimization Strategy**:
+   - Awareness stage optimization for each channel
+   - Consideration phase nurturing and engagement
+   - Conversion optimization and friction reduction
+   - Retention and upselling opportunities
+
+3. **Audience-Channel Alignment**:
+   - Which channels best reach ${targetAudience}
+   - Message personalization for each channel
+   - Timing and frequency optimization
+   - Cross-channel customer journey mapping
+
+4. **Advanced Acquisition Strategies**:
+   - Referral and word-of-mouth amplification
+   - Partnership and collaboration opportunities
+   - Content-driven acquisition tactics
+   - Data-driven optimization approaches
+
+Return comprehensive JSON analysis:
+{
+  "acquisitionAnalysis": [
+    {
+      "channel": "Channel name",
+      "audienceMatch": "High/Medium/Low fit with target audience",
+      "acquisitionPotential": "Expected customer volume",
+      "costEfficiency": "Cost per acquisition assessment",
+      "conversionRate": "Expected conversion performance",
+      "customerQuality": "Quality of customers from this channel",
+      "timeToConvert": "Typical sales cycle length",
+      "optimizationOpportunities": ["specific improvement areas"]
+    }
+  ],
+  "funnelOptimization": {
+    "awarenessStage": {
+      "strategies": ["top-of-funnel optimization tactics"],
+      "content": ["content types that attract target audience"],
+      "channels": ["best channels for awareness building"]
+    },
+    "considerationStage": {
+      "nurturing": ["how to educate and engage prospects"],
+      "content": ["content for decision-making support"],
+      "touchpoints": ["key interaction opportunities"]
+    },
+    "conversionStage": {
+      "optimization": ["conversion rate improvement tactics"],
+      "friction": ["barriers to remove from purchase process"],
+      "incentives": ["effective conversion motivators"]
+    },
+    "retentionStage": {
+      "onboarding": ["customer success strategies"],
+      "upselling": ["expansion revenue opportunities"],
+      "referrals": ["turning customers into advocates"]
+    }
+  },
+  "channelRecommendations": [
+    {
+      "channel": "Recommended channel",
+      "rationale": "Why this channel fits the business",
+      "implementation": "How to get started",
+      "budget": "Recommended investment level",
+      "timeline": "Expected time to see results",
+      "metrics": ["key performance indicators to track"]
+    }
+  ],
+  "integratedStrategy": {
+    "customerJourney": "Optimized multi-channel customer experience",
+    "attribution": "How to track cross-channel performance",
+    "automation": ["opportunities for automated nurturing"],
+    "personalization": ["customization strategies by channel"]
+  },
+  "actionableTactics": [
+    "Specific, implementable acquisition improvements"
+  ]
+}
+
+Focus on providing specific, actionable strategies optimized for ${targetAudience} in ${industry}.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a customer acquisition specialist with expertise in funnel optimization and conversion strategy. Provide comprehensive, actionable acquisition analysis. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3500,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const acquisitionAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed customer acquisition analysis with Grok AI');
+    
+    return acquisitionAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in customer acquisition analysis:', error);
+    
+    // Fallback processing
+    return {
+      acquisitionAnalysis: selectedChannels.map(channel => ({
+        channel,
+        audienceMatch: "Unknown",
+        acquisitionPotential: "Analysis requires AI integration",
+        costEfficiency: "Unknown",
+        conversionRate: "Unknown",
+        customerQuality: "Unknown",
+        timeToConvert: "Unknown",
+        optimizationOpportunities: ["Enable Grok AI for detailed analysis"]
+      })),
+      funnelOptimization: {
+        awarenessStage: {
+          strategies: ["Enable AI for optimization strategies"],
+          content: ["Unknown"],
+          channels: ["Unknown"]
+        },
+        considerationStage: {
+          nurturing: ["Unknown"],
+          content: ["Unknown"],
+          touchpoints: ["Unknown"]
+        },
+        conversionStage: {
+          optimization: ["Unknown"],
+          friction: ["Unknown"],
+          incentives: ["Unknown"]
+        },
+        retentionStage: {
+          onboarding: ["Unknown"],
+          upselling: ["Unknown"],
+          referrals: ["Unknown"]
+        }
+      },
+      channelRecommendations: [{
+        channel: "Enable Grok AI Integration",
+        rationale: "AI analysis required for recommendations",
+        implementation: "Contact admin for setup",
+        budget: "Unknown",
+        timeline: "Unknown",
+        metrics: ["Unknown"]
+      }],
+      integratedStrategy: {
+        customerJourney: "Analysis requires AI integration",
+        attribution: "Unknown",
+        automation: ["Unknown"],
+        personalization: ["Unknown"]
+      },
+      actionableTactics: ["Configure Grok AI for comprehensive acquisition analysis"]
+    };
+  }
+}
+
+// Analyze unique value proposition against competitor positioning
+export async function analyzeUniqueValueProposition(
+  uniqueValue: string,
+  industry: string,
+  targetAudience: string,
+  competitorIntelligence?: any
+): Promise<any> {
+  if (!uniqueValue || uniqueValue.trim().length === 0) {
+    return {
+      valueAnalysis: {},
+      competitivePositioning: {},
+      recommendations: []
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic value analysis');
+      return {
+        valueAnalysis: {
+          strength: "Unknown",
+          differentiation: "Enable Grok AI for detailed analysis"
+        },
+        competitivePositioning: {
+          marketPosition: "Unknown",
+          opportunities: ["Configure AI for positioning analysis"]
+        },
+        recommendations: ["Enable Grok AI for value proposition optimization"]
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const competitorContext = competitorIntelligence ? 
+      `\nCOMPETITOR INTELLIGENCE:
+- Validated Competitors: ${JSON.stringify(competitorIntelligence.validatedCompetitors || [], null, 2)}
+- Marketing Intelligence: ${JSON.stringify(competitorIntelligence.marketingIntelligence || {}, null, 2)}` : '';
+
+    const prompt = `You are a brand positioning expert specializing in unique value proposition optimization. Analyze the current value proposition against competitive landscape and provide strategic recommendations.
+
+BUSINESS CONTEXT:
+- Industry: ${industry}
+- Target Audience: ${targetAudience}
+
+CURRENT UNIQUE VALUE PROPOSITION:
+"${uniqueValue}"
+${competitorContext}
+
+COMPREHENSIVE VALUE PROPOSITION ANALYSIS REQUIRED:
+
+1. **Value Proposition Strength Assessment**:
+   - Clarity and comprehensibility for ${targetAudience}
+   - Uniqueness and differentiation in ${industry}
+   - Emotional resonance and persuasive power
+   - Credibility and proof elements
+
+2. **Competitive Positioning Analysis**:
+   - How this value proposition compares to competitor messaging
+   - Market gaps and positioning opportunities
+   - Differentiation potential and competitive advantages
+   - Risk areas where competitors might respond
+
+3. **Target Audience Alignment**:
+   - Relevance to ${targetAudience} needs and pain points
+   - Message-market fit assessment
+   - Communication style and tone effectiveness
+   - Call-to-action clarity and motivation
+
+4. **Strategic Optimization Opportunities**:
+   - Specific improvements to strengthen the proposition
+   - Alternative positioning angles to explore
+   - Supporting evidence and proof points needed
+   - Implementation across marketing channels
+
+Return comprehensive JSON analysis:
+{
+  "valueAnalysis": {
+    "clarityScore": "High/Medium/Low",
+    "uniquenessScore": "High/Medium/Low", 
+    "emotionalResonance": "High/Medium/Low",
+    "credibilityLevel": "High/Medium/Low",
+    "overallStrength": "Strong/Moderate/Weak",
+    "keyStrengths": ["identified strong points"],
+    "weaknesses": ["areas needing improvement"],
+    "audienceAlignment": "How well it resonates with target audience"
+  },
+  "competitivePositioning": {
+    "marketPosition": "Premium/Mid-market/Budget/Niche positioning",
+    "differentiationLevel": "High/Medium/Low compared to competitors",
+    "competitiveAdvantages": ["unique advantages over competitors"],
+    "vulnerabilities": ["areas where competitors might challenge"],
+    "marketGaps": ["unaddressed market opportunities"],
+    "positioningOpportunities": ["strategic positioning improvements"]
+  },
+  "optimizationRecommendations": [
+    {
+      "category": "Clarity/Uniqueness/Emotion/Credibility",
+      "current": "Current state description",
+      "recommended": "Recommended improvement",
+      "rationale": "Why this change will be effective",
+      "implementation": "How to implement this change",
+      "expectedImpact": "Expected improvement outcome"
+    }
+  ],
+  "alternativePositions": [
+    {
+      "position": "Alternative positioning angle",
+      "description": "Detailed positioning description",
+      "targetSegment": "Who this would appeal to most",
+      "advantages": ["benefits of this positioning"],
+      "tradeoffs": ["potential downsides"],
+      "implementation": "How to pivot to this position"
+    }
+  ],
+  "messagingStrategy": {
+    "coreMessage": "Refined value proposition",
+    "supportingPoints": ["key supporting messages"],
+    "proofElements": ["evidence and credibility builders"],
+    "callToAction": "Recommended action for prospects",
+    "channelAdaptations": ["how to adapt for different channels"]
+  },
+  "competitiveDifferentiation": [
+    "Specific ways to stand out from identified competitors"
+  ]
+}
+
+Focus on providing actionable insights to strengthen positioning in ${industry} for ${targetAudience}.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a brand positioning expert with deep market intelligence. Provide comprehensive value proposition analysis and optimization recommendations. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3000,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const valueAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed unique value proposition analysis with Grok AI');
+    
+    return valueAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in value proposition analysis:', error);
+    
+    // Fallback processing
+    return {
+      valueAnalysis: {
+        clarityScore: "Medium",
+        uniquenessScore: "Medium",
+        emotionalResonance: "Unknown",
+        credibilityLevel: "Unknown",
+        overallStrength: "Analysis requires AI integration",
+        keyStrengths: ["Enable AI for detailed analysis"],
+        weaknesses: ["Configure Grok AI for insights"],
+        audienceAlignment: "Unknown"
+      },
+      competitivePositioning: {
+        marketPosition: "Unknown",
+        differentiationLevel: "Unknown",
+        competitiveAdvantages: ["Enable AI analysis"],
+        vulnerabilities: ["Unknown"],
+        marketGaps: ["Unknown"],
+        positioningOpportunities: ["Configure AI for analysis"]
+      },
+      optimizationRecommendations: [{
+        category: "AI Configuration",
+        current: "Basic value proposition",
+        recommended: "Enable Grok AI for detailed analysis",
+        rationale: "AI analysis required for optimization insights",
+        implementation: "Contact admin for AI setup",
+        expectedImpact: "Comprehensive value proposition optimization"
+      }],
+      alternativePositions: [{
+        position: "Enable AI Analysis",
+        description: "Configure Grok AI for positioning insights",
+        targetSegment: "Unknown",
+        advantages: ["Detailed positioning analysis"],
+        tradeoffs: ["Requires AI integration"],
+        implementation: "Contact admin for setup"
+      }],
+      messagingStrategy: {
+        coreMessage: "Analysis requires AI integration",
+        supportingPoints: ["Enable Grok AI"],
+        proofElements: ["Unknown"],
+        callToAction: "Configure AI analysis",
+        channelAdaptations: ["Unknown"]
+      },
+      competitiveDifferentiation: ["Configure Grok AI for competitive differentiation analysis"]
+    };
+  }
+}
+
+// Analyze content types and recommend strategies based on audience and competitive gaps
+export async function analyzeContentStrategy(
+  selectedContentTypes: string[],
+  targetAudience: string,
+  industry: string,
+  competitorIntelligence?: any
+): Promise<any> {
+  if (!selectedContentTypes || selectedContentTypes.length === 0) {
+    return {
+      contentAnalysis: [],
+      strategyRecommendations: {},
+      competitiveOpportunities: []
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic content analysis');
+      return {
+        contentAnalysis: selectedContentTypes.map(type => ({
+          contentType: type,
+          effectiveness: "Unknown",
+          recommendations: ["Enable Grok AI for detailed analysis"]
+        })),
+        strategyRecommendations: {
+          priorityTypes: ["Unknown"],
+          distributionStrategy: "Configure AI for insights"
+        },
+        competitiveOpportunities: ["Enable Grok AI for competitive content analysis"]
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const competitorContext = competitorIntelligence ? 
+      `\nCOMPETITOR CONTENT INTELLIGENCE:
+- Competitor Research: ${JSON.stringify(competitorIntelligence.competitorResearch || [], null, 2)}
+- Marketing Intelligence: ${JSON.stringify(competitorIntelligence.marketingIntelligence || {}, null, 2)}` : '';
+
+    const prompt = `You are a content strategy expert with deep audience insights and competitive intelligence. Analyze content types and develop strategic content recommendations.
+
+BUSINESS CONTEXT:
+- Industry: ${industry}
+- Target Audience: ${targetAudience}
+
+SELECTED CONTENT TYPES:
+${selectedContentTypes.map(type => `- ${type}`).join('\n')}
+${competitorContext}
+
+COMPREHENSIVE CONTENT STRATEGY ANALYSIS REQUIRED:
+
+1. **Content Type Effectiveness**:
+   - Performance potential for ${targetAudience} in ${industry}
+   - Engagement rates and audience preferences
+   - Production complexity and resource requirements
+   - Distribution channel optimization
+
+2. **Audience-Content Alignment**:
+   - Which content types best serve ${targetAudience} needs
+   - Content consumption patterns and preferences
+   - Decision-making influence of different content formats
+   - Emotional and rational appeal optimization
+
+3. **Competitive Content Gaps**:
+   - Content opportunities competitors are missing
+   - Oversaturated content types to approach carefully
+   - Unique angles and perspectives to explore
+   - Content differentiation strategies
+
+4. **Strategic Implementation**:
+   - Content calendar and production planning
+   - Cross-platform content adaptation strategies
+   - Performance measurement and optimization
+   - Scaling and resource allocation
+
+Return comprehensive JSON analysis:
+{
+  "contentAnalysis": [
+    {
+      "contentType": "Content type name",
+      "audienceRelevance": "High/Medium/Low relevance to target audience",
+      "engagementPotential": "Expected engagement levels",
+      "productionComplexity": "Easy/Medium/Complex to produce",
+      "resourceRequirements": "Team, tools, and budget needed",
+      "distributionChannels": ["best platforms for this content"],
+      "competitiveAdvantage": "How this content can differentiate",
+      "optimizationTips": ["specific improvement strategies"]
+    }
+  ],
+  "strategyRecommendations": {
+    "priorityContentTypes": [
+      {
+        "contentType": "High priority content type",
+        "rationale": "Why this should be prioritized",
+        "implementationPlan": "How to get started",
+        "successMetrics": ["how to measure performance"]
+      }
+    ],
+    "contentMix": {
+      "educational": "percentage for educational content",
+      "promotional": "percentage for promotional content", 
+      "entertainment": "percentage for entertainment content",
+      "userGenerated": "percentage for user-generated content"
+    },
+    "distributionStrategy": {
+      "primaryChannels": ["main distribution platforms"],
+      "secondaryChannels": ["supporting platforms"],
+      "crossPromotion": "how to leverage content across channels"
+    },
+    "productionWorkflow": {
+      "contentCalendar": "recommended posting frequency",
+      "batchProduction": "efficiency strategies",
+      "qualityStandards": "content quality benchmarks"
+    }
+  },
+  "competitiveOpportunities": [
+    {
+      "opportunity": "Content gap or angle",
+      "description": "Detailed opportunity description",
+      "competitorWeakness": "What competitors are missing",
+      "implementation": "How to capitalize on this opportunity",
+      "expectedImpact": "Potential competitive advantage"
+    }
+  ],
+  "contentInnovation": [
+    "Creative content ideas that could set the business apart"
+  ]
+}
+
+Focus on providing actionable content strategies tailored to ${targetAudience} in ${industry}.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a content strategy expert with audience insights and competitive intelligence. Provide comprehensive content analysis and strategic recommendations. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 3000,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const contentAnalysis = JSON.parse(aiContent);
+    console.log('Successfully completed content strategy analysis with Grok AI');
+    
+    return contentAnalysis;
+
+  } catch (error: any) {
+    console.error('Error in content strategy analysis:', error);
+    
+    // Fallback processing
+    return {
+      contentAnalysis: selectedContentTypes.map(type => ({
+        contentType: type,
+        audienceRelevance: "Unknown",
+        engagementPotential: "Analysis requires AI integration",
+        productionComplexity: "Unknown",
+        resourceRequirements: "Unknown",
+        distributionChannels: ["Unknown"],
+        competitiveAdvantage: "Enable AI for analysis",
+        optimizationTips: ["Configure Grok AI for detailed insights"]
+      })),
+      strategyRecommendations: {
+        priorityContentTypes: [{
+          contentType: "Enable AI Analysis",
+          rationale: "AI analysis required for prioritization",
+          implementationPlan: "Contact admin for AI setup",
+          successMetrics: ["Unknown"]
+        }],
+        contentMix: {
+          educational: "Unknown",
+          promotional: "Unknown",
+          entertainment: "Unknown",
+          userGenerated: "Unknown"
+        },
+        distributionStrategy: {
+          primaryChannels: ["Unknown"],
+          secondaryChannels: ["Unknown"],
+          crossPromotion: "Unknown"
+        },
+        productionWorkflow: {
+          contentCalendar: "Unknown",
+          batchProduction: "Unknown",
+          qualityStandards: "Unknown"
+        }
+      },
+      competitiveOpportunities: [{
+        opportunity: "Enable AI Analysis",
+        description: "Configure Grok AI for competitive content analysis",
+        competitorWeakness: "Unknown",
+        implementation: "Contact admin for setup",
+        expectedImpact: "Comprehensive content strategy insights"
+      }],
+      contentInnovation: ["Configure Grok AI for creative content recommendations"]
     };
   }
 }

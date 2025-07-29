@@ -5,7 +5,7 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
-import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
+import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, analyzeMarketingChannelsEffectiveness, analyzeMarketingChallenges, analyzeCustomerAcquisition, analyzeUniqueValueProposition, analyzeContentStrategy, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
@@ -1148,27 +1148,53 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         return res.status(400).json({ error: 'Business profile is required' });
       }
 
-      console.log('Generating Impact marketing plan with comprehensive competitor intelligence...');
+      console.log('Generating Impact marketing plan with comprehensive AI analysis and competitor intelligence...');
       
-      // Step 1: Generate comprehensive competitor intelligence
-      const { generateCompetitorIntelligence, enhanceBusinessProfileWithCompetitors } = await import('./services/competitor-intelligence');
-      
-      let competitorIntelligence;
-      try {
-        // Extract known competitors from business profile
-        const knownCompetitors = [
-          ...(businessProfile.primaryCompetitors ? businessProfile.primaryCompetitors.split(',').map(c => c.trim()) : []),
-          ...(businessProfile.competitors ? [businessProfile.competitors].flat() : [])
-        ].filter(Boolean);
+      // Step 1: Fetch comprehensive AI analysis from questionnaire completion
+      let aiAnalysisData = null;
+      if (userId) {
+        try {
+          const questionnaireCompletion = await db.select()
+            .from(questionnaireCompletions)
+            .where(eq(questionnaireCompletions.userId, userId))
+            .orderBy(desc(questionnaireCompletions.completedAt))
+            .limit(1);
 
-        competitorIntelligence = await generateCompetitorIntelligence(businessProfile, knownCompetitors);
-        console.log(`Generated intelligence on ${competitorIntelligence.competitors.length} competitors`);
-      } catch (error) {
-        console.error('Competitor intelligence generation failed:', error);
-        // Continue without competitor intelligence
+          if (questionnaireCompletion.length > 0 && questionnaireCompletion[0].questionnaireData?.aiAnalysis) {
+            aiAnalysisData = questionnaireCompletion[0].questionnaireData.aiAnalysis;
+            console.log('Successfully retrieved comprehensive AI analysis from questionnaire');
+          }
+        } catch (error) {
+          console.error('Error fetching questionnaire AI analysis:', error);
+        }
       }
 
-      // Step 2: Enhance business profile with competitor data
+      // Step 2: Generate/use competitor intelligence
+      const { generateCompetitorIntelligence, enhanceBusinessProfileWithCompetitors } = await import('./services/competitor-intelligence');
+      
+      let competitorIntelligence = aiAnalysisData?.competitorIntelligence || null;
+      
+      if (!competitorIntelligence) {
+        try {
+          // Extract known competitors from business profile as fallback
+          const knownCompetitors = [
+            ...(businessProfile.primaryCompetitors ? businessProfile.primaryCompetitors.split(',').map(c => c.trim()) : []),
+            ...(businessProfile.competitors ? [businessProfile.competitors].flat() : [])
+          ].filter(Boolean);
+
+          if (knownCompetitors.length > 0) {
+            competitorIntelligence = await generateCompetitorIntelligence(businessProfile, knownCompetitors);
+            console.log(`Generated fallback intelligence on ${competitorIntelligence.competitors.length} competitors`);
+          }
+        } catch (error) {
+          console.error('Competitor intelligence generation failed:', error);
+          // Continue without competitor intelligence
+        }
+      } else {
+        console.log('Using comprehensive competitor intelligence from questionnaire analysis');
+      }
+
+      // Step 3: Enhance business profile with comprehensive AI analysis data
       const bp = businessProfile;
       let enhancedBusinessProfile = {
         company_name: bp.companyName || bp.company_name,
@@ -1182,18 +1208,18 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         competitorAnalysis: JSON.stringify(competitorIntelligence || {}),
         // Enhanced with competitor intelligence  
         primaryCompetitors: competitorIntelligence ? 
-          competitorIntelligence.competitors.slice(0, 3).map(c => c.name).join(', ') : 
+          competitorIntelligence.competitors?.slice(0, 3).map(c => c.name).join(', ') || competitorIntelligence.validatedCompetitors?.slice(0, 3).join(', ') : 
           bp.primaryCompetitors || '',
         competitiveAdvantage: competitorIntelligence ? 
-          competitorIntelligence.keyDifferentiators.join(', ') : 
+          competitorIntelligence.keyDifferentiators?.join(', ') || 'Competitive analysis completed' : 
           bp.competitiveAdvantage || '',
         marketChallenges: competitorIntelligence ? 
-          competitorIntelligence.threats.join(', ') : 
+          competitorIntelligence.threats?.join(', ') || 'Market analysis completed' : 
           bp.marketChallenges || '',
         marketOpportunities: competitorIntelligence ? 
-          competitorIntelligence.opportunities.join(', ') : '',
+          competitorIntelligence.opportunities?.join(', ') || 'Opportunity analysis completed' : '',
         recommendedPositioning: competitorIntelligence ? 
-          competitorIntelligence.recommendedPositioning : '',
+          competitorIntelligence.recommendedPositioning || 'Positioning analysis completed' : '',
         currentChallenges: Array.isArray(bp.currentChallenges) ? bp.currentChallenges : (bp.currentChallenges ? [bp.currentChallenges] : []),
         marketingExperience: bp.marketingExperience || '',
         budgetAllocation: { description: bp.budgetAllocation?.description || 'Not specified' },
@@ -1209,19 +1235,34 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         previousMarketing: bp.previousMarketing || '',
         brandVoice: bp.brandVoice || '',
         contentTypes: bp.contentTypes || [],
-        additionalContext: bp.additionalContext || ''
+        additionalContext: bp.additionalContext || '',
+        // Enhanced with comprehensive AI analysis
+        aiAnalysisEnhanced: aiAnalysisData ? {
+          channelAnalysis: aiAnalysisData.channelAnalysis,
+          challengesAnalysis: aiAnalysisData.challengesAnalysis,
+          acquisitionAnalysis: aiAnalysisData.acquisitionAnalysis,
+          valuePropositionAnalysis: aiAnalysisData.valuePropositionAnalysis,
+          contentAnalysis: aiAnalysisData.contentAnalysis,
+          processedNotes: aiAnalysisData.processedNotes
+        } : null
       };
 
       if (competitorIntelligence) {
-        enhancedBusinessProfile = await enhanceBusinessProfileWithCompetitors(
-          enhancedBusinessProfile, 
-          competitorIntelligence
-        );
+        try {
+          enhancedBusinessProfile = await enhanceBusinessProfileWithCompetitors(
+            enhancedBusinessProfile, 
+            competitorIntelligence
+          );
+        } catch (error) {
+          console.error('Error enhancing business profile with competitors:', error);
+          // Continue without enhancement
+        }
       }
 
-      // Step 3: Generate comprehensive marketing plan using enhanced Grok AI service
+      // Step 4: Generate comprehensive marketing plan using enhanced Grok AI service with all AI analysis data
+      console.log('Generating marketing plan with comprehensive AI analysis data...');
       const { generateAIMarketingPlan } = await import('./services/grok-ai');
-      const marketingPlan = await generateAIMarketingPlan(enhancedBusinessProfile, competitorIntelligence);
+      const marketingPlan = await generateAIMarketingPlan(enhancedBusinessProfile, competitorIntelligence, aiAnalysisData);
 
       // Step 4: Create unique plan ID for tracking workflow
       const planId = `impact_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -1256,11 +1297,24 @@ Format as a detailed social media strategy with daily content suggestions. Focus
             targetMetrics: marketingPlan.kpiMetrics || {},
             strategicPillars: [
               {
+                pillar: "Comprehensive AI Analysis Integration",
+                description: aiAnalysisData ? 
+                  "Strategic insights from advanced AI analysis of questionnaire data" :
+                  "Foundation marketing intelligence analysis",
+                tactics: [
+                  ...(aiAnalysisData?.channelAnalysis ? ["Optimized channel strategy from AI analysis"] : []),
+                  ...(aiAnalysisData?.challengesAnalysis ? ["Targeted challenge solutions from AI insights"] : []),
+                  ...(aiAnalysisData?.acquisitionAnalysis ? ["Enhanced customer acquisition funnel"] : []),
+                  ...(aiAnalysisData?.valuePropositionAnalysis ? ["Refined positioning strategy"] : []),
+                  ...(aiAnalysisData?.contentAnalysis ? ["AI-optimized content strategy"] : [])
+                ]
+              },
+              {
                 pillar: "Competitive Intelligence",
                 description: competitorIntelligence ? 
-                  `Strategic positioning against ${competitorIntelligence.competitors.length} key competitors` :
+                  `Strategic positioning against ${competitorIntelligence.competitors?.length || competitorIntelligence.validatedCompetitors?.length || 0} key competitors` :
                   "Market analysis and competitive positioning",
-                tactics: competitorIntelligence ? competitorIntelligence.keyDifferentiators : []
+                tactics: competitorIntelligence ? (competitorIntelligence.keyDifferentiators || []) : []
               },
               {
                 pillar: "Current Trends Integration",
@@ -1282,6 +1336,8 @@ Format as a detailed social media strategy with daily content suggestions. Focus
             actionableChecklist: marketingPlan.actionableWeeklyTasks || {},
             // Enhanced intelligence data
             competitorIntelligence: competitorIntelligence || {},
+            comprehensiveAIInsights: aiAnalysisData || {},
+            aiAnalysisIntegration: marketingPlan.aiAnalysisIntegration || {},
             trendsIntelligence: marketingPlan.currentTrendsIntegration || {},
             emotionalStrategy: marketingPlan.emotionalMarketingStrategy || {},
             locationInsights: marketingPlan.locationIntelligence || {},
@@ -4993,11 +5049,110 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       }
 
-      // Enhance questionnaire data with processed notes and competitor intelligence
+      // Process marketing channels effectiveness analysis (Question 19)
+      let channelAnalysis = null;
+      if (questionnaireData.answers?.currentMarketing && Array.isArray(questionnaireData.answers.currentMarketing)) {
+        try {
+          console.log('Analyzing marketing channels effectiveness with Grok AI...');
+          channelAnalysis = await analyzeMarketingChannelsEffectiveness(
+            questionnaireData.answers.currentMarketing,
+            questionnaireData.answers.industry || '',
+            questionnaireData.answers.businessType || '',
+            questionnaireData.answers.targetAudience || '',
+            questionnaireData.answers.marketingBudget || '',
+            questionnaireData.answers.businessStage || ''
+          );
+          console.log('Marketing channels analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing marketing channels analysis:', error);
+        }
+      }
+
+      // Process marketing challenges analysis (Question 14)
+      let challengesAnalysis = null;
+      if (questionnaireData.answers?.biggestChallenge && Array.isArray(questionnaireData.answers.biggestChallenge)) {
+        try {
+          console.log('Analyzing marketing challenges with Grok AI...');
+          challengesAnalysis = await analyzeMarketingChallenges(
+            questionnaireData.answers.biggestChallenge,
+            questionnaireData.answers.industry || '',
+            questionnaireData.answers.businessType || '',
+            questionnaireData.answers.businessStage || '',
+            questionnaireData.answers.currentMarketing || [],
+            competitorIntelligence
+          );
+          console.log('Marketing challenges analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing marketing challenges analysis:', error);
+        }
+      }
+
+      // Process customer acquisition analysis (Question 16)
+      let acquisitionAnalysis = null;
+      if (questionnaireData.answers?.customerAcquisition && Array.isArray(questionnaireData.answers.customerAcquisition)) {
+        try {
+          console.log('Analyzing customer acquisition with Grok AI...');
+          acquisitionAnalysis = await analyzeCustomerAcquisition(
+            questionnaireData.answers.customerAcquisition,
+            questionnaireData.answers.targetAudience || '',
+            questionnaireData.answers.businessType || '',
+            questionnaireData.answers.industry || '',
+            questionnaireData.answers.salesProcess || '',
+            questionnaireData.answers.currentRevenue || ''
+          );
+          console.log('Customer acquisition analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing customer acquisition analysis:', error);
+        }
+      }
+
+      // Process unique value proposition analysis (Question 7)
+      let valuePropositionAnalysis = null;
+      if (questionnaireData.answers?.uniqueValue && questionnaireData.answers.uniqueValue.trim().length > 0) {
+        try {
+          console.log('Analyzing unique value proposition with Grok AI...');
+          valuePropositionAnalysis = await analyzeUniqueValueProposition(
+            questionnaireData.answers.uniqueValue,
+            questionnaireData.answers.industry || '',
+            questionnaireData.answers.targetAudience || '',
+            competitorIntelligence
+          );
+          console.log('Value proposition analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing value proposition analysis:', error);
+        }
+      }
+
+      // Process content strategy analysis (Question 23)
+      let contentAnalysis = null;
+      if (questionnaireData.answers?.preferredContent && Array.isArray(questionnaireData.answers.preferredContent)) {
+        try {
+          console.log('Analyzing content strategy with Grok AI...');
+          contentAnalysis = await analyzeContentStrategy(
+            questionnaireData.answers.preferredContent,
+            questionnaireData.answers.targetAudience || '',
+            questionnaireData.answers.industry || '',
+            competitorIntelligence
+          );
+          console.log('Content strategy analysis completed successfully');
+        } catch (error) {
+          console.error('Error processing content strategy analysis:', error);
+        }
+      }
+
+      // Enhance questionnaire data with all AI analysis results
       const enhancedQuestionnaireData = {
         ...questionnaireData,
-        processedNotes: processedNotes,
-        competitorIntelligence: competitorIntelligence
+        aiAnalysis: {
+          processedNotes: processedNotes,
+          competitorIntelligence: competitorIntelligence,
+          channelAnalysis: channelAnalysis,
+          challengesAnalysis: challengesAnalysis,
+          acquisitionAnalysis: acquisitionAnalysis,
+          valuePropositionAnalysis: valuePropositionAnalysis,
+          contentAnalysis: contentAnalysis,
+          analysisCompletedAt: new Date().toISOString()
+        }
       };
 
       // Create new completion record
@@ -5010,12 +5165,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         })
         .returning();
 
+      console.log('Questionnaire completion successful with comprehensive AI analysis');
+
       res.json({ 
         success: true, 
-        message: 'Questionnaire completed successfully',
+        message: 'Questionnaire completed successfully with comprehensive AI analysis',
         completionId: completion.id,
-        processedNotes: processedNotes,
-        competitorIntelligence: competitorIntelligence
+        aiAnalysis: {
+          processedNotes: processedNotes,
+          competitorIntelligence: competitorIntelligence,
+          channelAnalysis: channelAnalysis,
+          challengesAnalysis: challengesAnalysis,
+          acquisitionAnalysis: acquisitionAnalysis,
+          valuePropositionAnalysis: valuePropositionAnalysis,
+          contentAnalysis: contentAnalysis
+        }
       });
     } catch (error) {
       console.error('Questionnaire completion error:', error);
