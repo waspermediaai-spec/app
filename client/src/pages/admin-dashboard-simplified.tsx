@@ -2315,7 +2315,7 @@ const AdminDashboard = () => {
 
         {/* Add User Modal */}
         <Dialog open={showAddUser} onOpenChange={handleCloseModal}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {userCreated ? 'User Created Successfully' : 'Add New User'}

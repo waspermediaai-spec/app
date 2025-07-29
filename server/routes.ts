@@ -4713,6 +4713,15 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: "Email and business name are required" });
       }
 
+      // Validate team assignments for Impact plans
+      if (subscriptionTier === 'impact') {
+        if (!accountManager || !socialMediaManager || !videoProductionManager || !masterDashboardUser) {
+          return res.status(400).json({ 
+            error: "All team assignments are required for Impact plan: Account Manager, Social Media Manager, Video Production Manager, and Master Dashboard User" 
+          });
+        }
+      }
+
       // Validate seat limits based on subscription tier
       const maxSeats = subscriptionTier === 'essential' ? 1 : subscriptionTier === 'growth' ? 2 : 3;
       const actualSeats = Math.min(seats, maxSeats);
