@@ -42,7 +42,8 @@ import {
   Edit,
   Lightbulb,
   Crown,
-  Brain
+  Brain,
+  AlertCircle
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 import FinancialManagementSystem from '@/components/FinancialManagementSystem';
@@ -2190,6 +2191,97 @@ const AdminDashboard = () => {
               </Tabs>
             </div>
           </TabsContent>
+
+          {/* Questionnaire Management Section */}
+          <TabsContent value="questionnaire-management">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                    AI Questionnaire Management
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    Manage user questionnaire completions and allow retakes for Impact plan clients
+                  </p>
+                </div>
+                <Button 
+                  onClick={() => refetchQuestionnaires()}
+                  variant="outline"
+                  disabled={questionnaireLoading}
+                >
+                  {questionnaireLoading ? (
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                  )}
+                  Refresh
+                </Button>
+              </div>
+
+              {questionnaireLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+                  <span className="ml-3 text-gray-600">Loading questionnaire data...</span>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {questionnaireData && questionnaireData.length > 0 ? (
+                    questionnaireData.map((entry: any) => (
+                      <Card key={entry.id} className="border-l-4 border-l-blue-500">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-4">
+                              <div>
+                                <div className="flex items-center space-x-2">
+                                  <Brain className="w-4 h-4 text-blue-500" />
+                                  <h4 className="font-semibold">{entry.businessName}</h4>
+                                  <Badge variant="outline" className="text-xs">
+                                    {entry.subscriptionTier}
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-gray-600">
+                                  Completed: {new Date(entry.completedAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => {
+                                  // View questionnaire details
+                                }}
+                              >
+                                <Eye className="w-4 h-4 mr-2" />
+                                View Details
+                              </Button>
+                              {entry.subscriptionTier === 'impact' && (
+                                <Button 
+                                  size="sm" 
+                                  className="bg-red-500 hover:bg-red-600 text-white"
+                                  onClick={() => {
+                                    // Allow retake for Impact clients
+                                  }}
+                                >
+                                  <RefreshCw className="w-4 h-4 mr-2" />
+                                  Allow Retake
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  ) : (
+                    <div className="text-center py-12 text-gray-500">
+                      <Brain className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>No questionnaire completions found</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </TabsContent>
         </Tabs>
 
         {/* Add User Modal */}
@@ -3039,223 +3131,71 @@ const AdminDashboard = () => {
           </DialogContent>
         </Dialog>
 
-        {/* Questionnaire Management Section */}
-        <TabsContent value="questionnaire-management">
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
-                  AI Questionnaire Management
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Manage user questionnaire completions and allow retakes for Impact plan clients
-                </p>
-              </div>
-              <Button 
-                onClick={() => refetchQuestionnaires()}
-                variant="outline"
-                disabled={questionnaireLoading}
-              >
-                {questionnaireLoading ? (
-                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                )}
-                Refresh
-              </Button>
-            </div>
-
-            {questionnaireLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
-                <span className="ml-3 text-gray-600">Loading questionnaire data...</span>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {questionnaireData && questionnaireData.length > 0 ? (
-                  questionnaireData.map((completion: any) => (
-                    <Card key={completion.id} className={`border-l-4 ${
-                      completion.canRetake ? 'border-green-400 bg-green-50' : 
-                      completion.isCompleted ? 'border-blue-400 bg-blue-50' : 'border-gray-400'
-                    }`}>
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                              completion.canRetake ? 'bg-green-100' : 
-                              completion.isCompleted ? 'bg-blue-100' : 'bg-gray-100'
-                            }`}>
-                              <Brain className={`w-6 h-6 ${
-                                completion.canRetake ? 'text-green-600' : 
-                                completion.isCompleted ? 'text-blue-600' : 'text-gray-600'
-                              }`} />
-                            </div>
-                            <div>
-                              <CardTitle className="flex items-center gap-2">
-                                {completion.businessName || completion.userName || 'Unknown Business'}
-                                <Badge className={
-                                  completion.canRetake ? 'bg-green-100 text-green-800 border-green-300' :
-                                  completion.isCompleted ? 'bg-blue-100 text-blue-800 border-blue-300' :
-                                  'bg-gray-100 text-gray-800 border-gray-300'
-                                }>
-                                  {completion.canRetake ? 'Can Retake' : 
-                                   completion.isCompleted ? 'Completed' : 'Incomplete'}
-                                </Badge>
-                              </CardTitle>
-                              <p className="text-sm text-gray-600 mt-1">
-                                User ID: {completion.userId} • {completion.userEmail}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              onClick={() => {
-                                setSelectedQuestionnaire(completion);
-                                setShowQuestionnaireModal(true);
-                              }}
-                              variant="outline"
-                              size="sm"
-                            >
-                              <Settings className="w-4 h-4 mr-2" />
-                              Manage
-                            </Button>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid md:grid-cols-3 gap-4">
-                          <div>
-                            <h5 className="font-medium text-sm mb-2">Completion Status</h5>
-                            <div className="text-xs text-gray-600 space-y-1">
-                              <div className="flex items-center gap-2">
-                                <Clock className="w-3 h-3" />
-                                <span>Completed {new Date(completion.completedAt).toLocaleDateString()}</span>
-                              </div>
-                              {completion.canRetake && (
-                                <div className="flex items-center gap-2 text-green-600">
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  <span>Retake allowed</span>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <div>
-                            <h5 className="font-medium text-sm mb-2">Admin Actions</h5>
-                            <div className="text-xs text-gray-600">
-                              {completion.adminAllowedRetake && (
-                                <div className="flex items-center gap-2 text-blue-600">
-                                  <UserCheck className="w-3 h-3" />
-                                  <span>Allowed by {completion.adminAllowedRetake}</span>
-                                </div>
-                              )}
-                              {completion.retakeReason && (
-                                <p className="mt-1 text-xs italic">
-                                  "{completion.retakeReason}"
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <div>
-                            <h5 className="font-medium text-sm mb-2">Actions Available</h5>
-                            <div className="text-xs text-gray-600">
-                              {!completion.canRetake && completion.isCompleted && (
-                                <span className="text-orange-600">Can allow retake</span>
-                              )}
-                              {completion.canRetake && (
-                                <span className="text-green-600">User can retake questionnaire</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                ) : (
-                  <Card className="border-dashed border-2 border-gray-300">
-                    <CardContent className="p-8 text-center">
-                      <Brain className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">No Questionnaire Data Found</h3>
-                      <p className="text-gray-600 max-w-md mx-auto">
-                        Questionnaire completions from Impact plan clients will appear here. 
-                        Admins can review completion status and allow retakes when needed.
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            )}
-          </div>
-        </TabsContent>
-
         {/* Questionnaire Management Modal */}
         <Dialog open={showQuestionnaireModal} onOpenChange={setShowQuestionnaireModal}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="sm:max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Brain className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                Manage Questionnaire Access
+                <Brain className="w-5 h-5 text-blue-500" />
+                {selectedQuestionnaire ? 'Questionnaire Details' : 'Questionnaire Management'}
               </DialogTitle>
               <DialogDescription>
-                {selectedQuestionnaire ? `${selectedQuestionnaire.businessName || 'User'} - ${selectedQuestionnaire.userEmail}` : ''}
+                {selectedQuestionnaire 
+                  ? `View details and manage retake for ${selectedQuestionnaire.businessName}` 
+                  : 'Manage user questionnaire completions and retakes'
+                }
               </DialogDescription>
             </DialogHeader>
             
-            {selectedQuestionnaire && (
+            {selectedQuestionnaire ? (
               <div className="space-y-6">
-                {/* Current Status */}
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-medium mb-3">Current Status</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-gray-600">Completion Status</p>
-                      <p className="font-medium">{selectedQuestionnaire.isCompleted ? 'Completed' : 'Incomplete'}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Can Retake</p>
-                      <p className="font-medium">{selectedQuestionnaire.canRetake ? 'Yes' : 'No'}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Completed Date</p>
-                      <p className="font-medium">{new Date(selectedQuestionnaire.completedAt).toLocaleDateString()}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">User ID</p>
-                      <p className="font-medium">{selectedQuestionnaire.userId}</p>
+                {/* Questionnaire Details */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Business Information</Label>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <p className="font-semibold">{selectedQuestionnaire.businessName}</p>
+                      <p className="text-sm text-gray-600">{selectedQuestionnaire.industry}</p>
                     </div>
                   </div>
-                </div>
-
-                {/* Allow Retake Section */}
-                <div>
-                  <h4 className="font-medium mb-3">Allow Questionnaire Retake</h4>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="resetReason">Reason for Reset</Label>
-                      <Textarea
-                        id="resetReason"
-                        placeholder="Enter reason for allowing questionnaire retake (e.g., Business goals changed, Need updated information, etc.)"
-                        value={resetReason}
-                        onChange={(e) => setResetReason(e.target.value)}
-                        className="min-h-[80px]"
-                      />
-                    </div>
-                    
-                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
-                        <div className="text-sm text-blue-800">
-                          <p className="font-medium mb-1">What happens when you allow retake:</p>
-                          <ul className="text-xs space-y-1">
-                            <li>• User will be able to access the questionnaire again</li>
-                            <li>• Previous answers will be cleared for fresh input</li>
-                            <li>• New AI-powered marketing plan can be generated</li>
-                            <li>• User will receive notification about retake permission</li>
-                          </ul>
-                        </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Completion Status</Label>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">
+                          {selectedQuestionnaire.subscriptionTier}
+                        </Badge>
+                        <span className="text-sm">
+                          Completed: {new Date(selectedQuestionnaire.completedAt).toLocaleDateString()}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Retake Section for Impact Clients */}
+                {selectedQuestionnaire.subscriptionTier === 'impact' && (
+                  <div className="space-y-4 p-4 border rounded-lg bg-amber-50 border-amber-200">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-5 h-5 text-amber-600" />
+                      <h4 className="font-semibold text-amber-800">Allow Questionnaire Retake</h4>
+                    </div>
+                    <p className="text-sm text-amber-700">
+                      Impact plan clients can retake the questionnaire for improved marketing plan generation.
+                    </p>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="reset-reason">Reason for Retake</Label>
+                      <Textarea
+                        id="reset-reason"
+                        placeholder="Enter reason for allowing questionnaire retake (e.g., business model change, new target market, etc.)"
+                        value={resetReason}
+                        onChange={(e) => setResetReason(e.target.value)}
+                        rows={3}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Action Buttons */}
                 <div className="flex gap-4 justify-end pt-4 border-t">
@@ -3295,6 +3235,11 @@ const AdminDashboard = () => {
                     )}
                   </Button>
                 </div>
+              </div>
+            ) : (
+              <div className="text-center py-12 text-gray-500">
+                <Brain className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                <p>Select a questionnaire to view details</p>
               </div>
             )}
           </DialogContent>
