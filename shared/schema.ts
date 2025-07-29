@@ -75,16 +75,16 @@ export const clientOnboarding = pgTable("client_onboarding", {
   email: text("email").notNull(),
   phone: text("phone"),
   industry: text("industry").notNull(),
-  businessSize: text("business_size").notNull(),
-  monthlyBudget: integer("monthly_budget").notNull(),
-  targetAudience: text("target_audience").notNull(),
-  businessGoals: jsonb("business_goals").notNull(), // Array of goals
-  currentMarketingChallenges: jsonb("current_marketing_challenges").notNull(), // Array of challenges
-  preferredCommunicationChannels: jsonb("preferred_communication_channels"), // Array of channels
+  businessSize: text("business_size"), // Nullable in actual DB
+  monthlyBudget: integer("monthly_budget"), // Nullable in actual DB
+  targetAudience: text("target_audience"), // Nullable in actual DB
+  businessGoals: text("business_goals").array(), // Nullable in actual DB - PostgreSQL ARRAY
+  currentMarketingChallenges: text("current_marketing_challenges").array(), // Nullable in actual DB - PostgreSQL ARRAY  
+  preferredCommunicationChannels: text("preferred_communication_channels").array(), // Array of channels
   socialMediaPreferences: jsonb("social_media_preferences"), // Platform preferences and content types
   websiteUrl: text("website_url"),
-  competitorWebsites: jsonb("competitor_websites"), // Array of competitor URLs
-  brandGuidelines: jsonb("brand_guidelines"), // Colors, fonts, tone
+  competitorWebsites: text("competitor_websites").array(), // Array of competitor URLs
+  brandGuidelines: text("brand_guidelines"), // Single text field, not JSONB
   subscriptionTier: text("subscription_tier").notNull(), // growth, impact
   onboardingStatus: text("onboarding_status").default("pending"), // pending, in_progress, completed
   approvedByAccountManager: boolean("approved_by_account_manager").default(false),

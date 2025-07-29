@@ -4593,6 +4593,17 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
+      // Parse monthly budget safely
+      let monthlyBudget = 1000; // Default fallback
+      if (onboardingData.monthlyBudget) {
+        if (typeof onboardingData.monthlyBudget === 'string') {
+          const budgetMatch = onboardingData.monthlyBudget.match(/\d+/);
+          monthlyBudget = budgetMatch ? parseInt(budgetMatch[0]) : 1000;
+        } else {
+          monthlyBudget = parseInt(onboardingData.monthlyBudget) || 1000;
+        }
+      }
+
       // Insert onboarding data
       const [newOnboarding] = await db
         .insert(clientOnboarding)
@@ -4604,9 +4615,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           phone: onboardingData.phone || null,
           industry: onboardingData.industry,
           businessSize: onboardingData.businessSize,
-          monthlyBudget: parseInt(onboardingData.monthlyBudget.split('-')[0]) || 1000, // Extract budget number
+          monthlyBudget: monthlyBudget,
           targetAudience: onboardingData.targetAudience,
-          businessGoals: onboardingData.businessGoals,
+          businessGoals: onboardingData.businessGoals || [],
           currentMarketingChallenges: onboardingData.currentMarketingChallenges || [],
           preferredCommunicationChannels: onboardingData.preferredCommunicationChannels || [],
           socialMediaPreferences: onboardingData.socialMediaPreferences || {
@@ -4616,12 +4627,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           },
           websiteUrl: onboardingData.websiteUrl || null,
           competitorWebsites: onboardingData.competitorWebsites || [],
-          brandGuidelines: onboardingData.brandGuidelines || {
-            primaryColors: '',
-            fonts: '',
-            toneOfVoice: '',
-            logoUrl: ''
-          },
+          brandGuidelines: typeof onboardingData.brandGuidelines === 'string' 
+            ? onboardingData.brandGuidelines 
+            : JSON.stringify(onboardingData.brandGuidelines || {}),
           subscriptionTier: onboardingData.subscriptionTier || 'impact',
           onboardingStatus: 'pending',
           approvedByAccountManager: false
@@ -4642,8 +4650,11 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         message: 'Onboarding data submitted successfully. Our Account Manager will review within 24 hours.' 
       });
     } catch (error) {
-      // console.error('Error submitting onboarding data:', error);
-      res.status(500).json({ error: 'Failed to submit onboarding data' });
+      console.error('Error submitting onboarding data:', error);
+      res.status(500).json({ 
+        error: 'Failed to submit onboarding data',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   });
   
