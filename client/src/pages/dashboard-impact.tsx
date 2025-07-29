@@ -6453,12 +6453,12 @@ const ImpactDashboard = () => {
                   </Button>
                 </div>
                 
-                {questionnaireStatus.completionData.questionnaireData ? 
+                {questionnaireStatus.completionData.answers ? 
                   showFullQuestionnaire ? (
                     // Complete 25 Questions Display
                     <div className="space-y-4 max-h-96 overflow-y-auto">
                       {(() => {
-                        const data = questionnaireStatus.completionData.questionnaireData;
+                        const data = questionnaireStatus.completionData.answers;
                         const allQuestions = [
                           { q: "1. What is your business name?", a: data.businessName },
                           { q: "2. Which industry best describes your business?", a: data.industry },
