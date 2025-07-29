@@ -837,6 +837,9 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       const result = await response.json();
       console.log('Questionnaire completion saved:', result);
 
+      // Close the modal immediately after successful completion
+      onClose();
+      
       onComplete(businessProfile);
       
       toast({
