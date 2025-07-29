@@ -6212,7 +6212,7 @@ const ImpactDashboard = () => {
               <Button
                 onClick={() => {
                   setShowDelayedOnboardingModal(false);
-                  setShowQuestionnaireModal(true);
+                  setShowQuestionnaireInstructions(true);
                 }}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="flex-1 hover:opacity-90"

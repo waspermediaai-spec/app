@@ -481,7 +481,7 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Instruction Modal Implementation**: Added mandatory instruction modal before questionnaire starts to emphasize importance of thoughtful answers
 - **Clear Value Communication**: Modal displays "Please take your time with this questionnaire. The more accurate and thoughtful your answers are, the better and more personalised your marketing plan will be."
 - **Updated Branding**: Changed Business Profile modal text from "Just a few minutes to get started" to "Wasper AI will only take a few minutes"
-- **User Flow Enhancement**: Both "Start AI Discovery" buttons now show instructions first, then proceed to questionnaire
+- **User Flow Enhancement**: All "Start AI Discovery" buttons (including initial dashboard popup) now show instructions first, then proceed to questionnaire
 - **Professional Interface**: Instruction modal features Wasper golden branding with Brain icon and clear call-to-action buttons
 - **Improved Completion Rates**: Users understand the value of providing detailed answers for better marketing plan personalization
 
