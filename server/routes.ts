@@ -743,7 +743,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Comprehensive AI-powered marketing plan with actionable checklist
+  // ENHANCED Comprehensive AI-powered marketing plan with TRENDS, EMOTION, and LOCATION intelligence
   app.post('/api/ai/comprehensive-marketing-plan', async (req, res) => {
     try {
       const { businessProfile, competitorAnalysis, includeChecklist } = req.body;
@@ -752,135 +752,155 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Business profile is required' });
       }
 
-      const competitorInsights = competitorAnalysis ? 
-        `\n\nCOMPETITOR INTELLIGENCE:\n${JSON.stringify(competitorAnalysis, null, 2)}` : 
-        '\n\nNo competitor analysis available - focus on general market best practices.';
+      // Import the enhanced Grok AI service
+      const { generateAIMarketingPlan } = await import('./services/grok-ai');
 
-      const prompt = `Create a comprehensive marketing plan for ${businessProfile.companyName}, designed specifically for business owners who need step-by-step guidance.
+      // Transform business profile to match enhanced interface
+      const bp = businessProfile; // Short alias for cleaner code
+      const enhancedBusinessProfile = {
+        company_name: bp.companyName || bp.company_name,
+        businessType: bp.businessType,
+        industryFocus: bp.industry || bp.industryFocus,
+        subIndustry: bp.subIndustry || '',
+        businessModel: bp.businessModel || '',
+        teamSize: bp.teamSize || '',
+        targetAudience: bp.targetAudience || '',
+        currentChallenges: Array.isArray(bp.currentChallenges) ? 
+          bp.currentChallenges : 
+          (bp.currentChallenges ? [bp.currentChallenges] : []),
+        primaryGoals: Array.isArray(bp.primaryGoal) ? 
+          bp.primaryGoal : 
+          (bp.primaryGoal ? [bp.primaryGoal] : []),
+        marketingExperience: bp.marketingExperience || '',
+        monthlyBudget: bp.marketingBudget || bp.monthlyBudget || '',
+        budgetAllocation: {
+          description: bp.budgetAllocation?.description || 'Not specified'
+        },
+        priorityChannels: bp.socialMediaPlatforms || [],
+        successMetrics: bp.successMetrics || [],
+        timeline: bp.timeline || '',
+        currentRevenue: bp.currentRevenue || '',
+        targetRevenue: bp.targetRevenue || '',
+        geographicFocus: bp.businessLocation || bp.geographicFocus || 'Ireland',
+        competitorAnalysis: competitorAnalysis ? JSON.stringify(competitorAnalysis) : '',
+        existingMarketingChannels: bp.existingMarketingChannels || [],
+        currentPerformance: bp.currentPerformance || '',
+        teamMarketingExpertise: bp.teamMarketingExpertise || '',
+        additionalInfo: bp.additionalInfo || '',
+        // Impact plan specific fields
+        currentKPIs: bp.currentKPIs || '',
+        primaryCompetitors: bp.primaryCompetitors || '',
+        competitiveAdvantage: bp.competitiveAdvantage || '',
+        marketChallenges: bp.marketChallenges || '',
+        previousMarketing: bp.previousMarketing || '',
+        brandVoice: bp.brandVoice || '',
+        contentTypes: bp.contentTypes || [],
+        additionalContext: bp.additionalContext || ''
+      };
+
+      // Generate enhanced marketing plan using Grok AI with trends, emotion, and location intelligence
+      const marketingPlan = await generateAIMarketingPlan(enhancedBusinessProfile);
+
+      // Create response in the format expected by the frontend
+      const response = {
+        monthlyStrategy: {
+          title: `Impactful Marketing Strategy for ${enhancedBusinessProfile.company_name}`,
+          overview: marketingPlan.executiveSummary,
+          keyObjectives: marketingPlan.strategicObjectives,
+          targetMetrics: marketingPlan.kpiMetrics,
+          strategicPillars: [
+            {
+              pillar: "Latest Trends Integration",
+              description: "Leveraging current marketing trends and AI tools",
+              tactics: marketingPlan.currentTrendsIntegration?.aiMarketingTools || []
+            },
+            {
+              pillar: "Emotional Connection", 
+              description: "Building authentic relationships through psychology",
+              tactics: marketingPlan.emotionalMarketingStrategy?.trustBuildingTactics || []
+            },
+            {
+              pillar: "Location Intelligence",
+              description: "Leveraging Irish market opportunities",
+              tactics: marketingPlan.locationIntelligence?.irishMarketInsights || []
+            }
+          ]
+        },
+        contentCalendar: marketingPlan.contentStrategy,
+        actionableChecklist: marketingPlan.actionableWeeklyTasks,
+        // Include the new enhanced intelligence data
+        trendsIntelligence: marketingPlan.currentTrendsIntegration,
+        emotionalStrategy: marketingPlan.emotionalMarketingStrategy,
+        locationInsights: marketingPlan.locationIntelligence
+      };
+
+      res.json(response);
+
+    } catch (error: any) {
+      console.error('Enhanced AI marketing plan generation error:', error);
+      
+      // Fallback to OpenAI if Grok AI fails
+      try {
+        console.log('Falling back to OpenAI for marketing plan generation...');
+        
+        if (!process.env.OPENAI_API_KEY) {
+          throw new Error('Both Grok AI and OpenAI are unavailable');
+        }
+
+        const { default: OpenAI } = await import('openai');
+        const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+        const fallbackPrompt = `Create a comprehensive, trend-aware marketing plan for ${req.body.businessProfile.companyName || 'the business'} that incorporates latest marketing trends, emotional psychology, and location-specific insights for the Irish market.
 
 BUSINESS PROFILE:
-- Company: ${businessProfile.companyName}
-- Type: ${businessProfile.businessType}
-- Industry: ${businessProfile.industry}
-- Location: ${businessProfile.businessLocation}
-- Target Audience: ${businessProfile.targetAudience}
-- Primary Goal: ${businessProfile.primaryGoal}
-- Budget: ${businessProfile.marketingBudget}
-- Preferred Platforms: ${businessProfile.socialMediaPlatforms?.join(', ') || 'Not specified'}
-- Current Challenges: ${businessProfile.currentChallenges?.join(', ') || 'Not specified'}
-- Brand Voice: ${businessProfile.brandVoice || 'Not specified'}
-- Content Types: ${businessProfile.contentTypes?.join(', ') || 'Not specified'}
+- Company: ${req.body.businessProfile.companyName}
+- Type: ${req.body.businessProfile.businessType}
+- Industry: ${req.body.businessProfile.industry}
+- Location: ${req.body.businessProfile.businessLocation || 'Ireland'}
+- Target Audience: ${req.body.businessProfile.targetAudience}
+- Primary Goal: ${req.body.businessProfile.primaryGoal}
+- Budget: ${req.body.businessProfile.marketingBudget}
+- Platforms: ${req.body.businessProfile.socialMediaPlatforms?.join(', ') || 'Not specified'}
 
-${competitorInsights}
+Focus on creating IMPACTFUL strategies that:
+1. Leverage current 2025 marketing trends
+2. Create authentic emotional connections
+3. Utilize Irish market opportunities
+4. Drive measurable business results
 
-Create a JSON response with these sections:
+Respond with JSON containing monthlyStrategy, contentCalendar, and actionableChecklist.`;
 
-{
-  "monthlyStrategy": {
-    "title": "30-Day Marketing Strategy for [Company Name]",
-    "overview": "Executive summary of the strategy",
-    "keyObjectives": ["3-4 specific, measurable objectives"],
-    "targetMetrics": {
-      "brandAwareness": "specific target",
-      "salesGrowth": "specific target",
-      "trustBuilding": "specific target"
-    },
-    "strategicPillars": [
-      {
-        "pillar": "Brand Building",
-        "description": "How to build brand awareness",
-        "tactics": ["specific actionable tactics"]
-      },
-      {
-        "pillar": "Sales Growth", 
-        "description": "How to improve sales",
-        "tactics": ["specific actionable tactics"]
-      },
-      {
-        "pillar": "Trust & Credibility",
-        "description": "How to build customer trust",
-        "tactics": ["specific actionable tactics"]
+        const openaiResponse = await openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [
+            {
+              role: "system", 
+              content: "You are an expert marketing strategist specializing in trend-aware, emotionally-driven marketing plans. Always respond with valid JSON."
+            },
+            {
+              role: "user",
+              content: fallbackPrompt
+            }
+          ],
+          response_format: { type: "json_object" },
+          max_tokens: 3000
+        });
+
+        const aiContent = openaiResponse.choices[0]?.message?.content;
+        if (!aiContent) {
+          throw new Error('No AI response generated from fallback');
+        }
+
+        const fallbackPlanData = JSON.parse(aiContent);
+        res.json(fallbackPlanData);
+
+      } catch (fallbackError: any) {
+        console.error('Fallback OpenAI also failed:', fallbackError);
+        res.status(500).json({ 
+          error: 'AI services temporarily unavailable',
+          message: 'Both primary and fallback AI services are currently unavailable. Please try again later.'
+        });
       }
-    ]
-  },
-  "contentCalendar": {
-    "title": "30-Day Content Calendar",
-    "weeks": [
-      {
-        "week": 1,
-        "theme": "Brand Introduction",
-        "posts": [
-          {
-            "day": "Monday",
-            "platform": "Instagram",
-            "contentType": "Image",
-            "caption": "Ready-to-use caption",
-            "hashtags": ["relevant", "hashtags"],
-            "cta": "Call to action"
-          }
-        ]
-      }
-    ]
-  },
-  "actionableChecklist": {
-    "title": "Step-by-Step Marketing Implementation Guide",
-    "description": "Simple checklist for business owners with no marketing experience",
-    "weeks": [
-      {
-        "weekNumber": 1,
-        "focus": "Foundation Setup",
-        "tasks": [
-          {
-            "task": "Set up Google My Business profile",
-            "description": "Detailed step-by-step instructions",
-            "timeRequired": "30 minutes",
-            "difficulty": "Easy",
-            "impact": "High",
-            "resources": ["specific links or tools needed"]
-          }
-        ]
-      }
-    ]
-  }
-}
-
-Focus on:
-1. Practical, actionable advice for non-marketers
-2. Clear step-by-step instructions
-3. Strategies that improve sales, branding, and trust
-4. Budget-conscious recommendations
-5. Platform-specific content that works for their industry
-6. Easy-to-follow weekly progression`;
-
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [
-          {
-            role: "system",
-            content: "You are a senior marketing strategist who specializes in helping small business owners succeed with practical, easy-to-implement marketing strategies. Focus on actionable advice that drives sales, builds brand awareness, and establishes trust."
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        response_format: { type: "json_object" },
-        max_tokens: 4000
-      });
-
-      const aiContent = response.choices[0]?.message?.content;
-      if (!aiContent) {
-        throw new Error('No AI response generated');
-      }
-
-      const planData = JSON.parse(aiContent);
-      res.json(planData);
-    } catch (error) {
-      // console.error('Error generating comprehensive marketing plan:', error);
-      res.status(500).json({ 
-        error: 'Failed to generate comprehensive marketing plan',
-        message: process.env.NODE_ENV === 'development' ? error.message : 'Please try again'
-      });
     }
   });
 

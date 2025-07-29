@@ -847,6 +847,46 @@ export const insertStaffActivitySchema = createInsertSchema(staffActivity);
 export type StaffActivity = typeof staffActivity.$inferSelect;
 export type InsertStaffActivity = z.infer<typeof insertStaffActivitySchema>;
 
+// Enhanced Business Profile Interface for Trend-Aware, Emotion-Driven Marketing Plans
+export const enhancedBusinessProfileSchema = z.object({
+  company_name: z.string().min(1),
+  businessType: z.string().min(1),
+  industryFocus: z.string().min(1),
+  subIndustry: z.string().optional(),
+  businessModel: z.string().optional(),
+  teamSize: z.string().optional(),
+  targetAudience: z.string().min(1),
+  currentChallenges: z.array(z.string()).default([]),
+  primaryGoals: z.array(z.string()).default([]),
+  marketingExperience: z.string().optional(),
+  monthlyBudget: z.string().optional(),
+  budgetAllocation: z.object({
+    description: z.string()
+  }).optional(),
+  priorityChannels: z.array(z.string()).default([]),
+  successMetrics: z.array(z.string()).default([]),
+  timeline: z.string().optional(),
+  currentRevenue: z.string().optional(),
+  targetRevenue: z.string().optional(),
+  geographicFocus: z.string().default('Ireland'),
+  competitorAnalysis: z.string().optional(),
+  existingMarketingChannels: z.array(z.string()).default([]),
+  currentPerformance: z.string().optional(),
+  teamMarketingExpertise: z.string().optional(),
+  additionalInfo: z.string().optional(),
+  // Impact plan specific fields
+  currentKPIs: z.string().optional(),
+  primaryCompetitors: z.string().optional(),
+  competitiveAdvantage: z.string().optional(),
+  marketChallenges: z.string().optional(),
+  previousMarketing: z.string().optional(),
+  brandVoice: z.string().optional(),
+  contentTypes: z.array(z.string()).default([]),
+  additionalContext: z.string().optional()
+});
+
+export type EnhancedBusinessProfile = z.infer<typeof enhancedBusinessProfileSchema>;
+
 
 
 // Insert schemas for new tables

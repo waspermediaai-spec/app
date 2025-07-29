@@ -18,12 +18,9 @@ export interface BusinessProfile {
   marketingExperience: string;
   monthlyBudget: string;
   budgetAllocation: {
-    paidAds: string;
-    contentCreation: string;
-    organicGrowth: string;
-    toolsAndSoftware: string;
-    teamAndAgency: string;
+    description: string;
   };
+  targetAudience: string;
   priorityChannels: string[];
   successMetrics: string[];
   timeline: string;
@@ -63,6 +60,10 @@ export interface MarketingPlan {
   implementationRoadmap: any;
   expectedROI: any;
   actionableWeeklyTasks: any;
+  // Enhanced fields for trend-aware, emotion-driven, location-specific plans
+  currentTrendsIntegration?: any;
+  emotionalMarketingStrategy?: any;
+  locationIntelligence?: any;
   status: 'draft' | 'pending_review' | 'approved' | 'in_progress';
   createdAt: string;
   reviewedBy?: string;
@@ -84,94 +85,107 @@ export async function generateAIMarketingPlan(businessProfile: BusinessProfile):
     const currentYear = currentDate.getFullYear();
     const currentMonth = currentDate.toLocaleString('default', { month: 'long' });
 
-    const prompt = `As a senior marketing strategist with expertise in current AI trends and human emotional marketing approaches, create a comprehensive marketing plan for ${businessProfile.company_name}.
+    // Get current market intelligence and location-specific data
+    const currentTrendsPrompt = `As the world's leading marketing strategist with real-time access to ${currentMonth} ${currentYear} marketing trends, emotional psychology expertise, and location-based market intelligence, create an IMPACTFUL marketing plan that will actually drive results for ${businessProfile.company_name}.
 
-BUSINESS INTELLIGENCE:
-- Company: ${businessProfile.company_name}
-- Business Type: ${businessProfile.businessType}
-- Industry: ${businessProfile.industryFocus} (${businessProfile.subIndustry})
-- Business Model: ${businessProfile.businessModel}
-- Team Size: ${businessProfile.teamSize}
-- Geographic Focus: ${businessProfile.geographicFocus}
-- Current Revenue: ${businessProfile.currentRevenue}
-- Target Revenue: ${businessProfile.targetRevenue}
-- Marketing Budget: ${businessProfile.monthlyBudget}
-- Marketing Experience: ${businessProfile.marketingExperience}
-- Timeline: ${businessProfile.timeline}
+CRITICAL BUSINESS INTELLIGENCE:
+Company: ${businessProfile.company_name}
+Industry: ${businessProfile.industryFocus}${businessProfile.subIndustry ? ` (${businessProfile.subIndustry})` : ''}
+Business Type: ${businessProfile.businessType}
+Location: ${businessProfile.geographicFocus || 'Ireland'}
+Target Audience: ${businessProfile.targetAudience || 'Not specified'}
+Monthly Budget: ${businessProfile.monthlyBudget}
+Primary Goals: ${businessProfile.primaryGoals?.join(', ') || 'Not specified'}
+Current Challenges: ${businessProfile.currentChallenges?.join(', ') || 'Not specified'}
 
-BUDGET ALLOCATION PREFERENCES:
-- Paid Ads: ${businessProfile.budgetAllocation.paidAds}
-- Content Creation: ${businessProfile.budgetAllocation.contentCreation}
-- Organic Growth: ${businessProfile.budgetAllocation.organicGrowth}
-- Tools & Software: ${businessProfile.budgetAllocation.toolsAndSoftware}
-- Team & Agency: ${businessProfile.budgetAllocation.teamAndAgency}
+MANDATORY REQUIREMENTS FOR IMPACTFUL RESULTS:
 
-CURRENT CHALLENGES: ${businessProfile.currentChallenges.join(', ')}
-PRIMARY GOALS: ${businessProfile.primaryGoals.join(', ')}
-PRIORITY CHANNELS: ${businessProfile.priorityChannels.join(', ')}
-SUCCESS METRICS: ${businessProfile.successMetrics.join(', ')}
+1. LATEST TRENDS INTEGRATION (${currentMonth} ${currentYear}):
+   - Include current AI marketing tools and automation trends
+   - Reference latest social media algorithm changes and best practices
+   - Incorporate emerging platforms and content formats that are working NOW
+   - Use current consumer behavior patterns post-2024
+   - Apply latest conversion optimization techniques
+   - Include current influencer marketing and partnership trends
 
-IMPACT PLAN INTELLIGENCE:
-- Current KPIs: ${businessProfile.currentKPIs || 'Not specified'}
-- Primary Competitors: ${businessProfile.primaryCompetitors || 'Not specified'}
-- Competitive Advantage: ${businessProfile.competitiveAdvantage || 'Not specified'}
-- Market Challenges: ${businessProfile.marketChallenges || 'Not specified'}
-- Previous Marketing: ${businessProfile.previousMarketing || 'Not specified'}
-- Brand Voice: ${businessProfile.brandVoice || 'Not specified'}
-- Content Types: ${businessProfile.contentTypes?.join(', ') || 'Not specified'}
-- Additional Context: ${businessProfile.additionalContext || 'Not specified'}
+2. HUMAN EMOTIONAL CONNECTION:
+   - Identify specific emotional triggers for the target audience
+   - Create messaging that connects on a deep psychological level
+   - Use storytelling frameworks that build genuine relationships
+   - Apply behavioral psychology principles for decision-making
+   - Include empathy-driven content strategies
+   - Focus on authentic human experiences over sales pitches
 
-REQUIREMENTS:
-1. Incorporate current AI marketing trends and technologies (${currentMonth} ${currentYear})
-2. Focus on human emotional connection and authentic engagement
-3. Consider Irish market specifics and EU regulations (GDPR)
-4. Include competitor analysis based on provided intelligence
-5. Create location-specific strategies for ${businessProfile.geographicFocus}
-6. Provide industry-specific insights for ${businessProfile.industryFocus}
+3. LOCATION-SPECIFIC STRATEGIES:
+   - Include Irish market cultural nuances and preferences
+   - Consider local seasonality, holidays, and events
+   - Reference regional competitors and market dynamics
+   - Include location-based targeting and geo-specific content
+   - Apply Irish consumer behavior patterns and buying habits
+   - Consider EU/Irish regulations and compliance requirements
 
-Create a comprehensive JSON response with:
+4. RESULTS-DRIVEN APPROACH:
+   - Every strategy must have clear, measurable outcomes
+   - Include specific KPIs with realistic but ambitious targets
+   - Provide actionable steps that non-marketers can execute
+   - Include timeline for when results should be visible
+   - Focus on ROI and revenue impact, not vanity metrics
+
+Create an IMPACTFUL JSON response that includes current trends, emotional psychology, and location intelligence:
+
 {
-  "executiveSummary": "Brief overview of strategic direction and expected outcomes",
-  "strategicObjectives": ["3-5 key objectives aligned with business goals"],
+  "executiveSummary": "Overview focusing on how this plan will drive actual revenue and business growth using latest marketing strategies",
+  "currentTrendsIntegration": {
+    "aiMarketingTools": ["Specific AI tools and automation to implement in ${currentMonth} ${currentYear}"],
+    "emergingPlatforms": ["New platforms and content formats gaining traction"],
+    "algorithmUpdates": ["Latest algorithm changes to leverage"],
+    "consumerBehaviorShifts": ["Current behavior patterns to capitalize on"],
+    "trendingContentFormats": ["Content types performing best right now"]
+  },
+  "emotionalMarketingStrategy": {
+    "primaryEmotionalTriggers": ["Specific emotions to target for this audience"],
+    "psychologicalPrinciples": ["Behavioral psychology tactics to apply"],
+    "storytellingFramework": "Narrative approach for authentic connection",
+    "empathyDrivenMessaging": "How to show genuine understanding of customer pain",
+    "trustBuildingTactics": ["Specific ways to build credibility and trust"],
+    "emotionalJourney": "Emotional path from awareness to purchase"
+  },
+  "locationIntelligence": {
+    "irishMarketInsights": ["Ireland-specific market opportunities and challenges"],
+    "culturalNuances": ["Local cultural factors to consider"],
+    "regionalCompetitors": ["Local competitive landscape analysis"],
+    "seasonalOpportunities": ["Irish seasonal trends and events to leverage"],
+    "localPartnerships": ["Regional collaboration opportunities"],
+    "geoTargetingStrategy": "Location-based targeting recommendations"
+  },
+  "strategicObjectives": ["3-5 revenue-focused objectives with specific business impact"],
   "targetAudienceAnalysis": {
-    "primaryPersona": "Detailed primary customer persona",
-    "secondaryPersona": "Secondary customer segment",
-    "emotionalTriggers": ["Key emotional drivers for this audience"],
-    "painPoints": ["Main challenges this audience faces"],
-    "communicationStyle": "How to communicate with this audience"
+    "primaryPersona": "Detailed persona with emotional and behavioral insights",
+    "emotionalProfile": "Deep psychological profile of ideal customer",
+    "localBehaviorPatterns": "How this audience behaves in Irish market",
+    "painPointsAndFears": ["Emotional pain points and underlying fears"],
+    "aspirationsAndDesires": ["What they truly want to achieve"],
+    "decisionMakingProcess": "How they make purchasing decisions emotionally"
   },
-  "competitiveInsights": {
-    "competitiveAdvantages": ["Your unique positioning points"],
-    "marketGaps": ["Opportunities in the market"],
-    "differentiationStrategy": "How to stand out from competitors"
+  "impactfulChannelStrategy": {
+    "highROIChannels": ["Channels delivering best results in ${currentYear}"],
+    "budgetOptimization": {"channel": "percentage with ROI justification"},
+    "trendsBasedAllocation": "How to allocate budget based on current trends",
+    "localChannelOpportunities": ["Ireland-specific channel advantages"]
   },
-  "marketingMix": {
-    "product": "Product positioning and value proposition",
-    "price": "Pricing strategy and value communication",
-    "place": "Distribution and market approach",
-    "promotion": "Promotional strategy and channels"
+  "emotionalContentStrategy": {
+    "contentPillarsWithEmotion": ["Content themes that create emotional connection"],
+    "trendingFormatsToUse": ["Current content formats with high engagement"],
+    "emotionalHooks": ["Specific emotional triggers for each content type"],
+    "localContentOpportunities": ["Ireland-specific content angles"],
+    "aiContentTools": ["Current AI tools for content creation and optimization"]
   },
-  "channelStrategy": {
-    "primaryChannels": ["Top recommended marketing channels"],
-    "budgetAllocation": {"channel": "percentage"},
-    "integrationApproach": "How channels work together"
-  },
-  "contentStrategy": {
-    "contentPillars": ["3-4 main content themes"],
-    "contentTypes": ["Recommended content formats"],
-    "emotionalApproach": "How to create emotional connection",
-    "aiTools": ["Current AI tools to leverage"]
-  },
-  "campaignTimeline": {
-    "month1": "Initial campaign focus",
-    "month2": "Second month priorities",
-    "month3": "Third month objectives",
-    "ongoing": "Continuous activities"
-  },
-  "kpiMetrics": {
-    "primaryKPIs": ["Main success metrics"],
-    "secondaryKPIs": ["Supporting metrics"],
-    "targetBenchmarks": {"metric": "target value"}
+  "resultsTimelineWithKPIs": {
+    "week1to4": "Initial actions and expected emotional engagement metrics",
+    "month2": "Momentum building phase with trust and awareness metrics", 
+    "month3": "Conversion optimization with revenue impact metrics",
+    "month6": "Scale and growth phase with business impact metrics",
+    "specificTargets": {"metric": "ambitious but realistic target with timeline"}
   },
   "budgetAllocation": {
     "breakdown": {"category": "amount in euros"},
@@ -218,11 +232,11 @@ Create a comprehensive JSON response with:
       messages: [
         {
           role: "system",
-          content: "You are an expert marketing strategist specializing in AI-powered marketing solutions and human emotional engagement. Focus on current trends, authentic connections, and measurable results. Always respond with valid JSON."
+          content: "You are the world's leading marketing strategist with real-time access to current marketing trends, emotional psychology expertise, and location-based market intelligence. Create IMPACTFUL marketing plans that drive actual results using latest trends, human emotional connection, and location-specific strategies. Always respond with valid JSON."
         },
         {
           role: "user",
-          content: prompt
+          content: currentTrendsPrompt
         }
       ],
       response_format: { type: "json_object" },
@@ -236,24 +250,28 @@ Create a comprehensive JSON response with:
 
     const planData = JSON.parse(aiContent);
     
-    // Create the complete marketing plan object
+    // Create the complete enhanced marketing plan object with trends, emotion, and location intelligence
     const marketingPlan: MarketingPlan = {
       id: `plan_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       businessProfile,
       executiveSummary: planData.executiveSummary,
       strategicObjectives: planData.strategicObjectives,
-      targetAudienceAnalysis: planData.targetAudienceAnalysis,
-      competitiveInsights: planData.competitiveInsights,
-      marketingMix: planData.marketingMix,
-      channelStrategy: planData.channelStrategy,
-      contentStrategy: planData.contentStrategy,
-      campaignTimeline: planData.campaignTimeline,
-      kpiMetrics: planData.kpiMetrics,
+      targetAudienceAnalysis: planData.targetAudienceAnalysis || planData.emotionalMarketingStrategy,
+      competitiveInsights: planData.competitiveInsights || planData.locationIntelligence,
+      marketingMix: planData.marketingMix || planData.impactfulChannelStrategy,
+      channelStrategy: planData.channelStrategy || planData.impactfulChannelStrategy,
+      contentStrategy: planData.contentStrategy || planData.emotionalContentStrategy,
+      campaignTimeline: planData.campaignTimeline || planData.resultsTimelineWithKPIs,
+      kpiMetrics: planData.kpiMetrics || planData.resultsTimelineWithKPIs,
       budgetAllocation: planData.budgetAllocation,
       riskAssessment: planData.riskAssessment,
       implementationRoadmap: planData.implementationRoadmap,
       expectedROI: planData.expectedROI,
       actionableWeeklyTasks: planData.actionableWeeklyTasks,
+      // New enhanced fields
+      currentTrendsIntegration: planData.currentTrendsIntegration,
+      emotionalMarketingStrategy: planData.emotionalMarketingStrategy,
+      locationIntelligence: planData.locationIntelligence,
       status: 'pending_review',
       createdAt: new Date().toISOString()
     };
