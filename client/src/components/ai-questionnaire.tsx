@@ -365,12 +365,25 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         aiContext: 'competitive_analysis'
       },
       {
-        id: 'marketingBudget',
-        question: 'What is your approximate monthly marketing budget?',
-        type: 'select',
-        options: ['Under €500', '€500 - €2,000', '€2,000 - €5,000', '€5,000 - €10,000', '€10,000 - €25,000', 'Over €25,000'],
+        id: 'customerAcquisitionChannels',
+        question: 'How do customers typically find your business? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Google search (organic)',
+          'Social media discovery',
+          'Word of mouth referrals',
+          'Paid advertising (Google, Facebook)',
+          'Direct website visits',
+          'Email marketing',
+          'Local directories',
+          'Industry partnerships',
+          'Trade shows or events',
+          'Content marketing (blogs, videos)',
+          'Influencer recommendations',
+          'Traditional advertising (radio, print)'
+        ],
         required: true,
-        aiContext: 'budget_planning'
+        aiContext: 'customer_acquisition'
       },
       {
         id: 'brandVoice',
