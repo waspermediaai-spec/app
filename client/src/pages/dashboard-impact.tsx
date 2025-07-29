@@ -187,6 +187,7 @@ const ImpactDashboard = () => {
   const [availableSlots, setAvailableSlots] = useState<any[]>([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [showDelayedOnboardingModal, setShowDelayedOnboardingModal] = useState(false);
+  const [showQuestionnaireView, setShowQuestionnaireView] = useState(false);
   const [shootBookingData, setShootBookingData] = useState({
     shootType: 'video',
     preferredDate1: '',
@@ -2218,7 +2219,7 @@ const ImpactDashboard = () => {
                           </div>
                         )}
                       </div>
-                    ) : (
+                    ) : !questionnaireStatus.isCompleted ? (
                       <div className="space-y-4">
                         <div className="flex items-center gap-2 text-orange-600">
                           <AlertCircle className="w-5 h-5" />
@@ -2241,14 +2242,17 @@ const ImpactDashboard = () => {
                           </Badge>
                         </Button>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </CardContent>
               </Card>
 
               {/* Wasper AI Discovery Questionnaire Display */}
               {questionnaireStatus.isCompleted && questionnaireStatus.completionData && (
-                <Card className="border-2 border-green-200 bg-green-50">
+                <Card 
+                  className="border-2 border-green-200 bg-green-50 cursor-pointer hover:bg-green-100 transition-colors"
+                  onClick={() => setShowQuestionnaireView(true)}
+                >
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-green-800">
                       <CheckCircle2 className="w-5 h-5" />
@@ -2256,28 +2260,17 @@ const ImpactDashboard = () => {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid md:grid-cols-2 gap-4 text-sm">
-                      {Object.entries(questionnaireStatus.completionData.questionnaireData?.answers || {}).map(([key, value]) => (
-                        <div key={key} className="space-y-1">
-                          <span className="font-medium text-green-800 capitalize">
-                            {key.replace(/([A-Z])/g, ' $1').toLowerCase()}:
-                          </span>
-                          <p className="text-green-700">
-                            {Array.isArray(value) ? value.join(', ') : String(value)}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-4 pt-4 border-t border-green-200">
-                      <p className="text-sm text-green-600">
-                        Completed on {new Date(questionnaireStatus.completedAt!).toLocaleDateString('en-IE', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </p>
-                    </div>
+                    <p className="text-sm text-green-600">
+                      Completed on {new Date(questionnaireStatus.completedAt!).toLocaleDateString('en-IE', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      })}
+                    </p>
+                    <p className="text-sm text-green-700 mt-2">
+                      Click to view your complete questionnaire responses and AI analysis
+                    </p>
                   </CardContent>
                 </Card>
               )}
@@ -6371,6 +6364,122 @@ const ImpactDashboard = () => {
             onComplete={handleAIQuestionnaireComplete}
             onClose={() => setShowQuestionnaireModal(false)}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Questionnaire View Modal */}
+      <Dialog open={showQuestionnaireView} onOpenChange={setShowQuestionnaireView}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-green-800">
+              <CheckCircle2 className="w-6 h-6" />
+              Wasper AI Discovery Questionnaire - Completed
+            </DialogTitle>
+            <p className="text-gray-600">
+              View your complete questionnaire responses and AI analysis from {questionnaireStatus.completedAt ? 
+                new Date(questionnaireStatus.completedAt).toLocaleDateString('en-IE', {
+                  weekday: 'long',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                }) : 'recently'
+              }
+            </p>
+          </DialogHeader>
+          
+          {questionnaireStatus.completionData && (
+            <div className="space-y-6 mt-6">
+              {/* Questionnaire Answers */}
+              <div className="grid gap-4">
+                {Object.entries(questionnaireStatus.completionData.questionnaireData?.answers || {}).map(([key, value]) => (
+                  <div key={key} className="p-4 bg-gray-50 rounded-lg border">
+                    <h4 className="font-medium text-gray-900 mb-2 capitalize">
+                      {key.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, str => str.toUpperCase())}
+                    </h4>
+                    <div className="text-gray-700">
+                      {Array.isArray(value) ? (
+                        <ul className="list-disc list-inside space-y-1">
+                          {value.map((item: string, index: number) => (
+                            <li key={index}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p>{String(value)}</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* AI Analysis Results */}
+              {questionnaireStatus.completionData.questionnaireData?.aiAnalysis && (
+                <div className="border-t pt-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <Brain className="w-5 h-5 text-blue-600" />
+                    AI Analysis Results
+                  </h3>
+                  
+                  <div className="grid gap-4">
+                    {/* Competitor Intelligence */}
+                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence && (
+                      <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <h4 className="font-medium text-blue-900 mb-2">Competitor Intelligence</h4>
+                        <div className="text-sm text-blue-800">
+                          <p><strong>Validated Competitors:</strong> {
+                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence.validatedCompetitors?.length || 0
+                          } analyzed</p>
+                          <p><strong>Market Analysis:</strong> {
+                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.competitorIntelligence.marketingIntelligence?.competitiveLandscape?.slice(0, 150) || 'Analysis completed'
+                          }...</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Marketing Channels Analysis */}
+                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.channelAnalysis && (
+                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                        <h4 className="font-medium text-green-900 mb-2">Marketing Channels Analysis</h4>
+                        <div className="text-sm text-green-800">
+                          <p><strong>Recommended Channels:</strong> {
+                            questionnaireStatus.completionData.questionnaireData.aiAnalysis.channelAnalysis.recommendedChannels?.slice(0, 3).join(', ') || 'Analysis completed'
+                          }</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Additional AI Analysis */}
+                    {questionnaireStatus.completionData.questionnaireData.aiAnalysis.processedNotes && (
+                      <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                        <h4 className="font-medium text-purple-900 mb-2">Enhanced Business Insights</h4>
+                        <div className="text-sm text-purple-800">
+                          <p>AI-processed additional insights from your business notes and goals</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          
+          <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setShowQuestionnaireView(false)}
+            >
+              Close
+            </Button>
+            <Button
+              onClick={() => {
+                setShowQuestionnaireView(false);
+                setActiveTab('plans');
+              }}
+              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+            >
+              <Zap className="w-4 h-4 mr-2" />
+              Generate Marketing Plan
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
