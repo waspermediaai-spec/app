@@ -256,7 +256,7 @@ const ImpactDashboard = () => {
         setPlanStatus('pending_review');
         
         toast({
-          title: "AI Discovery Complete!",
+          title: "Wasper AI Discovery Complete!",
           description: "Your intelligent marketing plan has been generated and submitted for admin approval. You'll be notified within 24 hours.",
         });
       } else {
@@ -2191,7 +2191,7 @@ const ImpactDashboard = () => {
                             disabled={!questionnaireStatus.canRetake}
                           >
                             <Edit className="w-4 h-4 mr-2" />
-                            {questionnaireStatus.isCompleted && !questionnaireStatus.canRetake ? 'View AI Discovery' : 'Start AI Discovery'}
+                            {questionnaireStatus.isCompleted && !questionnaireStatus.canRetake ? 'View Wasper AI Discovery' : 'Start Wasper AI Discovery'}
                           </Button>
                           {questionnaireStatus.isCompleted && (
                             <Button
@@ -2207,14 +2207,14 @@ const ImpactDashboard = () => {
                         
                         {questionnaireStatus.isCompleted && questionnaireStatus.completedAt && (
                           <div className="text-sm text-gray-500">
-                            AI Discovery completed on {new Date(questionnaireStatus.completedAt).toLocaleDateString('en-IE')}
+                            Wasper AI Discovery completed on {new Date(questionnaireStatus.completedAt).toLocaleDateString('en-IE')}
                           </div>
                         )}
                         
                         {!questionnaireStatus.canRetake && (
                           <div className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3">
                             <AlertCircle className="w-4 h-4 inline mr-2" />
-                            AI Discovery completed. Contact admin to retake questionnaire.
+                            Wasper AI Discovery completed. Contact admin to retake questionnaire.
                           </div>
                         )}
                       </div>
@@ -2225,7 +2225,7 @@ const ImpactDashboard = () => {
                           <span className="font-medium">Business profile incomplete</span>
                         </div>
                         <p className="text-gray-600">
-                          Complete your AI Discovery questionnaire to unlock personalized marketing strategies, 
+                          Complete your Wasper AI Discovery questionnaire to unlock personalized marketing strategies, 
                           competitive analysis, and automated task recommendations tailored to your industry and goals.
                         </p>
                         <Button
@@ -2234,7 +2234,7 @@ const ImpactDashboard = () => {
                           className="w-full flex items-center gap-2"
                         >
                           <Brain className="w-4 h-4" />
-                          Start AI Discovery
+                          Start Wasper AI Discovery
                           <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-700 border-blue-200">
                             <Bot className="w-3 h-3 mr-1" />
                             Intelligent
@@ -2246,13 +2246,13 @@ const ImpactDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* AI Discovery Questionnaire Display */}
+              {/* Wasper AI Discovery Questionnaire Display */}
               {questionnaireStatus.isCompleted && questionnaireStatus.completionData && (
                 <Card className="border-2 border-green-200 bg-green-50">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-green-800">
                       <CheckCircle2 className="w-5 h-5" />
-                      AI Discovery Questionnaire Completed
+                      Wasper AI Discovery Questionnaire Completed
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -6218,7 +6218,7 @@ const ImpactDashboard = () => {
                 className="flex-1 hover:opacity-90"
               >
                 <Building className="w-4 h-4 mr-2" />
-                Start AI Discovery
+                Start Wasper AI Discovery
               </Button>
               <Button
                 variant="outline"
@@ -6314,7 +6314,7 @@ const ImpactDashboard = () => {
           <DialogHeader>
             <DialogTitle className="text-center">
               <div className="text-lg font-bold" style={{ color: '#333132' }}>
-                AI Discovery Questionnaire
+                Wasper AI Discovery Questionnaire
               </div>
               <div className="text-sm text-gray-600">
                 Quality answers = better results
