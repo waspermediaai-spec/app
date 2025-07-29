@@ -203,9 +203,16 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const newAnswers = { ...answers, [questionId]: value };
     setAnswers(newAnswers);
 
-    // Generate AI suggestions for text inputs
-    if (questions[currentQuestionIndex]?.type === 'text' || questions[currentQuestionIndex]?.type === 'textarea') {
+    // Don't generate AI suggestions for obvious personal/business identification questions
+    const noSuggestionsFields = ['businessName', 'businessLocation', 'industry'];
+    const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId);
+
+    // Generate AI suggestions for text inputs (except for obvious identification fields)
+    if (shouldGenerateSuggestions && (questions[currentQuestionIndex]?.type === 'text' || questions[currentQuestionIndex]?.type === 'textarea')) {
       generateAISuggestions(questionId, value, newAnswers);
+    } else {
+      // Clear any existing suggestions for identification fields
+      setAISuggestions([]);
     }
   };
 
@@ -328,10 +335,10 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
           <CardTitle className="text-xl font-semibold text-gray-900">
             {currentQuestion.question}
           </CardTitle>
-          {currentQuestion.aiContext && (
+          {currentQuestion.aiContext && !['businessName', 'businessLocation', 'industry'].includes(currentQuestion.id) && (
             <div className="flex items-center gap-2 text-blue-600">
               <Lightbulb className="w-4 h-4" />
-              <span className="text-sm">AI is analyzing your answer to ask better follow-up questions</span>
+              <span className="text-sm">AI is analyzing your answer to provide intelligent suggestions</span>
             </div>
           )}
         </CardHeader>
