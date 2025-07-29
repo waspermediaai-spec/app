@@ -98,8 +98,22 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       },
       {
         id: 'currentMarketing',
-        question: 'What marketing channels are you currently using?',
-        type: 'textarea',
+        question: 'What marketing channels are you currently using? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Social media (Facebook, Instagram, LinkedIn)',
+          'Google Ads (Search, Display)',
+          'Email marketing',
+          'Content marketing (Blog, SEO)',
+          'Referral programs',
+          'Traditional advertising (Radio, Print)',
+          'Events and networking',
+          'Direct sales outreach',
+          'Partnerships and collaborations',
+          'Influencer marketing',
+          'Video marketing (YouTube, TikTok)',
+          'None currently'
+        ],
         required: true,
         aiContext: 'marketing_channels'
       },
@@ -113,15 +127,43 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       },
       {
         id: 'biggestChallenge',
-        question: 'What is your biggest marketing challenge right now?',
-        type: 'textarea',
+        question: 'What are your biggest marketing challenges right now? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Limited marketing budget',
+          'Not enough time for marketing',
+          'Difficulty generating leads',
+          'Low conversion rates',
+          'Building brand awareness',
+          'Understanding target audience',
+          'Creating engaging content',
+          'Measuring marketing ROI',
+          'Competing with larger businesses',
+          'Keeping up with digital trends',
+          'Managing multiple marketing channels',
+          'Finding the right marketing team'
+        ],
         required: true,
         aiContext: 'pain_points'
       },
       {
         id: 'salesProcess',
-        question: 'How do customers typically find and purchase from you?',
-        type: 'textarea',
+        question: 'How do customers typically find and purchase from you? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Online search (Google)',
+          'Social media discovery',
+          'Word of mouth referrals',
+          'Direct website visits',
+          'Email marketing campaigns',
+          'Online marketplace (Amazon, eBay)',
+          'Physical store visits',
+          'Trade shows and events',
+          'Cold outreach (calls, emails)',
+          'Partner referrals',
+          'Online reviews and directories',
+          'Traditional advertising'
+        ],
         required: true,
         aiContext: 'sales_funnel'
       },
@@ -147,6 +189,69 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         options: ['Under €50k', '€50k - €250k', '€250k - €1M', '€1M - €5M', 'Over €5M'],
         required: true,
         aiContext: 'revenue_scale'
+      },
+      {
+        id: 'preferredMarketingChannels',
+        question: 'Which marketing channels would you like to explore or improve? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Social media marketing',
+          'Search engine optimization (SEO)',
+          'Pay-per-click advertising (Google Ads)',
+          'Email marketing automation',
+          'Content marketing and blogging',
+          'Video marketing',
+          'Influencer partnerships',
+          'Podcast advertising',
+          'Local community marketing',
+          'Trade shows and events',
+          'Direct mail campaigns',
+          'Affiliate marketing'
+        ],
+        required: true,
+        aiContext: 'future_marketing_preferences'
+      },
+      {
+        id: 'contentTypes',
+        question: 'What types of content does your audience engage with most? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Educational blog posts',
+          'How-to videos and tutorials',
+          'Behind-the-scenes content',
+          'Customer success stories',
+          'Industry news and trends',
+          'Product demonstrations',
+          'Live streams and webinars',
+          'Infographics and visual content',
+          'Podcasts and audio content',
+          'User-generated content',
+          'Interactive polls and quizzes',
+          'Case studies and research'
+        ],
+        required: true,
+        aiContext: 'content_strategy'
+      },
+      {
+        id: 'competitorAdvantages',
+        question: 'What advantages do your main competitors have? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Larger marketing budget',
+          'Better brand recognition',
+          'More established customer base',
+          'Lower prices',
+          'Better location or distribution',
+          'More advanced technology',
+          'Stronger online presence',
+          'Better customer service',
+          'More product variety',
+          'Faster delivery/service',
+          'Better partnerships',
+          'More experienced team'
+        ],
+        required: true,
+        aiContext: 'competitive_analysis'
       }
     ];
 
