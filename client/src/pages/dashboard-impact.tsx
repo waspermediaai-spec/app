@@ -2154,7 +2154,7 @@ const ImpactDashboard = () => {
                           </div>
                         </div>
                         <Button
-                          onClick={() => setShowOnboardingModal(true)}
+                          onClick={() => setShowAIQuestionnaire(true)}
                           variant="outline"
                           className="w-full"
                         >
