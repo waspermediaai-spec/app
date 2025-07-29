@@ -17,6 +17,7 @@ interface AIQuestion {
   aiContext?: string;
   followUpTrigger?: string;
   disableAISuggestions?: boolean;
+  dynamicOptions?: boolean;
   conditional?: {
     dependsOn: string;
     showIf: string;
@@ -70,6 +71,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         // Auto-update the answer with standardized industry
         setAnswers(prev => ({ ...prev, industry: validation.standardizedIndustry }));
         setShowIndustryValidation(false);
+        // Update dynamic options since industry is now validated
+        updateDynamicOptions(validation.standardizedIndustry);
       }
       
       return validation;
@@ -106,7 +109,93 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
   };
 
-  // All questions are now pre-defined - no dynamic generation needed
+  // Function to generate industry-specific target audience options
+  const getIndustrySpecificTargetAudience = (industry: string): string[] => {
+    const industryLower = industry.toLowerCase();
+    
+    if (industryLower.includes('restaurant') || industryLower.includes('food') || industryLower.includes('hospitality')) {
+      return [
+        'Local families with children',
+        'Young professionals seeking quick meals',
+        'Date night couples',
+        'Business lunch professionals',
+        'Food enthusiasts and foodies',
+        'Budget-conscious diners',
+        'Health-conscious customers',
+        'Tourists and visitors',
+        'Special occasion diners',
+        'Takeaway and delivery customers'
+      ];
+    } else if (industryLower.includes('marketing') || industryLower.includes('advertising') || industryLower.includes('digital')) {
+      return [
+        'Small business owners (1-50 employees)',
+        'Startup founders and entrepreneurs',
+        'Marketing managers at mid-size companies',
+        'E-commerce business owners',
+        'Local service providers',
+        'Professional service firms',
+        'SaaS and tech companies',
+        'Non-profit organizations',
+        'Retail businesses',
+        'Healthcare practices'
+      ];
+    } else if (industryLower.includes('tech') || industryLower.includes('software') || industryLower.includes('saas')) {
+      return [
+        'Enterprise decision makers',
+        'IT managers and administrators',
+        'Small to medium business owners',
+        'Startup founders',
+        'Technical professionals and developers',
+        'Operations managers',
+        'Finance and accounting teams',
+        'Remote teams and freelancers',
+        'Educational institutions',
+        'Healthcare organizations'
+      ];
+    } else if (industryLower.includes('retail') || industryLower.includes('ecommerce') || industryLower.includes('shop')) {
+      return [
+        'Young adults (18-35)',
+        'Parents and families',
+        'Budget-conscious shoppers',
+        'Premium/luxury shoppers',
+        'Online shopping enthusiasts',
+        'Local community members',
+        'Gift buyers and special occasions',
+        'Trend-conscious consumers',
+        'Convenience seekers',
+        'Quality-focused customers'
+      ];
+    } else if (industryLower.includes('health') || industryLower.includes('medical') || industryLower.includes('dental')) {
+      return [
+        'Health-conscious individuals',
+        'Families with children',
+        'Seniors (50+ years)',
+        'Young professionals',
+        'Chronic condition patients',
+        'Preventive care seekers',
+        'Insurance plan participants',
+        'Local community members',
+        'Busy professionals needing convenient care',
+        'Wellness and fitness enthusiasts'
+      ];
+    } else {
+      // Generic options for other industries
+      return [
+        'Small business owners (1-50 employees)',
+        'Medium business owners (51-500 employees)',
+        'Large enterprises (500+ employees)',
+        'Individual consumers (B2C)',
+        'Young professionals (25-35)',
+        'Middle-aged professionals (36-50)',
+        'Seniors (50+)',
+        'Students and young adults (18-25)',
+        'Parents and families',
+        'Tech-savvy early adopters',
+        'Budget-conscious consumers',
+        'Premium/luxury market segments'
+      ];
+    }
+  };
 
   // Initial base questions that every business needs
   const baseQuestions: AIQuestion[] = [
@@ -162,22 +251,10 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         id: 'targetAudience',
         question: 'Who is your primary target audience? (Select all that apply)',
         type: 'multi-select',
-        options: [
-          'Small business owners (1-50 employees)',
-          'Medium business owners (51-500 employees)',
-          'Large enterprises (500+ employees)',
-          'Individual consumers (B2C)',
-          'Young professionals (25-35)',
-          'Middle-aged professionals (36-50)',
-          'Seniors (50+)',
-          'Students and young adults (18-25)',
-          'Parents and families',
-          'Tech-savvy early adopters',
-          'Budget-conscious consumers',
-          'Premium/luxury market segments'
-        ],
+        options: [], // Will be populated dynamically based on industry
         required: true,
-        aiContext: 'customer_profiling'
+        aiContext: 'customer_profiling',
+        dynamicOptions: true
       },
       {
         id: 'uniqueValue',
@@ -508,7 +585,9 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       }
     ];
 
-    setQuestions([...baseQuestions, ...comprehensiveQuestions]);
+    // Combine all questions and set initial state
+    const allQuestions = [...baseQuestions, ...comprehensiveQuestions];
+    setQuestions(allQuestions);
   }, []);
 
   // Generate AI-powered suggestions based on current context
@@ -579,16 +658,20 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const newAnswers = { ...answers, [questionId]: value };
     setAnswers(newAnswers);
 
-    // Special handling for industry field - validate as user types
+    // Special handling for industry field - validate and update dynamic options
     if (questionId === 'industry' && typeof value === 'string' && value.length > 2) {
       // Clear any existing validation when user starts typing again
       setShowIndustryValidation(false);
       setIndustryValidation(null);
       
       // Debounced industry validation
-      setTimeout(() => {
+      setTimeout(async () => {
         if (answers[questionId] === value) { // Only validate if value hasn't changed
-          validateIndustry(value);
+          const validation = await validateIndustry(value);
+          if (validation.isValid && validation.standardizedIndustry) {
+            // Industry is validated - update dynamic options for dependent questions
+            updateDynamicOptions(validation.standardizedIndustry);
+          }
         }
       }, 1500); // Wait 1.5 seconds after user stops typing
     }
@@ -620,6 +703,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       // Clear any existing suggestions for identification fields or select fields
       setAISuggestions([]);
     }
+  };
+
+  // Update dynamic options based on industry selection
+  const updateDynamicOptions = (industry: string) => {
+    setQuestions(prevQuestions => {
+      return prevQuestions.map(question => {
+        if (question.id === 'targetAudience' && question.dynamicOptions) {
+          return {
+            ...question,
+            options: getIndustrySpecificTargetAudience(industry)
+          };
+        }
+        return question;
+      });
+    });
   };
 
   const handleNext = async () => {
@@ -955,6 +1053,8 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                           setAnswers(prev => ({ ...prev, industry: suggestion }));
                           setShowIndustryValidation(false);
                           setIndustryValidation(null);
+                          // Update dynamic options when user selects from suggestions
+                          updateDynamicOptions(suggestion);
                           toast({
                             title: 'Industry Confirmed',
                             description: `Selected: ${suggestion}`,
