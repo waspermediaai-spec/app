@@ -853,6 +853,19 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const currentQuestion = visibleQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / Math.max(visibleQuestions.length, 1)) * 100;
 
+  // CRITICAL DEBUG: Log questionnaire state
+  console.log('QUESTIONNAIRE DEBUG:', {
+    totalQuestions: questions.length,
+    visibleQuestions: visibleQuestions.length,
+    currentIndex: currentQuestionIndex,
+    currentQuestionId: currentQuestion?.id,
+    currentQuestionText: currentQuestion?.question,
+    currentQuestionType: currentQuestion?.type,
+    currentQuestionOptions: currentQuestion?.options?.length || 0,
+    allQuestionIds: questions.map(q => q.id),
+    visibleQuestionIds: visibleQuestions.map(q => q.id)
+  });
+
   if (!currentQuestion) {
     return (
       <Card className="max-w-2xl mx-auto">
