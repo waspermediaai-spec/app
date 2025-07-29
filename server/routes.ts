@@ -5108,11 +5108,14 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       // Process unique value proposition analysis (Question 7)
       let valuePropositionAnalysis = null;
-      if (questionnaireData.answers?.uniqueValue && questionnaireData.answers.uniqueValue.trim().length > 0) {
+      const uniqueValueStr = Array.isArray(questionnaireData.answers?.uniqueValue) 
+        ? questionnaireData.answers.uniqueValue.join(', ') 
+        : questionnaireData.answers?.uniqueValue || '';
+      if (uniqueValueStr && uniqueValueStr.trim().length > 0) {
         try {
           console.log('Analyzing unique value proposition with Grok AI...');
           valuePropositionAnalysis = await analyzeUniqueValueProposition(
-            questionnaireData.answers.uniqueValue,
+            uniqueValueStr,
             questionnaireData.answers.industry || '',
             questionnaireData.answers.targetAudience || '',
             competitorIntelligence

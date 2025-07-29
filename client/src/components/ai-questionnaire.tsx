@@ -1252,7 +1252,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
               >
                 {loading ? (
                   <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
-                ) : currentQuestionIndex === questions.length - 1 ? (
+                ) : currentQuestionIndex === visibleQuestions.length - 1 ? (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
                     Finish
