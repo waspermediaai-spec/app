@@ -378,6 +378,18 @@ const AdminDashboard = () => {
     refetchInterval: 60000 // Refresh every minute
   });
 
+  // Fetch staff members for team assignments
+  const { data: staffMembers = [], isLoading: staffMembersLoading } = useQuery({
+    queryKey: ['/api/admin/staff-for-assignments'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/admin/staff-for-assignments');
+      if (!response.ok) throw new Error('Failed to fetch staff members');
+      const data = await response.json();
+      return data.staff || [];
+    },
+    refetchInterval: 300000
+  });
+
   // Add user mutation
   const addUserMutation = useMutation({
     mutationFn: (userData: any) => apiRequest('POST', '/api/admin/add-user', userData).then(res => res.json()),
@@ -2593,9 +2605,17 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Account Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="sarah.connor">Sarah Connor - Senior Account Manager</SelectItem>
-                            <SelectItem value="john.smith">John Smith - Account Manager</SelectItem>
-                            <SelectItem value="emma.watson">Emma Watson - Account Executive</SelectItem>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.department === 'Account Management' || staff.role?.toLowerCase().includes('account'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-600 mt-1">Primary contact for client relationship management</p>
@@ -2611,9 +2631,17 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Social Media Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="michael.brown">Michael Brown - Social Media Manager</SelectItem>
-                            <SelectItem value="lisa.jones">Lisa Jones - Social Media Specialist</SelectItem>
-                            <SelectItem value="david.kim">David Kim - Content Creator</SelectItem>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.department === 'Social Media' || staff.role?.toLowerCase().includes('social'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-600 mt-1">Handles social media strategy and content creation</p>
@@ -2629,9 +2657,17 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Video Production Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="rachel.green">Rachel Green - Video Production Manager</SelectItem>
-                            <SelectItem value="mark.thompson">Mark Thompson - Video Editor</SelectItem>
-                            <SelectItem value="alex.murphy">Alex Murphy - Videographer</SelectItem>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.department === 'Video Production' || staff.role?.toLowerCase().includes('video'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-600 mt-1">Manages video content production and shoots</p>
@@ -2647,9 +2683,21 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Master Dashboard User" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="admin">Admin - Master Administrator</SelectItem>
-                            <SelectItem value="wasper">Wasper - Executive Dashboard</SelectItem>
-                            <SelectItem value="sophie.collins">Sophie Collins - Operations Manager</SelectItem>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              <>
+                                <SelectItem value="admin">Admin - Master Administrator</SelectItem>
+                                <SelectItem value="wasper">Wasper - Executive Dashboard</SelectItem>
+                                {staffMembers
+                                  .filter(staff => staff.role?.toLowerCase().includes('manager') || staff.department === 'Operations')
+                                  .map(staff => (
+                                    <SelectItem key={staff.username} value={staff.username}>
+                                      {staff.fullName} - {staff.role}
+                                    </SelectItem>
+                                  ))}
+                              </>
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-600 mt-1">Has access to complete client analytics and oversight</p>

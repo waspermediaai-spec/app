@@ -4690,6 +4690,17 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Get staff members for team assignments
+  app.get("/api/admin/staff-for-assignments", async (req, res) => {
+    try {
+      const staffData = await db.select().from(staffMembers).orderBy(staffMembers.fullName);
+      res.json({ staff: staffData });
+    } catch (error) {
+      console.error('Error fetching staff members:', error);
+      res.status(500).json({ error: "Failed to fetch staff members" });
+    }
+  });
+
   // Add new user endpoint for admin
   app.post("/api/admin/add-user", async (req, res) => {
     try {
