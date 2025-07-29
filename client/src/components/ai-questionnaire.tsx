@@ -869,7 +869,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                   );
                 })
               )}
-              {currentQuestion.options?.length > 0 && (
+              {(currentQuestion.options?.length || 0) > 0 && (
                 <div className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                   <Target className="w-3 h-3" />
                   Select multiple options to create a comprehensive marketing strategy
@@ -911,14 +911,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
             </div>
           )}
 
-          {loadingDynamicQuestion && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <div className="flex items-center gap-2">
-                <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
-                <span className="text-sm text-yellow-700">Generating intelligent industry-specific questions based on your answers...</span>
-              </div>
-            </div>
-          )}
+
 
           {/* Industry Clarification UI */}
           {showIndustryValidation && industryValidation && !industryValidation.isValid && (
