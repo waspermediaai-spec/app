@@ -296,6 +296,7 @@ const ImpactDashboard = () => {
   });
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
   const [showQuestionnaireInstructions, setShowQuestionnaireInstructions] = useState(false);
+  const [showFullQuestionnaire, setShowFullQuestionnaire] = useState(false);
   
   // Onboarding state for mandatory business/marketing form
   const [onboardingStatus, setOnboardingStatus] = useState<'pending' | 'completed' | 'loading'>('loading');
@@ -6437,31 +6438,102 @@ const ImpactDashboard = () => {
               {console.log('Modal completion data:', questionnaireStatus.completionData)}
               {/* Questionnaire Answers */}
               <div className="grid gap-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-green-600" />
-                  Your Questionnaire Responses
-                </h3>
-                {questionnaireStatus.completionData.answers ? 
-                  Object.entries(questionnaireStatus.completionData.answers).map(([key, value]) => (
-                    <div key={key} className="p-4 bg-gray-50 rounded-lg border">
-                      <h4 className="font-medium text-gray-900 mb-2 capitalize">
-                        {key.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, str => str.toUpperCase())}
-                      </h4>
-                      <div className="text-gray-700">
-                        {Array.isArray(value) ? (
-                          <ul className="list-disc list-inside space-y-1">
-                            {value.map((item: string, index: number) => (
-                              <li key={index}>{item}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p>{String(value)}</p>
-                        )}
-                      </div>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-green-600" />
+                    Your Questionnaire Responses
+                  </h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowFullQuestionnaire(!showFullQuestionnaire)}
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    {showFullQuestionnaire ? 'Show Summary' : 'View All 25 Questions'}
+                  </Button>
+                </div>
+                
+                {questionnaireStatus.completionData.questionnaireData ? 
+                  showFullQuestionnaire ? (
+                    // Complete 25 Questions Display
+                    <div className="space-y-4 max-h-96 overflow-y-auto">
+                      {(() => {
+                        const data = questionnaireStatus.completionData.questionnaireData;
+                        const allQuestions = [
+                          { q: "1. What is your business name?", a: data.businessName },
+                          { q: "2. Which industry best describes your business?", a: data.industry },
+                          { q: "3. What type of business do you operate?", a: data.businessType },
+                          { q: "4. Where is your business located?", a: data.businessLocation },
+                          { q: "5. Who is your target audience?", a: Array.isArray(data.targetAudience) ? data.targetAudience : [data.targetAudience] },
+                          { q: "6. What is your primary marketing goal?", a: data.primaryGoal },
+                          { q: "7. Which marketing channels are you currently using?", a: data.currentChannels },
+                          { q: "8. What is your monthly marketing budget?", a: data.marketingBudget },
+                          { q: "9. What are your biggest marketing challenges?", a: data.biggestChallenge },
+                          { q: "10. How do customers currently find your business?", a: data.customerAcquisition },
+                          { q: "11. What makes your business unique?", a: data.uniqueSellingProposition },
+                          { q: "12. Which marketing channels would you like to explore?", a: data.futureChannels },
+                          { q: "13. How do you measure marketing success?", a: data.successMetrics },
+                          { q: "14. What type of content engages your audience most?", a: data.contentTypes },
+                          { q: "15. How often do you want to post on social media?", a: data.socialMediaFrequency },
+                          { q: "16. What is your brand's personality?", a: data.brandPersonality },
+                          { q: "17. Who are your main competitors?", a: data.competitors },
+                          { q: "18. What advantages do your competitors have?", a: data.competitorAdvantages },
+                          { q: "19. How long have you been in business?", a: data.businessAge },
+                          { q: "20. How many employees do you have?", a: data.employeeCount },
+                          { q: "21. What are your business goals for the next year?", a: data.businessGoals },
+                          { q: "22. What marketing tools do you currently use?", a: data.currentTools },
+                          { q: "23. How much time can you dedicate to marketing weekly?", a: data.timeCommitment },
+                          { q: "24. What's your biggest business challenge right now?", a: data.businessChallenge },
+                          { q: "25. Additional notes or specific requirements?", a: data.additionalNotes }
+                        ];
+                        
+                        return allQuestions.map((item, index) => (
+                          <div key={index} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <h4 className="font-medium text-gray-900 mb-2 text-sm">{item.q}</h4>
+                            <div className="text-gray-700 text-sm">
+                              {Array.isArray(item.a) && item.a.length > 0 ? (
+                                <ul className="list-disc list-inside space-y-1">
+                                  {item.a.map((answer: string, idx: number) => (
+                                    <li key={idx}>{answer}</li>
+                                  ))}
+                                </ul>
+                              ) : item.a ? (
+                                <p>{String(item.a)}</p>
+                              ) : (
+                                <p className="text-gray-400 italic">Not answered</p>
+                              )}
+                            </div>
+                          </div>
+                        ));
+                      })()}
                     </div>
-                  )) :
+                  ) : (
+                    // Summary View (Key Questions Only)
+                    questionnaireStatus.completionData.answers ? 
+                      Object.entries(questionnaireStatus.completionData.answers).map(([key, value]) => (
+                        <div key={key} className="p-4 bg-gray-50 rounded-lg border">
+                          <h4 className="font-medium text-gray-900 mb-2 capitalize">
+                            {key.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, str => str.toUpperCase())}
+                          </h4>
+                          <div className="text-gray-700">
+                            {Array.isArray(value) ? (
+                              <ul className="list-disc list-inside space-y-1">
+                                {value.map((item: string, index: number) => (
+                                  <li key={index}>{item}</li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p>{String(value)}</p>
+                            )}
+                          </div>
+                        </div>
+                      )) :
+                      <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <p className="text-yellow-800">No questionnaire responses found.</p>
+                      </div>
+                  ) :
                   <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                    <p className="text-yellow-800">No questionnaire responses found.</p>
+                    <p className="text-yellow-800">No questionnaire data available.</p>
                   </div>
                 }
               </div>
