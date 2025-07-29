@@ -20,7 +20,7 @@ REQUIREMENTS:
 6. Include both B2B and B2C audiences where relevant
 7. Consider different spending levels, age groups, and business sizes
 
-Return ONLY a JSON array of 12 strings, nothing else. Format: ["audience1", "audience2", ...]
+Return JSON in this exact format: {"audiences": ["audience1", "audience2", "audience3", "audience4", "audience5", "audience6", "audience7", "audience8", "audience9", "audience10", "audience11", "audience12"]}
 
 Examples for reference:
 - For restaurants: ["Local families with children", "Date night couples", "Business lunch professionals"]
@@ -38,8 +38,11 @@ Examples for reference:
       throw new Error('No response from Grok AI');
     }
 
+    console.log('Grok AI raw response:', content);
+
     // Parse the JSON response
     const parsed = JSON.parse(content);
+    console.log('Grok AI parsed response:', parsed);
     
     // Handle different possible JSON structures
     let audiences: string[];
@@ -49,7 +52,10 @@ Examples for reference:
       audiences = parsed.audiences;
     } else if (parsed.targetAudiences && Array.isArray(parsed.targetAudiences)) {
       audiences = parsed.targetAudiences;
+    } else if (parsed.targetAudience && Array.isArray(parsed.targetAudience)) {
+      audiences = parsed.targetAudience;
     } else {
+      console.error('Unexpected Grok AI response structure:', parsed);
       throw new Error('Invalid response format from Grok AI');
     }
 
