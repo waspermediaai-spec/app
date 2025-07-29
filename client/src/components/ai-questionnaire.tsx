@@ -11,7 +11,7 @@ import { Bot, Brain, Lightbulb, Target, Users, ArrowRight, ArrowLeft, CheckCircl
 interface AIQuestion {
   id: string;
   question: string;
-  type: 'text' | 'textarea' | 'select' | 'multiselect';
+  type: 'text' | 'textarea' | 'select' | 'multi-select';
   options?: string[];
   required: boolean;
   aiContext?: string;
@@ -65,8 +65,20 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const comprehensiveQuestions: AIQuestion[] = [
       {
         id: 'primaryGoal',
-        question: 'What is your primary business goal for the next 12 months?',
-        type: 'textarea',
+        question: 'What are your main business goals for the next 12 months? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Increase revenue and sales',
+          'Build brand awareness',
+          'Improve customer retention',
+          'Expand to new markets',
+          'Launch new products/services',
+          'Improve online presence',
+          'Generate more leads',
+          'Reduce customer acquisition costs',
+          'Build customer loyalty',
+          'Increase market share'
+        ],
         required: true,
         aiContext: 'business_objectives'
       },
@@ -203,15 +215,17 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const newAnswers = { ...answers, [questionId]: value };
     setAnswers(newAnswers);
 
-    // Don't generate AI suggestions for obvious personal/business identification questions
+    // Don't generate AI suggestions for obvious personal/business identification questions or multi-select
     const noSuggestionsFields = ['businessName', 'businessLocation', 'industry'];
-    const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId);
+    const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId) && 
+                                     questions[currentQuestionIndex]?.type !== 'multi-select' &&
+                                     questions[currentQuestionIndex]?.type !== 'select';
 
     // Generate AI suggestions for text inputs (except for obvious identification fields)
     if (shouldGenerateSuggestions && (questions[currentQuestionIndex]?.type === 'text' || questions[currentQuestionIndex]?.type === 'textarea')) {
       generateAISuggestions(questionId, value, newAnswers);
     } else {
-      // Clear any existing suggestions for identification fields
+      // Clear any existing suggestions for identification fields or select fields
       setAISuggestions([]);
     }
   };
@@ -379,6 +393,40 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                   </div>
                 </Button>
               ))}
+            </div>
+          )}
+
+          {currentQuestion.type === 'multi-select' && (
+            <div className="grid gap-2">
+              {currentQuestion.options?.map((option, index) => {
+                const currentAnswers = answers[currentQuestion.id] || [];
+                const isSelected = currentAnswers.includes(option);
+                
+                return (
+                  <Button
+                    key={index}
+                    variant={isSelected ? "default" : "outline"}
+                    onClick={() => {
+                      const current = answers[currentQuestion.id] || [];
+                      const updated = isSelected 
+                        ? current.filter((item: string) => item !== option)
+                        : [...current, option];
+                      handleAnswerChange(updated);
+                    }}
+                    className="w-full text-left justify-start h-auto p-4"
+                    style={isSelected ? { backgroundColor: '#F5C72E', color: '#333132' } : {}}
+                  >
+                    <div className="flex items-center gap-3">
+                      {isSelected && <CheckCircle2 className="w-4 h-4" />}
+                      <span>{option}</span>
+                    </div>
+                  </Button>
+                );
+              })}
+              <div className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                <Target className="w-3 h-3" />
+                Select multiple goals to create a comprehensive marketing strategy
+              </div>
             </div>
           )}
 
