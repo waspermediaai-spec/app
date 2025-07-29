@@ -743,7 +743,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ENHANCED Comprehensive AI-powered marketing plan with TRENDS, EMOTION, and LOCATION intelligence
+  // ENHANCED Comprehensive AI-powered marketing plan with TRENDS, EMOTION, LOCATION, and COMPETITOR intelligence
   app.post('/api/ai/comprehensive-marketing-plan', async (req, res) => {
     try {
       const { businessProfile, competitorAnalysis, includeChecklist } = req.body;
@@ -752,12 +752,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Business profile is required' });
       }
 
+      // Step 1: Generate comprehensive competitor intelligence
+      console.log('Generating competitor intelligence for marketing plan...');
+      const { generateCompetitorIntelligence, enhanceBusinessProfileWithCompetitors } = await import('./services/competitor-intelligence');
+      
+      let competitorIntelligence;
+      let enhancedCompetitorAnalysis = competitorAnalysis;
+      
+      try {
+        // Extract known competitors from various sources
+        const knownCompetitors = [
+          ...(businessProfile.primaryCompetitors ? businessProfile.primaryCompetitors.split(',').map(c => c.trim()) : []),
+          ...(competitorAnalysis?.competitors ? competitorAnalysis.competitors.map(c => c.name || c) : [])
+        ].filter(Boolean);
+
+        competitorIntelligence = await generateCompetitorIntelligence(businessProfile, knownCompetitors);
+        
+        // Merge with existing competitor analysis if provided
+        if (competitorAnalysis) {
+          enhancedCompetitorAnalysis = {
+            ...competitorAnalysis,
+            competitorIntelligence: competitorIntelligence,
+            enhancedCompetitors: competitorIntelligence.competitors
+          };
+        } else {
+          enhancedCompetitorAnalysis = competitorIntelligence;
+        }
+        
+        console.log(`Generated intelligence on ${competitorIntelligence.competitors.length} competitors`);
+        
+      } catch (error) {
+        console.error('Competitor intelligence generation failed:', error);
+        // Continue without competitor intelligence - the AI plan will still work
+      }
+
       // Import the enhanced Grok AI service
       const { generateAIMarketingPlan } = await import('./services/grok-ai');
 
-      // Transform business profile to match enhanced interface
+      // Step 2: Transform business profile to match enhanced interface with competitor intelligence
       const bp = businessProfile; // Short alias for cleaner code
-      const enhancedBusinessProfile = {
+      let enhancedBusinessProfile = {
         company_name: bp.companyName || bp.company_name,
         businessType: bp.businessType,
         industryFocus: bp.industry || bp.industryFocus,
@@ -782,21 +816,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currentRevenue: bp.currentRevenue || '',
         targetRevenue: bp.targetRevenue || '',
         geographicFocus: bp.businessLocation || bp.geographicFocus || 'Ireland',
-        competitorAnalysis: competitorAnalysis ? JSON.stringify(competitorAnalysis) : '',
+        competitorAnalysis: JSON.stringify(enhancedCompetitorAnalysis || {}),
         existingMarketingChannels: bp.existingMarketingChannels || [],
         currentPerformance: bp.currentPerformance || '',
         teamMarketingExpertise: bp.teamMarketingExpertise || '',
         additionalInfo: bp.additionalInfo || '',
-        // Impact plan specific fields
+        // Impact plan specific fields enhanced with competitor intelligence
         currentKPIs: bp.currentKPIs || '',
-        primaryCompetitors: bp.primaryCompetitors || '',
-        competitiveAdvantage: bp.competitiveAdvantage || '',
-        marketChallenges: bp.marketChallenges || '',
+        primaryCompetitors: competitorIntelligence ? 
+          competitorIntelligence.competitors.slice(0, 3).map(c => c.name).join(', ') : 
+          bp.primaryCompetitors || '',
+        competitiveAdvantage: competitorIntelligence ? 
+          competitorIntelligence.keyDifferentiators.join(', ') : 
+          bp.competitiveAdvantage || '',
+        marketChallenges: competitorIntelligence ? 
+          competitorIntelligence.threats.join(', ') : 
+          bp.marketChallenges || '',
         previousMarketing: bp.previousMarketing || '',
         brandVoice: bp.brandVoice || '',
         contentTypes: bp.contentTypes || [],
-        additionalContext: bp.additionalContext || ''
+        additionalContext: bp.additionalContext || '',
+        // Add competitor-specific intelligence fields
+        marketOpportunities: competitorIntelligence ? 
+          competitorIntelligence.opportunities.join(', ') : '',
+        recommendedPositioning: competitorIntelligence ? 
+          competitorIntelligence.recommendedPositioning : '',
+        competitorTactics: competitorIntelligence ? 
+          competitorIntelligence.competitorTactics.join(', ') : ''
       };
+
+      // Enhance with competitor intelligence if available
+      if (competitorIntelligence) {
+        enhancedBusinessProfile = await enhanceBusinessProfileWithCompetitors(
+          enhancedBusinessProfile, 
+          competitorIntelligence
+        );
+      }
 
       // Generate enhanced marketing plan using Grok AI with trends, emotion, and location intelligence
       const marketingPlan = await generateAIMarketingPlan(enhancedBusinessProfile);
@@ -829,6 +884,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contentCalendar: marketingPlan.contentStrategy,
         actionableChecklist: marketingPlan.actionableWeeklyTasks,
         // Include the new enhanced intelligence data
+        competitorIntelligence: competitorIntelligence,
         trendsIntelligence: marketingPlan.currentTrendsIntegration,
         emotionalStrategy: marketingPlan.emotionalMarketingStrategy,
         locationInsights: marketingPlan.locationIntelligence
@@ -850,7 +906,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const { default: OpenAI } = await import('openai');
         const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-        const fallbackPrompt = `Create a comprehensive, trend-aware marketing plan for ${req.body.businessProfile.companyName || 'the business'} that incorporates latest marketing trends, emotional psychology, and location-specific insights for the Irish market.
+        const fallbackPrompt = `Create a comprehensive, trend-aware marketing plan for ${req.body.businessProfile.companyName || 'the business'} that incorporates latest marketing trends, emotional psychology, location-specific insights, and competitive intelligence for the Irish market.
 
 BUSINESS PROFILE:
 - Company: ${req.body.businessProfile.companyName}
@@ -862,13 +918,23 @@ BUSINESS PROFILE:
 - Budget: ${req.body.businessProfile.marketingBudget}
 - Platforms: ${req.body.businessProfile.socialMediaPlatforms?.join(', ') || 'Not specified'}
 
+COMPETITOR INTELLIGENCE:
+${competitorIntelligence ? `
+- Key Competitors: ${competitorIntelligence.competitors.map(c => `${c.name} (Rating: ${c.googleRating}/5, Reviews: ${c.reviewCount})`).join(', ')}
+- Market Opportunities: ${competitorIntelligence.opportunities.join(', ')}
+- Competitive Threats: ${competitorIntelligence.threats.join(', ')}
+- Recommended Positioning: ${competitorIntelligence.recommendedPositioning}
+- Key Differentiators: ${competitorIntelligence.keyDifferentiators.join(', ')}
+` : 'No specific competitor data available - analyze general market competition'}
+
 Focus on creating IMPACTFUL strategies that:
 1. Leverage current 2025 marketing trends
-2. Create authentic emotional connections
+2. Create authentic emotional connections  
 3. Utilize Irish market opportunities
-4. Drive measurable business results
+4. Outperform identified competitors
+5. Drive measurable business results
 
-Respond with JSON containing monthlyStrategy, contentCalendar, and actionableChecklist.`;
+Respond with JSON containing monthlyStrategy, contentCalendar, actionableChecklist, and competitorIntelligence.`;
 
         const openaiResponse = await openai.chat.completions.create({
           model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
