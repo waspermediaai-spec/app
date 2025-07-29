@@ -666,7 +666,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   };
 
   const handleAnswerChange = (value: any) => {
-    const questionId = questions[currentQuestionIndex]?.id;
+    const questionId = visibleQuestions[currentQuestionIndex]?.id;
     if (!questionId) return;
 
     const newAnswers = { ...answers, [questionId]: value };
@@ -707,11 +707,11 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     // Don't generate AI suggestions for obvious personal/business identification questions, numeric inputs, or multi-select
     const noSuggestionsFields = ['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'];
     const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId) && 
-                                     questions[currentQuestionIndex]?.type !== 'multi-select' &&
-                                     questions[currentQuestionIndex]?.type !== 'select';
+                                     visibleQuestions[currentQuestionIndex]?.type !== 'multi-select' &&
+                                     visibleQuestions[currentQuestionIndex]?.type !== 'select';
 
     // Generate AI suggestions for text inputs (except for obvious identification fields)
-    if (shouldGenerateSuggestions && (questions[currentQuestionIndex]?.type === 'text' || questions[currentQuestionIndex]?.type === 'textarea')) {
+    if (shouldGenerateSuggestions && (visibleQuestions[currentQuestionIndex]?.type === 'text' || visibleQuestions[currentQuestionIndex]?.type === 'textarea')) {
       generateAISuggestions(questionId, value, newAnswers);
     } else {
       // Clear any existing suggestions for identification fields or select fields
@@ -735,7 +735,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   };
 
   const handleNext = async () => {
-    const currentQuestion = questions[currentQuestionIndex];
+    const currentQuestion = visibleQuestions[currentQuestionIndex];
     const currentAnswer = answers[currentQuestion?.id];
 
     // Validate required fields - handle different answer types
@@ -901,7 +901,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       <Card>
         <CardHeader>
           <CardTitle className="text-xl font-semibold text-gray-900">
-            {currentQuestion?.question || `Debug: Question ID: ${currentQuestion?.id}, Type: ${currentQuestion?.type}, Options: ${currentQuestion?.options?.length || 0}`}
+            {currentQuestion.question}
           </CardTitle>
           {currentQuestion.aiContext && !['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'].includes(currentQuestion.id) && (
             <div className="flex items-center gap-2 text-blue-600">
