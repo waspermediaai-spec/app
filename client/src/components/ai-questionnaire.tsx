@@ -549,6 +549,14 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         ],
         required: true,
         aiContext: 'timeline_expectations'
+      },
+      {
+        id: 'additionalNotes',
+        question: 'Additional Notes - Is there anything else about your business or marketing goals that would help us create a better plan for you?',
+        type: 'textarea',
+        required: false,
+        aiContext: 'additional_insights',
+        disableAISuggestions: true // Let users provide their own thoughts without AI interference
       }
     ];
 
@@ -1247,7 +1255,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                 ) : currentQuestionIndex === questions.length - 1 ? (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    Complete Discovery
+                    Finish
                   </>
                 ) : (
                   <>

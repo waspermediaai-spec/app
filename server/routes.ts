@@ -5,7 +5,7 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
-import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
+import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
@@ -4926,11 +4926,30 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         });
       }
 
+      // Process additional notes with Grok AI if provided
+      let processedNotes = null;
+      if (questionnaireData.additionalNotes && questionnaireData.additionalNotes.trim().length > 0) {
+        try {
+          console.log('Processing additional notes with Grok AI...');
+          processedNotes = await processAdditionalNotes(questionnaireData.additionalNotes, questionnaireData);
+          console.log('Additional notes processed successfully:', processedNotes);
+        } catch (error) {
+          console.error('Error processing additional notes:', error);
+          // Continue with questionnaire completion even if notes processing fails
+        }
+      }
+
+      // Enhance questionnaire data with processed notes
+      const enhancedQuestionnaireData = {
+        ...questionnaireData,
+        processedNotes: processedNotes
+      };
+
       // Create new completion record
       const [completion] = await db.insert(questionnaireCompletions)
         .values({
           userId,
-          questionnaireData,
+          questionnaireData: enhancedQuestionnaireData,
           isCompleted: true,
           canRetake: false
         })
@@ -4939,7 +4958,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       res.json({ 
         success: true, 
         message: 'Questionnaire completed successfully',
-        completionId: completion.id
+        completionId: completion.id,
+        processedNotes: processedNotes
       });
     } catch (error) {
       console.error('Questionnaire completion error:', error);

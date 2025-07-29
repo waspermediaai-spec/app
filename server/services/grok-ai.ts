@@ -604,3 +604,121 @@ export async function validateLocationInput(prompt: string): Promise<string> {
     throw error;
   }
 }
+
+// Process additional notes from questionnaire and extract marketing insights
+export async function processAdditionalNotes(additionalNotes: string, questionnaireAnswers: Record<string, any>): Promise<any> {
+  if (!additionalNotes || additionalNotes.trim().length === 0) {
+    return {
+      extractedKeywords: [],
+      marketingInsights: [],
+      relevantToAnswers: [],
+      enhancedContext: ""
+    };
+  }
+
+  try {
+    if (!process.env.XAI_API_KEY) {
+      console.warn('XAI_API_KEY not configured, returning basic processing for additional notes');
+      return {
+        extractedKeywords: [additionalNotes.split(' ').slice(0, 5).join(' ')],
+        marketingInsights: ["Additional context provided by user"],
+        relevantToAnswers: ["general_context"],
+        enhancedContext: additionalNotes
+      };
+    }
+
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const prompt = `You are a marketing intelligence expert analyzing additional notes from a business questionnaire. Extract key insights and marketing intelligence from the user's freeform input.
+
+USER'S ADDITIONAL NOTES:
+"${additionalNotes}"
+
+PREVIOUS QUESTIONNAIRE ANSWERS FOR CONTEXT:
+${JSON.stringify(questionnaireAnswers, null, 2)}
+
+ANALYZE THE ADDITIONAL NOTES AND EXTRACT:
+
+1. **Keywords & Phrases**: Important marketing-relevant keywords and phrases
+2. **Marketing Insights**: Business insights that would impact marketing strategy
+3. **Connections to Previous Answers**: How the notes relate to or enhance previous questionnaire responses
+4. **Strategic Context**: Additional context that would help create better marketing plans
+
+REQUIREMENTS:
+- Extract only marketing-relevant information
+- Cross-reference with previous answers to identify connections
+- Identify business goals, target audience hints, challenges, or opportunities mentioned
+- Look for specific details about products, services, market positioning, or competitive advantages
+- Note any seasonal patterns, geographic factors, or customer behavior insights
+- Identify any budget constraints, timeline preferences, or resource limitations mentioned
+
+Return JSON in this exact format:
+{
+  "extractedKeywords": ["keyword1", "keyword2", "marketing relevant phrase"],
+  "marketingInsights": [
+    "Specific marketing insight extracted from the notes",
+    "Another insight about business positioning or strategy"
+  ],
+  "relevantToAnswers": [
+    "questionId that this relates to or enhances"
+  ],
+  "enhancedContext": "Enhanced understanding of the business based on additional notes",
+  "strategicImplications": [
+    "How this information should influence marketing strategy",
+    "Specific tactical recommendations based on the notes"
+  ],
+  "targetAudienceRefinement": "Any additional target audience insights from the notes",
+  "competitiveAdvantages": "Any unique selling points or competitive advantages mentioned",
+  "operationalConstraints": "Any limitations or constraints that would affect marketing approach"
+}`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a marketing intelligence expert. Analyze freeform business notes and extract actionable marketing insights. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1000,
+      temperature: 0.7
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const processedNotes = JSON.parse(aiContent);
+    console.log('Successfully processed additional notes with Grok AI');
+    
+    return processedNotes;
+
+  } catch (error: any) {
+    console.error('Error processing additional notes with Grok AI:', error);
+    
+    // Fallback processing
+    const keywords = additionalNotes.split(/[,.\s]+/)
+      .filter(word => word.length > 3)
+      .slice(0, 10);
+    
+    return {
+      extractedKeywords: keywords,
+      marketingInsights: ["Additional context provided by user"],
+      relevantToAnswers: ["general_context"],
+      enhancedContext: additionalNotes,
+      strategicImplications: ["User provided additional context for marketing strategy"],
+      targetAudienceRefinement: "",
+      competitiveAdvantages: "",
+      operationalConstraints: ""
+    };
+  }
+}
