@@ -1272,15 +1272,14 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         await db.insert(marketingPlans).values({
           userId: userId || 0,
           planId: planId,
-          businessName: enhancedBusinessProfile.company_name || 'Unknown Business',
-          planData: {
+          businessProfile: enhancedBusinessProfile, // Required field
+          marketingPlan: {
             ...marketingPlan,
             competitorIntelligence: competitorIntelligence,
             enhancedBusinessProfile: enhancedBusinessProfile,
             generatedAt: new Date().toISOString()
-          },
-          status: 'pending_review',
-          createdAt: new Date()
+          }, // Required field
+          status: 'pending_review'
         });
 
         console.log(`Marketing plan ${planId} saved and sent for admin review`);
@@ -4532,25 +4531,37 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   // Currency update endpoint
   app.post("/api/admin/update-currency", async (req, res) => {
     try {
-      // Update questionnaire completions to use euros instead of dollars
+      // Update questionnaire completions to use euros instead of dollars - comprehensive patterns
+      const updates = [];
+      
+      // Pattern 1: Basic budget format in questionnaire data
       const result1 = await db.execute(sql`
         UPDATE questionnaire_completions 
-        SET answers = REPLACE(answers::text, '$5,000-$10,000 per month', '€5,000-€10,000 per month')::jsonb
-        WHERE answers::text LIKE '%$5,000-$10,000 per month%'
+        SET questionnaire_data = REPLACE(questionnaire_data::text, '$5,000-$10,000 per month', '€5,000-€10,000 per month')::jsonb
+        WHERE questionnaire_data::text LIKE '%$5,000-$10,000 per month%'
       `);
+      updates.push(`Budget format 1: ${result1.rowCount}`);
       
-      // Also update any AI analysis data that might contain dollars
+      // Pattern 2: All dollar signs in questionnaire data
       const result2 = await db.execute(sql`
         UPDATE questionnaire_completions 
-        SET ai_analysis = REPLACE(ai_analysis::text, '$5,000 - $15,000', '€5,000 - €15,000')::jsonb
-        WHERE ai_analysis::text LIKE '%$5,000 - $15,000%'
+        SET questionnaire_data = REPLACE(REPLACE(questionnaire_data::text, '$', '€'), 'US€', 'US$')::jsonb
+        WHERE questionnaire_data::text LIKE '%$%'
       `);
+      updates.push(`All questionnaire dollar signs: ${result2.rowCount}`);
+      
+      // Pattern 3: Marketing budget field specifically
+      const result3 = await db.execute(sql`
+        UPDATE questionnaire_completions 
+        SET questionnaire_data = REPLACE(questionnaire_data::text, '"marketingBudget":"$', '"marketingBudget":"€')::jsonb
+        WHERE questionnaire_data::text LIKE '%"marketingBudget":"$%'
+      `);
+      updates.push(`Marketing budget field: ${result3.rowCount}`);
       
       res.json({ 
         success: true, 
-        message: 'Currency updated successfully',
-        updatedAnswers: result1.rowCount,
-        updatedAnalysis: result2.rowCount
+        message: 'Comprehensive currency update completed',
+        updates: updates
       });
     } catch (error) {
       console.error('Error updating currency:', error);
