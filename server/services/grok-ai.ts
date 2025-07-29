@@ -1304,7 +1304,7 @@ Return comprehensive JSON analysis:
           "implementationSteps": ["step 1", "step 2", "step 3"],
           "timeframe": "Expected implementation time",
           "resources": ["required resources"],
-          "budget": "Estimated budget range",
+          "budget": "Estimated budget range in euros (€)",
           "successMetrics": ["how to measure success"],
           "riskMitigation": ["potential risks and how to avoid them"]
         }
@@ -1335,7 +1335,7 @@ Focus on providing specific, actionable solutions tailored to ${industry} busine
       messages: [
         {
           role: "system",
-          content: "You are a marketing strategy consultant with deep industry expertise. Provide comprehensive, actionable solutions for marketing challenges. Always respond with valid JSON."
+          content: "You are a marketing strategy consultant with deep industry expertise. Provide comprehensive, actionable solutions for marketing challenges. Always use euros (€) for all budget and cost references. Always respond with valid JSON."
         },
         {
           role: "user",

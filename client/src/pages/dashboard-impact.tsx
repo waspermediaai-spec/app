@@ -6467,7 +6467,7 @@ const ImpactDashboard = () => {
                           { q: "5. Who is your target audience?", a: Array.isArray(data.targetAudience) ? data.targetAudience : [data.targetAudience] },
                           { q: "6. What is your primary marketing goal?", a: data.primaryGoal },
                           { q: "7. Which marketing channels are you currently using?", a: data.currentChannels },
-                          { q: "8. What is your monthly marketing budget?", a: data.marketingBudget },
+                          { q: "8. What is your monthly marketing budget?", a: data.marketingBudget ? String(data.marketingBudget).replace(/\$/g, '€') : data.marketingBudget },
                           { q: "9. What are your biggest marketing challenges?", a: data.biggestChallenge },
                           { q: "10. How do customers currently find your business?", a: data.customerAcquisition },
                           { q: "11. What makes your business unique?", a: data.uniqueSellingProposition },

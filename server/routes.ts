@@ -4529,6 +4529,35 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Currency update endpoint
+  app.post("/api/admin/update-currency", async (req, res) => {
+    try {
+      // Update questionnaire completions to use euros instead of dollars
+      const result1 = await db.execute(sql`
+        UPDATE questionnaire_completions 
+        SET answers = REPLACE(answers::text, '$5,000-$10,000 per month', '€5,000-€10,000 per month')::jsonb
+        WHERE answers::text LIKE '%$5,000-$10,000 per month%'
+      `);
+      
+      // Also update any AI analysis data that might contain dollars
+      const result2 = await db.execute(sql`
+        UPDATE questionnaire_completions 
+        SET ai_analysis = REPLACE(ai_analysis::text, '$5,000 - $15,000', '€5,000 - €15,000')::jsonb
+        WHERE ai_analysis::text LIKE '%$5,000 - $15,000%'
+      `);
+      
+      res.json({ 
+        success: true, 
+        message: 'Currency updated successfully',
+        updatedAnswers: result1.rowCount,
+        updatedAnalysis: result2.rowCount
+      });
+    } catch (error) {
+      console.error('Error updating currency:', error);
+      res.status(500).json({ success: false, error: 'Failed to update currency' });
+    }
+  });
+
   app.get("/api/admin/users", async (req, res) => {
     try {
       // Get users from local database
