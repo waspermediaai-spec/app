@@ -178,6 +178,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         'Busy professionals needing convenient care',
         'Wellness and fitness enthusiasts'
       ];
+    } else if (industryLower.includes('electronics') || industryLower.includes('appliances') || industryLower.includes('consumer electronics') || industryLower.includes('gadgets')) {
+      return [
+        'Tech-savvy early adopters',
+        'Budget-conscious families',
+        'Gaming enthusiasts and streamers',
+        'Smart home automation users',
+        'Professional content creators',
+        'Small business technology buyers',
+        'Students and young professionals',
+        'Home entertainment enthusiasts',
+        'Mobile and gadget collectors',
+        'Energy-efficient appliance seekers',
+        'Home renovation and upgrade market',
+        'Corporate technology purchasers'
+      ];
     } else {
       // Generic options for other industries
       return [
@@ -837,7 +852,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     });
   };
 
-  // Filter questions based on conditional logic AND update dynamic options in real-time
+  // Filter questions based on conditional logic and apply dynamic options
   const getVisibleQuestions = () => {
     return questions.filter(question => {
       if (!question.conditional) return true;
@@ -847,7 +862,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       
       return dependentAnswer === showIf;
     }).map(question => {
-      // CRITICAL: Apply dynamic options in real-time based on current answers
+      // Apply industry-specific dynamic options based on current answers
       if (question.id === 'targetAudience' && question.dynamicOptions && answers.industry) {
         return {
           ...question,
@@ -862,21 +877,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const currentQuestion = visibleQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / Math.max(visibleQuestions.length, 1)) * 100;
 
-  // CRITICAL DEBUG: Log questionnaire state
-  console.log('QUESTIONNAIRE DEBUG:', {
-    totalQuestions: questions.length,
-    visibleQuestions: visibleQuestions.length,
-    currentIndex: currentQuestionIndex,
-    currentQuestionId: currentQuestion?.id,
-    currentQuestionText: currentQuestion?.question,
-    currentQuestionType: currentQuestion?.type,
-    currentQuestionOptions: currentQuestion?.options?.length || 0,
-    currentIndustry: answers.industry,
-    isTargetAudienceQuestion: currentQuestion?.id === 'targetAudience',
-    targetAudienceOptions: currentQuestion?.id === 'targetAudience' ? currentQuestion?.options : null,
-    allQuestionIds: questions.map(q => q.id),
-    visibleQuestionIds: visibleQuestions.map(q => q.id)
-  });
+
 
   if (!currentQuestion) {
     return (
