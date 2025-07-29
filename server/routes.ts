@@ -2053,6 +2053,122 @@ Format as a professional marketing strategy document with specific, actionable r
     }
   });
 
+  // Dynamic question and options generation based on context
+  app.post('/api/ai/generate-dynamic-question', async (req, res) => {
+    try {
+      const { questionType, previousAnswers, currentContext } = req.body;
+
+      // Extract key context from previous answers
+      const industry = previousAnswers?.industry || '';
+      const businessStage = previousAnswers?.businessStage || '';
+      const businessName = previousAnswers?.businessName || '';
+      
+      let prompt = '';
+      
+      if (questionType === 'target_audience') {
+        prompt = `
+          Based on this business context:
+          - Industry: ${industry}
+          - Business Stage: ${businessStage}
+          - Business Name: ${businessName}
+          
+          Generate a highly specific "Who is your ideal customer?" question with 8-12 relevant multi-select options.
+          
+          The options should be industry-specific and realistic for ${industry} businesses.
+          Include demographic, psychographic, and behavioral segments that actually exist in the ${industry} industry.
+          
+          Response format:
+          {
+            "question": "Who is your ideal customer? (Select all that apply)",
+            "options": ["option1", "option2", ...]
+          }
+        `;
+      } else if (questionType === 'competitive_advantages') {
+        prompt = `
+          Based on this business context:
+          - Industry: ${industry}
+          - Business Stage: ${businessStage}
+          - Target Audience: ${previousAnswers?.targetAudience || 'Not specified'}
+          
+          Generate a "What makes your business unique?" question with 8-12 industry-specific competitive advantage options.
+          
+          Focus on advantages that are realistic and meaningful in the ${industry} industry.
+          Consider what customers in this industry actually value and look for.
+          
+          Response format:
+          {
+            "question": "What makes your business unique compared to competitors? (Select all that apply)",
+            "options": ["option1", "option2", ...]
+          }
+        `;
+      } else if (questionType === 'marketing_channels') {
+        prompt = `
+          Based on this business context:
+          - Industry: ${industry}
+          - Target Audience: ${previousAnswers?.targetAudience || 'Not specified'}
+          - Business Stage: ${businessStage}
+          
+          Generate a "What marketing channels are you currently using?" question with 8-12 options.
+          
+          Include channels that are effective and commonly used in the ${industry} industry.
+          Consider the target audience and what channels they actually use.
+          
+          Response format:
+          {
+            "question": "What marketing channels are you currently using? (Select all that apply)",
+            "options": ["option1", "option2", ...]
+          }
+        `;
+      } else if (questionType === 'business_challenges') {
+        prompt = `
+          Based on this business context:
+          - Industry: ${industry}
+          - Business Stage: ${businessStage}
+          - Current Marketing: ${previousAnswers?.currentMarketing || 'Not specified'}
+          
+          Generate a "What are your biggest business challenges?" question with 8-12 options.
+          
+          Focus on challenges that are realistic and common in the ${industry} industry at the ${businessStage} stage.
+          Include industry-specific pain points and growth obstacles.
+          
+          Response format:
+          {
+            "question": "What are your biggest business challenges right now? (Select all that apply)",
+            "options": ["option1", "option2", ...]
+          }
+        `;
+      }
+
+      // Use Grok AI with fallback to OpenAI
+      let response;
+      try {
+        const grokAI = await import('./services/grok-ai');
+        response = await grokAI.generateContextAwareQuestion(prompt);
+      } catch (grokError) {
+        // Fallback to OpenAI
+        const OpenAI = await import('openai');
+        const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
+
+        response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are a business intelligence expert creating context-aware survey questions. Always respond with valid JSON only." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 400,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+      }
+
+      const result = typeof response === 'string' ? JSON.parse(response) : JSON.parse(response.choices[0].message.content || '{}');
+      res.json(result);
+    } catch (error) {
+      console.error('Error generating dynamic question:', error);
+      res.status(500).json({ error: 'Failed to generate dynamic question' });
+    }
+  });
+
   // AI-powered intelligent auto-complete suggestions for questionnaire
   app.post('/api/ai/intelligent-suggestions', async (req, res) => {
     try {

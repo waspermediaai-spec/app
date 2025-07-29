@@ -30,7 +30,47 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const [loading, setLoading] = useState(false);
   const [aiSuggestions, setAISuggestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [loadingDynamicQuestion, setLoadingDynamicQuestion] = useState(false);
   const { toast } = useToast();
+
+  // Function to generate dynamic questions based on previous answers
+  const generateDynamicQuestion = async (questionType: string, previousAnswers: Record<string, any>): Promise<AIQuestion | null> => {
+    try {
+      setLoadingDynamicQuestion(true);
+      
+      const response = await fetch('/api/ai/generate-dynamic-question', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questionType,
+          previousAnswers,
+          currentContext: {
+            industry: previousAnswers.industry,
+            businessStage: previousAnswers.businessStage
+          }
+        })
+      });
+
+      const data = await response.json();
+      
+      if (data.question && data.options) {
+        return {
+          id: `dynamic_${questionType}`,
+          question: data.question,
+          type: 'multi-select',
+          options: data.options,
+          required: true,
+          aiContext: `dynamic_${questionType}`
+        };
+      }
+      return null;
+    } catch (error) {
+      console.error('Error generating dynamic question:', error);
+      return null;
+    } finally {
+      setLoadingDynamicQuestion(false);
+    }
+  };
 
   // Initial base questions that every business needs
   const baseQuestions: AIQuestion[] = [
@@ -61,7 +101,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   ];
 
   useEffect(() => {
-    // Start with base questions + comprehensive business questions from the beginning
+    // Start with base questions that will trigger dynamic question generation
     const comprehensiveQuestions: AIQuestion[] = [
       {
         id: 'primaryGoal',
@@ -82,61 +122,22 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         required: true,
         aiContext: 'business_objectives'
       },
+      // Note: Dynamic questions will be generated based on industry and previous answers
       {
-        id: 'targetAudience',
-        question: 'Who is your ideal customer? (Select all that apply)',
+        id: 'dynamic_target_audience',
+        question: 'Loading intelligent customer analysis...',
         type: 'multi-select',
-        options: [
-          'Young professionals (25-35 years)',
-          'Middle-aged adults (35-50 years)',
-          'Senior citizens (50+ years)',
-          'Students and graduates',
-          'Small business owners',
-          'Families with children',
-          'High-income earners',
-          'Budget-conscious consumers',
-          'Tech-savvy individuals',
-          'Local community members',
-          'Health and wellness focused',
-          'Environmentally conscious consumers'
-        ],
+        options: [],
         required: true,
-        aiContext: 'customer_profiling'
+        aiContext: 'dynamic_customer_profiling'
       },
       {
-        id: 'detailedTargetAudience',
-        question: 'Please describe your ideal customer in more detail (demographics, behavior, interests)',
-        type: 'textarea',
-        required: false,
-        aiContext: 'detailed_customer_profiling'
-      },
-      {
-        id: 'uniqueValue',
-        question: 'What makes your business unique compared to competitors? (Select all that apply)',
+        id: 'dynamic_competitive_advantages',
+        question: 'Loading competitive analysis...',
         type: 'multi-select',
-        options: [
-          'Lower prices than competitors',
-          'Higher quality products/services',
-          'Better customer service',
-          'Faster delivery/service',
-          'More experience/expertise',
-          'Better location/convenience',
-          'Innovative technology/approach',
-          'Personalized/customized solutions',
-          'Strong brand reputation',
-          'Wider product/service selection',
-          'Better warranties/guarantees',
-          'Local/community focus'
-        ],
+        options: [],
         required: true,
-        aiContext: 'competitive_advantage'
-      },
-      {
-        id: 'detailedUniqueValue',
-        question: 'Please describe what makes your business unique in more detail',
-        type: 'textarea',
-        required: false,
-        aiContext: 'detailed_competitive_advantage'
+        aiContext: 'dynamic_competitive_advantage'
       },
       {
         id: 'currentMarketing',
@@ -398,7 +399,38 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       return;
     }
 
-    // No longer need to add questions dynamically since they're all loaded from the start
+    // Check if the next question needs dynamic generation
+    const nextQuestionIndex = currentQuestionIndex + 1;
+    if (nextQuestionIndex < questions.length) {
+      const nextQuestion = questions[nextQuestionIndex];
+      
+      // Generate dynamic questions based on industry context
+      if (nextQuestion.id.startsWith('dynamic_') && nextQuestion.options?.length === 0) {
+        const updatedAnswers = { ...answers, [currentQuestion.id]: currentAnswer };
+        
+        // Determine which type of dynamic question to generate
+        let questionType = '';
+        if (nextQuestion.id.includes('target_audience')) {
+          questionType = 'target_audience';
+        } else if (nextQuestion.id.includes('competitive_advantages')) {
+          questionType = 'competitive_advantages';
+        } else if (nextQuestion.id.includes('marketing_channels')) {
+          questionType = 'marketing_channels';
+        } else if (nextQuestion.id.includes('business_challenges')) {
+          questionType = 'business_challenges';
+        }
+
+        if (questionType) {
+          const dynamicQuestion = await generateDynamicQuestion(questionType, updatedAnswers);
+          if (dynamicQuestion) {
+            // Update the questions array with the generated question
+            const updatedQuestions = [...questions];
+            updatedQuestions[nextQuestionIndex] = dynamicQuestion;
+            setQuestions(updatedQuestions);
+          }
+        }
+      }
+    }
 
     // Generate follow-up questions if this question has a trigger
     if (currentQuestion?.followUpTrigger && currentAnswer) {
@@ -552,35 +584,45 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
 
           {currentQuestion.type === 'multi-select' && (
             <div className="grid gap-2">
-              {currentQuestion.options?.map((option, index) => {
-                const currentAnswers = answers[currentQuestion.id] || [];
-                const isSelected = currentAnswers.includes(option);
-                
-                return (
-                  <Button
-                    key={index}
-                    variant={isSelected ? "default" : "outline"}
-                    onClick={() => {
-                      const current = answers[currentQuestion.id] || [];
-                      const updated = isSelected 
-                        ? current.filter((item: string) => item !== option)
-                        : [...current, option];
-                      handleAnswerChange(updated);
-                    }}
-                    className="w-full text-left justify-start h-auto p-4"
-                    style={isSelected ? { backgroundColor: '#F5C72E', color: '#333132' } : {}}
-                  >
-                    <div className="flex items-center gap-3">
-                      {isSelected && <CheckCircle2 className="w-4 h-4" />}
-                      <span>{option}</span>
-                    </div>
-                  </Button>
-                );
-              })}
-              <div className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                <Target className="w-3 h-3" />
-                Select multiple goals to create a comprehensive marketing strategy
-              </div>
+              {currentQuestion.options?.length === 0 ? (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+                  <div className="animate-spin w-6 h-6 border-2 border-current border-t-transparent rounded-full mx-auto mb-3" />
+                  <p className="text-yellow-700 font-medium">Generating intelligent options based on your industry...</p>
+                  <p className="text-yellow-600 text-sm mt-1">Creating {currentQuestion.question.toLowerCase()}</p>
+                </div>
+              ) : (
+                currentQuestion.options?.map((option, index) => {
+                  const currentAnswers = answers[currentQuestion.id] || [];
+                  const isSelected = currentAnswers.includes(option);
+                  
+                  return (
+                    <Button
+                      key={index}
+                      variant={isSelected ? "default" : "outline"}
+                      onClick={() => {
+                        const current = answers[currentQuestion.id] || [];
+                        const updated = isSelected 
+                          ? current.filter((item: string) => item !== option)
+                          : [...current, option];
+                        handleAnswerChange(updated);
+                      }}
+                      className="w-full text-left justify-start h-auto p-4"
+                      style={isSelected ? { backgroundColor: '#F5C72E', color: '#333132' } : {}}
+                    >
+                      <div className="flex items-center gap-3">
+                        {isSelected && <CheckCircle2 className="w-4 h-4" />}
+                        <span>{option}</span>
+                      </div>
+                    </Button>
+                  );
+                })
+              )}
+              {currentQuestion.options?.length > 0 && (
+                <div className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                  <Target className="w-3 h-3" />
+                  Select multiple options to create a comprehensive marketing strategy
+                </div>
+              )}
             </div>
           )}
 
@@ -613,6 +655,15 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
               <div className="flex items-center gap-2">
                 <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
                 <span className="text-sm text-blue-700">AI is analyzing your answer...</span>
+              </div>
+            </div>
+          )}
+
+          {loadingDynamicQuestion && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <div className="flex items-center gap-2">
+                <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
+                <span className="text-sm text-yellow-700">Generating intelligent industry-specific questions based on your answers...</span>
               </div>
             </div>
           )}
