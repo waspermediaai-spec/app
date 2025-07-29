@@ -251,7 +251,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         id: 'targetAudience',
         question: 'Who is your primary target audience? (Select all that apply)',
         type: 'multi-select',
-        options: [], // Will be populated dynamically based on industry
+        options: [
+          // Default generic options - will be replaced with industry-specific options when industry is selected
+          'Small business owners (1-50 employees)',
+          'Medium business owners (51-500 employees)',
+          'Large enterprises (500+ employees)',
+          'Individual consumers (B2C)',
+          'Young professionals (25-35)',
+          'Middle-aged professionals (36-50)',
+          'Seniors (50+)',
+          'Students and young adults (18-25)',
+          'Parents and families',
+          'Tech-savvy early adopters',
+          'Budget-conscious consumers',
+          'Premium/luxury market segments'
+        ],
         required: true,
         aiContext: 'customer_profiling',
         dynamicOptions: true
@@ -887,7 +901,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       <Card>
         <CardHeader>
           <CardTitle className="text-xl font-semibold text-gray-900">
-            {currentQuestion.question}
+            {currentQuestion?.question || `Debug: Question ID: ${currentQuestion?.id}, Type: ${currentQuestion?.type}, Options: ${currentQuestion?.options?.length || 0}`}
           </CardTitle>
           {currentQuestion.aiContext && !['businessName', 'businessLocation', 'industry', 'customPaidAdsSpend'].includes(currentQuestion.id) && (
             <div className="flex items-center gap-2 text-blue-600">
