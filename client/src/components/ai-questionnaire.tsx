@@ -34,7 +34,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const [loading, setLoading] = useState(false);
   const [aiSuggestions, setAISuggestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
-  const [loadingDynamicQuestion, setLoadingDynamicQuestion] = useState(false);
+
   const [industryValidation, setIndustryValidation] = useState<{
     isValid: boolean;
     suggestions?: string[];
@@ -105,44 +105,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
   };
 
-  // Function to generate dynamic questions based on previous answers
-  const generateDynamicQuestion = async (questionType: string, previousAnswers: Record<string, any>): Promise<AIQuestion | null> => {
-    try {
-      setLoadingDynamicQuestion(true);
-      
-      const response = await fetch('/api/ai/generate-dynamic-question', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          questionType,
-          previousAnswers,
-          currentContext: {
-            industry: previousAnswers.industry,
-            businessStage: previousAnswers.businessStage
-          }
-        })
-      });
-
-      const data = await response.json();
-      
-      if (data.question && data.options) {
-        return {
-          id: `dynamic_${questionType}`,
-          question: data.question,
-          type: 'multi-select',
-          options: data.options,
-          required: true,
-          aiContext: `dynamic_${questionType}`
-        };
-      }
-      return null;
-    } catch (error) {
-      console.error('Error generating dynamic question:', error);
-      return null;
-    } finally {
-      setLoadingDynamicQuestion(false);
-    }
-  };
+  // All questions are now pre-defined - no dynamic generation needed
 
   // Initial base questions that every business needs
   const baseQuestions: AIQuestion[] = [
@@ -173,7 +136,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   ];
 
   useEffect(() => {
-    // Start with base questions that will trigger dynamic question generation
+    // Complete professional questionnaire with all 25 meaningful questions
     const comprehensiveQuestions: AIQuestion[] = [
       {
         id: 'primaryGoal',
@@ -194,22 +157,47 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         required: true,
         aiContext: 'business_objectives'
       },
-      // Note: Dynamic questions will be generated based on industry and previous answers
       {
-        id: 'dynamic_target_audience',
-        question: 'Loading intelligent customer analysis...',
+        id: 'targetAudience',
+        question: 'Who is your primary target audience? (Select all that apply)',
         type: 'multi-select',
-        options: [],
+        options: [
+          'Small business owners (1-50 employees)',
+          'Medium business owners (51-500 employees)',
+          'Large enterprises (500+ employees)',
+          'Individual consumers (B2C)',
+          'Young professionals (25-35)',
+          'Middle-aged professionals (36-50)',
+          'Seniors (50+)',
+          'Students and young adults (18-25)',
+          'Parents and families',
+          'Tech-savvy early adopters',
+          'Budget-conscious consumers',
+          'Premium/luxury market segments'
+        ],
         required: true,
-        aiContext: 'dynamic_customer_profiling'
+        aiContext: 'customer_profiling'
       },
       {
-        id: 'dynamic_competitive_advantages',
-        question: 'Loading competitive analysis...',
+        id: 'uniqueValue',
+        question: 'What makes your business unique compared to competitors? (Select all that apply)',
         type: 'multi-select',
-        options: [],
+        options: [
+          'Lower prices/better value',
+          'Higher quality products/services',
+          'Exceptional customer service',
+          'Innovative technology or features',
+          'Local/community focus',
+          'Faster delivery or response times',
+          'More personalized service',
+          'Expertise and specialization',
+          'Sustainable/eco-friendly practices',
+          'Established reputation and trust',
+          'Wider product/service selection',
+          'Better customer experience'
+        ],
         required: true,
-        aiContext: 'dynamic_competitive_advantage'
+        aiContext: 'competitive_advantage'
       },
       {
         id: 'currentMarketing',
@@ -375,6 +363,133 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         ],
         required: true,
         aiContext: 'competitive_analysis'
+      },
+      {
+        id: 'marketingBudget',
+        question: 'What is your approximate monthly marketing budget?',
+        type: 'select',
+        options: ['Under €500', '€500 - €2,000', '€2,000 - €5,000', '€5,000 - €10,000', '€10,000 - €25,000', 'Over €25,000'],
+        required: true,
+        aiContext: 'budget_planning'
+      },
+      {
+        id: 'brandVoice',
+        question: 'How would you describe your brand personality? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Professional and authoritative',
+          'Friendly and approachable',
+          'Innovation-focused and cutting-edge',
+          'Trustworthy and reliable',
+          'Fun and energetic',
+          'Premium and luxurious',
+          'Down-to-earth and authentic',
+          'Expert and knowledgeable',
+          'Community-focused and caring',
+          'Bold and disruptive',
+          'Traditional and established',
+          'Creative and artistic'
+        ],
+        required: true,
+        aiContext: 'brand_positioning'
+      },
+      {
+        id: 'customerPainPoints',
+        question: 'What problems does your business solve for customers? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Save time and increase efficiency',
+          'Reduce costs and expenses',
+          'Improve quality of life',
+          'Provide expert knowledge/guidance',
+          'Solve technical problems',
+          'Increase convenience',
+          'Enhance safety and security',
+          'Build better relationships',
+          'Achieve personal/business goals',
+          'Access specialized services',
+          'Simplify complex processes',
+          'Provide peace of mind'
+        ],
+        required: true,
+        aiContext: 'value_proposition'
+      },
+      {
+        id: 'keyPerformanceIndicators',
+        question: 'What marketing metrics are most important to you? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Website traffic growth',
+          'Lead generation volume',
+          'Conversion rate improvement',
+          'Return on ad spend (ROAS)',
+          'Brand awareness metrics',
+          'Social media engagement',
+          'Email open and click rates',
+          'Customer lifetime value',
+          'Cost per acquisition',
+          'Revenue attribution',
+          'Market share growth',
+          'Customer satisfaction scores'
+        ],
+        required: true,
+        aiContext: 'success_metrics'
+      },
+      {
+        id: 'competitorNames',
+        question: 'Who are your top 3 main competitors? (Optional - helps create better strategies)',
+        type: 'textarea',
+        required: false,
+        aiContext: 'competitor_identification'
+      },
+      {
+        id: 'businessSeasonality',
+        question: 'Does your business have seasonal patterns? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Strong during holidays (Christmas, Easter)',
+          'Summer seasonal business',
+          'Back-to-school season important',
+          'Tax season relevant',
+          'Wedding season focused',
+          'Tourist season dependent',
+          'Weather-dependent business',
+          'Academic year aligned',
+          'Quarterly business cycles',
+          'End-of-year buying patterns',
+          'No significant seasonality',
+          'Year-round consistent demand'
+        ],
+        required: true,
+        aiContext: 'seasonal_planning'
+      },
+      {
+        id: 'digitalMaturity',
+        question: 'How would you rate your current digital marketing maturity?',
+        type: 'select',
+        options: [
+          'Beginner - Just getting started with digital',
+          'Basic - Have website and social media',
+          'Intermediate - Running some digital campaigns',
+          'Advanced - Sophisticated digital strategy',
+          'Expert - Leading digital innovation'
+        ],
+        required: true,
+        aiContext: 'digital_readiness'
+      },
+      {
+        id: 'priorityTimeframe',
+        question: 'What is your priority timeframe for seeing marketing results?',
+        type: 'select',
+        options: [
+          'Immediate results (1-3 months)',
+          'Short-term growth (3-6 months)',
+          'Medium-term building (6-12 months)',
+          'Long-term brand building (1-2 years)',
+          'Sustainable long-term strategy (2+ years)'
+        ],
+        required: true,
+        aiContext: 'timeline_expectations'
       }
     ];
 
@@ -537,38 +652,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       }
     }
 
-    // Check if the next question needs dynamic generation
-    const nextQuestionIndex = currentQuestionIndex + 1;
-    if (nextQuestionIndex < visibleQuestions.length) {
-      const nextQuestion = visibleQuestions[nextQuestionIndex];
-      
-      // Generate dynamic questions based on industry context
-      if (nextQuestion.id.startsWith('dynamic_') && nextQuestion.options?.length === 0) {
-        const updatedAnswers = { ...answers, [currentQuestion.id]: currentAnswer };
-        
-        // Determine which type of dynamic question to generate
-        let questionType = '';
-        if (nextQuestion.id.includes('target_audience')) {
-          questionType = 'target_audience';
-        } else if (nextQuestion.id.includes('competitive_advantages')) {
-          questionType = 'competitive_advantages';
-        } else if (nextQuestion.id.includes('marketing_channels')) {
-          questionType = 'marketing_channels';
-        } else if (nextQuestion.id.includes('business_challenges')) {
-          questionType = 'business_challenges';
-        }
-
-        if (questionType) {
-          const dynamicQuestion = await generateDynamicQuestion(questionType, updatedAnswers);
-          if (dynamicQuestion) {
-            // Update the questions array with the generated question
-            const updatedQuestions = [...questions];
-            updatedQuestions[nextQuestionIndex] = dynamicQuestion;
-            setQuestions(updatedQuestions);
-          }
-        }
-      }
-    }
+    // All questions are now pre-defined and meaningful - no dynamic generation needed
 
     // Generate follow-up questions if this question has a trigger
     if (currentQuestion?.followUpTrigger && currentAnswer) {
