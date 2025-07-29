@@ -772,33 +772,79 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
   };
 
-  const completeQuestionnaire = () => {
-    // Create comprehensive business profile from answers
-    const businessProfile = {
-      businessName: answers.businessName,
-      industry: answers.industry,
-      businessStage: answers.businessStage,
-      primaryGoal: answers.primaryGoal,
-      targetAudience: answers.targetAudience,
-      uniqueValue: answers.uniqueValue,
-      currentMarketing: answers.currentMarketing,
-      marketingBudget: answers.marketingBudget,
-      biggestChallenge: answers.biggestChallenge,
-      salesProcess: answers.salesProcess,
-      businessLocation: answers.businessLocation,
-      teamSize: answers.teamSize,
-      currentRevenue: answers.currentRevenue,
-      completedAt: new Date().toISOString(),
-      aiGenerated: true,
-      fullAnswers: answers
-    };
+  const completeQuestionnaire = async () => {
+    try {
+      setLoading(true);
+      
+      // Create comprehensive business profile from answers
+      const businessProfile = {
+        businessName: answers.businessName,
+        industry: answers.industry,
+        businessStage: answers.businessStage,
+        primaryGoal: answers.primaryGoal,
+        targetAudience: answers.targetAudience,
+        uniqueValue: answers.uniqueValue,
+        currentMarketing: answers.currentMarketing,
+        marketingBudget: answers.marketingBudget,
+        biggestChallenge: answers.biggestChallenge,
+        salesProcess: answers.salesProcess,
+        businessLocation: answers.businessLocation,
+        teamSize: answers.teamSize,
+        currentRevenue: answers.currentRevenue,
+        completedAt: new Date().toISOString(),
+        aiGenerated: true,
+        fullAnswers: answers
+      };
 
-    onComplete(businessProfile);
-    
-    toast({
-      title: 'AI Discovery Complete!',
-      description: 'Your intelligent business profile has been created. Generating your personalized marketing strategy...',
-    });
+      // Save questionnaire completion to database
+      const userId = 1; // For demo purposes, use user ID 1
+      const questionnaireData = {
+        answers,
+        completedAt: new Date().toISOString(),
+        totalQuestions: visibleQuestions.length,
+        visibleQuestions: visibleQuestions.map(q => ({
+          id: q.id,
+          question: q.question,
+          answer: answers[q.id]
+        })),
+        businessProfile
+      };
+
+      const response = await fetch('/api/questionnaire/complete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          userId,
+          questionnaireData
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to save questionnaire');
+      }
+
+      const result = await response.json();
+      console.log('Questionnaire completion saved:', result);
+
+      onComplete(businessProfile);
+      
+      toast({
+        title: 'AI Discovery Complete!',
+        description: 'Your intelligent business profile has been saved. Generating your personalized marketing strategy...',
+      });
+    } catch (error) {
+      console.error('Error completing questionnaire:', error);
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to save questionnaire completion. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   // State for storing AI-generated target audience options

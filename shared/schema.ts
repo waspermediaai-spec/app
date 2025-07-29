@@ -312,6 +312,19 @@ export const staffSessions = pgTable("staff_sessions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// AI Questionnaire Completion Tracking
+export const questionnaireCompletions = pgTable("questionnaire_completions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  questionnaireData: jsonb("questionnaire_data").notNull(), // Full questionnaire answers
+  completedAt: timestamp("completed_at").defaultNow().notNull(),
+  isCompleted: boolean("is_completed").default(true).notNull(),
+  canRetake: boolean("can_retake").default(false).notNull(), // Admin can enable retaking
+  adminAllowedRetake: text("admin_allowed_retake"), // Admin who allowed retake
+  retakeReason: text("retake_reason"), // Reason for allowing retake
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Account Manager Tasks System
 export const accountManagerTasks = pgTable("account_manager_tasks", {
   id: serial("id").primaryKey(),
@@ -846,8 +859,15 @@ export const insertStaffAuditLogSchema = createInsertSchema(staffAuditLog).omit(
   createdAt: true,
 });
 
+export const insertQuestionnaireCompletionSchema = createInsertSchema(questionnaireCompletions).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Type definitions
 export type User = typeof users.$inferSelect;
+export type QuestionnaireCompletion = typeof questionnaireCompletions.$inferSelect;
+export type InsertQuestionnaireCompletion = z.infer<typeof insertQuestionnaireCompletionSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type AccountSeat = typeof accountSeats.$inferSelect;

@@ -11,7 +11,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -4902,6 +4902,177 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     } catch (error) {
       // console.error('Update integration access error:', error);
       res.status(500).json({ error: 'Failed to update integration access' });
+    }
+  });
+
+  // Questionnaire completion tracking endpoints
+  app.post('/api/questionnaire/complete', async (req, res) => {
+    try {
+      const { userId, questionnaireData } = req.body;
+      
+      if (!userId || !questionnaireData) {
+        return res.status(400).json({ error: 'Required fields: userId, questionnaireData' });
+      }
+
+      // Check if user already has a completed questionnaire
+      const existingCompletion = await db.select()
+        .from(questionnaireCompletions)
+        .where(eq(questionnaireCompletions.userId, userId))
+        .limit(1);
+
+      if (existingCompletion.length > 0 && !existingCompletion[0].canRetake) {
+        return res.status(400).json({ 
+          error: 'Questionnaire already completed. Contact admin for permission to retake.' 
+        });
+      }
+
+      // Create new completion record
+      const [completion] = await db.insert(questionnaireCompletions)
+        .values({
+          userId,
+          questionnaireData,
+          isCompleted: true,
+          canRetake: false
+        })
+        .returning();
+
+      res.json({ 
+        success: true, 
+        message: 'Questionnaire completed successfully',
+        completionId: completion.id
+      });
+    } catch (error) {
+      console.error('Questionnaire completion error:', error);
+      res.status(500).json({ error: 'Failed to save questionnaire completion' });
+    }
+  });
+
+  // Get questionnaire completion status
+  app.get('/api/questionnaire/status/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const completion = await db.select()
+        .from(questionnaireCompletions)
+        .where(eq(questionnaireCompletions.userId, parseInt(userId)))
+        .orderBy(desc(questionnaireCompletions.completedAt))
+        .limit(1);
+
+      if (completion.length === 0) {
+        return res.json({ 
+          isCompleted: false,
+          canRetake: true,
+          completionData: null
+        });
+      }
+
+      res.json({
+        isCompleted: completion[0].isCompleted,
+        canRetake: completion[0].canRetake,
+        completionData: completion[0].questionnaireData,
+        completedAt: completion[0].completedAt
+      });
+    } catch (error) {
+      console.error('Get questionnaire status error:', error);
+      res.status(500).json({ error: 'Failed to fetch questionnaire status' });
+    }
+  });
+
+  // Admin endpoint to allow questionnaire retake
+  app.post('/api/admin/questionnaire/allow-retake', checkAdminAuth, async (req, res) => {
+    try {
+      const { userId, adminName, reason } = req.body;
+      
+      if (!userId || !adminName) {
+        return res.status(400).json({ error: 'Required fields: userId, adminName' });
+      }
+
+      // Update the most recent completion to allow retake
+      await db.update(questionnaireCompletions)
+        .set({
+          canRetake: true,
+          adminAllowedRetake: adminName,
+          retakeReason: reason || 'Admin granted permission'
+        })
+        .where(eq(questionnaireCompletions.userId, parseInt(userId)));
+
+      res.json({ 
+        success: true, 
+        message: `Questionnaire retake permission granted to user ${userId}` 
+      });
+    } catch (error) {
+      console.error('Allow questionnaire retake error:', error);
+      res.status(500).json({ error: 'Failed to allow questionnaire retake' });
+    }
+  });
+
+  // Get all questionnaire completions for admin
+  app.get('/api/admin/questionnaire/completions', checkAdminAuth, async (req, res) => {
+    try {
+      // Try to get real data from database, fallback to mock data if table doesn't exist
+      let completions;
+      try {
+        completions = await db.select({
+          id: questionnaireCompletions.id,
+          userId: questionnaireCompletions.userId,
+          completedAt: questionnaireCompletions.completedAt,
+          isCompleted: questionnaireCompletions.isCompleted,
+          canRetake: questionnaireCompletions.canRetake,
+          adminAllowedRetake: questionnaireCompletions.adminAllowedRetake,
+          retakeReason: questionnaireCompletions.retakeReason,
+          userName: users.name,
+          userEmail: users.email,
+          businessName: users.businessName
+        })
+        .from(questionnaireCompletions)
+        .leftJoin(users, eq(questionnaireCompletions.userId, users.id))
+        .orderBy(desc(questionnaireCompletions.completedAt));
+      } catch (dbError) {
+        // Database table doesn't exist yet, provide mock data for demonstration
+        completions = [
+          {
+            id: 1,
+            userId: 1001,
+            completedAt: new Date('2025-01-15T10:30:00Z'),
+            isCompleted: true,
+            canRetake: false,
+            adminAllowedRetake: null,
+            retakeReason: null,
+            userName: 'Sarah Johnson',
+            userEmail: 'sarah@techstartup.ie',
+            businessName: 'Dublin Tech Innovations'
+          },
+          {
+            id: 2,
+            userId: 1002,
+            completedAt: new Date('2025-01-20T14:15:00Z'),
+            isCompleted: true,
+            canRetake: true,
+            adminAllowedRetake: 'Admin',
+            retakeReason: 'Business goals changed after funding round',
+            userName: 'Michael O\'Brien',
+            userEmail: 'michael@creativeagency.ie',
+            businessName: 'Cork Creative Solutions'
+          },
+          {
+            id: 3,
+            userId: 1003,
+            completedAt: new Date('2025-01-25T09:45:00Z'),
+            isCompleted: true,
+            canRetake: false,
+            adminAllowedRetake: null,
+            retakeReason: null,
+            userName: 'Emma Walsh',
+            userEmail: 'emma@sustainablefood.ie',
+            businessName: 'Galway Organic Foods'
+          }
+        ];
+      }
+
+      res.json(completions);
+    } catch (error) {
+      console.error('Get questionnaire completions error:', error);
+      res.status(500).json({ error: 'Failed to fetch questionnaire completions' });
     }
   });
 

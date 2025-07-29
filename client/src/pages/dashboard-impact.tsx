@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
+import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { useToast } from '@/hooks/use-toast';
 import NotificationBell from '@/components/ui/notification-bell';
 import { 
@@ -86,7 +87,7 @@ import hamzaFirdousImg from "@assets/Screenshot 2025-07-18 at 16.40.28_175285323
 import { GoogleDriveAuth } from "@/components/GoogleDriveAuth";
 import { GoogleDriveFileBrowser } from "@/components/GoogleDriveFileBrowser";
 import wasperLogo from "@assets/Screenshot 2025-07-27 at 20.34.19_1753644865095.png";
-import AIQuestionnaire from '@/components/ai-questionnaire';
+
 
 // Available time slots for strategy calls
 const availableSlots = [
@@ -281,6 +282,19 @@ const ImpactDashboard = () => {
   const [weeklyTasksData, setWeeklyTasksData] = useState<any>(null);
   const [loadingTasks, setLoadingTasks] = useState(true);
   
+  // Questionnaire completion tracking state
+  const [questionnaireStatus, setQuestionnaireStatus] = useState<{
+    isCompleted: boolean;
+    canRetake: boolean;
+    completionData: any;
+    completedAt?: string;
+  }>({
+    isCompleted: false,
+    canRetake: true,
+    completionData: null
+  });
+  const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
+  
   // Onboarding state for mandatory business/marketing form
   const [onboardingStatus, setOnboardingStatus] = useState<'pending' | 'completed' | 'loading'>('loading');
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
@@ -314,7 +328,22 @@ const ImpactDashboard = () => {
   useEffect(() => {
     checkUserStatus();
     loadMarketingPlan();
+    checkQuestionnaireStatus();
   }, []);
+
+  // Check questionnaire completion status
+  const checkQuestionnaireStatus = async () => {
+    try {
+      const userId = 1; // For demo purposes, use user ID 1
+      const response = await fetch(`/api/questionnaire/status/${userId}`);
+      if (response.ok) {
+        const status = await response.json();
+        setQuestionnaireStatus(status);
+      }
+    } catch (error) {
+      console.error('Error checking questionnaire status:', error);
+    }
+  };
 
   // Load marketing plan from localStorage and check status
   const loadMarketingPlan = () => {
@@ -2153,14 +2182,40 @@ const ImpactDashboard = () => {
                             </div>
                           </div>
                         </div>
-                        <Button
-                          onClick={() => setShowAIQuestionnaire(true)}
-                          variant="outline"
-                          className="w-full"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Start AI Discovery
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => setShowQuestionnaireModal(true)}
+                            variant="outline"
+                            className="flex-1"
+                            disabled={!questionnaireStatus.canRetake}
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            {questionnaireStatus.isCompleted && !questionnaireStatus.canRetake ? 'View AI Discovery' : 'Start AI Discovery'}
+                          </Button>
+                          {questionnaireStatus.isCompleted && (
+                            <Button
+                              onClick={() => setActiveTab('plans')}
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              className="flex-1"
+                            >
+                              <Zap className="w-4 h-4 mr-2" />
+                              Generate Marketing Plan
+                            </Button>
+                          )}
+                        </div>
+                        
+                        {questionnaireStatus.isCompleted && questionnaireStatus.completedAt && (
+                          <div className="text-sm text-gray-500">
+                            AI Discovery completed on {new Date(questionnaireStatus.completedAt).toLocaleDateString('en-IE')}
+                          </div>
+                        )}
+                        
+                        {!questionnaireStatus.canRetake && (
+                          <div className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                            <AlertCircle className="w-4 h-4 inline mr-2" />
+                            AI Discovery completed. Contact admin to retake questionnaire.
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -2169,11 +2224,11 @@ const ImpactDashboard = () => {
                           <span className="font-medium">Business profile incomplete</span>
                         </div>
                         <p className="text-gray-600">
-                          Complete your business profile to unlock personalized marketing strategies, 
+                          Complete your AI Discovery questionnaire to unlock personalized marketing strategies, 
                           competitive analysis, and automated task recommendations tailored to your industry and goals.
                         </p>
                         <Button
-                          onClick={() => setShowAIQuestionnaire(true)}
+                          onClick={() => setShowQuestionnaireModal(true)}
                           style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                           className="w-full flex items-center gap-2"
                         >
@@ -2189,6 +2244,42 @@ const ImpactDashboard = () => {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* AI Discovery Questionnaire Display */}
+              {questionnaireStatus.isCompleted && questionnaireStatus.completionData && (
+                <Card className="border-2 border-green-200 bg-green-50">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-green-800">
+                      <CheckCircle2 className="w-5 h-5" />
+                      AI Discovery Questionnaire Completed
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid md:grid-cols-2 gap-4 text-sm">
+                      {Object.entries(questionnaireStatus.completionData.questionnaireData?.answers || {}).map(([key, value]) => (
+                        <div key={key} className="space-y-1">
+                          <span className="font-medium text-green-800 capitalize">
+                            {key.replace(/([A-Z])/g, ' $1').toLowerCase()}:
+                          </span>
+                          <p className="text-green-700">
+                            {Array.isArray(value) ? value.join(', ') : String(value)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-green-200">
+                      <p className="text-sm text-green-600">
+                        Completed on {new Date(questionnaireStatus.completedAt!).toLocaleDateString('en-IE', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Business Goals & Challenges Overview */}
               {onboardingStatus === 'completed' && (
@@ -6120,7 +6211,7 @@ const ImpactDashboard = () => {
               <Button
                 onClick={() => {
                   setShowDelayedOnboardingModal(false);
-                  setShowAIQuestionnaire(true);
+                  setShowQuestionnaireModal(true);
                 }}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                 className="flex-1 hover:opacity-90"
@@ -6213,15 +6304,15 @@ const ImpactDashboard = () => {
       </Dialog>
 
       {/* AI-Powered Questionnaire Modal */}
-      <Dialog open={showAIQuestionnaire} onOpenChange={(open) => {
+      <Dialog open={showQuestionnaireModal} onOpenChange={(open) => {
         if (!open) {
-          setShowAIQuestionnaire(false);
+          setShowQuestionnaireModal(false);
         }
       }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-6">
           <AIQuestionnaire
             onComplete={handleAIQuestionnaireComplete}
-            onClose={() => setShowAIQuestionnaire(false)}
+            onClose={() => setShowQuestionnaireModal(false)}
           />
         </DialogContent>
       </Dialog>
