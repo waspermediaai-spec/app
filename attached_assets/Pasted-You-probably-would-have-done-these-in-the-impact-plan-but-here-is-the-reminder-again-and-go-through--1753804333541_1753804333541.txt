@@ -1,0 +1,60 @@
+You probably would have done these in the impact plan but here is the reminder again and go through the checklist 
+
+. User Inputs & Questionnaire
+* Create a detailed Business Profile Questionnaire to gather critical user information.
+* The quality of this questionnaire directly determines the quality of the generated marketing plan.
+* Allow AI assistance (Grok.ai) to help users fill in critical questionnaire details.
+2. Marketing Plan Generation
+* Upon pressing Submit, generate a preliminary marketing plan based on:
+    * User-provided data from the questionnaire.
+    * Current industry trends.
+    * User’s location.
+    * Human emotions and psychology insights.
+    * Comprehensive competitor research.
+3. Competitor Research Logic
+* Competitor research must include:
+    * Google ratings and reviews from Google Maps.
+    * Competitor strengths (pros) and weaknesses (cons).
+    * Competitors' social media presence (platform-specific).
+    * Industry-specific insights and positioning.
+* Allow unlimited competitor research searches for each user.
+* Significantly enhance the quality and accuracy of competitor analysis results.
+4. Saving & Approval Workflow
+* Once generated, the preliminary plan:
+    * Is saved in the Plans tab on the Impact Dashboard.
+    * A copy is simultaneously sent to the Admin Master Dashboard for review.
+* Admin Master Dashboard user will:
+    * Review, edit if needed, and approve the marketing plan.
+* After approval, the status in the Impact Dashboard updates to reflect Approved.
+5. Checklist Creation (Post-approval only)
+* Checklists are only generated after plan approval.
+* Two checklist creation buttons must both be fully functional:
+    * "Create Checklist via Wasper.ai" (AI-generated).
+    * "Create Checklist Manually" (user-generated).
+* Wasper.ai-generated checklists will be based strictly on the Approved Marketing Plan.
+6. Limitation on Plan Generation
+* Restrict users to creating one marketing plan per billing cycle (approximately 30–31 days).
+7. Grok.ai Integration Requirements
+* Fully replace OpenAI integration with Grok.ai to provide the most up-to-date, relevant data.
+* Integrate Grok.ai specifically for:
+    * Assisting in filling out the Questionnaire (critical user details).
+    * Generating Preliminary Marketing Plans.
+    * Generating AI-based Checklists.
+    * Improving Competitor Tab research results.
+
+1. ✅ Trends Intelligence - AI marketing tools, emerging platforms, algorithm updates
+2. ✅ Emotional Strategy - Psychological triggers, storytelling framework, trust-building tactics
+3. ✅ Location Insights - Irish market insights, cultural nuances, local partnerships
+4. ✅ Actionable Checklist - Weekly tasks with priorities, time estimates, and tools
+✅ Competitor Intelligence: Automatically analyzes competitor Google rankings, ratings, reviews, and social media presence
+
+8. Competitor Tab Improvements
+* Integrate Grok.ai thoroughly into the Competitor Tab for better results.
+* Include data aggregation from:
+    * Google Maps and Google Reviews.
+    * Competitor social media analysis.
+    * Competitor industry positioning.
+* Allow unlimited competitor searches without restrictions.
+
+
+make sure all the conction are wrking with buttons and dahsboard integrations 

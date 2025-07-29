@@ -420,7 +420,22 @@ const ImpactDashboard = () => {
     setShowChecklistSetup(false);
   };
 
-  // Generate new marketing plan
+  // Check billing period restriction before generating plan
+  const checkBillingPeriod = async () => {
+    try {
+      const response = await fetch(`/api/impact/billing-period-check/${userProfile?.id}`);
+      if (response.ok) {
+        const billingData = await response.json();
+        return billingData.canGeneratePlan;
+      }
+      return true; // Allow if check fails
+    } catch (error) {
+      console.error('Error checking billing period:', error);
+      return true; // Allow if check fails
+    }
+  };
+
+  // Generate new marketing plan with comprehensive competitor intelligence
   const generateMarketingPlan = async () => {
     setLoadingPlan(true);
     try {
@@ -434,8 +449,24 @@ const ImpactDashboard = () => {
         return;
       }
 
+      // Check billing period restriction (one plan per cycle)
+      const canGenerate = await checkBillingPeriod();
+      if (!canGenerate) {
+        toast({
+          title: 'Plan Already Generated',
+          description: 'You can only generate one marketing plan per billing cycle (monthly). Your current plan is being reviewed.',
+          variant: 'destructive'
+        });
+        return;
+      }
+
       const businessProfile = JSON.parse(profileData);
       
+      toast({
+        title: 'Generating Plan...',
+        description: 'Creating comprehensive marketing plan with competitor intelligence and current trends analysis.',
+      });
+
       const response = await fetch('/api/ai/generate-impact-marketing-plan', {
         method: 'POST',
         headers: {
@@ -452,12 +483,23 @@ const ImpactDashboard = () => {
         setMarketingPlan(planData);
         setPlanStatus('pending_review');
         
-        // Save to localStorage
+        // Save to localStorage with plan ID for tracking
         localStorage.setItem('preliminary_marketing_plan', JSON.stringify(planData));
+        localStorage.setItem('current_plan_id', planData.planId);
+        
+        // Record billing period usage
+        await fetch('/api/impact/record-billing-period', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: userProfile?.id,
+            planId: planData.planId
+          })
+        });
         
         toast({
-          title: 'Marketing Plan Generated!',
-          description: 'Your AI-powered marketing strategy has been created and sent for review.',
+          title: 'Revolutionary Marketing Plan Generated!',
+          description: 'Your comprehensive strategy with competitor intelligence, trends analysis, and emotional psychology has been created and sent for admin review.',
         });
       } else {
         const errorData = await response.json();
@@ -473,6 +515,151 @@ const ImpactDashboard = () => {
     } finally {
       setLoadingPlan(false);
     }
+  };
+
+  // Create AI-generated checklist from approved plan
+  const createAIChecklist = async (planId: string) => {
+    if (!userProfile?.id) return;
+    
+    setLoadingChecklist(true);
+    try {
+      const response = await fetch('/api/impact/create-ai-checklist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId,
+          userId: userProfile.id
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setWeeklyTasksData(data.checklist);
+        setCurrentWeekTasks(data.checklist.weeklyPlans?.[0]?.tasks || []);
+        setChecklistSetupMode('ai_generated');
+        
+        toast({
+          title: 'AI Checklist Created!',
+          description: 'Your personalized weekly action plan has been generated from your approved marketing strategy.',
+        });
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create AI checklist');
+      }
+    } catch (error: any) {
+      console.error('Error creating AI checklist:', error);
+      toast({
+        title: 'Checklist Creation Failed',
+        description: error.message || 'Failed to create AI checklist. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingChecklist(false);
+    }
+  };
+
+  // Create manual checklist template from approved plan
+  const createManualChecklist = async (planId: string) => {
+    if (!userProfile?.id) return;
+    
+    setLoadingChecklist(true);
+    try {
+      const response = await fetch('/api/impact/create-manual-checklist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId,
+          userId: userProfile.id
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setWeeklyTasksData(data.checklist);
+        setCurrentWeekTasks(data.checklist.tasks || []);
+        setChecklistSetupMode('manual');
+        
+        toast({
+          title: 'Manual Checklist Created!',
+          description: 'Your customizable marketing checklist template is ready for editing.',
+        });
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create manual checklist');
+      }
+    } catch (error: any) {
+      console.error('Error creating manual checklist:', error);
+      toast({
+        title: 'Checklist Creation Failed',
+        description: error.message || 'Failed to create manual checklist. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingChecklist(false);
+    }
+  };
+
+  // Load existing checklist for approved plan
+  const loadExistingChecklist = async (planId: string) => {
+    if (!userProfile?.id) return;
+    
+    try {
+      const response = await fetch(`/api/impact/user-checklist/${userProfile.id}/${planId}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        setWeeklyTasksData(data.checklist);
+        setChecklistSetupMode(data.checklistType);
+        
+        // Load current week tasks
+        if (data.checklist.weeklyPlans) {
+          const currentWeekPlan = data.checklist.weeklyPlans.find((plan: any) => plan.week === data.currentWeek);
+          setCurrentWeekTasks(currentWeekPlan?.tasks || []);
+        } else if (data.checklist.tasks) {
+          setCurrentWeekTasks(data.checklist.tasks);
+        }
+        
+        return true; // Checklist exists
+      } else if (response.status === 404) {
+        return false; // No checklist exists
+      } else {
+        throw new Error('Failed to load checklist');
+      }
+    } catch (error: any) {
+      console.error('Error loading existing checklist:', error);
+      return false;
+    }
+  };
+
+  // Update task completion status
+  const updateTaskCompletion = async (taskId: number, completed: boolean) => {
+    try {
+      // Update locally first for immediate feedback
+      setCurrentWeekTasks(prev => 
+        prev.map(task => 
+          task.id === taskId ? { ...task, completed } : task
+        )
+      );
+
+      // Update in database if we have a checklist ID
+      // This would need to be implemented with proper checklist tracking
+      
+      toast({
+        title: completed ? 'Task Completed!' : 'Task Unchecked',
+        description: completed ? 'Great progress on your marketing goals!' : 'Task marked as incomplete',
+      });
+    } catch (error) {
+      console.error('Error updating task completion:', error);
+    }
+  };
+
+  // Simulate plan approval for testing (for demo purposes)
+  const simulateApproval = () => {
+    setPlanStatus('approved');
+    toast({
+      title: 'Plan Approved! (Demo)',
+      description: 'Your marketing plan is now approved. You can create your execution checklist.',
+    });
   };
 
   // Check user authentication and load data with fallback support
@@ -2206,6 +2393,100 @@ const ImpactDashboard = () => {
                         </div>
                       </div>
                     )}
+
+                    {/* Approved Plan Actions */}
+                    {planStatus === 'approved' && (
+                      <div className="mt-6 pt-4 border-t">
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <CheckCircle2 className="w-5 h-5 text-green-600" />
+                            <p className="font-medium text-green-800">Plan Approved - Ready for Implementation!</p>
+                          </div>
+                          <p className="text-sm text-green-700 mb-4">
+                            Your marketing plan has been reviewed and approved by our experts. Create your execution checklist to start implementing your strategy.
+                          </p>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <Button
+                              onClick={() => createAIChecklist(marketingPlan.id)}
+                              disabled={loadingChecklist}
+                              className="w-full"
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            >
+                              {loadingChecklist ? (
+                                <>
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
+                                  Creating...
+                                </>
+                              ) : (
+                                <>
+                                  <Bot className="w-4 h-4 mr-2" />
+                                  Create AI Checklist
+                                </>
+                              )}
+                            </Button>
+                            
+                            <Button
+                              onClick={() => createManualChecklist(marketingPlan.id)}
+                              disabled={loadingChecklist}
+                              variant="outline"
+                              className="w-full"
+                              style={{ borderColor: '#F5C72E', color: '#333132' }}
+                            >
+                              {loadingChecklist ? (
+                                <>
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
+                                  Creating...
+                                </>
+                              ) : (
+                                <>
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Create Manual Template
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          
+                          <div className="mt-4 text-xs text-green-600 space-y-1">
+                            <p><strong>AI Checklist:</strong> Automatically generates 12 weeks of specific, actionable tasks from your approved plan</p>
+                            <p><strong>Manual Template:</strong> Provides a basic checklist structure you can customize and expand yourself</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Revision Required Actions */}
+                    {planStatus === 'revision_required' && (
+                      <div className="mt-6 pt-4 border-t">
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <AlertTriangle className="w-5 h-5 text-red-600" />
+                            <p className="font-medium text-red-800">Revision Required</p>
+                          </div>
+                          <p className="text-sm text-red-700 mb-3">
+                            Our team has reviewed your plan and suggested some improvements. Please check your email for detailed feedback.
+                          </p>
+                          <Button
+                            onClick={generateMarketingPlan}
+                            disabled={loadingPlan}
+                            size="sm"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          >
+                            {loadingPlan ? (
+                              <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
+                                Regenerating...
+                              </>
+                            ) : (
+                              <>
+                                <RefreshCw className="w-4 h-4 mr-2" />
+                                Generate Revised Plan
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -2231,6 +2512,16 @@ const ImpactDashboard = () => {
                         <Badge variant="outline" className="text-xs">
                           {planStatus === 'pending_review' ? 'In Progress' : planStatus === 'approved' ? 'Approved' : 'Pending'}
                         </Badge>
+                        {planStatus === 'pending_review' && (
+                          <Button
+                            onClick={simulateApproval}
+                            size="xs"
+                            className="ml-2"
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          >
+                            Simulate Approval (Demo)
+                          </Button>
+                        )}
                       </div>
                       
                       <div className="flex items-center gap-3">

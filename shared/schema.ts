@@ -736,12 +736,44 @@ export const contentCalendarEntries = pgTable("content_calendar_entries", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Checklist management for approved marketing plans
+export const marketingChecklists = pgTable("marketing_checklists", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  planId: text("plan_id").references(() => marketingPlans.planId).notNull(),
+  checklistType: text("checklist_type").notNull(), // "ai_generated", "manual"
+  checklistData: jsonb("checklist_data").notNull(), // Weekly tasks and progress data
+  currentWeek: integer("current_week").default(1),
+  totalWeeks: integer("total_weeks").default(12),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// User billing period tracking for one plan per cycle restriction
+export const userBillingPeriods = pgTable("user_billing_periods", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  planGenerated: boolean("plan_generated").default(false), // One plan per billing cycle
+  planId: text("plan_id").references(() => marketingPlans.planId),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Schema validations for new tables
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
+
+export const insertChecklistSchema = createInsertSchema(marketingChecklists).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertChecklist = z.infer<typeof insertChecklistSchema>;
+export type MarketingChecklist = typeof marketingChecklists.$inferSelect;
+
+export const insertBillingPeriodSchema = createInsertSchema(userBillingPeriods).omit({ id: true, createdAt: true });
+export type InsertBillingPeriod = z.infer<typeof insertBillingPeriodSchema>;
+export type UserBillingPeriod = typeof userBillingPeriods.$inferSelect;
 
 export const insertTaskListSchema = createInsertSchema(taskLists).omit({
   id: true,

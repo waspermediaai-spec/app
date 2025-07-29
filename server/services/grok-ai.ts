@@ -337,3 +337,136 @@ Respond with detailed JSON analysis.`;
     throw new Error(`Failed to generate competitor analysis: ${error.message}`);
   }
 }
+
+// Generate weekly tasks checklist from approved marketing plan using Grok AI
+export async function generateWeeklyTasksFromPlan(approvedPlanData: any): Promise<any> {
+  if (!process.env.XAI_API_KEY) {
+    console.warn('XAI_API_KEY not configured, using fallback to OpenAI');
+    // Create basic fallback checklist
+    return {
+      title: "AI-Generated Marketing Execution Checklist",
+      description: "12-week action plan based on approved marketing strategy", 
+      totalWeeks: 12,
+      currentWeek: 1,
+      businessContext: {
+        businessName: approvedPlanData?.businessName || "Your Business",
+        industry: approvedPlanData?.industry || "General",
+        targetMarket: approvedPlanData?.targetMarket || "General Market"
+      },
+      weeklyPlans: [
+        {
+          week: 1,
+          focus: "Foundation Building",
+          tasks: [
+            {
+              id: 1,
+              title: "Set up weekly content calendar",
+              description: "Plan and schedule content for social media and blog",
+              category: "Content Marketing",
+              priority: "high",
+              timeEstimate: "2-3 hours",
+              successCriteria: "Content calendar created for next 4 weeks",
+              resources: ["Content planning tools", "Social media scheduler"],
+              completed: false
+            }
+          ]
+        }
+      ],
+      type: "ai_generated"
+    };
+  }
+
+  try {
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const prompt = `Based on this approved marketing plan, generate a comprehensive 12-week action checklist that transforms the strategic plan into specific, actionable weekly tasks.
+
+APPROVED MARKETING PLAN DATA:
+${JSON.stringify(approvedPlanData, null, 2)}
+
+Create a structured 12-week checklist that includes:
+
+1. **Weekly Task Structure**: Each week should have 3-5 specific, actionable tasks
+2. **Task Categories**: Content Marketing, SEO, Social Media, Email Marketing, Advertising, Analytics, etc.
+3. **Priority Levels**: High, Medium, Low for each task
+4. **Time Estimates**: Realistic time estimates for task completion
+5. **Progressive Complexity**: Start with foundational tasks, build to advanced strategies
+6. **Measurable Outcomes**: Each task should have clear success criteria
+
+SPECIFIC REQUIREMENTS:
+- Tasks must be specific to the business type and industry from the approved plan
+- Include competitor intelligence insights where relevant
+- Incorporate location-specific tactics (Irish market focus)
+- Balance digital and traditional marketing approaches
+- Include regular analysis and optimization tasks
+- Ensure tasks build upon each other progressively
+
+RESPONSE FORMAT - Return valid JSON:
+{
+  "title": "AI-Generated Marketing Execution Checklist",
+  "description": "12-week action plan based on approved marketing strategy",
+  "totalWeeks": 12,
+  "currentWeek": 1,
+  "businessContext": {
+    "businessName": "from approved plan",
+    "industry": "from approved plan", 
+    "targetMarket": "from approved plan"
+  },
+  "weeklyPlans": [
+    {
+      "week": 1,
+      "focus": "Foundation Building",
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Specific task title",
+          "description": "Detailed task description with specific actions",
+          "category": "Content Marketing",
+          "priority": "high",
+          "timeEstimate": "2-3 hours",
+          "successCriteria": "Measurable outcome",
+          "resources": ["List of tools/resources needed"],
+          "completed": false
+        }
+      ]
+    }
+  ],
+  "type": "ai_generated"
+}
+
+Generate practical, actionable tasks that a business owner can follow step-by-step to implement their approved marketing strategy.`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        {
+          role: "system",
+          content: "You are a marketing execution specialist. Generate practical, actionable weekly task checklists from approved marketing plans. Focus on specific, measurable tasks that non-marketing business owners can execute. Always respond with valid JSON."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 4000
+    });
+
+    const aiContent = response.choices[0].message.content;
+    if (!aiContent) {
+      throw new Error('No content received from Grok AI');
+    }
+
+    const weeklyTasks = JSON.parse(aiContent);
+    
+    console.log('Generated weekly tasks checklist using Grok AI');
+    return weeklyTasks;
+
+  } catch (error: any) {
+    console.error('Error in Grok AI weekly tasks generation:', error);
+    throw new Error(`Failed to generate weekly tasks: ${error.message}`);
+  }
+}

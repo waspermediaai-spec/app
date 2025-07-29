@@ -1138,7 +1138,7 @@ Format as a detailed social media strategy with daily content suggestions. Focus
     }
   });
 
-  // Generate Impact plan preliminary marketing plan using Grok AI
+  // Generate Impact plan preliminary marketing plan using comprehensive competitor intelligence  
   app.post('/api/ai/generate-impact-marketing-plan', async (req, res) => {
     try {
       const { businessProfile, userId } = req.body;
@@ -1147,43 +1147,163 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         return res.status(400).json({ error: 'Business profile is required' });
       }
 
-      // Generate comprehensive marketing plan using Grok AI
-      const marketingPlan = await generateAIMarketingPlan(businessProfile);
-
-      // Save the preliminary plan to database for review
+      console.log('Generating Impact marketing plan with comprehensive competitor intelligence...');
+      
+      // Step 1: Generate comprehensive competitor intelligence
+      const { generateCompetitorIntelligence, enhanceBusinessProfileWithCompetitors } = await import('./services/competitor-intelligence');
+      
+      let competitorIntelligence;
       try {
-        const planRecord = {
-          userId: userId || null,
-          businessProfile: JSON.stringify(businessProfile),
-          marketingPlan: JSON.stringify(marketingPlan),
+        // Extract known competitors from business profile
+        const knownCompetitors = [
+          ...(businessProfile.primaryCompetitors ? businessProfile.primaryCompetitors.split(',').map(c => c.trim()) : []),
+          ...(businessProfile.competitors ? [businessProfile.competitors].flat() : [])
+        ].filter(Boolean);
+
+        competitorIntelligence = await generateCompetitorIntelligence(businessProfile, knownCompetitors);
+        console.log(`Generated intelligence on ${competitorIntelligence.competitors.length} competitors`);
+      } catch (error) {
+        console.error('Competitor intelligence generation failed:', error);
+        // Continue without competitor intelligence
+      }
+
+      // Step 2: Enhance business profile with competitor data
+      const bp = businessProfile;
+      let enhancedBusinessProfile = {
+        company_name: bp.companyName || bp.company_name,
+        businessType: bp.businessType,
+        industryFocus: bp.industry || bp.industryFocus,
+        geographicFocus: bp.businessLocation || bp.geographicFocus || 'Ireland',
+        targetAudience: bp.targetAudience || '',
+        primaryGoals: Array.isArray(bp.primaryGoal) ? bp.primaryGoal : (bp.primaryGoal ? [bp.primaryGoal] : []),
+        monthlyBudget: bp.marketingBudget || bp.monthlyBudget || '',
+        priorityChannels: bp.socialMediaPlatforms || [],
+        competitorAnalysis: JSON.stringify(competitorIntelligence || {}),
+        // Enhanced with competitor intelligence  
+        primaryCompetitors: competitorIntelligence ? 
+          competitorIntelligence.competitors.slice(0, 3).map(c => c.name).join(', ') : 
+          bp.primaryCompetitors || '',
+        competitiveAdvantage: competitorIntelligence ? 
+          competitorIntelligence.keyDifferentiators.join(', ') : 
+          bp.competitiveAdvantage || '',
+        marketChallenges: competitorIntelligence ? 
+          competitorIntelligence.threats.join(', ') : 
+          bp.marketChallenges || '',
+        marketOpportunities: competitorIntelligence ? 
+          competitorIntelligence.opportunities.join(', ') : '',
+        recommendedPositioning: competitorIntelligence ? 
+          competitorIntelligence.recommendedPositioning : '',
+        currentChallenges: Array.isArray(bp.currentChallenges) ? bp.currentChallenges : (bp.currentChallenges ? [bp.currentChallenges] : []),
+        marketingExperience: bp.marketingExperience || '',
+        budgetAllocation: { description: bp.budgetAllocation?.description || 'Not specified' },
+        successMetrics: bp.successMetrics || [],
+        timeline: bp.timeline || '',
+        currentRevenue: bp.currentRevenue || '',
+        targetRevenue: bp.targetRevenue || '',
+        existingMarketingChannels: bp.existingMarketingChannels || [],
+        currentPerformance: bp.currentPerformance || '',
+        teamMarketingExpertise: bp.teamMarketingExpertise || '',
+        additionalInfo: bp.additionalInfo || '',
+        currentKPIs: bp.currentKPIs || '',
+        previousMarketing: bp.previousMarketing || '',
+        brandVoice: bp.brandVoice || '',
+        contentTypes: bp.contentTypes || [],
+        additionalContext: bp.additionalContext || ''
+      };
+
+      if (competitorIntelligence) {
+        enhancedBusinessProfile = await enhanceBusinessProfileWithCompetitors(
+          enhancedBusinessProfile, 
+          competitorIntelligence
+        );
+      }
+
+      // Step 3: Generate comprehensive marketing plan using enhanced Grok AI service
+      const { generateAIMarketingPlan } = await import('./services/grok-ai');
+      const marketingPlan = await generateAIMarketingPlan(enhancedBusinessProfile, competitorIntelligence);
+
+      // Step 4: Create unique plan ID for tracking workflow
+      const planId = `impact_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Step 5: Save preliminary plan to database for admin review workflow
+      try {
+        await db.insert(marketingPlans).values({
+          userId: userId || 0,
+          planId: planId,
+          businessName: enhancedBusinessProfile.company_name || 'Unknown Business',
+          planData: {
+            ...marketingPlan,
+            competitorIntelligence: competitorIntelligence,
+            enhancedBusinessProfile: enhancedBusinessProfile,
+            generatedAt: new Date().toISOString()
+          },
           status: 'pending_review',
-          createdAt: new Date().toISOString(),
-          planId: marketingPlan.id
+          createdAt: new Date()
+        });
+
+        console.log(`Marketing plan ${planId} saved and sent for admin review`);
+
+        // Step 6: Format response for Impact dashboard
+        const impactPlanResponse = {
+          planId: planId,
+          plan: {
+            id: planId,
+            userId: userId,
+            title: `Revolutionary Marketing Strategy for ${enhancedBusinessProfile.company_name}`,
+            executiveSummary: marketingPlan.executiveSummary || 'Comprehensive marketing strategy with competitor intelligence, trends analysis, emotional psychology, and location-specific insights',
+            strategicObjectives: marketingPlan.strategicObjectives || [],
+            targetMetrics: marketingPlan.kpiMetrics || {},
+            strategicPillars: [
+              {
+                pillar: "Competitive Intelligence",
+                description: competitorIntelligence ? 
+                  `Strategic positioning against ${competitorIntelligence.competitors.length} key competitors` :
+                  "Market analysis and competitive positioning",
+                tactics: competitorIntelligence ? competitorIntelligence.keyDifferentiators : []
+              },
+              {
+                pillar: "Current Trends Integration",
+                description: "Leveraging latest 2025 marketing trends and AI tools",
+                tactics: marketingPlan.currentTrendsIntegration?.keyTrends || []
+              },
+              {
+                pillar: "Emotional Marketing Psychology",
+                description: "Building authentic emotional connections with customers",
+                tactics: marketingPlan.emotionalMarketingStrategy?.emotionalTriggers || []
+              },
+              {
+                pillar: "Irish Market Intelligence",
+                description: "Location-specific insights and opportunities",
+                tactics: marketingPlan.locationIntelligence?.localOpportunities || []
+              }
+            ],
+            contentCalendar: marketingPlan.contentStrategy || {},
+            actionableChecklist: marketingPlan.actionableWeeklyTasks || {},
+            // Enhanced intelligence data
+            competitorIntelligence: competitorIntelligence || {},
+            trendsIntelligence: marketingPlan.currentTrendsIntegration || {},
+            emotionalStrategy: marketingPlan.emotionalMarketingStrategy || {},
+            locationInsights: marketingPlan.locationIntelligence || {},
+            status: 'pending_review',
+            createdAt: new Date().toISOString(),
+            reviewedBy: null,
+            approvedAt: null
+          },
+          status: 'pending_review',
+          message: 'Revolutionary marketing plan with competitor intelligence generated and sent for admin review'
         };
 
-        // Store in a marketing plans table (we'll create this in schema)
-        // For now, we'll use the existing system and store in localStorage/session
-        
-        // Send copy to Master Dashboard for review
-        await notifyMasterDashboardForReview(marketingPlan, businessProfile);
-
-        res.json({
-          success: true,
-          planId: marketingPlan.id,
-          plan: marketingPlan,
-          status: 'generated_pending_review',
-          message: 'Preliminary marketing plan generated and sent for review'
-        });
+        res.json(impactPlanResponse);
 
       } catch (dbError) {
         console.error('Error saving marketing plan:', dbError);
         // Return the plan even if saving fails
         res.json({
           success: true,
-          planId: marketingPlan.id,
+          planId: planId,
           plan: marketingPlan,
           status: 'generated_no_save',
-          message: 'Marketing plan generated but not saved to database'
+          message: 'Marketing plan generated but database save failed'
         });
       }
 
@@ -1192,8 +1312,503 @@ Format as a detailed social media strategy with daily content suggestions. Focus
       res.status(500).json({ 
         error: 'Failed to generate marketing plan',
         message: error.message.includes('XAI_API_KEY') ? 
-          'Grok AI integration not configured. Please contact administrator.' : 
-          'Please try again or contact support if the issue persists.'
+          'AI integration not configured. Please contact administrator.' : 
+          error.message || 'Please try again or contact support if the issue persists.'
+      });
+    }
+  });
+
+  // Check billing period restriction - one plan per cycle
+  app.get('/api/impact/billing-period-check/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      // Check if user already generated a plan in current billing period
+      const currentDate = new Date();
+      const currentPeriodStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const currentPeriodEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+
+      const [existingPeriod] = await db.select()
+        .from(userBillingPeriods)
+        .where(
+          and(
+            eq(userBillingPeriods.userId, parseInt(userId)),
+            eq(userBillingPeriods.planGenerated, true),
+            gte(userBillingPeriods.periodStart, currentPeriodStart),
+            lte(userBillingPeriods.periodEnd, currentPeriodEnd)
+          )
+        )
+        .limit(1);
+
+      res.json({
+        canGeneratePlan: !existingPeriod,
+        currentPeriod: {
+          start: currentPeriodStart.toISOString(),
+          end: currentPeriodEnd.toISOString()
+        },
+        existingPlan: existingPeriod ? {
+          planId: existingPeriod.planId,
+          generatedAt: existingPeriod.createdAt.toISOString()
+        } : null
+      });
+
+    } catch (error: any) {
+      console.error('Error checking billing period:', error);
+      res.status(500).json({ 
+        error: 'Failed to check billing period',
+        message: error.message
+      });
+    }
+  });
+
+  // Create AI-generated checklist from approved marketing plan
+  app.post('/api/impact/create-ai-checklist', async (req, res) => {
+    try {
+      const { planId, userId } = req.body;
+
+      if (!planId || !userId) {
+        return res.status(400).json({ error: 'Plan ID and User ID are required' });
+      }
+
+      // Check if plan is approved
+      const [plan] = await db.select()
+        .from(marketingPlans)
+        .where(and(
+          eq(marketingPlans.planId, planId),
+          eq(marketingPlans.status, 'approved')
+        ))
+        .limit(1);
+
+      if (!plan) {
+        return res.status(400).json({ error: 'Plan not found or not approved' });
+      }
+
+      // Generate AI checklist using Grok AI from approved marketing plan
+      const { generateWeeklyTasksFromPlan } = await import('./services/grok-ai');
+      const weeklyTasks = await generateWeeklyTasksFromPlan(plan.planData);
+
+      // Save checklist to database
+      const [savedChecklist] = await db.insert(marketingChecklists).values({
+        userId,
+        planId,
+        checklistType: 'ai_generated',
+        checklistData: weeklyTasks,
+        totalWeeks: weeklyTasks.totalWeeks || 12
+      }).returning();
+
+      res.json({
+        success: true,
+        checklistId: savedChecklist.id,
+        checklist: weeklyTasks,
+        message: 'AI-powered checklist created successfully'
+      });
+
+    } catch (error: any) {
+      console.error('Error creating AI checklist:', error);
+      res.status(500).json({ 
+        error: 'Failed to create AI checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Create manual checklist template
+  app.post('/api/impact/create-manual-checklist', async (req, res) => {
+    try {
+      const { planId, userId } = req.body;
+
+      if (!planId || !userId) {
+        return res.status(400).json({ error: 'Plan ID and User ID are required' });
+      }
+
+      // Check if plan is approved
+      const [plan] = await db.select()
+        .from(marketingPlans)
+        .where(and(
+          eq(marketingPlans.planId, planId),
+          eq(marketingPlans.status, 'approved')
+        ))
+        .limit(1);
+
+      if (!plan) {
+        return res.status(400).json({ error: 'Plan not found or not approved' });
+      }
+
+      // Create manual checklist template
+      const manualChecklist = {
+        title: `Custom Marketing Checklist for ${plan.businessName}`,
+        description: 'Your personalized marketing execution plan',
+        currentWeek: 1,
+        totalWeeks: 12,
+        tasks: [
+          {
+            id: 1,
+            title: 'Set up weekly content calendar',
+            description: 'Plan and schedule content for social media and blog',
+            completed: false,
+            category: 'Content Marketing',
+            week: 1,
+            priority: 'high',
+            timeEstimate: '2-3 hours'
+          },
+          {
+            id: 2,
+            title: 'Review and optimize website SEO',
+            description: 'Audit current SEO performance and implement improvements',
+            completed: false,
+            category: 'SEO',
+            week: 1,
+            priority: 'medium',
+            timeEstimate: '1-2 hours'
+          },
+          {
+            id: 3,
+            title: 'Launch email marketing campaign',
+            description: 'Create and send first newsletter to subscriber list',
+            completed: false,
+            category: 'Email Marketing',
+            week: 1,
+            priority: 'high',
+            timeEstimate: '1 hour'
+          }
+        ],
+        type: 'manual'
+      };
+
+      // Save manual checklist to database
+      const [savedChecklist] = await db.insert(marketingChecklists).values({
+        userId,
+        planId,
+        checklistType: 'manual',
+        checklistData: manualChecklist
+      }).returning();
+
+      res.json({
+        success: true,
+        checklistId: savedChecklist.id,
+        checklist: manualChecklist,
+        message: 'Manual checklist template created successfully'
+      });
+
+    } catch (error: any) {
+      console.error('Error creating manual checklist:', error);
+      res.status(500).json({ 
+        error: 'Failed to create manual checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Get user's checklist for Impact dashboard
+  app.get('/api/impact/user-checklist/:userId/:planId', async (req, res) => {
+    try {
+      const { userId, planId } = req.params;
+
+      const [checklist] = await db.select()
+        .from(marketingChecklists)
+        .where(and(
+          eq(marketingChecklists.userId, parseInt(userId)),
+          eq(marketingChecklists.planId, planId)
+        ))
+        .orderBy(desc(marketingChecklists.createdAt))
+        .limit(1);
+
+      if (!checklist) {
+        return res.status(404).json({ error: 'Checklist not found' });
+      }
+
+      res.json({
+        checklistId: checklist.id,
+        checklist: checklist.checklistData,
+        checklistType: checklist.checklistType,
+        currentWeek: checklist.currentWeek,
+        totalWeeks: checklist.totalWeeks,
+        createdAt: checklist.createdAt.toISOString()
+      });
+
+    } catch (error: any) {
+      console.error('Error getting user checklist:', error);
+      res.status(500).json({ 
+        error: 'Failed to get checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Create AI-generated checklist from approved marketing plan
+  app.post('/api/impact/create-ai-checklist', async (req, res) => {
+    try {
+      const { planId, userId } = req.body;
+
+      if (!planId || !userId) {
+        return res.status(400).json({ error: 'Plan ID and User ID are required' });
+      }
+
+      // Get the approved marketing plan
+      const marketingPlan = await db.select()
+        .from(marketingPlans)
+        .where(and(
+          eq(marketingPlans.id, planId),
+          eq(marketingPlans.userId, userId),
+          eq(marketingPlans.status, 'approved')
+        ));
+
+      if (marketingPlan.length === 0) {
+        return res.status(404).json({ error: 'Approved marketing plan not found' });
+      }
+
+      const plan = marketingPlan[0];
+
+      // Generate weekly tasks using Grok AI
+      const { generateWeeklyTasksFromPlan } = await import('./services/grok-ai');
+      const weeklyTasksData = await generateWeeklyTasksFromPlan(plan.planData);
+
+      // Create checklist record in database
+      const [newChecklist] = await db.insert(impactChecklists).values({
+        userId,
+        planId,
+        title: weeklyTasksData.title,
+        description: weeklyTasksData.description,
+        checklistType: 'ai_generated',
+        totalWeeks: weeklyTasksData.totalWeeks,
+        currentWeek: 1,
+        checklistData: weeklyTasksData,
+        status: 'active'
+      }).returning();
+
+      res.json({
+        success: true,
+        checklist: weeklyTasksData,
+        checklistId: newChecklist.id,
+        message: 'AI checklist created successfully'
+      });
+
+    } catch (error: any) {
+      console.error('Error creating AI checklist:', error);
+      res.status(500).json({
+        error: 'Failed to create AI checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Create manual checklist template from approved marketing plan
+  app.post('/api/impact/create-manual-checklist', async (req, res) => {
+    try {
+      const { planId, userId } = req.body;
+
+      if (!planId || !userId) {
+        return res.status(400).json({ error: 'Plan ID and User ID are required' });
+      }
+
+      // Create basic manual checklist template
+      const manualChecklistData = {
+        title: 'Custom Marketing Checklist',
+        description: 'Your customizable marketing execution plan based on approved strategy',
+        tasks: [
+          {
+            id: 1,
+            title: 'Set up weekly content calendar',
+            description: 'Plan and schedule content for social media and blog',
+            category: 'Content Marketing',
+            priority: 'high',
+            timeEstimate: '2-3 hours',
+            completed: false,
+            week: 1
+          },
+          {
+            id: 2,
+            title: 'Implement competitor analysis insights',
+            description: 'Apply competitive intelligence from your approved plan',
+            category: 'Strategy',
+            priority: 'high',
+            timeEstimate: '1-2 hours',
+            completed: false,
+            week: 1
+          }
+        ],
+        type: 'manual'
+      };
+
+      // Create checklist record in database
+      const [newChecklist] = await db.insert(impactChecklists).values({
+        userId,
+        planId,
+        title: manualChecklistData.title,
+        description: manualChecklistData.description,
+        checklistType: 'manual',
+        totalWeeks: 12,
+        currentWeek: 1,
+        checklistData: manualChecklistData,
+        status: 'active'
+      }).returning();
+
+      res.json({
+        success: true,
+        checklist: manualChecklistData,
+        checklistId: newChecklist.id,
+        message: 'Manual checklist template created successfully'
+      });
+
+    } catch (error: any) {
+      console.error('Error creating manual checklist:', error);
+      res.status(500).json({
+        error: 'Failed to create manual checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Get user's checklist for specific plan
+  app.get('/api/impact/user-checklist/:userId/:planId', async (req, res) => {
+    try {
+      const { userId, planId } = req.params;
+
+      const checklist = await db.select()
+        .from(impactChecklists)
+        .where(and(
+          eq(impactChecklists.userId, userId),
+          eq(impactChecklists.planId, planId)
+        ));
+
+      if (checklist.length === 0) {
+        return res.status(404).json({ error: 'No checklist found for this plan' });
+      }
+
+      res.json({
+        checklist: checklist[0].checklistData,
+        checklistType: checklist[0].checklistType,
+        currentWeek: checklist[0].currentWeek,
+        status: checklist[0].status
+      });
+
+    } catch (error: any) {
+      console.error('Error fetching user checklist:', error);
+      res.status(500).json({
+        error: 'Failed to fetch checklist',
+        message: error.message
+      });
+    }
+  });
+
+  // Update checklist progress
+  app.post('/api/impact/update-checklist-progress', async (req, res) => {
+    try {
+      const { checklistId, taskId, completed, currentWeek } = req.body;
+
+      // Get current checklist
+      const [checklist] = await db.select()
+        .from(marketingChecklists)
+        .where(eq(marketingChecklists.id, checklistId))
+        .limit(1);
+
+      if (!checklist) {
+        return res.status(404).json({ error: 'Checklist not found' });
+      }
+
+      // Update task completion and current week
+      const updatedData = { ...checklist.checklistData };
+      if (updatedData.tasks) {
+        const taskIndex = updatedData.tasks.findIndex(t => t.id === taskId);
+        if (taskIndex !== -1) {
+          updatedData.tasks[taskIndex].completed = completed;
+        }
+      }
+
+      await db.update(marketingChecklists)
+        .set({ 
+          checklistData: updatedData,
+          currentWeek: currentWeek || checklist.currentWeek,
+          updatedAt: new Date()
+        })
+        .where(eq(marketingChecklists.id, checklistId));
+
+      res.json({
+        success: true,
+        message: 'Checklist progress updated successfully'
+      });
+
+    } catch (error: any) {
+      console.error('Error updating checklist progress:', error);
+      res.status(500).json({ 
+        error: 'Failed to update checklist progress',
+        message: error.message
+      });
+    }
+  });
+
+  // Record billing period usage when plan is generated
+  app.post('/api/impact/record-billing-period', async (req, res) => {
+    try {
+      const { userId, planId } = req.body;
+
+      if (!userId || !planId) {
+        return res.status(400).json({ error: 'User ID and Plan ID are required' });
+      }
+
+      // Create billing period record
+      const currentDate = new Date();
+      const periodStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const periodEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+
+      await db.insert(userBillingPeriods).values({
+        userId,
+        planId,
+        periodStart,
+        periodEnd,
+        planGenerated: true
+      });
+
+      res.json({ success: true, message: 'Billing period recorded successfully' });
+
+    } catch (error: any) {
+      console.error('Error recording billing period:', error);
+      res.status(500).json({ 
+        error: 'Failed to record billing period',
+        message: error.message
+      });
+    }
+  });
+
+  // Check billing period restriction for plan generation
+  app.get('/api/impact/billing-period-check/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' });
+      }
+
+      // Get current billing period
+      const currentDate = new Date();
+      const periodStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const periodEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+
+      // Check if user has already generated a plan this billing period
+      const existingRecord = await db.select()
+        .from(userBillingPeriods)
+        .where(and(
+          eq(userBillingPeriods.userId, userId),
+          gte(userBillingPeriods.periodStart, periodStart),
+          lte(userBillingPeriods.periodEnd, periodEnd)
+        ));
+
+      const canGeneratePlan = existingRecord.length === 0;
+
+      res.json({ 
+        canGeneratePlan,
+        currentPeriod: {
+          start: periodStart,
+          end: periodEnd
+        },
+        existingPlan: existingRecord.length > 0 ? existingRecord[0] : null
+      });
+
+    } catch (error: any) {
+      console.error('Error checking billing period:', error);
+      res.status(500).json({ 
+        error: 'Failed to check billing period',
+        message: error.message
       });
     }
   });
