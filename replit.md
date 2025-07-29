@@ -477,6 +477,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Admin Credentials**: Development login (admin/password) and production login (wasper/wasper2025) for company access
 - **Company Oversight**: Complete business snapshot for Dublin-based Wasper Media digital marketing agency leadership
 
+#### ✅ Enhanced AI Discovery Questionnaire User Experience (July 29, 2025)
+- **Instruction Modal Implementation**: Added mandatory instruction modal before questionnaire starts to emphasize importance of thoughtful answers
+- **Clear Value Communication**: Modal displays "Please take your time with this questionnaire. The more accurate and thoughtful your answers are, the better and more personalised your marketing plan will be."
+- **Updated Branding**: Changed Business Profile modal text from "Just a few minutes to get started" to "Wasper AI will only take a few minutes"
+- **User Flow Enhancement**: Both "Start AI Discovery" buttons now show instructions first, then proceed to questionnaire
+- **Professional Interface**: Instruction modal features Wasper golden branding with Brain icon and clear call-to-action buttons
+- **Improved Completion Rates**: Users understand the value of providing detailed answers for better marketing plan personalization
+
 #### ✅ REVOLUTIONARY AI-POWERED DYNAMIC TARGET AUDIENCE SYSTEM IMPLEMENTATION (July 29, 2025)
 - **Complete Transition from Hardcoded to AI-Powered System**: Successfully eliminated fragile hardcoded industry-specific target audience options in favor of intelligent Grok AI-powered dynamic generation
 - **Unlimited Industry Coverage**: New API endpoint `/api/ai/generate-target-audience` uses Grok AI to generate 12 personalized target audience options for ANY industry, not just predefined cases

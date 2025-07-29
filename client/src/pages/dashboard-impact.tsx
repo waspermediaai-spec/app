@@ -294,6 +294,7 @@ const ImpactDashboard = () => {
     completionData: null
   });
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
+  const [showQuestionnaireInstructions, setShowQuestionnaireInstructions] = useState(false);
   
   // Onboarding state for mandatory business/marketing form
   const [onboardingStatus, setOnboardingStatus] = useState<'pending' | 'completed' | 'loading'>('loading');
@@ -2184,7 +2185,7 @@ const ImpactDashboard = () => {
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            onClick={() => setShowQuestionnaireModal(true)}
+                            onClick={() => setShowQuestionnaireInstructions(true)}
                             variant="outline"
                             className="flex-1"
                             disabled={!questionnaireStatus.canRetake}
@@ -2228,7 +2229,7 @@ const ImpactDashboard = () => {
                           competitive analysis, and automated task recommendations tailored to your industry and goals.
                         </p>
                         <Button
-                          onClick={() => setShowQuestionnaireModal(true)}
+                          onClick={() => setShowQuestionnaireInstructions(true)}
                           style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                           className="w-full flex items-center gap-2"
                         >
@@ -6297,6 +6298,62 @@ const ImpactDashboard = () => {
                 className="flex-1 hover:opacity-90"
               >
                 Submit Request
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Questionnaire Instructions Modal */}
+      <Dialog open={showQuestionnaireInstructions} onOpenChange={(open) => {
+        if (!open) {
+          setShowQuestionnaireInstructions(false);
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              <div className="text-lg font-bold" style={{ color: '#333132' }}>
+                AI Discovery Questionnaire
+              </div>
+              <div className="text-sm text-gray-600">
+                Quality answers = better results
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 text-center">
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Brain className="w-6 h-6" style={{ color: '#F5C72E' }} />
+                <span className="font-medium" style={{ color: '#333132' }}>
+                  Important Notice
+                </span>
+              </div>
+              <p className="text-sm text-gray-700 leading-relaxed">
+                Please take your time with this questionnaire. The more accurate and thoughtful your answers are, 
+                the better and more personalised your marketing plan will be.
+              </p>
+            </div>
+            
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowQuestionnaireInstructions(false)}
+                className="flex-1"
+              >
+                Maybe Later
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowQuestionnaireInstructions(false);
+                  setShowQuestionnaireModal(true);
+                }}
+                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                className="flex-1"
+              >
+                <CheckCircle2 className="w-4 h-4 mr-2" />
+                Start Discovery
               </Button>
             </div>
           </div>
