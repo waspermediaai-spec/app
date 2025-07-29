@@ -41,7 +41,8 @@ import {
   Eye,
   Edit,
   Lightbulb,
-  Crown
+  Crown,
+  Brain
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 import FinancialManagementSystem from '@/components/FinancialManagementSystem';
