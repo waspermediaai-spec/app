@@ -4752,32 +4752,72 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // AI Impact Onboarding Suggestions endpoint
+  // AI Smart Onboarding Suggestions endpoint - INTELLIGENT BUDGET-AWARE QUESTIONS
   app.post('/api/ai/impact-onboarding-suggestions', async (req, res) => {
     try {
       const { field, businessType, industryFocus, subIndustry, businessModel, currentFormData } = req.body;
       
-      // Define field-specific prompts for Impact plan onboarding
-      const fieldPrompts = {
-        primaryGoals: `For a ${businessType} business in ${industryFocus} ${subIndustry ? `(${subIndustry})` : ''}, suggest 5 specific marketing goals that would drive substantial business growth. Focus on measurable outcomes like revenue growth, market expansion, customer acquisition, brand authority, and competitive advantage.`,
-        currentChallenges: `For a ${businessType} business in ${industryFocus}, what are 5 common marketing challenges they face? Include industry-specific obstacles like market saturation, customer acquisition costs, competition analysis, resource allocation, and scaling issues.`,
-        priorityChannels: `For a ${businessType} business in ${industryFocus} with ${businessModel} model, recommend 6 priority marketing channels that would be most effective. Consider both digital and traditional channels based on their target market and business model.`,
-        successMetrics: `For a ${businessType} business in ${industryFocus}, suggest 5 key performance indicators (KPIs) they should track to measure marketing success. Include both leading and lagging indicators that align with business growth.`,
-        budgetAllocation: `For a ${businessType} business in ${industryFocus}, suggest optimal budget allocation percentages across: paid advertising, content creation, organic growth, tools/software, and team/agency costs.`,
-        competitorAnalysis: `For a ${businessType} business in ${industryFocus}, provide guidance on competitor analysis strategy including key areas to monitor and competitive advantages to focus on.`
+      // Get the current budget to provide targeted suggestions
+      const currentBudget = currentFormData?.monthlyBudget || '';
+      const budgetAmount = currentBudget.match(/\d+/) ? parseInt(currentBudget.match(/\d+/)[0]) : 0;
+      
+      // Create intelligent, budget-aware prompts
+      const getIntelligentPrompt = (field: string) => {
+        const budgetContext = budgetAmount > 0 ? 
+          `with a ${budgetAmount < 1500 ? 'limited' : budgetAmount < 3000 ? 'moderate' : budgetAmount < 5000 ? 'substantial' : 'significant'} monthly marketing budget of approximately €${budgetAmount}` : 
+          'looking to optimize their marketing investment';
+        
+        const businessContext = `a ${businessType} business in ${industryFocus}${subIndustry ? ` (${subIndustry})` : ''}${businessModel ? ` with a ${businessModel} model` : ''} ${budgetContext}`;
+        
+        switch (field) {
+          case 'targetAudience':
+            return `For ${businessContext}, help them discover their target audience by suggesting 6 specific demographic and psychographic questions they should ask themselves. Include age ranges, income levels, pain points, buying behaviors, values, and lifestyle factors. Format as probing questions that help business owners who don't know their audience.`;
+            
+          case 'monthlyBudget':
+            return `For ${businessContext}, provide 6 specific budget range options with detailed explanations of what marketing activities each budget can realistically achieve. Include €500-1000, €1000-1500, €1500-2500, €2500-4000, €4000-6000, and €6000+ ranges. Explain the marketing potential and limitations of each range.`;
+            
+          case 'budgetAllocation':
+            if (budgetAmount < 1500) {
+              return `For ${businessContext} with a budget under €1500, suggest 5 cost-effective budget allocation strategies focusing on organic growth, content creation, and low-cost tools. Explain specific percentages and why small budgets require different approaches.`;
+            } else if (budgetAmount < 3000) {
+              return `For ${businessContext} with a €1500-3000 budget, suggest 5 balanced budget allocation strategies including some paid advertising, quality content creation, essential tools, and organic growth tactics.`;
+            } else {
+              return `For ${businessContext} with a €3000+ budget, suggest 5 comprehensive budget allocation strategies including significant paid advertising, professional content creation, premium tools, and team/agency support.`;
+            }
+            
+          case 'primaryGoals':
+            const goalContext = budgetAmount < 2000 ? 
+              'focused on sustainable growth and ROI measurement' : 
+              'aimed at accelerated growth and market expansion';
+            return `For ${businessContext}, suggest 6 specific, measurable marketing goals ${goalContext}. Include revenue targets, customer acquisition numbers, brand awareness metrics, and competitive positioning goals.`;
+            
+          case 'currentChallenges':
+            return `For ${businessContext}, identify 6 common marketing challenges with specific solutions for their budget level. Include customer acquisition costs, competition analysis, resource constraints, scaling issues, measurement problems, and market positioning difficulties.`;
+            
+          case 'priorityChannels':
+            const channelContext = budgetAmount < 1500 ? 
+              'focusing on organic and low-cost channels' : 
+              budgetAmount < 3000 ? 
+              'balancing organic growth with selective paid channels' : 
+              'leveraging both organic and comprehensive paid strategies';
+            return `For ${businessContext}, recommend 6 priority marketing channels ${channelContext}. Explain why each channel fits their budget and business model, including expected ROI and resource requirements.`;
+            
+          case 'successMetrics':
+            return `For ${businessContext}, suggest 6 essential KPIs they should track based on their budget capabilities. Include both leading indicators (website traffic, engagement) and lagging indicators (revenue, customer lifetime value) with realistic targets for their budget level.`;
+            
+          default:
+            return `For ${businessContext}, provide 6 specific, actionable recommendations for ${field} that align with their budget constraints and business goals.`;
+        }
       };
 
-      const prompt = fieldPrompts[field as keyof typeof fieldPrompts];
-      if (!prompt) {
-        return res.status(400).json({ error: 'Invalid field for suggestions' });
-      }
+      const prompt = getIntelligentPrompt(field);
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [
           {
             role: "system",
-            content: "You are a strategic marketing consultant for Impact-level enterprise clients. Provide specific, actionable recommendations based on industry expertise. Return responses as JSON with a 'suggestions' array containing 5-6 practical suggestions as strings."
+            content: "You are an expert marketing strategist who helps business owners discover their marketing needs through intelligent questions and budget-specific recommendations. Always provide specific, actionable advice that considers budget constraints. Return responses as JSON with a 'suggestions' array containing detailed, practical suggestions."
           },
           {
             role: "user",
@@ -4785,15 +4825,53 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           }
         ],
         response_format: { type: "json_object" },
-        max_tokens: 500
+        max_tokens: 800
       });
 
       const response = JSON.parse(completion.choices[0].message.content || '{"suggestions": []}');
       res.json({ suggestions: response.suggestions || [] });
 
     } catch (error) {
-      console.error('Error generating Impact onboarding suggestions:', error);
-      res.status(500).json({ error: 'Failed to generate suggestions' });
+      console.error('Error generating intelligent onboarding suggestions:', error);
+      
+      // Provide budget-aware fallback suggestions based on field
+      const getFallbackSuggestions = (field: string, budget: number) => {
+        switch (field) {
+          case 'targetAudience':
+            return [
+              "What age group is most likely to buy your product/service? (e.g., 25-35, 35-50, 50+)",
+              "What is the typical income level of your ideal customers?",
+              "What problems or pain points does your product solve for customers?",
+              "Where do your customers typically spend their time online?",
+              "What values and interests do your ideal customers share?",
+              "How does your target audience prefer to make purchasing decisions?"
+            ];
+          case 'monthlyBudget':
+            return [
+              "€500-1000: Focus on organic social media, basic content creation, and free tools",
+              "€1000-1500: Add email marketing, basic SEO tools, and limited paid social advertising",
+              "€1500-2500: Include Google Ads, professional content creation, and marketing automation",
+              "€2500-4000: Add comprehensive paid advertising, premium tools, and outsourced content",
+              "€4000-6000: Include video production, influencer partnerships, and advanced analytics",
+              "€6000+: Full-service marketing with agency support, premium tools, and multi-channel campaigns"
+            ];
+          default:
+            return [
+              "Consider your business goals and available resources",
+              "Focus on measurable outcomes and ROI",
+              "Start with high-impact, low-cost strategies",
+              "Build a foundation before scaling up",
+              "Track and optimize your marketing efforts"
+            ];
+        }
+      };
+      
+      const currentBudget = req.body.currentFormData?.monthlyBudget || '';
+      const budgetAmount = currentBudget.match(/\d+/) ? parseInt(currentBudget.match(/\d+/)[0]) : 0;
+      
+      res.json({ 
+        suggestions: getFallbackSuggestions(field, budgetAmount)
+      });
     }
   });
 

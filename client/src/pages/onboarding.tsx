@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/layout/header';
-import { auth, db } from '@/lib/supabase';
+import { auth } from '@/lib/supabase';
 import { Target, Users, TrendingUp, Zap, ArrowRight, CheckCircle, Lightbulb, Sparkles, Globe, Rocket } from 'lucide-react';
 
 export default function OnboardingPage() {
@@ -32,16 +32,13 @@ export default function OnboardingPage() {
     subIndustry: '',
     businessModel: '',
     teamSize: '',
+    targetAudience: '',
     currentChallenges: [] as string[],
     primaryGoals: [] as string[],
     marketingExperience: '',
     monthlyBudget: '',
     budgetAllocation: {
-      paidAds: '',
-      contentCreation: '',
-      organicGrowth: '',
-      toolsAndSoftware: '',
-      teamAndAgency: ''
+      description: ''
     },
     priorityChannels: [] as string[],
     successMetrics: [] as string[],
@@ -534,122 +531,126 @@ export default function OnboardingPage() {
             </div>
 
             <div className="space-y-4">
+              {/* AI-Powered Budget Discovery */}
               <div>
-                <Label>Monthly Marketing Budget Range</Label>
-                <RadioGroup
-                  value={formData.monthlyBudget}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, monthlyBudget: value }))}
-                  className="mt-2"
-                >
-                  {(plan === 'impact' ? [
-                    { value: '2000-5000', label: '€2,000 - €5,000' },
-                    { value: '5000-10000', label: '€5,000 - €10,000' },
-                    { value: '10000-25000', label: '€10,000 - €25,000' },
-                    { value: '25000-50000', label: '€25,000 - €50,000' },
-                    { value: '50000-100000', label: '€50,000 - €100,000' },
-                    { value: 'over-100000', label: 'Over €100,000' }
-                  ] : [
-                    { value: '500-1000', label: '€500 - €1,000' },
-                    { value: '1000-2500', label: '€1,000 - €2,500' },
-                    { value: '2500-5000', label: '€2,500 - €5,000' },
-                    { value: '5000-10000', label: '€5,000 - €10,000' },
-                    { value: 'over-10000', label: 'Over €10,000' }
-                  ]).map((option) => (
-                    <div key={option.value} className="flex items-center space-x-2">
-                      <RadioGroupItem value={option.value} id={option.value} />
-                      <Label htmlFor={option.value}>{option.label}</Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-
-              {plan === 'impact' && (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-wasper-dark">Budget Allocation Preferences</h3>
-                  <p className="text-sm text-gray-600">How would you prefer to allocate your marketing budget?</p>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="paidAds">Paid Advertising (%)</Label>
-                      <Input
-                        id="paidAds"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.budgetAllocation.paidAds}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          budgetAllocation: { ...prev.budgetAllocation, paidAds: e.target.value }
-                        }))}
-                        placeholder="30"
-                        className="mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="contentCreation">Content Creation (%)</Label>
-                      <Input
-                        id="contentCreation"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.budgetAllocation.contentCreation}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          budgetAllocation: { ...prev.budgetAllocation, contentCreation: e.target.value }
-                        }))}
-                        placeholder="25"
-                        className="mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="organicGrowth">Organic Growth (%)</Label>
-                      <Input
-                        id="organicGrowth"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.budgetAllocation.organicGrowth}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          budgetAllocation: { ...prev.budgetAllocation, organicGrowth: e.target.value }
-                        }))}
-                        placeholder="20"
-                        className="mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="toolsAndSoftware">Tools & Software (%)</Label>
-                      <Input
-                        id="toolsAndSoftware"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.budgetAllocation.toolsAndSoftware}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          budgetAllocation: { ...prev.budgetAllocation, toolsAndSoftware: e.target.value }
-                        }))}
-                        placeholder="15"
-                        className="mt-1"
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <Label htmlFor="teamAndAgency">Team & Agency Services (%)</Label>
-                      <Input
-                        id="teamAndAgency"
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.budgetAllocation.teamAndAgency}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          budgetAllocation: { ...prev.budgetAllocation, teamAndAgency: e.target.value }
-                        }))}
-                        placeholder="10"
-                        className="mt-1"
-                      />
+                <div className="flex items-center justify-between">
+                  <Label>Target Audience Discovery</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => getAISuggestions('targetAudience')}
+                    disabled={loadingSuggestions}
+                    className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                  >
+                    <Lightbulb className="w-4 h-4 mr-1" />
+                    AI Help Me Discover
+                  </Button>
+                </div>
+                <Textarea
+                  placeholder="Describe your ideal customers (age, income, pain points, where they spend time online, etc.)"
+                  value={formData.targetAudience || ''}
+                  onChange={(e) => setFormData(prev => ({ ...prev, targetAudience: e.target.value }))}
+                  className="mt-2 min-h-[100px]"
+                />
+                
+                {formData.aiSuggestions.targetAudience && (
+                  <div className="mt-3 p-3 bg-purple-50 rounded-lg">
+                    <h4 className="text-sm font-medium text-purple-900 mb-2">AI Questions to Help You:</h4>
+                    <div className="space-y-1">
+                      {formData.aiSuggestions.targetAudience.map((suggestion, index) => (
+                        <div key={index} className="text-sm text-purple-700 p-2 bg-white rounded border border-purple-200">
+                          <Sparkles className="w-3 h-3 inline mr-1" />
+                          {suggestion}
+                        </div>
+                      ))}
                     </div>
                   </div>
+                )}
+              </div>
+
+              {/* AI-Powered Budget Selection */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <Label>Monthly Marketing Budget (Be Specific)</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => getAISuggestions('monthlyBudget')}
+                    disabled={loadingSuggestions}
+                    className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                  >
+                    <Lightbulb className="w-4 h-4 mr-1" />
+                    Show Budget Impact
+                  </Button>
+                </div>
+                <Input
+                  type="number"
+                  placeholder="Enter exact monthly budget (e.g., 1200)"
+                  value={formData.monthlyBudget?.replace(/[€,]/g, '') || ''}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFormData(prev => ({ ...prev, monthlyBudget: value ? `€${value}` : '' }));
+                  }}
+                  className="mt-2"
+                />
+                
+                {formData.aiSuggestions.monthlyBudget && (
+                  <div className="mt-3 p-3 bg-orange-50 rounded-lg">
+                    <h4 className="text-sm font-medium text-orange-900 mb-2">AI Budget Analysis:</h4>
+                    <div className="space-y-2">
+                      {formData.aiSuggestions.monthlyBudget.map((suggestion, index) => (
+                        <div key={index} className="text-sm text-orange-700 p-3 bg-white rounded border border-orange-200">
+                          <strong className="block">{suggestion.split(':')[0]}</strong>
+                          <span>{suggestion.split(':').slice(1).join(':')}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* AI-Powered Budget Allocation */}
+              {formData.monthlyBudget && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Label>Budget Allocation Strategy</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => getAISuggestions('budgetAllocation')}
+                      disabled={loadingSuggestions}
+                      className="text-green-600 border-green-200 hover:bg-green-50"
+                    >
+                      <Lightbulb className="w-4 h-4 mr-1" />
+                      AI Optimize My Budget
+                    </Button>
+                  </div>
+                  <Textarea
+                    placeholder="Describe your budget allocation preferences or let AI suggest optimal allocation based on your budget and goals"
+                    value={formData.budgetAllocation?.description || ''}
+                    onChange={(e) => setFormData(prev => ({ 
+                      ...prev, 
+                      budgetAllocation: { ...prev.budgetAllocation, description: e.target.value }
+                    }))}
+                    className="mt-2 min-h-[80px]"
+                  />
+                  
+                  {formData.aiSuggestions.budgetAllocation && (
+                    <div className="mt-3 p-3 bg-green-50 rounded-lg">
+                      <h4 className="text-sm font-medium text-green-900 mb-2">AI Budget Allocation Recommendations:</h4>
+                      <div className="space-y-2">
+                        {formData.aiSuggestions.budgetAllocation.map((suggestion, index) => (
+                          <div key={index} className="text-sm text-green-700 p-3 bg-white rounded border border-green-200">
+                            <Sparkles className="w-3 h-3 inline mr-1" />
+                            {suggestion}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
