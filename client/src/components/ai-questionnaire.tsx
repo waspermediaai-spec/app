@@ -672,19 +672,19 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
   };
 
-  // Update dynamic options based on industry selection
-  const updateDynamicOptions = (industry: string) => {
-    setQuestions(prevQuestions => {
-      return prevQuestions.map(question => {
-        if (question.id === 'targetAudience' && question.dynamicOptions) {
-          return {
-            ...question,
-            options: getIndustrySpecificTargetAudience(industry)
-          };
-        }
-        return question;
-      });
-    });
+  // Update dynamic options based on industry selection - now handled by AI generation
+  const updateDynamicOptions = async (industry: string) => {
+    if (industry) {
+      setIsGeneratingAudience(true);
+      try {
+        const dynamicOptions = await generateDynamicTargetAudience(industry);
+        setAiGeneratedAudience(dynamicOptions);
+      } catch (error) {
+        console.error('Failed to generate AI target audience in updateDynamicOptions:', error);
+      } finally {
+        setIsGeneratingAudience(false);
+      }
+    }
   };
 
   const handleNext = async () => {
