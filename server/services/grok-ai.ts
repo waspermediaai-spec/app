@@ -470,3 +470,29 @@ Generate practical, actionable tasks that a business owner can follow step-by-st
     throw new Error(`Failed to generate weekly tasks: ${error.message}`);
   }
 }
+
+// Industry validation function
+export async function validateIndustryInput(prompt: string): Promise<string> {
+  try {
+    const grokAI = new OpenAI({
+      baseURL: "https://api.x.ai/v1",
+      apiKey: process.env.XAI_API_KEY
+    });
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [
+        { role: "system", content: "You are an industry classification expert. Always respond with valid JSON only." },
+        { role: "user", content: prompt }
+      ],
+      max_tokens: 300,
+      temperature: 0.3,
+      response_format: { type: "json_object" }
+    });
+
+    return response.choices[0].message.content || '{}';
+  } catch (error) {
+    console.error('Grok AI industry validation error:', error);
+    throw error;
+  }
+}

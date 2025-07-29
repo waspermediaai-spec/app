@@ -31,7 +31,41 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const [aiSuggestions, setAISuggestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [loadingDynamicQuestion, setLoadingDynamicQuestion] = useState(false);
+  const [industryValidation, setIndustryValidation] = useState<{
+    isValid: boolean;
+    suggestions?: string[];
+    clarificationMessage?: string;
+    standardizedIndustry?: string;
+  } | null>(null);
+  const [showIndustryValidation, setShowIndustryValidation] = useState(false);
   const { toast } = useToast();
+
+  // Function to validate industry input
+  const validateIndustry = async (industryInput: string) => {
+    try {
+      const response = await fetch('/api/ai/validate-industry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ industryInput })
+      });
+
+      const validation = await response.json();
+      setIndustryValidation(validation);
+      
+      if (!validation.isValid && validation.suggestions) {
+        setShowIndustryValidation(true);
+      } else if (validation.isValid && validation.standardizedIndustry) {
+        // Auto-update the answer with standardized industry
+        setAnswers(prev => ({ ...prev, industry: validation.standardizedIndustry }));
+        setShowIndustryValidation(false);
+      }
+      
+      return validation;
+    } catch (error) {
+      console.error('Error validating industry:', error);
+      return { isValid: true }; // Graceful fallback
+    }
+  };
 
   // Function to generate dynamic questions based on previous answers
   const generateDynamicQuestion = async (questionType: string, previousAnswers: Record<string, any>): Promise<AIQuestion | null> => {
@@ -363,6 +397,20 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     const newAnswers = { ...answers, [questionId]: value };
     setAnswers(newAnswers);
 
+    // Special handling for industry field - validate as user types
+    if (questionId === 'industry' && typeof value === 'string' && value.length > 2) {
+      // Clear any existing validation when user starts typing again
+      setShowIndustryValidation(false);
+      setIndustryValidation(null);
+      
+      // Debounced industry validation
+      setTimeout(() => {
+        if (answers[questionId] === value) { // Only validate if value hasn't changed
+          validateIndustry(value);
+        }
+      }, 1500); // Wait 1.5 seconds after user stops typing
+    }
+
     // Don't generate AI suggestions for obvious personal/business identification questions or multi-select
     const noSuggestionsFields = ['businessName', 'businessLocation', 'industry'];
     const shouldGenerateSuggestions = !noSuggestionsFields.includes(questionId) && 
@@ -397,6 +445,21 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
         variant: 'destructive'
       });
       return;
+    }
+
+    // CRITICAL: Industry validation before proceeding
+    if (currentQuestion?.id === 'industry' && currentAnswer) {
+      const validation = await validateIndustry(currentAnswer);
+      
+      if (!validation.isValid) {
+        // Show industry clarification options - don't proceed to next question
+        toast({
+          title: 'Industry Clarification Needed',
+          description: 'Please select the correct industry from the suggestions below.',
+          variant: 'destructive'
+        });
+        return; // Stop here until industry is clarified
+      }
     }
 
     // Check if the next question needs dynamic generation
@@ -664,6 +727,56 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
               <div className="flex items-center gap-2">
                 <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
                 <span className="text-sm text-yellow-700">Generating intelligent industry-specific questions based on your answers...</span>
+              </div>
+            </div>
+          )}
+
+          {/* Industry Clarification UI */}
+          {showIndustryValidation && industryValidation && !industryValidation.isValid && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mt-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-6 h-6 bg-red-100 rounded-full flex items-center justify-center">
+                  <span className="text-red-600 text-sm font-bold">!</span>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-red-800 font-medium mb-2">Industry Clarification Required</h4>
+                  <p className="text-red-700 text-sm mb-3">
+                    {industryValidation.clarificationMessage || "We need to clarify your industry to provide accurate marketing strategies."}
+                  </p>
+                  <div className="grid gap-2">
+                    {industryValidation.suggestions?.map((suggestion, index) => (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        onClick={() => {
+                          setAnswers(prev => ({ ...prev, industry: suggestion }));
+                          setShowIndustryValidation(false);
+                          setIndustryValidation(null);
+                          toast({
+                            title: 'Industry Confirmed',
+                            description: `Selected: ${suggestion}`,
+                          });
+                        }}
+                        className="w-full text-left justify-start p-3 border-red-200 hover:border-red-300 hover:bg-red-50"
+                      >
+                        {suggestion}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="mt-3 pt-2 border-t border-red-200">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setShowIndustryValidation(false);
+                        setIndustryValidation(null);
+                      }}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      Let me retype the industry
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           )}

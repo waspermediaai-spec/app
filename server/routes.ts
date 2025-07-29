@@ -2169,6 +2169,73 @@ Format as a professional marketing strategy document with specific, actionable r
     }
   });
 
+  // Industry validation and clarification endpoint
+  app.post('/api/ai/validate-industry', async (req, res) => {
+    try {
+      const { industryInput } = req.body;
+
+      if (!industryInput || industryInput.trim().length < 2) {
+        return res.json({ isValid: false, suggestions: [] });
+      }
+
+      // Use Grok AI with fallback to OpenAI for industry validation
+      let response;
+      try {
+        const grokAI = await import('./services/grok-ai');
+        
+        const prompt = `You are an industry classification expert. A user typed: "${industryInput}"
+
+Task: Determine if this is a clear, recognizable industry. If yes, return the standardized industry name. If unclear or ambiguous, provide 3-5 clarifying options.
+
+Rules:
+1. If the input is clearly recognizable (e.g., "marketing", "restaurants", "tech", "healthcare"), validate it
+2. If it's unclear, misspelled, or ambiguous, provide clarifying options
+3. Focus on business industries, not job titles
+
+Response format:
+{
+  "isValid": true/false,
+  "standardizedIndustry": "Clear Industry Name" (only if isValid is true),
+  "suggestions": ["Option 1", "Option 2", "Option 3"] (only if isValid is false),
+  "clarificationMessage": "Did you mean one of these industries?" (only if isValid is false)
+}
+
+Examples:
+- "marketing" → {"isValid": true, "standardizedIndustry": "Marketing & Advertising"}
+- "restauran" → {"isValid": false, "suggestions": ["Restaurants & Food Service", "Food & Beverage", "Hospitality"]}
+- "tech" → {"isValid": true, "standardizedIndustry": "Technology & Software"}`;
+
+        response = await grokAI.validateIndustryInput(prompt);
+      } catch (grokError) {
+        // Fallback to OpenAI
+        const OpenAI = await import('openai');
+        const openai = new OpenAI.default({ apiKey: process.env.OPENAI_API_KEY });
+        
+        const prompt = `Validate industry input: "${industryInput}"
+
+If clear industry, return: {"isValid": true, "standardizedIndustry": "Industry Name"}
+If unclear, return: {"isValid": false, "suggestions": ["Option1", "Option2", "Option3"], "clarificationMessage": "Did you mean one of these industries?"}`;
+
+        response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an industry classification expert. Always respond with valid JSON only." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 300,
+          temperature: 0.3,
+          response_format: { type: "json_object" }
+        });
+      }
+
+      const result = typeof response === 'string' ? JSON.parse(response) : JSON.parse(response.choices[0].message.content || '{}');
+      res.json(result);
+    } catch (error) {
+      console.error('Error validating industry:', error);
+      res.status(500).json({ error: 'Failed to validate industry' });
+    }
+  });
+
   // AI-powered intelligent auto-complete suggestions for questionnaire
   app.post('/api/ai/intelligent-suggestions', async (req, res) => {
     try {
