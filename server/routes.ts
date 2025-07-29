@@ -5125,6 +5125,176 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Generate AI checklist from approved marketing plan
+  app.post('/api/ai/generate-checklist-from-plan', async (req, res) => {
+    try {
+      const { marketingPlan, businessProfile, userId } = req.body;
+
+      if (!marketingPlan || !businessProfile) {
+        return res.status(400).json({ error: 'Marketing plan and business profile are required' });
+      }
+
+      // Generate 4-week checklist using AI
+      const checklistPrompt = `Based on the following approved marketing plan and business profile, create a comprehensive 4-week marketing execution checklist with actionable tasks.
+
+Business Profile:
+- Company: ${businessProfile.company_name}
+- Industry: ${businessProfile.business_type}
+- Goals: ${businessProfile.goals?.join(', ') || 'Growth and customer acquisition'}
+- Target Audience: ${businessProfile.target_audience}
+
+Approved Marketing Plan:
+${typeof marketingPlan === 'string' ? marketingPlan : JSON.stringify(marketingPlan, null, 2)}
+
+Create a 4-week checklist broken down into specific, actionable tasks. Each task should include:
+- Clear, actionable title
+- Detailed description of what needs to be done
+- Estimated time requirement
+- Priority level (High, Medium, Low)
+- Week assignment (1-4)
+- Category (Content Marketing, SEO, Social Media, Email Marketing, Paid Advertising, Analytics, etc.)
+
+Respond with JSON in this exact format:
+{
+  "title": "AI-Generated Marketing Execution Plan",
+  "description": "4-week marketing checklist based on approved strategy",
+  "currentWeek": 1,
+  "businessName": "${businessProfile.company_name}",
+  "type": "ai_generated",
+  "totalWeeks": 4,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Task Title",
+      "description": "Detailed task description",
+      "completed": false,
+      "category": "Content Marketing",
+      "priority": "High",
+      "week": 1,
+      "estimatedTime": "2-3 hours",
+      "dependencies": []
+    }
+  ]
+}
+
+Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Focus on actionable, measurable tasks that directly support the marketing plan goals.`;
+
+      // Check if XAI_API_KEY is available
+      if (!process.env.XAI_API_KEY) {
+        // Fallback to generating a structured checklist without AI
+        const fallbackChecklist = {
+          title: "Marketing Execution Plan",
+          description: "4-week marketing checklist based on your business profile",
+          currentWeek: 1,
+          businessName: businessProfile.company_name,
+          type: "ai_generated",
+          totalWeeks: 4,
+          tasks: [
+            {
+              id: 1,
+              title: "Set up content calendar",
+              description: "Create a comprehensive content calendar for the next 4 weeks",
+              completed: false,
+              category: "Content Marketing",
+              priority: "High",
+              week: 1,
+              estimatedTime: "3-4 hours"
+            },
+            {
+              id: 2,
+              title: "Optimize website SEO",
+              description: "Audit and improve website SEO performance",
+              completed: false,
+              category: "SEO",
+              priority: "High",
+              week: 1,
+              estimatedTime: "2-3 hours"
+            },
+            {
+              id: 3,
+              title: "Launch social media campaign",
+              description: "Create and launch targeted social media campaigns",
+              completed: false,
+              category: "Social Media",
+              priority: "Medium",
+              week: 2,
+              estimatedTime: "4-5 hours"
+            },
+            {
+              id: 4,
+              title: "Email marketing setup",
+              description: "Set up email marketing automation and send first campaign",
+              completed: false,
+              category: "Email Marketing",
+              priority: "Medium",
+              week: 2,
+              estimatedTime: "2-3 hours"
+            }
+          ]
+        };
+        
+        return res.json(fallbackChecklist);
+      }
+
+      // Use Grok AI for checklist generation
+      const grokResponse = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.XAI_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'grok-2-1212',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an expert marketing strategist. Generate practical, actionable marketing checklists based on approved marketing plans. Always respond with valid JSON in the exact format requested.'
+            },
+            {
+              role: 'user',
+              content: checklistPrompt
+            }
+          ],
+          response_format: { type: "json_object" },
+          max_tokens: 2000
+        }),
+      });
+
+      if (!grokResponse.ok) {
+        throw new Error('Failed to generate checklist with AI');
+      }
+
+      const grokData = await grokResponse.json();
+      const checklistContent = grokData.choices[0].message.content;
+      
+      let checklistData;
+      try {
+        checklistData = JSON.parse(checklistContent);
+      } catch (parseError) {
+        console.error('Error parsing AI response:', parseError);
+        throw new Error('Invalid response format from AI');
+      }
+
+      // Ensure tasks have required properties
+      if (checklistData.tasks) {
+        checklistData.tasks = checklistData.tasks.map((task: any, index: number) => ({
+          ...task,
+          id: task.id || index + 1,
+          completed: false
+        }));
+      }
+
+      res.json(checklistData);
+
+    } catch (error: any) {
+      console.error('Error generating AI checklist:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate checklist', 
+        message: error.message 
+      });
+    }
+  });
+
   // Admin Dashboard - Review marketing plan (approve/reject)
   app.post('/api/admin/marketing-plans/:id/review', checkAdminAuth, async (req, res) => {
     try {

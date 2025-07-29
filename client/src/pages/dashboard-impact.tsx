@@ -123,6 +123,8 @@ const ImpactDashboard = () => {
   const [showDedicatedSupport, setShowDedicatedSupport] = useState(false);
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [checklistSetupMode, setChecklistSetupMode] = useState<'none' | 'ai' | 'manual'>('none');
+  const [showChecklistSetup, setShowChecklistSetup] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [teamPermissions, setTeamPermissions] = useState({
     billingAccess: false,
@@ -288,6 +290,134 @@ const ImpactDashboard = () => {
     } catch (error) {
       console.error('Error checking plan status:', error);
     }
+  };
+
+  // Generate AI checklist based on approved marketing plan
+  const generateAIChecklist = async () => {
+    setLoadingTasks(true);
+    try {
+      // Check if we have an approved marketing plan
+      const approvedPlan = localStorage.getItem('approved_marketing_plan');
+      if (!approvedPlan) {
+        toast({
+          title: 'Marketing Plan Required',
+          description: 'You need an approved marketing plan to generate AI checklist. Please create and get approval for your marketing plan first.',
+          variant: 'destructive'
+        });
+        setChecklistSetupMode('none');
+        setShowChecklistSetup(false);
+        return;
+      }
+
+      const planData = JSON.parse(approvedPlan);
+      const profileData = localStorage.getItem('user_profile');
+      
+      if (!profileData) {
+        toast({
+          title: 'Profile Required',
+          description: 'Please complete your business profile first.',
+          variant: 'destructive'
+        });
+        return;
+      }
+
+      const businessProfile = JSON.parse(profileData);
+      
+      const response = await fetch('/api/ai/generate-checklist-from-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          marketingPlan: planData,
+          businessProfile,
+          userId: userProfile?.id
+        }),
+      });
+
+      if (response.ok) {
+        const checklistData = await response.json();
+        setCurrentWeekTasks(checklistData.tasks || []);
+        setWeeklyTasksData(checklistData);
+        
+        // Save to localStorage
+        localStorage.setItem('ai_generated_checklist', JSON.stringify(checklistData));
+        
+        toast({
+          title: 'AI Checklist Generated!',
+          description: 'Your 4-week marketing checklist has been created based on your approved plan.',
+        });
+        
+        setChecklistSetupMode('ai');
+        setShowChecklistSetup(false);
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to generate checklist');
+      }
+    } catch (error: any) {
+      console.error('Error generating AI checklist:', error);
+      toast({
+        title: 'Checklist Generation Failed',
+        description: error.message || 'Failed to generate AI checklist. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingTasks(false);
+    }
+  };
+
+  // Setup manual checklist
+  const setupManualChecklist = () => {
+    // Create initial manual tasks structure
+    const manualTasks = [
+      {
+        id: 1,
+        title: 'Set up weekly content calendar',
+        description: 'Plan and schedule content for social media and blog',
+        completed: false,
+        category: 'Content Marketing',
+        week: 1
+      },
+      {
+        id: 2,
+        title: 'Review and optimize website SEO',
+        description: 'Audit current SEO performance and implement improvements',
+        completed: false,
+        category: 'SEO',
+        week: 1
+      },
+      {
+        id: 3,
+        title: 'Launch email marketing campaign',
+        description: 'Create and send first newsletter to subscriber list',
+        completed: false,
+        category: 'Email Marketing',
+        week: 1
+      }
+    ];
+
+    const manualChecklistData = {
+      title: 'Custom Marketing Checklist',
+      description: 'Your personalized marketing execution plan',
+      currentWeek: 1,
+      businessName: userProfile?.businessName || 'Your Business',
+      tasks: manualTasks,
+      type: 'manual'
+    };
+
+    setCurrentWeekTasks(manualTasks);
+    setWeeklyTasksData(manualChecklistData);
+    
+    // Save to localStorage
+    localStorage.setItem('manual_checklist', JSON.stringify(manualChecklistData));
+    
+    toast({
+      title: 'Manual Checklist Created!',
+      description: 'You can now add, edit, and manage your custom marketing tasks.',
+    });
+    
+    setChecklistSetupMode('manual');
+    setShowChecklistSetup(false);
   };
 
   // Generate new marketing plan
@@ -2780,45 +2910,111 @@ const ImpactDashboard = () => {
                 Executive Performance Dashboard
               </Badge>
             </div>
+
+            {/* Checklist Setup Options */}
+            {checklistSetupMode === 'none' && !currentWeekTasks.length && (
+              <Card className="p-8 text-center bg-gradient-to-r from-yellow-50 to-amber-50">
+                <div className="max-w-2xl mx-auto">
+                  <Crown className="w-16 h-16 mx-auto mb-4 text-wasper-gold" />
+                  <h3 className="text-2xl font-bold mb-4 text-wasper-dark">Setup Your Marketing Checklist</h3>
+                  <p className="text-gray-600 mb-8">
+                    Choose how you'd like to create your personalized marketing execution plan. 
+                    Our AI can generate tasks based on your approved marketing plan, or you can create your own custom checklist.
+                  </p>
+                  
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <Card className="p-6 border-2 border-transparent hover:border-wasper-gold transition-colors cursor-pointer"
+                          onClick={generateAIChecklist}>
+                      <div className="text-center">
+                        <Zap className="w-12 h-12 mx-auto mb-4 text-wasper-gold" />
+                        <h4 className="text-xl font-semibold mb-2 text-wasper-dark">Wasper AI Generated</h4>
+                        <p className="text-gray-600 text-sm mb-4">
+                          Let our AI break down your approved marketing plan into 4 weeks of actionable tasks
+                        </p>
+                        <Button className="w-full bg-wasper-gold hover:bg-yellow-500 text-wasper-dark">
+                          Generate AI Checklist
+                        </Button>
+                      </div>
+                    </Card>
+                    
+                    <Card className="p-6 border-2 border-transparent hover:border-wasper-gold transition-colors cursor-pointer"
+                          onClick={setupManualChecklist}>
+                      <div className="text-center">
+                        <Edit className="w-12 h-12 mx-auto mb-4 text-wasper-gold" />
+                        <h4 className="text-xl font-semibold mb-2 text-wasper-dark">Create Your Own</h4>
+                        <p className="text-gray-600 text-sm mb-4">
+                          Set up a custom checklist with your own tasks and priorities
+                        </p>
+                        <Button variant="outline" className="w-full border-wasper-gold text-wasper-dark hover:bg-wasper-gold">
+                          Setup Custom Checklist
+                        </Button>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {/* Completion Progress Bar - Only visible when checklist is created */}
+            {currentWeekTasks.length > 0 && (
+              <Card className="p-6 bg-gradient-to-r from-green-50 to-emerald-50">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-wasper-dark">Overall Progress</h3>
+                  <Badge className="bg-green-100 text-green-800">
+                    {currentWeekTasks.length > 0 ? Math.round((completedTasks.length / currentWeekTasks.length) * 100) : 0}% Complete
+                  </Badge>
+                </div>
+                <Progress 
+                  value={currentWeekTasks.length > 0 ? (completedTasks.length / currentWeekTasks.length) * 100 : 0} 
+                  className="h-3 mb-2"
+                />
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>{completedTasks.length} of {currentWeekTasks.length} tasks completed</span>
+                  <span>{currentWeekTasks.length - completedTasks.length} remaining</span>
+                </div>
+              </Card>
+            )}
             
             {/* Progress Overview */}
-            <div className="grid md:grid-cols-3 gap-6">
-              <Card className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Tasks Completed</p>
-                    <p className="text-3xl font-bold" style={{ color: '#333132' }}>
-                      {completedTasks.length}
-                    </p>
+            {currentWeekTasks.length > 0 && (
+              <div className="grid md:grid-cols-3 gap-6">
+                <Card className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Tasks Completed</p>
+                      <p className="text-3xl font-bold" style={{ color: '#333132' }}>
+                        {completedTasks.length}
+                      </p>
+                    </div>
+                    <CheckCircle2 className="w-10 h-10" style={{ color: '#F5C72E' }} />
                   </div>
-                  <CheckCircle2 className="w-10 h-10" style={{ color: '#F5C72E' }} />
-                </div>
-              </Card>
-              
-              <Card className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Total Tasks</p>
-                    <p className="text-3xl font-bold" style={{ color: '#333132' }}>
-                      {currentWeekTasks.length}
-                    </p>
+                </Card>
+                
+                <Card className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Total Tasks</p>
+                      <p className="text-3xl font-bold" style={{ color: '#333132' }}>
+                        {currentWeekTasks.length}
+                      </p>
+                    </div>
+                    <Target className="w-10 h-10" style={{ color: '#F5C72E' }} />
                   </div>
-                  <Target className="w-10 h-10" style={{ color: '#F5C72E' }} />
-                </div>
-              </Card>
-              
-              <Card className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600">Success Rate</p>
-                    <p className="text-3xl font-bold" style={{ color: '#333132' }}>
-                      {currentWeekTasks.length > 0 ? Math.round((completedTasks.length / currentWeekTasks.length) * 100) : 0}%
-                    </p>
+                </Card>
+                
+                <Card className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Success Rate</p>
+                      <p className="text-3xl font-bold" style={{ color: '#333132' }}>
+                        {currentWeekTasks.length > 0 ? Math.round((completedTasks.length / currentWeekTasks.length) * 100) : 0}%
+                      </p>
+                    </div>
+                    <TrendingUp className="w-10 h-10" style={{ color: '#F5C72E' }} />
                   </div>
-                  <TrendingUp className="w-10 h-10" style={{ color: '#F5C72E' }} />
-                </div>
-              </Card>
-            </div>
+                </Card>
+              </div>
+            )}
 
             {loadingTasks ? (
               <Card className="p-8 text-center">
