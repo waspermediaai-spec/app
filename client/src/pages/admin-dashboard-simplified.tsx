@@ -95,7 +95,12 @@ const AdminDashboard = () => {
     hasIntegrations: false,
     paymentMethod: 'stripe',
     bankPaymentAmount: '',
-    bankPaymentDate: new Date().toISOString().split('T')[0]
+    bankPaymentDate: new Date().toISOString().split('T')[0],
+    // Team assignment fields
+    accountManager: '',
+    socialMediaManager: '',
+    videoProductionManager: '',
+    masterDashboardUser: ''
   });
   const [newStaff, setNewStaff] = useState({
     name: '',
@@ -388,11 +393,18 @@ const AdminDashboard = () => {
         hasIntegrations: false,
         paymentMethod: 'stripe',
         bankPaymentAmount: '',
-        bankPaymentDate: new Date().toISOString().split('T')[0]
+        bankPaymentDate: new Date().toISOString().split('T')[0],
+        // Team assignment fields
+        accountManager: '',
+        socialMediaManager: '',
+        videoProductionManager: '',
+        masterDashboardUser: ''
       });
       toast({
         title: "User Added Successfully",
-        description: "The new user has been created with login credentials."
+        description: data.user.subscriptionTier === 'impact' && data.user.teamAssignments 
+          ? `Impact user created with team assignments: Account Manager (${data.user.teamAssignments.accountManager}), Social Media (${data.user.teamAssignments.socialMediaManager}), Video Production (${data.user.teamAssignments.videoProductionManager})`
+          : "The new user has been created with login credentials."
       });
     },
     onError: (error: any) => {
@@ -443,6 +455,18 @@ const AdminDashboard = () => {
       return;
     }
 
+    // Validate team assignments for Impact plans
+    if (newUser.subscriptionTier === 'impact') {
+      if (!newUser.accountManager || !newUser.socialMediaManager || !newUser.videoProductionManager || !newUser.masterDashboardUser) {
+        toast({
+          title: "Team Assignment Required",
+          description: "Please assign all required team members for Impact plan clients.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+
     // Validate bank payment fields if bank payment is selected
     if (newUser.paymentMethod === 'bank') {
       if (!newUser.bankPaymentAmount || parseFloat(newUser.bankPaymentAmount) <= 0) {
@@ -490,7 +514,12 @@ const AdminDashboard = () => {
       hasIntegrations: false,
       paymentMethod: 'stripe',
       bankPaymentAmount: '',
-      bankPaymentDate: new Date().toISOString().split('T')[0]
+      bankPaymentDate: new Date().toISOString().split('T')[0],
+      // Team assignment fields
+      accountManager: '',
+      socialMediaManager: '',
+      videoProductionManager: '',
+      masterDashboardUser: ''
     });
   };
 
@@ -2538,6 +2567,103 @@ const AdminDashboard = () => {
                         onChange={(e) => setNewUser({...newUser, bankPaymentDate: e.target.value})}
                         className="mt-1"
                       />
+                    </div>
+                  </div>
+                )}
+
+                {/* Team Assignment Section - Only for Impact Plans */}
+                {newUser.subscriptionTier === 'impact' && (
+                  <div className="space-y-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Crown className="w-5 h-5 text-yellow-600" />
+                      <span className="text-sm font-semibold text-yellow-800">Team Assignment Configuration</span>
+                    </div>
+                    <p className="text-xs text-yellow-700 mb-4">
+                      Assign dedicated team members to handle this Impact client's workflow. All data will be properly isolated and routed to the assigned team members.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="accountManager">Account Manager *</Label>
+                        <Select 
+                          value={newUser.accountManager} 
+                          onValueChange={(value) => setNewUser({...newUser, accountManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Account Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="sarah.connor">Sarah Connor - Senior Account Manager</SelectItem>
+                            <SelectItem value="john.smith">John Smith - Account Manager</SelectItem>
+                            <SelectItem value="emma.watson">Emma Watson - Account Executive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Primary contact for client relationship management</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="socialMediaManager">Social Media Manager *</Label>
+                        <Select 
+                          value={newUser.socialMediaManager} 
+                          onValueChange={(value) => setNewUser({...newUser, socialMediaManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Social Media Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="michael.brown">Michael Brown - Social Media Manager</SelectItem>
+                            <SelectItem value="lisa.jones">Lisa Jones - Social Media Specialist</SelectItem>
+                            <SelectItem value="david.kim">David Kim - Content Creator</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Handles social media strategy and content creation</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="videoProductionManager">Video Production Manager *</Label>
+                        <Select 
+                          value={newUser.videoProductionManager} 
+                          onValueChange={(value) => setNewUser({...newUser, videoProductionManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Video Production Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="rachel.green">Rachel Green - Video Production Manager</SelectItem>
+                            <SelectItem value="mark.thompson">Mark Thompson - Video Editor</SelectItem>
+                            <SelectItem value="alex.murphy">Alex Murphy - Videographer</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Manages video content production and shoots</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="masterDashboardUser">Master Dashboard User *</Label>
+                        <Select 
+                          value={newUser.masterDashboardUser} 
+                          onValueChange={(value) => setNewUser({...newUser, masterDashboardUser: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Master Dashboard User" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="admin">Admin - Master Administrator</SelectItem>
+                            <SelectItem value="wasper">Wasper - Executive Dashboard</SelectItem>
+                            <SelectItem value="sophie.collins">Sophie Collins - Operations Manager</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Has access to complete client analytics and oversight</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50 border border-blue-200 rounded p-3 mt-4">
+                      <div className="flex items-start gap-2">
+                        <Shield className="w-4 h-4 text-blue-600 mt-0.5" />
+                        <div className="text-xs text-blue-800">
+                          <p className="font-medium mb-1">Multi-Tenant Data Isolation</p>
+                          <p>All client data (marketing plans, requests, analytics, files) will be exclusively visible to the assigned team members. The primary user and their additional seats will share the same team assignments.</p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

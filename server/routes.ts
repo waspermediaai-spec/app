@@ -4701,7 +4701,12 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         hasIntegrations = false,
         paymentMethod = 'stripe',
         bankPaymentAmount = null,
-        bankPaymentDate = null
+        bankPaymentDate = null,
+        // Team assignment fields for Impact plans
+        accountManager = null,
+        socialMediaManager = null,
+        videoProductionManager = null,
+        masterDashboardUser = null
       } = req.body;
 
       if (!email || !businessName) {
@@ -4754,6 +4759,41 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         return res.status(400).json({ error: userError.message });
       }
 
+      // Also create user in local database for compatibility
+      const [localUser] = await db.insert(users).values({
+        supabaseId: authUser.user.id,
+        email,
+        businessName,
+        subscriptionTier,
+        integrationAccess: integrations,
+      }).returning();
+
+      // Create team assignments for Impact plans
+      if (subscriptionTier === 'impact' && accountManager && socialMediaManager && videoProductionManager && masterDashboardUser) {
+        try {
+          await db.insert(impactUserAssignments).values({
+            userId: localUser.id,
+            companyName: businessName,
+            businessIndustry: 'Not specified', // Will be updated during onboarding
+            contactEmail: email,
+            accountManagerId: accountManager,
+            socialMediaManagerId: socialMediaManager,
+            videoProductionManagerId: videoProductionManager,
+            masterDashboardUserId: masterDashboardUser,
+            assignedBy: 'admin', // Track who assigned the team
+            notes: `Team assignments created during user setup. All 3 seats will inherit these same team assignments.`,
+          });
+
+          console.log(`✅ Team assignments created for Impact user: ${email}
+          - Account Manager: ${accountManager}
+          - Social Media Manager: ${socialMediaManager}
+          - Video Production Manager: ${videoProductionManager}
+          - Master Dashboard User: ${masterDashboardUser}`);
+        } catch (assignmentError) {
+          console.error('Error creating team assignments:', assignmentError);
+          // Don't fail the user creation, but log the error
+        }
+      }
 
       res.json({
         success: true,
@@ -4767,7 +4807,14 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
           paymentMethod: user.payment_method,
           bankPaymentAmount: user.bank_payment_amount,
           bankPaymentDate: user.bank_payment_date,
-          temporaryPassword: randomPassword
+          temporaryPassword: randomPassword,
+          // Team assignment information for Impact plans
+          teamAssignments: subscriptionTier === 'impact' ? {
+            accountManager,
+            socialMediaManager,
+            videoProductionManager,
+            masterDashboardUser
+          } : null
         }
       });
     } catch (error) {
