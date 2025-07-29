@@ -84,17 +84,59 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       },
       {
         id: 'targetAudience',
-        question: 'Who is your ideal customer? (Demographics, psychographics, behavior)',
-        type: 'textarea',
+        question: 'Who is your ideal customer? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Young professionals (25-35 years)',
+          'Middle-aged adults (35-50 years)',
+          'Senior citizens (50+ years)',
+          'Students and graduates',
+          'Small business owners',
+          'Families with children',
+          'High-income earners',
+          'Budget-conscious consumers',
+          'Tech-savvy individuals',
+          'Local community members',
+          'Health and wellness focused',
+          'Environmentally conscious consumers'
+        ],
         required: true,
         aiContext: 'customer_profiling'
       },
       {
-        id: 'uniqueValue',
-        question: 'What makes your business unique compared to competitors?',
+        id: 'detailedTargetAudience',
+        question: 'Please describe your ideal customer in more detail (demographics, behavior, interests)',
         type: 'textarea',
+        required: false,
+        aiContext: 'detailed_customer_profiling'
+      },
+      {
+        id: 'uniqueValue',
+        question: 'What makes your business unique compared to competitors? (Select all that apply)',
+        type: 'multi-select',
+        options: [
+          'Lower prices than competitors',
+          'Higher quality products/services',
+          'Better customer service',
+          'Faster delivery/service',
+          'More experience/expertise',
+          'Better location/convenience',
+          'Innovative technology/approach',
+          'Personalized/customized solutions',
+          'Strong brand reputation',
+          'Wider product/service selection',
+          'Better warranties/guarantees',
+          'Local/community focus'
+        ],
         required: true,
         aiContext: 'competitive_advantage'
+      },
+      {
+        id: 'detailedUniqueValue',
+        question: 'Please describe what makes your business unique in more detail',
+        type: 'textarea',
+        required: false,
+        aiContext: 'detailed_competitive_advantage'
       },
       {
         id: 'currentMarketing',
