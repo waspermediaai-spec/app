@@ -5011,11 +5011,8 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         .where(eq(questionnaireCompletions.userId, userId))
         .limit(1);
 
-      if (existingCompletion.length > 0 && !existingCompletion[0].canRetake) {
-        return res.status(400).json({ 
-          error: 'Questionnaire already completed. Contact admin for permission to retake.' 
-        });
-      }
+      // Allow users to update their questionnaire (remove the blocking logic)
+      let isUpdate = existingCompletion.length > 0;
 
       // Process additional notes with Grok AI if provided
       let processedNotes = null;
@@ -5158,15 +5155,29 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         }
       };
 
-      // Create new completion record
-      const [completion] = await db.insert(questionnaireCompletions)
-        .values({
-          userId,
-          questionnaireData: enhancedQuestionnaireData,
-          isCompleted: true,
-          canRetake: false
-        })
-        .returning();
+      // Create new completion record or update existing one
+      let completion;
+      if (isUpdate) {
+        // Update existing record
+        [completion] = await db.update(questionnaireCompletions)
+          .set({
+            questionnaireData: enhancedQuestionnaireData,
+            isCompleted: true,
+            completedAt: new Date()
+          })
+          .where(eq(questionnaireCompletions.userId, userId))
+          .returning();
+      } else {
+        // Create new record
+        [completion] = await db.insert(questionnaireCompletions)
+          .values({
+            userId,
+            questionnaireData: enhancedQuestionnaireData,
+            isCompleted: true,
+            canRetake: false
+          })
+          .returning();
+      }
 
       console.log('Questionnaire completion successful with comprehensive AI analysis');
 
