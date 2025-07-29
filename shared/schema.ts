@@ -325,6 +325,9 @@ export const impactUserAssignments = pgTable("impact_user_assignments", {
   accountManagerId: text("account_manager_id").notNull(), // sarah.connor, michael.brown, etc.
   socialMediaManagerId: text("social_media_manager_id").notNull(), // john.smith, emma.watson, etc.
   videoProductionManagerId: text("video_production_manager_id").notNull(), // michael.brown, etc.
+  marketingManagerId: text("marketing_manager_id").notNull(), // emma.watson, david.kim, etc.
+  productionManagerId: text("production_manager_id").notNull(), // alex.murphy, sophie.collins, etc.
+  videoEditorId: text("video_editor_id").notNull(), // mark.thompson, etc.
   masterDashboardUserId: text("master_dashboard_user_id").notNull(), // admin, wasper, etc.
   
   // Optional additional team assignments

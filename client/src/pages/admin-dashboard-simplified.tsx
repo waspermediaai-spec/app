@@ -100,6 +100,9 @@ const AdminDashboard = () => {
     accountManager: '',
     socialMediaManager: '',
     videoProductionManager: '',
+    marketingManager: '',
+    productionManager: '',
+    videoEditor: '',
     masterDashboardUser: ''
   });
   const [newStaff, setNewStaff] = useState({
@@ -410,12 +413,15 @@ const AdminDashboard = () => {
         accountManager: '',
         socialMediaManager: '',
         videoProductionManager: '',
+        marketingManager: '',
+        productionManager: '',
+        videoEditor: '',
         masterDashboardUser: ''
       });
       toast({
         title: "User Added Successfully",
         description: data.user.subscriptionTier === 'impact' && data.user.teamAssignments 
-          ? `Impact user created with team assignments: Account Manager (${data.user.teamAssignments.accountManager}), Social Media (${data.user.teamAssignments.socialMediaManager}), Video Production (${data.user.teamAssignments.videoProductionManager})`
+          ? `Impact user created with 6-role team assignments: Account Manager (${data.user.teamAssignments.accountManager}), Social Media (${data.user.teamAssignments.socialMediaManager}), Video Production (${data.user.teamAssignments.videoProductionManager}), Marketing Manager (${data.user.teamAssignments.marketingManager}), Production Manager (${data.user.teamAssignments.productionManager}), Video Editor (${data.user.teamAssignments.videoEditor})`
           : "The new user has been created with login credentials."
       });
     },
@@ -469,7 +475,7 @@ const AdminDashboard = () => {
 
     // Validate team assignments for Impact plans
     if (newUser.subscriptionTier === 'impact') {
-      if (!newUser.accountManager || !newUser.socialMediaManager || !newUser.videoProductionManager || !newUser.masterDashboardUser) {
+      if (!newUser.accountManager || !newUser.socialMediaManager || !newUser.videoProductionManager || !newUser.marketingManager || !newUser.productionManager || !newUser.videoEditor || !newUser.masterDashboardUser) {
         toast({
           title: "Team Assignment Required",
           description: "Please assign all required team members for Impact plan clients.",
@@ -531,6 +537,9 @@ const AdminDashboard = () => {
       accountManager: '',
       socialMediaManager: '',
       videoProductionManager: '',
+      marketingManager: '',
+      productionManager: '',
+      videoEditor: '',
       masterDashboardUser: ''
     });
   };
@@ -2594,7 +2603,7 @@ const AdminDashboard = () => {
                       Assign dedicated team members to handle this Impact client's workflow. All data will be properly isolated and routed to the assigned team members.
                     </p>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <Label htmlFor="accountManager">Account Manager *</Label>
                         <Select 
@@ -2671,6 +2680,84 @@ const AdminDashboard = () => {
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-600 mt-1">Manages video content production and shoots</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="marketingManager">Marketing & Branding Manager *</Label>
+                        <Select 
+                          value={newUser.marketingManager} 
+                          onValueChange={(value) => setNewUser({...newUser, marketingManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Marketing Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.department === 'Marketing' || staff.role?.toLowerCase().includes('marketing'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Reviews and approves marketing plans and strategies</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="productionManager">Production Manager *</Label>
+                        <Select 
+                          value={newUser.productionManager} 
+                          onValueChange={(value) => setNewUser({...newUser, productionManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Production Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.department === 'Production' || staff.role?.toLowerCase().includes('production'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Oversees overall production workflow and delivery</p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="videoEditor">Video Editor *</Label>
+                        <Select 
+                          value={newUser.videoEditor} 
+                          onValueChange={(value) => setNewUser({...newUser, videoEditor: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Video Editor" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {staffMembersLoading ? (
+                              <SelectItem value="" disabled>Loading staff...</SelectItem>
+                            ) : (
+                              staffMembers
+                                .filter(staff => staff.role?.toLowerCase().includes('editor') || staff.role?.toLowerCase().includes('video'))
+                                .map(staff => (
+                                  <SelectItem key={staff.username} value={staff.username}>
+                                    {staff.fullName} - {staff.role}
+                                  </SelectItem>
+                                ))
+                            )}
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-gray-600 mt-1">Handles video editing and post-production</p>
                       </div>
 
                       <div>

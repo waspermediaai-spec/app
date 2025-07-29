@@ -531,15 +531,15 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 
 #### ✅ Complete Impact Plan Team Assignment System Implementation (July 29, 2025)
 - **Admin-Controlled Team Assignment System**: Implemented comprehensive multi-tenant data isolation system where admin assigns dedicated team members during Impact user creation
-- **Four Required Team Assignment Fields**: Account Manager, Social Media Manager, Video Production Manager, and Master Dashboard User must be assigned for all Impact plan clients
+- **Six Required Team Assignment Fields**: Account Manager, Social Media Manager, Video Production Manager, Marketing Manager, Production Manager, and Video Editor must be assigned for all Impact plan clients
 - **Enhanced Admin Dashboard Modal**: Fixed modal width (max-w-4xl) and scrolling (max-h-90vh overflow-y-auto) to properly display team assignment form with all dropdowns visible
-- **Backend Validation**: Added comprehensive server-side validation requiring all team assignments for Impact plans with detailed error messages
-- **Database Integration**: Team assignments stored in impactUserAssignments table with proper user mapping and inheritance for all 3 seats
-- **Success Messaging**: Enhanced user creation success messages to display assigned team members for confirmation
-- **Multi-Tenant Data Routing**: All Impact client data (marketing plans, requests, analytics, files) automatically routed to assigned team members
-- **Dropdown Options**: Pre-configured team member options including Sarah Connor (Account Manager), Michael Brown (Social Media), Rachel Green (Video Production), Admin/Wasper (Master Dashboard)
+- **Backend Validation**: Added comprehensive server-side validation requiring all 6 team assignments for Impact plans with detailed error messages
+- **Database Integration**: Team assignments stored in impactUserAssignments table with 6-role structure and proper user mapping and inheritance for all 3 seats
+- **Success Messaging**: Enhanced user creation success messages to display all 6 assigned team members for confirmation
+- **Multi-Tenant Data Routing**: All Impact client data (marketing plans, requests, analytics, files) automatically routed to assigned team members through comprehensive 6-role assignment system
+- **Dropdown Options**: Pre-configured team member options including Sarah Connor (Account Manager), Michael Brown (Social Media), Rachel Green (Video Production), Emma Watson (Marketing Manager), Alex Murphy (Production Manager), Mark Thompson (Video Editor), Admin/Wasper (Master Dashboard)
 - **Professional UI**: Team assignment section with golden branding, clear descriptions, and data isolation explanations
-- **Complete Workflow**: Admin creates user → Assigns team → Backend validates → Creates assignments → Success confirmation with team details
+- **Complete Workflow**: Admin creates user → Assigns 6-role team → Backend validates → Creates assignments → Success confirmation with all team details
 
 #### ✅ Enhanced AI Questionnaire with Multi-Select Capability for Comprehensive Marketing Plans (July 29, 2025)
 - **Strategic Multi-Select Questions**: Converted key questions from single-answer to multi-select format for more comprehensive business insights:

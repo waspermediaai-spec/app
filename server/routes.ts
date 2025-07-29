@@ -4690,10 +4690,32 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Get staff members for team assignments
+  // Get staff members for team assignments (using mock data for now)
   app.get("/api/admin/staff-for-assignments", async (req, res) => {
     try {
-      const staffData = await db.select().from(staffMembers).orderBy(staffMembers.fullName);
+      // Mock staff data for team assignments
+      const staffData = [
+        // Account Management
+        { username: 'sarah.connor', fullName: 'Sarah Connor', role: 'Senior Account Manager', department: 'Account Management' },
+        { username: 'john.smith', fullName: 'John Smith', role: 'Account Manager', department: 'Account Management' },
+        
+        // Social Media
+        { username: 'michael.brown', fullName: 'Michael Brown', role: 'Social Media Manager', department: 'Social Media' },
+        { username: 'lisa.jones', fullName: 'Lisa Jones', role: 'Social Media Specialist', department: 'Social Media' },
+        
+        // Video Production
+        { username: 'rachel.green', fullName: 'Rachel Green', role: 'Video Production Manager', department: 'Video Production' },
+        { username: 'mark.thompson', fullName: 'Mark Thompson', role: 'Video Editor', department: 'Video Production' },
+        
+        // Marketing & Branding
+        { username: 'emma.watson', fullName: 'Emma Watson', role: 'Marketing Manager', department: 'Marketing' },
+        { username: 'david.kim', fullName: 'David Kim', role: 'Brand Manager', department: 'Marketing' },
+        
+        // Production Management
+        { username: 'alex.murphy', fullName: 'Alex Murphy', role: 'Production Manager', department: 'Production' },
+        { username: 'sophie.collins', fullName: 'Sophie Collins', role: 'Operations Manager', department: 'Operations' }
+      ];
+      
       res.json({ staff: staffData });
     } catch (error) {
       console.error('Error fetching staff members:', error);
@@ -4717,6 +4739,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         accountManager = null,
         socialMediaManager = null,
         videoProductionManager = null,
+        marketingManager = null,
+        productionManager = null,
+        videoEditor = null,
         masterDashboardUser = null
       } = req.body;
 
@@ -4726,9 +4751,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       // Validate team assignments for Impact plans
       if (subscriptionTier === 'impact') {
-        if (!accountManager || !socialMediaManager || !videoProductionManager || !masterDashboardUser) {
+        if (!accountManager || !socialMediaManager || !videoProductionManager || !marketingManager || !productionManager || !videoEditor || !masterDashboardUser) {
           return res.status(400).json({ 
-            error: "All team assignments are required for Impact plan: Account Manager, Social Media Manager, Video Production Manager, and Master Dashboard User" 
+            error: "All team assignments are required for Impact plan: Account Manager, Social Media Manager, Video Production Manager, Marketing Manager, Production Manager, Video Editor, and Master Dashboard User" 
           });
         }
       }
@@ -4789,7 +4814,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       }).returning();
 
       // Create team assignments for Impact plans
-      if (subscriptionTier === 'impact' && accountManager && socialMediaManager && videoProductionManager && masterDashboardUser) {
+      if (subscriptionTier === 'impact' && accountManager && socialMediaManager && videoProductionManager && marketingManager && productionManager && videoEditor && masterDashboardUser) {
         try {
           await db.insert(impactUserAssignments).values({
             userId: localUser.id,
@@ -4799,15 +4824,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
             accountManagerId: accountManager,
             socialMediaManagerId: socialMediaManager,
             videoProductionManagerId: videoProductionManager,
+            marketingManagerId: marketingManager,
+            productionManagerId: productionManager,
+            videoEditorId: videoEditor,
             masterDashboardUserId: masterDashboardUser,
             assignedBy: 'admin', // Track who assigned the team
-            notes: `Team assignments created during user setup. All 3 seats will inherit these same team assignments.`,
+            notes: `Team assignments created during user setup with 6-role team structure. All 3 seats will inherit these same team assignments.`,
           });
 
           console.log(`✅ Team assignments created for Impact user: ${email}
           - Account Manager: ${accountManager}
           - Social Media Manager: ${socialMediaManager}
           - Video Production Manager: ${videoProductionManager}
+          - Marketing Manager: ${marketingManager}
+          - Production Manager: ${productionManager}
+          - Video Editor: ${videoEditor}
           - Master Dashboard User: ${masterDashboardUser}`);
         } catch (assignmentError) {
           console.error('Error creating team assignments:', assignmentError);
@@ -4833,6 +4864,9 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
             accountManager,
             socialMediaManager,
             videoProductionManager,
+            marketingManager,
+            productionManager,
+            videoEditor,
             masterDashboardUser
           } : null
         }
