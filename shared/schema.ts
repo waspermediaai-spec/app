@@ -312,6 +312,35 @@ export const staffSessions = pgTable("staff_sessions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Multi-Tenant Impact User Team Assignments (CRITICAL FOR DATA ISOLATION)
+export const impactUserAssignments = pgTable("impact_user_assignments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull().unique(), // Each Impact user has ONE assignment setup
+  companyName: text("company_name").notNull(),
+  businessIndustry: text("business_industry").notNull(),
+  contactEmail: text("contact_email").notNull(),
+  contactPhone: text("contact_phone"),
+  
+  // Team Assignment Mapping - Each Impact User assigned to specific team members
+  accountManagerId: text("account_manager_id").notNull(), // sarah.connor, michael.brown, etc.
+  socialMediaManagerId: text("social_media_manager_id").notNull(), // john.smith, emma.watson, etc.
+  videoProductionManagerId: text("video_production_manager_id").notNull(), // michael.brown, etc.
+  masterDashboardUserId: text("master_dashboard_user_id").notNull(), // admin, wasper, etc.
+  
+  // Optional additional team assignments
+  creativeDesignManagerId: text("creative_design_manager_id"), // emma.watson, etc.
+  contentSpecialistId: text("content_specialist_id"), // mark.thompson, etc.
+  
+  // Assignment Metadata
+  assignedBy: text("assigned_by").notNull(), // Admin who set up the assignments
+  assignmentDate: timestamp("assignment_date").defaultNow().notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  notes: text("notes"), // Any special instructions for the team
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // AI Questionnaire Completion Tracking
 export const questionnaireCompletions = pgTable("questionnaire_completions", {
   id: serial("id").primaryKey(),
@@ -981,7 +1010,18 @@ export const insertInvoiceChecklistSchema = createInsertSchema(invoiceChecklist)
   createdAt: true,
 });
 
+// Impact User Assignment Schema
+export const insertImpactUserAssignmentSchema = createInsertSchema(impactUserAssignments).omit({
+  id: true,
+  assignmentDate: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type exports for new tables
+export type ImpactUserAssignment = typeof impactUserAssignments.$inferSelect;
+export type InsertImpactUserAssignment = z.infer<typeof insertImpactUserAssignmentSchema>;
+
 export type AccountManagerTask = typeof accountManagerTasks.$inferSelect;
 export type InsertAccountManagerTask = z.infer<typeof insertAccountManagerTaskSchema>;
 

@@ -11,7 +11,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
@@ -1465,6 +1465,115 @@ Format as a detailed social media strategy with daily content suggestions. Focus
         error: 'Failed to create AI checklist',
         message: error.message
       });
+    }
+  });
+
+  // ===== MULTI-TENANT IMPACT USER TEAM ASSIGNMENT SYSTEM =====
+  
+  // Get team assignment for Impact user
+  app.get('/api/impact/team-assignment/:userId', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const [assignment] = await db
+        .select()
+        .from(impactUserAssignments)
+        .where(eq(impactUserAssignments.userId, userId));
+        
+      res.json({ 
+        hasAssignment: !!assignment,
+        assignment: assignment || null,
+        availableTeamMembers: {
+          accountManagers: [
+            { id: 'sarah.connor', name: 'Sarah Connor', department: 'Account Management' },
+            { id: 'michael.brown', name: 'Michael Brown', department: 'Account Management' }
+          ],
+          socialMediaManagers: [
+            { id: 'john.smith', name: 'John Smith', department: 'Social Media' },
+            { id: 'emma.watson', name: 'Emma Watson', department: 'Creative Design' }
+          ],
+          videoProductionManagers: [
+            { id: 'michael.brown', name: 'Michael Brown', department: 'Video Production' },
+            { id: 'david.wilson', name: 'David Wilson', department: 'Video Production' }
+          ],
+          masterDashboardUsers: [
+            { id: 'admin', name: 'Master Admin', department: 'Administration' },
+            { id: 'wasper', name: 'Wasper Admin', department: 'Administration' }
+          ],
+          creativeDesignManagers: [
+            { id: 'emma.watson', name: 'Emma Watson', department: 'Creative Design' },
+            { id: 'lisa.anderson', name: 'Lisa Anderson', department: 'Creative Design' }
+          ],
+          contentSpecialists: [
+            { id: 'mark.thompson', name: 'Mark Thompson', department: 'Content Creation' },
+            { id: 'jennifer.davis', name: 'Jennifer Davis', department: 'Content Creation' }
+          ]
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching team assignment:', error);
+      res.status(500).json({ success: false, error: 'Failed to fetch team assignment' });
+    }
+  });
+
+  // Create/Update team assignment for Impact user
+  app.post('/api/impact/team-assignment', async (req, res) => {
+    try {
+      const {
+        userId,
+        companyName,
+        businessIndustry,
+        contactEmail,
+        contactPhone,
+        accountManagerId,
+        socialMediaManagerId,
+        videoProductionManagerId,
+        masterDashboardUserId,
+        creativeDesignManagerId,
+        contentSpecialistId,
+        assignedBy,
+        notes
+      } = req.body;
+
+      const [assignment] = await db
+        .insert(impactUserAssignments)
+        .values({
+          userId,
+          companyName,
+          businessIndustry,
+          contactEmail,
+          contactPhone,
+          accountManagerId,
+          socialMediaManagerId,
+          videoProductionManagerId,
+          masterDashboardUserId,
+          creativeDesignManagerId,
+          contentSpecialistId,
+          assignedBy,
+          notes
+        })
+        .onConflictDoUpdate({
+          target: impactUserAssignments.userId,
+          set: {
+            companyName,
+            businessIndustry,
+            contactEmail,
+            contactPhone,
+            accountManagerId,
+            socialMediaManagerId,
+            videoProductionManagerId,
+            masterDashboardUserId,
+            creativeDesignManagerId,
+            contentSpecialistId,
+            notes,
+            updatedAt: new Date()
+          }
+        })
+        .returning();
+
+      res.json({ success: true, assignment });
+    } catch (error) {
+      console.error('Error saving team assignment:', error);
+      res.status(500).json({ success: false, error: 'Failed to save team assignment' });
     }
   });
 

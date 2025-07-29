@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
+import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
 import { useToast } from '@/hooks/use-toast';
 import NotificationBell from '@/components/ui/notification-bell';
 import { 
@@ -129,6 +130,9 @@ const ImpactDashboard = () => {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [checklistSetupMode, setChecklistSetupMode] = useState<'none' | 'ai' | 'manual'>('none');
   const [showChecklistSetup, setShowChecklistSetup] = useState(false);
+  const [showTeamAssignmentSetup, setShowTeamAssignmentSetup] = useState(false);
+  const [hasTeamAssignment, setHasTeamAssignment] = useState(false);
+  const [teamAssignment, setTeamAssignment] = useState<any>(null);
   const [inviteEmail, setInviteEmail] = useState('');
   const [teamPermissions, setTeamPermissions] = useState({
     billingAccess: false,
@@ -332,7 +336,43 @@ const ImpactDashboard = () => {
     checkUserStatus();
     loadMarketingPlan();
     checkQuestionnaireStatus();
+    checkTeamAssignment();
   }, []);
+
+  // Check team assignment status for Impact users
+  const checkTeamAssignment = async () => {
+    try {
+      const userId = 1; // For demo purposes, use user ID 1
+      const response = await fetch(`/api/impact/team-assignment/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setHasTeamAssignment(data.hasAssignment);
+        setTeamAssignment(data.assignment);
+        
+        // Show team assignment setup if not assigned
+        if (!data.hasAssignment) {
+          // Add a small delay to ensure other modals don't conflict
+          setTimeout(() => {
+            setShowTeamAssignmentSetup(true);
+          }, 1000);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking team assignment:', error);
+    }
+  };
+
+  // Handle team assignment completion
+  const handleTeamAssignmentComplete = (assignment: any) => {
+    setTeamAssignment(assignment);
+    setHasTeamAssignment(true);
+    setShowTeamAssignmentSetup(false);
+    
+    toast({
+      title: 'Team Assignment Complete',
+      description: 'Your account has been successfully assigned to team members. All data will now be properly isolated and routed to your assigned team.',
+    });
+  };
 
   // Check questionnaire completion status
   const checkQuestionnaireStatus = async () => {
@@ -6400,6 +6440,14 @@ const ImpactDashboard = () => {
           />
         </DialogContent>
       </Dialog>
+
+      {/* Team Assignment Setup Modal */}
+      <TeamAssignmentSetup
+        isOpen={showTeamAssignmentSetup}
+        onClose={() => setShowTeamAssignmentSetup(false)}
+        onComplete={handleTeamAssignmentComplete}
+        userId={1} // For demo purposes, use user ID 1
+      />
 
       {/* Questionnaire View Modal */}
       <Dialog open={showQuestionnaireView} onOpenChange={setShowQuestionnaireView}>
