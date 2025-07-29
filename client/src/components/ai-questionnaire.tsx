@@ -608,7 +608,18 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       if (response.ok) {
         const data = await response.json();
         if (data.questions && data.questions.length > 0) {
-          setQuestions(prev => [...prev, ...data.questions]);
+          // Validate AI-generated questions before adding them
+          const validQuestions = data.questions.filter((q: any) => 
+            q && q.id && q.question && q.type && 
+            typeof q.question === 'string' && q.question.trim().length > 0
+          );
+          
+          if (validQuestions.length > 0) {
+            console.log('Adding valid AI questions:', validQuestions.length);
+            setQuestions(prev => [...prev, ...validQuestions]);
+          } else {
+            console.warn('No valid AI questions to add');
+          }
         }
       }
     } catch (error) {
@@ -837,6 +848,24 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   const visibleQuestions = getVisibleQuestions();
   const currentQuestion = visibleQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / Math.max(visibleQuestions.length, 1)) * 100;
+
+  // Debug logging for empty questions
+  useEffect(() => {
+    if (currentQuestion) {
+      console.log(`Question ${currentQuestionIndex + 1}:`, {
+        id: currentQuestion.id,
+        question: currentQuestion.question,
+        type: currentQuestion.type,
+        hasOptions: currentQuestion.options?.length > 0,
+        optionsLength: currentQuestion.options?.length
+      });
+      
+      // Check if question has invalid structure
+      if (!currentQuestion.question || currentQuestion.question.trim() === '') {
+        console.error('EMPTY QUESTION DETECTED:', currentQuestion);
+      }
+    }
+  }, [currentQuestionIndex, currentQuestion]);
 
 
 
