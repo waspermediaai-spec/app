@@ -311,7 +311,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Progress Header */}
       <Card>
         <CardHeader>
@@ -357,7 +357,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
           )}
         </CardHeader>
         
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6">
           {/* Answer Input */}
           {currentQuestion.type === 'text' && (
             <Input
@@ -463,22 +463,23 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
             </div>
           )}
 
-          {/* Navigation */}
-          <div className="flex items-center justify-between pt-4">
+          {/* Navigation - Always visible with proper spacing */}
+          <div className="flex items-center justify-between pt-6 mt-6 border-t border-gray-200">
             <Button
               variant="outline"
               onClick={handlePrevious}
               disabled={currentQuestionIndex === 0}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 min-w-[100px]"
             >
               <ArrowLeft className="w-4 h-4" />
               Previous
             </Button>
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <Button
                 variant="outline"
                 onClick={onClose}
+                className="min-w-[80px]"
               >
                 Cancel
               </Button>
@@ -487,7 +488,7 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
                 onClick={handleNext}
                 disabled={loading}
                 style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 min-w-[120px] hover:opacity-90"
               >
                 {loading ? (
                   <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full" />

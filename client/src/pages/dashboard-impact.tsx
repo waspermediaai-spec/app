@@ -6218,7 +6218,7 @@ const ImpactDashboard = () => {
           setShowAIQuestionnaire(false);
         }
       }}>
-        <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-6">
           <AIQuestionnaire
             onComplete={handleAIQuestionnaireComplete}
             onClose={() => setShowAIQuestionnaire(false)}
