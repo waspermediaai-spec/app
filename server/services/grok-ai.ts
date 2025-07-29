@@ -6,6 +6,81 @@ const grokAI = new OpenAI({
   apiKey: process.env.XAI_API_KEY 
 });
 
+// Generate dynamic target audience options based on industry using Grok AI
+export async function generateTargetAudienceOptions(industry: string): Promise<string[]> {
+  try {
+    const prompt = `You are a marketing intelligence expert. Based on the industry "${industry}", generate 12 specific, actionable target audience segments that would be most relevant for marketing strategies.
+
+REQUIREMENTS:
+1. Generate exactly 12 target audience options
+2. Make them specific to the "${industry}" industry
+3. Consider demographics, psychographics, business segments, and customer personas
+4. Each option should be 3-8 words long and clear
+5. Focus on audiences that would realistically purchase from or engage with a ${industry} business
+6. Include both B2B and B2C audiences where relevant
+7. Consider different spending levels, age groups, and business sizes
+
+Return ONLY a JSON array of 12 strings, nothing else. Format: ["audience1", "audience2", ...]
+
+Examples for reference:
+- For restaurants: ["Local families with children", "Date night couples", "Business lunch professionals"]
+- For tech companies: ["Small business decision makers", "IT professionals", "Startup founders"]
+- For retail: ["Budget-conscious shoppers", "Premium quality seekers", "Online shopping enthusiasts"]`;
+
+    const response = await grokAI.chat.completions.create({
+      model: "grok-2-1212",
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" }
+    });
+
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error('No response from Grok AI');
+    }
+
+    // Parse the JSON response
+    const parsed = JSON.parse(content);
+    
+    // Handle different possible JSON structures
+    let audiences: string[];
+    if (Array.isArray(parsed)) {
+      audiences = parsed;
+    } else if (parsed.audiences && Array.isArray(parsed.audiences)) {
+      audiences = parsed.audiences;
+    } else if (parsed.targetAudiences && Array.isArray(parsed.targetAudiences)) {
+      audiences = parsed.targetAudiences;
+    } else {
+      throw new Error('Invalid response format from Grok AI');
+    }
+
+    // Validate we have exactly 12 options
+    if (!audiences || audiences.length !== 12) {
+      throw new Error(`Expected 12 audience options, got ${audiences?.length || 0}`);
+    }
+
+    return audiences.map(audience => String(audience).trim());
+
+  } catch (error) {
+    console.error('Error generating target audience options with Grok AI:', error);
+    
+    // Fallback to generic options if Grok AI fails
+    return [
+      'Small business owners (1-50 employees)',
+      'Medium business owners (51-500 employees)',
+      'Large enterprises (500+ employees)',
+      'Individual consumers (B2C)',
+      'Young professionals (25-35)',
+      'Middle-aged professionals (36-50)',
+      'Seniors (50+)',
+      'Students and young adults (18-25)',
+      'Parents and families',
+      'Tech-savvy early adopters',
+      'Budget-conscious consumers',
+      'Premium/luxury market segments'
+    ];
+  }
+}
+
 export interface BusinessProfile {
   company_name: string;
   businessType: string;

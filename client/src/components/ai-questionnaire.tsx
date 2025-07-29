@@ -109,92 +109,30 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     }
   };
 
-  // Function to generate industry-specific target audience options
-  const getIndustrySpecificTargetAudience = (industry: string): string[] => {
-    const industryLower = industry.toLowerCase();
-    
-    if (industryLower.includes('restaurant') || industryLower.includes('food') || industryLower.includes('hospitality')) {
-      return [
-        'Local families with children',
-        'Young professionals seeking quick meals',
-        'Date night couples',
-        'Business lunch professionals',
-        'Food enthusiasts and foodies',
-        'Budget-conscious diners',
-        'Health-conscious customers',
-        'Tourists and visitors',
-        'Special occasion diners',
-        'Takeaway and delivery customers'
-      ];
-    } else if (industryLower.includes('marketing') || industryLower.includes('advertising') || industryLower.includes('digital')) {
-      return [
-        'Small business owners (1-50 employees)',
-        'Startup founders and entrepreneurs',
-        'Marketing managers at mid-size companies',
-        'E-commerce business owners',
-        'Local service providers',
-        'Professional service firms',
-        'SaaS and tech companies',
-        'Non-profit organizations',
-        'Retail businesses',
-        'Healthcare practices'
-      ];
-    } else if (industryLower.includes('tech') || industryLower.includes('software') || industryLower.includes('saas')) {
-      return [
-        'Enterprise decision makers',
-        'IT managers and administrators',
-        'Small to medium business owners',
-        'Startup founders',
-        'Technical professionals and developers',
-        'Operations managers',
-        'Finance and accounting teams',
-        'Remote teams and freelancers',
-        'Educational institutions',
-        'Healthcare organizations'
-      ];
-    } else if (industryLower.includes('retail') || industryLower.includes('ecommerce') || industryLower.includes('shop')) {
-      return [
-        'Young adults (18-35)',
-        'Parents and families',
-        'Budget-conscious shoppers',
-        'Premium/luxury shoppers',
-        'Online shopping enthusiasts',
-        'Local community members',
-        'Gift buyers and special occasions',
-        'Trend-conscious consumers',
-        'Convenience seekers',
-        'Quality-focused customers'
-      ];
-    } else if (industryLower.includes('health') || industryLower.includes('medical') || industryLower.includes('dental')) {
-      return [
-        'Health-conscious individuals',
-        'Families with children',
-        'Seniors (50+ years)',
-        'Young professionals',
-        'Chronic condition patients',
-        'Preventive care seekers',
-        'Insurance plan participants',
-        'Local community members',
-        'Busy professionals needing convenient care',
-        'Wellness and fitness enthusiasts'
-      ];
-    } else if (industryLower.includes('electronics') || industryLower.includes('appliances') || industryLower.includes('consumer electronics') || industryLower.includes('gadgets')) {
-      return [
-        'Tech-savvy early adopters',
-        'Budget-conscious families',
-        'Gaming enthusiasts and streamers',
-        'Smart home automation users',
-        'Professional content creators',
-        'Small business technology buyers',
-        'Students and young professionals',
-        'Home entertainment enthusiasts',
-        'Mobile and gadget collectors',
-        'Energy-efficient appliance seekers',
-        'Home renovation and upgrade market',
-        'Corporate technology purchasers'
-      ];
-    } else {
-      // Generic options for other industries
+  // AI-powered function to generate dynamic target audience options
+  const generateDynamicTargetAudience = async (industry: string): Promise<string[]> => {
+    try {
+      const response = await fetch('/api/ai/generate-target-audience', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ industry })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate target audience options');
+      }
+
+      const data = await response.json();
+      
+      if (data.success && data.targetAudience && Array.isArray(data.targetAudience)) {
+        return data.targetAudience;
+      } else {
+        throw new Error('Invalid response format');
+      }
+    } catch (error) {
+      console.error('Error generating dynamic target audience:', error);
+      
+      // Fallback to generic options if AI fails
       return [
         'Small business owners (1-50 employees)',
         'Medium business owners (51-500 employees)',
@@ -852,6 +790,29 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
     });
   };
 
+  // State for storing AI-generated target audience options
+  const [aiGeneratedAudience, setAiGeneratedAudience] = useState<string[]>([]);
+  const [isGeneratingAudience, setIsGeneratingAudience] = useState(false);
+
+  // Generate AI-powered target audience options when industry is confirmed
+  useEffect(() => {
+    const generateAudienceOptions = async () => {
+      if (answers.industry && !isGeneratingAudience) {
+        setIsGeneratingAudience(true);
+        try {
+          const dynamicOptions = await generateDynamicTargetAudience(answers.industry);
+          setAiGeneratedAudience(dynamicOptions);
+        } catch (error) {
+          console.error('Failed to generate AI target audience:', error);
+        } finally {
+          setIsGeneratingAudience(false);
+        }
+      }
+    };
+
+    generateAudienceOptions();
+  }, [answers.industry]);
+
   // Filter questions based on conditional logic and apply dynamic options
   const getVisibleQuestions = () => {
     return questions.filter(question => {
@@ -862,11 +823,11 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
       
       return dependentAnswer === showIf;
     }).map(question => {
-      // Apply industry-specific dynamic options based on current answers
-      if (question.id === 'targetAudience' && question.dynamicOptions && answers.industry) {
+      // Apply AI-generated industry-specific target audience options
+      if (question.id === 'targetAudience' && question.dynamicOptions && aiGeneratedAudience.length > 0) {
         return {
           ...question,
-          options: getIndustrySpecificTargetAudience(answers.industry)
+          options: aiGeneratedAudience
         };
       }
       return question;
@@ -995,11 +956,16 @@ export const AIQuestionnaire = ({ onComplete, onClose }: AIQuestionnaireProps) =
 
           {currentQuestion.type === 'multi-select' && (
             <div className="grid gap-2">
-              {currentQuestion.options?.length === 0 ? (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
-                  <div className="animate-spin w-6 h-6 border-2 border-current border-t-transparent rounded-full mx-auto mb-3" />
-                  <p className="text-yellow-700 font-medium">Generating intelligent options based on your industry...</p>
-                  <p className="text-yellow-600 text-sm mt-1">Creating {currentQuestion.question.toLowerCase()}</p>
+              {(currentQuestion.id === 'targetAudience' && isGeneratingAudience) || currentQuestion.options?.length === 0 ? (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center">
+                  <div className="animate-spin w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full mx-auto mb-3" />
+                  <p className="text-blue-700 font-medium">
+                    {currentQuestion.id === 'targetAudience' 
+                      ? `🤖 Grok AI is analyzing "${answers.industry}" industry...` 
+                      : 'Generating intelligent options based on your industry...'
+                    }
+                  </p>
+                  <p className="text-blue-600 text-sm mt-1">Creating personalized target audience options</p>
                 </div>
               ) : (
                 currentQuestion.options?.map((option, index) => {

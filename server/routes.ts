@@ -5,7 +5,7 @@ import testSupabaseRoutes from './routes/test-supabase';
 import { registerCollaborationRoutes } from './routes/collaboration';
 import { storage } from "./storage";
 import { generateMarketingResponse, generateStrategyDocument } from "./services/openai";
-import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
+import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
@@ -2308,6 +2308,29 @@ If unclear, return: {"isValid": false, "suggestions": ["City, Country 1", "City,
     } catch (error) {
       console.error('Error validating location:', error);
       res.status(500).json({ error: 'Failed to validate location' });
+    }
+  });
+
+  // Generate dynamic target audience options using Grok AI
+  app.post('/api/ai/generate-target-audience', async (req, res) => {
+    try {
+      const { industry } = req.body;
+
+      if (!industry) {
+        return res.status(400).json({ error: 'Industry is required' });
+      }
+
+      // Use Grok AI to generate industry-specific target audience options
+      const targetAudienceOptions = await generateTargetAudienceOptions(industry);
+
+      res.json({ 
+        success: true, 
+        targetAudience: targetAudienceOptions,
+        industry: industry
+      });
+    } catch (error) {
+      console.error('Error generating target audience options:', error);
+      res.status(500).json({ error: 'Failed to generate target audience options' });
     }
   });
 
