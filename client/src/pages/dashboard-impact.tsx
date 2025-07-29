@@ -796,6 +796,15 @@ const ImpactDashboard = () => {
   // Check if user has completed onboarding
   const checkOnboardingStatus = async (userId: number) => {
     try {
+      // First check questionnaire status
+      const questionnaireResponse = await fetch(`/api/questionnaire/status/${userId}`);
+      let questionnaireCompleted = false;
+      
+      if (questionnaireResponse.ok) {
+        const questionnaireData = await questionnaireResponse.json();
+        questionnaireCompleted = questionnaireData.isCompleted;
+      }
+
       const response = await fetch(`/api/client-onboarding/status/${userId}`);
       if (response.ok) {
         const data = await response.json();
@@ -804,22 +813,26 @@ const ImpactDashboard = () => {
           setOnboardingData(data.onboardingData);
         } else {
           setOnboardingStatus('pending');
-          // Set up 4-second delay for the business profile modal
+          // Only show modal if questionnaire is NOT completed
+          if (!questionnaireCompleted) {
+            setTimeout(() => {
+              setShowDelayedOnboardingModal(true);
+            }, 4000);
+          }
+        }
+      } else {
+        setOnboardingStatus('pending');
+        // Only show modal if questionnaire is NOT completed
+        if (!questionnaireCompleted) {
           setTimeout(() => {
             setShowDelayedOnboardingModal(true);
           }, 4000);
         }
-      } else {
-        setOnboardingStatus('pending');
-        // Set up 4-second delay for the business profile modal
-        setTimeout(() => {
-          setShowDelayedOnboardingModal(true);
-        }, 4000);
       }
     } catch (error) {
       console.error('Error checking onboarding status:', error);
       setOnboardingStatus('pending');
-      // Set up 4-second delay for the business profile modal
+      // Only show modal if we can't determine questionnaire status
       setTimeout(() => {
         setShowDelayedOnboardingModal(true);
       }, 4000);
