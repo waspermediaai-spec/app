@@ -4946,6 +4946,108 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Update user endpoint for admin
+  app.put("/api/admin/update-user/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { 
+        email, 
+        businessName, 
+        subscriptionTier, 
+        customPricing,
+        seats, 
+        integrationAccess,
+        dashboardRestricted,
+        // Team assignment fields for Impact plans
+        accountManager,
+        socialMediaManager,
+        videoProductionManager,
+        marketingManager,
+        productionManager,
+        videoEditor
+      } = req.body;
+
+      if (!userId || !email || !businessName) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      // Validate custom pricing for Growth/Impact plans
+      if ((subscriptionTier === 'growth' || subscriptionTier === 'impact') && !customPricing) {
+        return res.status(400).json({ 
+          error: "Custom pricing is required for Growth and Impact plans" 
+        });
+      }
+
+      // Update user in the database
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          email,
+          businessName,
+          subscriptionTier,
+          customPricing,
+          seats,
+          integrationAccess: integrationAccess || false,
+          dashboardRestricted: dashboardRestricted || false,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+
+      // If this is an Impact plan user, update team assignments
+      if (subscriptionTier === 'impact') {
+        try {
+          // Check if assignments exist for this user
+          const existingAssignments = await db
+            .select()
+            .from(impactUserAssignments)
+            .where(eq(impactUserAssignments.userId, userId))
+            .limit(1);
+
+          const assignmentData = {
+            userId,
+            accountManager: accountManager || null,
+            socialMediaManager: socialMediaManager || null, 
+            videoProductionManager: videoProductionManager || null,
+            marketingManager: marketingManager || null,
+            productionManager: productionManager || null,
+            videoEditor: videoEditor || null,
+            updatedAt: new Date()
+          };
+
+          if (existingAssignments.length > 0) {
+            // Update existing assignments
+            await db
+              .update(impactUserAssignments)
+              .set(assignmentData)
+              .where(eq(impactUserAssignments.userId, userId));
+          } else {
+            // Create new assignments
+            await db
+              .insert(impactUserAssignments)
+              .values({
+                ...assignmentData,
+                createdAt: new Date()
+              });
+          }
+        } catch (assignmentError) {
+          console.error('Error updating team assignments:', assignmentError);
+          // Don't fail the whole request if team assignment update fails
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        user: updatedUser,
+        message: "User updated successfully" 
+      });
+
+    } catch (error) {
+      console.error('Error updating user:', error);
+      res.status(500).json({ error: "Failed to update user" });
+    }
+  });
+
   // Get staff members for team assignments (using mock data for now)
   app.get("/api/admin/staff-for-assignments", async (req, res) => {
     try {

@@ -3910,6 +3910,126 @@ const AdminDashboard = () => {
                   </div>
                 )}
 
+                {/* Team Assignment Section - Only for Impact Plans */}
+                {selectedUser.subscriptionTier === 'impact' && (
+                  <div className="space-y-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Crown className="w-5 h-5 text-yellow-600" />
+                      <span className="text-sm font-semibold text-yellow-800">Team Assignment Management</span>
+                    </div>
+                    <p className="text-xs text-yellow-700 mb-4">
+                      Update dedicated team members assigned to this Impact client. Changes will update data routing and access permissions.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label htmlFor="editAccountManager">Account Manager</Label>
+                        <Select 
+                          value={selectedUser.accountManager || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, accountManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Account Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="sarah.connor">Sarah Connor - Account Manager</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="editSocialMediaManager">Social Media Manager</Label>
+                        <Select 
+                          value={selectedUser.socialMediaManager || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, socialMediaManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Social Media Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="john.smith">John Smith - Social Media Manager</SelectItem>
+                            <SelectItem value="dace">Dace - Social Media Manager</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="editVideoProductionManager">Video Production Manager</Label>
+                        <Select 
+                          value={selectedUser.videoProductionManager || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, videoProductionManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Video Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="michael.brown">Michael Brown - Video Production Manager</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="editMarketingManager">Marketing Manager</Label>
+                        <Select 
+                          value={selectedUser.marketingManager || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, marketingManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Marketing Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="emma.watson">Emma Watson - Marketing Manager</SelectItem>
+                            <SelectItem value="sidra.manager">Sidra Manager - Marketing Manager</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="editProductionManager">Production Manager</Label>
+                        <Select 
+                          value={selectedUser.productionManager || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, productionManager: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Production Manager" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="alex.murphy">Alex Murphy - Production Manager</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="editVideoEditor">Video Editor</Label>
+                        <Select 
+                          value={selectedUser.videoEditor || ''} 
+                          onValueChange={(value) => setSelectedUser({...selectedUser, videoEditor: value})}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select Video Editor" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="mark.thompson">Mark Thompson - Video Editor</SelectItem>
+                            <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <p className="text-sm text-blue-800">
+                        <strong>Note:</strong> Changing team assignments will immediately update data routing for marketing plans, 
+                        file transfers, and dashboard access. All assigned team members will receive notifications of the change.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
                   <Checkbox
                     id="editRestricted"
