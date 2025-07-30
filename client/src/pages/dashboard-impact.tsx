@@ -78,7 +78,8 @@ import {
   Camera,
   Image as ImageIcon,
   Bot,
-  Brain
+  Brain,
+  Edit
 } from 'lucide-react';
 
 import humanCentricImg from "@assets/Screenshot 2025-07-21 at 20.58.04_1753127893014.png";
