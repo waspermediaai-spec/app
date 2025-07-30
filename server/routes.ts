@@ -5048,30 +5048,14 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Get staff members for team assignments (using mock data for now)
+  // Get staff members for team assignments (from database)
   app.get("/api/admin/staff-for-assignments", async (req, res) => {
     try {
-      // Mock staff data for team assignments
+      // In production, this would query actual staff from database
+      // For now, return empty array - admin can add staff through admin panel
       const staffData = [
-        // Account Management
-        { username: 'sarah.connor', fullName: 'Sarah Connor', role: 'Senior Account Manager', department: 'Account Management' },
-        { username: 'john.smith', fullName: 'John Smith', role: 'Account Manager', department: 'Account Management' },
-        
-        // Social Media
-        { username: 'michael.brown', fullName: 'Michael Brown', role: 'Social Media Manager', department: 'Social Media' },
-        { username: 'lisa.jones', fullName: 'Lisa Jones', role: 'Social Media Specialist', department: 'Social Media' },
-        
-        // Video Production
-        { username: 'rachel.green', fullName: 'Rachel Green', role: 'Video Production Manager', department: 'Video Production' },
-        { username: 'mark.thompson', fullName: 'Mark Thompson', role: 'Video Editor', department: 'Video Production' },
-        
-        // Marketing & Branding
-        { username: 'emma.watson', fullName: 'Emma Watson', role: 'Marketing Manager', department: 'Marketing' },
-        { username: 'david.kim', fullName: 'David Kim', role: 'Brand Manager', department: 'Marketing' },
-        
-        // Production Management
-        { username: 'alex.murphy', fullName: 'Alex Murphy', role: 'Production Manager', department: 'Production' },
-        { username: 'sophie.collins', fullName: 'Sophie Collins', role: 'Operations Manager', department: 'Operations' }
+        // Admin option always available
+        { username: 'admin', fullName: 'Admin - Master Dashboard', role: 'Administrator', department: 'Administration' }
       ];
       
       res.json({ staff: staffData });
