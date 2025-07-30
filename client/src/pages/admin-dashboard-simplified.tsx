@@ -413,43 +413,59 @@ const AdminDashboard = () => {
     refetchInterval: 15000 // Refresh every 15 seconds
   });
 
-  // Fetch staff data for general use (old mock data query - can be removed)
-  const { data: mockStaffData, isLoading: mockStaffLoading } = useQuery({
-    queryKey: ['/api/staff/all'],
-    queryFn: () => apiRequest('GET', '/api/staff/all').then(res => res.json()),
-    refetchInterval: 60000,
-    enabled: false // Disable this query since we're using real database staff data
-  });
+
 
   // Fetch real-time revenue data
   const { data: revenueData, isLoading: revenueLoading } = useQuery({
     queryKey: ['/api/admin/revenue-data'],
-    queryFn: () => apiRequest('GET', '/api/admin/revenue-data').then(res => res.json()),
-    refetchInterval: 30000 // Refresh every 30 seconds
+    queryFn: async () => {
+      const response = await fetch('/api/admin/revenue-data', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) throw new Error('Failed to fetch revenue data');
+      return response.json();
+    },
+    refetchInterval: 30000, // Refresh every 30 seconds
+    enabled: !!token
   });
 
   // Fetch pending client onboarding
   const { data: pendingClients = [], isLoading: pendingLoading } = useQuery({
     queryKey: ['/api/client-onboarding/pending'],
     queryFn: async () => {
-      const response = await apiRequest('GET', '/api/client-onboarding/pending');
+      const response = await fetch('/api/client-onboarding/pending', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
       if (!response.ok) throw new Error('Failed to fetch pending clients');
       const data = await response.json();
       return data.clients || [];
     },
-    refetchInterval: 60000 // Refresh every minute
+    refetchInterval: 60000, // Refresh every minute
+    enabled: !!token
   });
 
   // Fetch approved client onboarding
   const { data: approvedClients = [], isLoading: approvedLoading } = useQuery({
     queryKey: ['/api/client-onboarding/approved'],
     queryFn: async () => {
-      const response = await apiRequest('GET', '/api/client-onboarding/approved');
+      const response = await fetch('/api/client-onboarding/approved', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
       if (!response.ok) throw new Error('Failed to fetch approved clients');
       const data = await response.json();
       return data.clients || [];
     },
-    refetchInterval: 60000 // Refresh every minute
+    refetchInterval: 60000, // Refresh every minute
+    enabled: !!token
   });
 
   // Remove duplicate query - using earlier staffData query above
