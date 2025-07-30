@@ -303,6 +303,19 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Detailed Content Performance Tracking**: Individual post analytics with likes, comments, shares, reach, and engagement rates
 - **Client-Specific Performance Reports**: Automated monthly report generation with "Send Report" functionality for client communication
 
+#### ✅ CRITICAL ADMIN DASHBOARD AUTHENTICATION FIX (July 30, 2025)
+- **Complete Resolution of User Creation & Display Bug**: Fixed critical authentication issue where admin dashboard showed 0 users instead of actual database counts
+- **Frontend-Backend Endpoint Synchronization**: Corrected mismatch between frontend `/api/admin/add-user` calls and backend `/api/admin/create-user` endpoint
+- **Missing API Endpoint Creation**: Added essential `/api/admin/users` GET endpoint for user data retrieval in admin dashboard
+- **Authentication Token Integration**: Fixed `apiRequest` function in `queryClient.ts` to include Authorization header with admin token from localStorage
+- **Comprehensive API Authentication**: Enhanced both `apiRequest` and `getQueryFn` to automatically include Bearer tokens for all `/api/admin/` endpoints
+- **User Creation Workflow Verified**: Confirmed user creation properly sets `subscription_status: 'active'` for paid customers instead of default 'inactive'
+- **Real-Time Dashboard Analytics**: Admin dashboard now correctly displays:
+  - Total Users: 6 (actual database count)
+  - Active Users: 2 (paid subscription customers)
+  - All admin authentication and user management functions operational
+- **Production-Ready User Management**: Complete admin system now fully functional for creating, viewing, and managing customer accounts
+
 #### ✅ Enhanced Revenue Tracking System Implementation (July 26, 2025)
 - **Variable Pricing Support**: Essential (€49 fixed), Growth (€399+ variable), Impact (€899+ variable)
 - **Integration Revenue**: €79/month add-on for Essential plans, included in Growth/Impact
