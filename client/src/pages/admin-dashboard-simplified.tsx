@@ -149,6 +149,30 @@ const AdminDashboard = () => {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Get admin token from localStorage
+  const token = localStorage.getItem('adminToken');
+
+  // Fetch staff members from database
+  const { data: staffData, isLoading: staffMembersLoading, refetch: refetchStaff } = useQuery({
+    queryKey: ['/api/admin/staff-members'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/staff-members', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch staff members');
+      }
+      const data = await response.json();
+      return data;
+    },
+    enabled: !!token && activeSection === 'wasper-staff'
+  });
+
+  const staffMembers = staffData?.staff || [];
 
   // Fetch marketing plans
   const { data: marketingPlans, isLoading: plansLoading, refetch: refetchPlans } = useQuery({
@@ -389,11 +413,12 @@ const AdminDashboard = () => {
     refetchInterval: 15000 // Refresh every 15 seconds
   });
 
-  // Fetch staff data
-  const { data: staffData, isLoading: staffLoading } = useQuery({
+  // Fetch staff data for general use (old mock data query - can be removed)
+  const { data: mockStaffData, isLoading: mockStaffLoading } = useQuery({
     queryKey: ['/api/staff/all'],
     queryFn: () => apiRequest('GET', '/api/staff/all').then(res => res.json()),
-    refetchInterval: 60000 // Refresh every minute
+    refetchInterval: 60000,
+    enabled: false // Disable this query since we're using real database staff data
   });
 
   // Fetch real-time revenue data
@@ -427,17 +452,7 @@ const AdminDashboard = () => {
     refetchInterval: 60000 // Refresh every minute
   });
 
-  // Fetch staff members for team assignments
-  const { data: staffMembers = [], isLoading: staffMembersLoading } = useQuery({
-    queryKey: ['/api/admin/staff-for-assignments'],
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/admin/staff-for-assignments');
-      if (!response.ok) throw new Error('Failed to fetch staff members');
-      const data = await response.json();
-      return data.staff || [];
-    },
-    refetchInterval: 300000
-  });
+  // Remove duplicate query - using earlier staffData query above
 
   // Add user mutation
   const addUserMutation = useMutation({
@@ -483,10 +498,25 @@ const AdminDashboard = () => {
 
   // Add staff mutation
   const addStaffMutation = useMutation({
-    mutationFn: (staffData: any) => apiRequest('POST', '/api/admin/add-staff', staffData).then(res => res.json()),
+    mutationFn: async (staffData: any) => {
+      const response = await fetch('/api/admin/add-staff', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(staffData)
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to add staff member');
+      }
+      return response.json();
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/staff'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/staff-members'] });
+      refetchStaff();
       setStaffCreated(data.staff);
       setNewStaff({ 
         name: '', 
@@ -496,9 +526,10 @@ const AdminDashboard = () => {
         location: 'ireland' as 'ireland' | 'pakistan',
         currency: 'EUR' as 'EUR' | 'PKR'
       });
+      setShowAddStaff(false);
       toast({
         title: "Staff Member Added Successfully",
-        description: "The new staff member has been created with dashboard access."
+        description: `${data.staff.name} has been created with dashboard access.`
       });
     },
     onError: (error: any) => {
@@ -1697,19 +1728,25 @@ const AdminDashboard = () => {
                       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-blue-700">8</div>
+                            <div className="text-2xl font-bold text-blue-700">
+                              {staffMembers?.filter((s: any) => s.location === 'ireland').length || 0}
+                            </div>
                             <div className="text-xs text-blue-600">Ireland Staff</div>
                           </CardContent>
                         </Card>
                         <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-green-700">8</div>
+                            <div className="text-2xl font-bold text-green-700">
+                              {staffMembers?.filter((s: any) => s.location === 'ireland' && s.isActive).length || 0}
+                            </div>
                             <div className="text-xs text-green-600">Active Today</div>
                           </CardContent>
                         </Card>
                         <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-yellow-700">5</div>
+                            <div className="text-2xl font-bold text-yellow-700">
+                              {new Set(staffMembers?.filter((s: any) => s.location === 'ireland').map((s: any) => s.department)).size || 0}
+                            </div>
                             <div className="text-xs text-yellow-600">Departments</div>
                           </CardContent>
                         </Card>
@@ -1732,6 +1769,61 @@ const AdminDashboard = () => {
                           </CardContent>
                         </Card>
                       </div>
+
+                      {/* Staff List for Ireland */}
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            🇮🇪 Ireland Staff Members
+                            <Badge variant="outline">
+                              {staffMembers?.filter((s: any) => s.location === 'ireland').length || 0} total
+                            </Badge>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          {staffMembersLoading ? (
+                            <div className="flex items-center justify-center py-8">
+                              <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+                              <span className="ml-2 text-gray-600">Loading staff...</span>
+                            </div>
+                          ) : staffMembers?.filter((s: any) => s.location === 'ireland').length > 0 ? (
+                            <div className="space-y-3">
+                              {staffMembers.filter((s: any) => s.location === 'ireland').map((staff: any) => (
+                                <div key={staff.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                  <div className="flex items-center space-x-3">
+                                    <div className={`w-3 h-3 rounded-full ${staff.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                                    <div>
+                                      <div className="font-semibold">{staff.name}</div>
+                                      <div className="text-sm text-gray-600">{staff.role} • {staff.department}</div>
+                                      <div className="text-xs text-gray-500">{staff.email}</div>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <Badge variant={staff.permissions === 'manager' ? 'default' : 'secondary'}>
+                                      {staff.permissions}
+                                    </Badge>
+                                    <div className="text-xs text-gray-500 mt-1">
+                                      {staff.currency} • {staff.lastLogin ? new Date(staff.lastLogin).toLocaleDateString() : 'Never'}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="text-center py-8 text-gray-500">
+                              <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                              <p>No staff members found for Ireland</p>
+                              <Button 
+                                onClick={() => setShowAddStaff(true)}
+                                className="mt-4"
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              >
+                                Add First Staff Member
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
                     </TabsContent>
 
                     {/* Pakistan Staff Statistics */}
@@ -1739,19 +1831,25 @@ const AdminDashboard = () => {
                       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <Card className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-blue-700">5</div>
+                            <div className="text-2xl font-bold text-blue-700">
+                              {staffMembers?.filter((s: any) => s.location === 'pakistan').length || 0}
+                            </div>
                             <div className="text-xs text-blue-600">Pakistan Staff</div>
                           </CardContent>
                         </Card>
                         <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-green-700">5</div>
+                            <div className="text-2xl font-bold text-green-700">
+                              {staffMembers?.filter((s: any) => s.location === 'pakistan' && s.isActive).length || 0}
+                            </div>
                             <div className="text-xs text-green-600">Active Today</div>
                           </CardContent>
                         </Card>
                         <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-yellow-200">
                           <CardContent className="p-4 text-center">
-                            <div className="text-2xl font-bold text-yellow-700">4</div>
+                            <div className="text-2xl font-bold text-yellow-700">
+                              {new Set(staffMembers?.filter((s: any) => s.location === 'pakistan').map((s: any) => s.department)).size || 0}
+                            </div>
                             <div className="text-xs text-yellow-600">Departments</div>
                           </CardContent>
                         </Card>
@@ -1774,6 +1872,61 @@ const AdminDashboard = () => {
                           </CardContent>
                         </Card>
                       </div>
+
+                      {/* Staff List for Pakistan */}
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            🇵🇰 Pakistan Staff Members
+                            <Badge variant="outline">
+                              {staffMembers?.filter((s: any) => s.location === 'pakistan').length || 0} total
+                            </Badge>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          {staffMembersLoading ? (
+                            <div className="flex items-center justify-center py-8">
+                              <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+                              <span className="ml-2 text-gray-600">Loading staff...</span>
+                            </div>
+                          ) : staffMembers?.filter((s: any) => s.location === 'pakistan').length > 0 ? (
+                            <div className="space-y-3">
+                              {staffMembers.filter((s: any) => s.location === 'pakistan').map((staff: any) => (
+                                <div key={staff.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                  <div className="flex items-center space-x-3">
+                                    <div className={`w-3 h-3 rounded-full ${staff.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                                    <div>
+                                      <div className="font-semibold">{staff.name}</div>
+                                      <div className="text-sm text-gray-600">{staff.role} • {staff.department}</div>
+                                      <div className="text-xs text-gray-500">{staff.email}</div>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <Badge variant={staff.permissions === 'manager' ? 'default' : 'secondary'}>
+                                      {staff.permissions}
+                                    </Badge>
+                                    <div className="text-xs text-gray-500 mt-1">
+                                      {staff.currency} • {staff.lastLogin ? new Date(staff.lastLogin).toLocaleDateString() : 'Never'}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="text-center py-8 text-gray-500">
+                              <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                              <p>No staff members found for Pakistan</p>
+                              <Button 
+                                onClick={() => setShowAddStaff(true)}
+                                className="mt-4"
+                                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              >
+                                Add First Staff Member
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
                     </TabsContent>
                   </Tabs>
                   
@@ -1781,25 +1934,81 @@ const AdminDashboard = () => {
 
                   {/* Staff by Department - Production Ready */}
                   <Card>
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between">
                       <CardTitle className="flex items-center gap-2">
                         <Users className="w-5 h-5" />
                         Staff by Department
                       </CardTitle>
+                      <Button 
+                        onClick={() => setShowAddStaff(true)}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:bg-yellow-500"
+                      >
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        Add Staff Member
+                      </Button>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-center py-12">
-                        <Users className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                        <h3 className="text-lg font-semibold mb-2">No Staff Members Added</h3>
-                        <p className="text-gray-600 mb-6">Add staff members to organize your team by department</p>
-                        <Button 
-                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                          className="hover:bg-yellow-500"
-                        >
-                          <UserPlus className="w-4 h-4 mr-2" />
-                          Add New Staff Member
-                        </Button>
-                      </div>
+                      {staffMembersLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
+                          <span className="ml-2 text-gray-600">Loading staff...</span>
+                        </div>
+                      ) : staffMembers && staffMembers.length > 0 ? (
+                        <div className="space-y-4">
+                          {/* Group staff by department */}
+                          {Object.entries(
+                            staffMembers.reduce((groups: any, staff: any) => {
+                              const dept = staff.department || 'Unassigned';
+                              if (!groups[dept]) groups[dept] = [];
+                              groups[dept].push(staff);
+                              return groups;
+                            }, {})
+                          ).map(([department, deptStaff]: [string, any]) => (
+                            <div key={department} className="border rounded-lg p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h3 className="font-semibold text-lg">{department}</h3>
+                                <Badge variant="outline">
+                                  {deptStaff.length} member{deptStaff.length !== 1 ? 's' : ''}
+                                </Badge>
+                              </div>
+                              <div className="grid gap-2">
+                                {deptStaff.map((staff: any) => (
+                                  <div key={staff.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                                    <div className="flex items-center space-x-3">
+                                      <div className={`w-2 h-2 rounded-full ${staff.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                                      <div>
+                                        <div className="font-medium">{staff.name}</div>
+                                        <div className="text-sm text-gray-600">{staff.role}</div>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <Badge variant="secondary">{staff.location === 'ireland' ? '🇮🇪' : '🇵🇰'}</Badge>
+                                      <Badge variant={staff.permissions === 'manager' ? 'default' : 'secondary'}>
+                                        {staff.permissions}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-12">
+                          <Users className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                          <h3 className="text-lg font-semibold mb-2">No Staff Members Added</h3>
+                          <p className="text-gray-600 mb-6">Add staff members to organize your team by department</p>
+                          <Button 
+                            onClick={() => setShowAddStaff(true)}
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            className="hover:bg-yellow-500"
+                          >
+                            <UserPlus className="w-4 h-4 mr-2" />
+                            Add First Staff Member
+                          </Button>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 </TabsContent>

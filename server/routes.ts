@@ -5048,20 +5048,107 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
+  // Staff management API endpoints
+  app.get("/api/admin/staff-members", checkAdminAuth, async (req, res) => {
+    try {
+      const staff = await getAllStaffMembers();
+      
+      res.json({
+        success: true,
+        staff: staff.map(s => ({
+          id: s.id,
+          name: s.name,
+          role: s.role,
+          department: s.department,
+          email: s.email,
+          permissions: s.permissions,
+          location: s.location,
+          currency: s.currency,
+          isActive: s.isActive,
+          username: s.username,
+          lastLogin: s.lastLogin,
+          createdAt: s.createdAt
+        }))
+      });
+    } catch (error: any) {
+      console.error('Error fetching staff members:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to fetch staff data' 
+      });
+    }
+  });
+
+  app.post("/api/admin/add-staff", checkAdminAuth, async (req, res) => {
+    try {
+      const { name, email, role, department, location = 'ireland', currency = 'EUR' } = req.body;
+      
+      if (!name || !email || !role || !department) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Name, email, role, and department are required' 
+        });
+      }
+
+      const staff = await createStaffMember({
+        name,
+        email,
+        role,
+        department,
+        location,
+        currency,
+        permissions: 'standard'
+      });
+      
+      res.json({
+        success: true,
+        staff: {
+          id: staff.id,
+          name: staff.name,
+          role: staff.role,
+          department: staff.department,
+          email: staff.email,
+          permissions: staff.permissions,
+          location: staff.location,
+          currency: staff.currency,
+          isActive: staff.isActive,
+          username: staff.username
+        }
+      });
+    } catch (error: any) {
+      console.error('Error adding staff member:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: error.message || 'Failed to add staff member' 
+      });
+    }
+  });
+
   // Get staff members for team assignments (from database)
   app.get("/api/admin/staff-for-assignments", async (req, res) => {
     try {
-      // In production, this would query actual staff from database
-      // For now, return empty array - admin can add staff through admin panel
-      const staffData = [
-        // Admin option always available
-        { username: 'admin', fullName: 'Admin - Master Dashboard', role: 'Administrator', department: 'Administration' }
-      ];
+      const staff = await getAllStaffMembers();
       
-      res.json({ staff: staffData });
-    } catch (error) {
-      console.error('Error fetching staff members:', error);
-      res.status(500).json({ error: "Failed to fetch staff members" });
+      res.json({
+        success: true,
+        staff: staff.map(s => ({
+          id: s.id,
+          name: s.name,
+          role: s.role,
+          department: s.department,
+          email: s.email,
+          permissions: s.permissions,
+          location: s.location,
+          currency: s.currency,
+          isActive: s.isActive
+        }))
+      });
+    } catch (error: any) {
+      console.error('Error fetching staff for assignments:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to fetch staff data' 
+      });
     }
   });
 
