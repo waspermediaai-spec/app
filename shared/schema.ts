@@ -20,7 +20,7 @@ export const users = pgTable("users", {
   subscriptionId: text("subscription_id"),
   subscriptionStatus: text("subscription_status").default("inactive"),
   isMainAccount: boolean("is_main_account").default(true), // Primary account holder
-  parentUserId: integer("parent_user_id").references(() => users.id), // For seat users, references main account
+  parentUserId: integer("parent_user_id"), // For seat users, references main account
   seatNumber: integer("seat_number"), // 1, 2, 3 for additional seats
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
