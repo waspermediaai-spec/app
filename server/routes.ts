@@ -7434,36 +7434,6 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Account Manager Dashboard - Get pending clients
-  app.get('/api/client-onboarding/pending', staffAuthMiddleware, async (req, res) => {
-    try {
-      const pendingClients = await db
-        .select()
-        .from(clientOnboarding)
-        .where(eq(clientOnboarding.approvedByAccountManager, false));
-
-      res.json({ clients: pendingClients });
-    } catch (error) {
-      // console.error('Error fetching pending clients:', error);
-      res.status(500).json({ error: 'Failed to fetch pending clients' });
-    }
-  });
-
-  // Account Manager Dashboard - Get approved clients  
-  app.get('/api/client-onboarding/approved', staffAuthMiddleware, async (req, res) => {
-    try {
-      const approvedClients = await db
-        .select()
-        .from(clientOnboarding)
-        .where(eq(clientOnboarding.approvedByAccountManager, true));
-
-      res.json({ clients: approvedClients });
-    } catch (error) {
-      // console.error('Error fetching approved clients:', error);
-      res.status(500).json({ error: 'Failed to fetch approved clients' });
-    }
-  });
-
   // Account Manager Dashboard - Approve client
   app.post('/api/client-onboarding/:id/approve', async (req, res) => {
     try {
@@ -7970,7 +7940,7 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
   });
 
   // Account Manager Dashboard - Get pending clients for approval
-  app.get('/api/client-onboarding/pending', async (req, res) => {
+  app.get('/api/client-onboarding/pending', checkAdminAuth, async (req, res) => {
     try {
       const pendingClients = await db
         .select()
@@ -7986,7 +7956,7 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
   });
 
   // Account Manager Dashboard - Get approved clients
-  app.get('/api/client-onboarding/approved', async (req, res) => {
+  app.get('/api/client-onboarding/approved', checkAdminAuth, async (req, res) => {
     try {
       const approvedClients = await db
         .select()
