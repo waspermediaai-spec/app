@@ -2013,7 +2013,7 @@ const ImpactDashboard = () => {
 
         {/* Main Dashboard Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-11 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
+          <TabsList className="grid w-full grid-cols-12 gap-1 bg-white shadow-sm" style={{ borderColor: '#F5C72E20' }}>
             <TabsTrigger value="ai-chat" className="flex items-center gap-1 text-xs">
               <MessageSquare className="w-3 h-3" />
               Wasper AI
@@ -2033,6 +2033,10 @@ const ImpactDashboard = () => {
             <TabsTrigger value="checklist" className="flex items-center gap-1 text-xs">
               <CheckCircle2 className="w-3 h-3" />
               Checklist
+            </TabsTrigger>
+            <TabsTrigger value="branding" className="flex items-center gap-1 text-xs">
+              <PenTool className="w-3 h-3" />
+              Marketing & Branding
             </TabsTrigger>
             <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
               <Users className="w-3 h-3" />
@@ -4375,6 +4379,251 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
+          {/* Marketing & Branding Tab */}
+          <TabsContent value="branding" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
+                  Marketing & Branding Hub
+                </h2>
+                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                  Professional Brand Tools
+                </Badge>
+              </div>
+
+              {/* AI Brand Kit Generator */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PenTool className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    AI Brand Kit Generator
+                  </CardTitle>
+                  <CardDescription>
+                    Generate professional brand assets instantly with AI-powered tools
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border">
+                      <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-3">
+                        <ImageIcon className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="font-medium mb-2">Logo Designer</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        AI-powered logo creation with multiple variations and file formats
+                      </p>
+                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        Generate Logo
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border">
+                      <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-3">
+                        <Edit className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="font-medium mb-2">Color Palette</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Professional color schemes based on your industry and preferences
+                      </p>
+                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        Create Palette
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border">
+                      <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-3">
+                        <Edit2 className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="font-medium mb-2">Typography Kit</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Font pairings and typography guidelines for brand consistency
+                      </p>
+                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                        Select Fonts
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Marketing Asset Creator */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Megaphone className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Marketing Asset Creator
+                  </CardTitle>
+                  <CardDescription>
+                    Professional marketing materials tailored to your brand
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Instagram className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-1">Social Media Posts</h4>
+                      <p className="text-xs text-gray-600 mb-3">Instagram, Facebook, LinkedIn templates</p>
+                      <Button size="sm" variant="outline" className="w-full text-xs">
+                        Create Posts
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Mail className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-1">Email Templates</h4>
+                      <p className="text-xs text-gray-600 mb-3">Newsletter and campaign designs</p>
+                      <Button size="sm" variant="outline" className="w-full text-xs">
+                        Design Emails
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <FileText className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-1">Business Cards</h4>
+                      <p className="text-xs text-gray-600 mb-3">Professional networking cards</p>
+                      <Button size="sm" variant="outline" className="w-full text-xs">
+                        Create Cards
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                      <Globe className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-1">Website Banners</h4>
+                      <p className="text-xs text-gray-600 mb-3">Header and promotional banners</p>
+                      <Button size="sm" variant="outline" className="w-full text-xs">
+                        Design Banners
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Brand Guidelines Manager */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BookOpen className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Brand Guidelines Manager
+                  </CardTitle>
+                  <CardDescription>
+                    Maintain consistent brand identity across all marketing materials
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-3 gap-6">
+                    <div className="space-y-4">
+                      <h4 className="font-medium">Brand Identity</h4>
+                      <div className="space-y-3">
+                        <div className="p-3 border rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                            <span className="text-sm font-medium">Primary Color</span>
+                          </div>
+                          <p className="text-xs text-gray-600">#F5C72E - Wasper Gold</p>
+                        </div>
+                        <div className="p-3 border rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-4 h-4 rounded-full bg-gray-800"></div>
+                            <span className="text-sm font-medium">Secondary Color</span>
+                          </div>
+                          <p className="text-xs text-gray-600">#333132 - Wasper Dark</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <h4 className="font-medium">Typography</h4>
+                      <div className="space-y-3">
+                        <div className="p-3 border rounded-lg">
+                          <span className="text-sm font-semibold font-sans">Heading Font</span>
+                          <p className="text-xs text-gray-600 mt-1">Inter - Professional & Modern</p>
+                        </div>
+                        <div className="p-3 border rounded-lg">
+                          <span className="text-sm font-normal">Body Text Font</span>
+                          <p className="text-xs text-gray-600 mt-1">Inter - Clean & Readable</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <h4 className="font-medium">Brand Voice</h4>
+                      <div className="space-y-3">
+                        <div className="p-3 border rounded-lg">
+                          <span className="text-sm font-medium">Tone</span>
+                          <p className="text-xs text-gray-600 mt-1">Professional, Friendly, Results-Driven</p>
+                        </div>
+                        <div className="p-3 border rounded-lg">
+                          <span className="text-sm font-medium">Messaging</span>
+                          <p className="text-xs text-gray-600 mt-1">AI-Powered Marketing Intelligence</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex gap-3">
+                    <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                      <Download className="w-4 h-4 mr-2" />
+                      Download Brand Kit
+                    </Button>
+                    <Button variant="outline">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Edit Guidelines
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Advanced Marketing Tools */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Wrench className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Advanced Marketing Tools
+                  </CardTitle>
+                  <CardDescription>
+                    Professional marketing utilities for Impact tier clients
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg">
+                      <Calculator className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-2">ROI Calculator</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Calculate marketing return on investment across campaigns
+                      </p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Launch Calculator
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg">
+                      <BarChart3 className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-2">A/B Test Manager</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Design and track marketing experiments
+                      </p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Create Test
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 border rounded-lg">
+                      <Target className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                      <h4 className="font-medium mb-2">Audience Builder</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Create detailed customer personas and segments
+                      </p>
+                      <Button size="sm" variant="outline" className="w-full">
+                        Build Audience
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           {/* Emails Tab */}
           <TabsContent value="emails" className="space-y-6 mt-8">
             <div className="space-y-6">
@@ -4387,9 +4636,7 @@ const ImpactDashboard = () => {
                 </Badge>
               </div>
 
-
-
-              {/* Real Marketing Email System */}
+              {/* Simple Email History - Clean Version */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -4398,51 +4645,19 @@ const ImpactDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {emailHistory.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
-                      <Mail className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                      <p>No marketing emails yet.</p>
-                      <p className="text-sm">You'll receive updates and tips here.</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {emailHistory.map((email) => (
-                        <div 
-                          key={email.id} 
-                          className={`flex items-start justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors ${!email.readAt ? 'border-blue-200 bg-blue-50/50' : 'border-gray-200'}`}
-                          onClick={() => !email.readAt && markEmailAsRead(email.id)}
-                        >
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h3 className={`font-medium ${!email.readAt ? 'text-blue-700' : 'text-gray-900'}`}>
-                                {email.subject}
-                              </h3>
-                              {!email.readAt && (
-                                <div className="w-2 h-2 bg-blue-500 rounded-full" />
-                              )}
-                            </div>
-                            <p className="text-sm text-gray-600 mt-1">
-                              {new Date(email.sentAt).toLocaleDateString('en-IE', { 
-                                day: 'numeric', 
-                                month: 'short', 
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </p>
-                            {email.emailSent ? (
-                              <p className="text-xs text-green-600 mt-1">✓ Sent to your email</p>
-                            ) : (
-                              <p className="text-xs text-amber-600 mt-1">⚠ Dashboard only</p>
-                            )}
-                          </div>
-                          <Badge variant={!email.readAt ? "default" : "outline"} className="ml-4">
-                            {email.type}
-                          </Badge>
+                  <div className="space-y-3">
+                    {emailHistory.map((email) => (
+                      <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div>
+                          <h3 className="font-medium">{email.subject}</h3>
+                          <p className="text-sm text-gray-600">{email.date}</p>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <Badge variant="outline">
+                          {email.type}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
 
