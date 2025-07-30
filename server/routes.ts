@@ -546,9 +546,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         integrationAccess: integrationAccess || false
       });
 
+      // Send welcome email
+      try {
+        const { sendWelcomeEmail } = await import('./email');
+        await sendWelcomeEmail(email, {
+          name: name,
+          businessName: businessName,
+          subscriptionTier: subscriptionTier,
+          loginUrl: `${process.env.FRONTEND_URL || 'https://wasper.ai'}/dashboard`
+        });
+        console.log(`✅ Welcome email sent to ${email}`);
+      } catch (emailError) {
+        console.error('Welcome email failed:', emailError);
+        // Don't fail user creation if email fails
+      }
 
       res.json({ 
-        message: 'User created successfully',
+        message: 'User created successfully with welcome email sent',
         userId: newUser.id,
         email: newUser.email,
         tier: newUser.subscriptionTier
