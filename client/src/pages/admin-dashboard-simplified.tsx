@@ -356,38 +356,10 @@ const AdminDashboard = () => {
     }
   };
 
-  // Get staff members by department
+  // Get staff members by department (production-ready - no fallback data)
   const getStaffByDepartment = (departmentName: string) => {
     if (!staffData?.staff) {
-      // Fallback data based on known staff structure
-      const fallbackStaff: Record<string, any[]> = {
-        'Core Management': [
-          { name: 'Sarah Connor', role: 'Account Manager', email: 'sarah@wasper.ai', permissions: 'manager' },
-          { name: 'Rachel Green', role: 'Business Leads Manager', email: 'rachel@wasper.ai', permissions: 'manager' }
-        ],
-        'Creative Services': [
-          { name: 'Emma Watson', role: 'Creative Design Manager', email: 'emma@wasper.ai', permissions: 'manager' },
-          { name: 'Michael Brown', role: 'Video Production', email: 'michael@wasper.ai', permissions: 'manager' },
-          { name: 'Lisa Jones', role: 'Post Production Manager', email: 'lisa@wasper.ai', permissions: 'manager' }
-        ],
-        'Content & Marketing': [
-          { name: 'John Smith', role: 'Social Media Manager', email: 'john@wasper.ai', permissions: 'manager' },
-          { name: 'Mark Thompson', role: 'Content Specialist', email: 'mark@wasper.ai', permissions: 'standard' },
-          { name: 'Sophie Collins', role: 'Caption Specialist', email: 'sophie@wasper.ai', permissions: 'standard' }
-        ],
-        'Analytics & SEO': [
-          { name: 'David Kim', role: 'SEO Manager', email: 'david@wasper.ai', permissions: 'manager' },
-          { name: 'Alex Murphy', role: 'Analytics Specialist', email: 'alex@wasper.ai', permissions: 'standard' }
-        ],
-        'Irish Insider': [
-          { name: 'James Kelly', role: 'The Irish Insider Writer', email: 'james@wasper.ai', permissions: 'standard' },
-          { name: 'Mary O\'Neill', role: 'The Irish Insider Publisher', email: 'mary@wasper.ai', permissions: 'standard' }
-        ],
-        'Business Intelligence': [
-          { name: 'Wasper AI Business', role: 'Dashboard Manager', email: 'business@wasper.ai', permissions: 'manager' }
-        ]
-      };
-      return fallbackStaff[departmentName] || [];
+      return []; // Return empty array - no mock data in production
     }
     
     const backendDepts = departmentMapping[departmentName] || [departmentName];
@@ -1807,7 +1779,7 @@ const AdminDashboard = () => {
                   
 
 
-                  {/* Staff by Department */}
+                  {/* Staff by Department - Production Ready */}
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -1816,64 +1788,17 @@ const AdminDashboard = () => {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Core Management</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>Sarah Connor - Account Manager</div>
-                            <div>Wasper Business - Business Dashboard</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#E11D48' }}>Creative & Content</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>John Smith - Social Media Manager</div>
-                            <div>Emma Watson - Creative Design Manager</div>
-                            <div>Mark Thompson - Content Specialist</div>
-                            <div>Sophie Collins - Caption Specialist</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#7C3AED' }}>Video Production</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>Michael Brown - Video Production</div>
-                            <div>Lisa Jones - Post Production Manager</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#059669' }}>Growth & Analytics</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>David Kim - SEO Manager</div>
-                            <div>Rachel Green - Business Leads Manager</div>
-                            <div>Alex Murphy - Analytics Specialist</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg">
-                          <h4 className="font-semibold mb-2" style={{ color: '#DC2626' }}>The Irish Insider</h4>
-                          <div className="space-y-1 text-sm">
-                            <div>James Kelly - Writer</div>
-                            <div>Mary O'Neill - Publisher</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border rounded-lg bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
-                          <h4 className="font-semibold mb-2" style={{ color: '#F5C72E' }}>Business Intelligence</h4>
-                          <div className="space-y-3">
-                            <div className="text-sm">
-                              <div>• Wasper AI Dashboard Manager</div>
-                            </div>
-                            <div className="text-xs text-gray-600 mb-2">
-                              Access the dedicated Wasper AI Business Dashboard for comprehensive business metrics and analytics.
-                            </div>
-                            <Button 
-                              size="sm"
-                              onClick={() => window.open('/wasper-ai-business', '_blank')}
-                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                              className="w-full"
-                            >
-                              Open Dashboard
-                            </Button>
-                          </div>
-                        </div>
+                      <div className="text-center py-12">
+                        <Users className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No Staff Members Added</h3>
+                        <p className="text-gray-600 mb-6">Add staff members to organize your team by department</p>
+                        <Button 
+                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          className="hover:bg-yellow-500"
+                        >
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          Add New Staff Member
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -3932,7 +3857,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Account Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="sarah.connor">Sarah Connor - Account Manager</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
@@ -3948,8 +3872,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Social Media Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="john.smith">John Smith - Social Media Manager</SelectItem>
-                            <SelectItem value="dace">Dace - Social Media Manager</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
@@ -3965,7 +3887,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Video Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="michael.brown">Michael Brown - Video Production Manager</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
@@ -3981,8 +3902,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Marketing Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="emma.watson">Emma Watson - Marketing Manager</SelectItem>
-                            <SelectItem value="sidra.manager">Sidra Manager - Marketing Manager</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
@@ -3998,7 +3917,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Production Manager" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="alex.murphy">Alex Murphy - Production Manager</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
@@ -4014,7 +3932,6 @@ const AdminDashboard = () => {
                             <SelectValue placeholder="Select Video Editor" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="mark.thompson">Mark Thompson - Video Editor</SelectItem>
                             <SelectItem value="admin">Admin - Master Dashboard</SelectItem>
                           </SelectContent>
                         </Select>
