@@ -724,15 +724,27 @@ export const marketingPlans = pgTable("marketing_plans", {
   userId: integer("user_id").references(() => users.id),
   businessProfile: jsonb("business_profile").notNull(), // Complete onboarding data
   marketingPlan: jsonb("marketing_plan").notNull(), // Complete AI-generated plan
-  status: text("status").default("pending_review").notNull(), // draft, pending_review, approved, revision_required, approved_pending_user_confirmation, in_progress
+  status: text("status").default("pending_review").notNull(), // draft, pending_review, being_edited_by_admin, being_edited_by_marketing, returned_for_impact_edit, pending_impact_approval, approved_final, sent_to_account_manager
   generatedWith: text("generated_with").default("grok-ai"), // AI service used (grok-ai, openai)
   reviewedBy: text("reviewed_by"), // Admin who reviewed the plan
   reviewNotes: text("review_notes"), // Admin review comments
   approvedAt: timestamp("approved_at"),
   returnedToImpactUser: boolean("returned_to_impact_user").default(false), // New workflow step
   returnedToImpactAt: timestamp("returned_to_impact_at"), // When plan was returned to Impact user
-  userConfirmedPlan: boolean("user_confirmed_plan").default(false), // Impact user confirms approved plan
-  userConfirmedAt: timestamp("user_confirmed_at"), // When user confirmed
+  userApprovedPlan: boolean("user_approved_plan").default(false), // Impact user final approval
+  userApprovedAt: timestamp("user_approved_at"), // When user gave final approval
+  
+  // Plan Editing and Version Control
+  currentVersion: integer("current_version").default(1), // Track plan versions
+  editHistory: jsonb("edit_history").default([]), // Array of all edits made
+  canBeEditedBy: text("can_be_edited_by").default("master_admin,marketing_branding"), // Who can edit currently
+  isBeingEdited: boolean("is_being_edited").default(false), // Lock during editing
+  editedBy: text("edited_by"), // Who is currently editing
+  editStartedAt: timestamp("edit_started_at"), // When current edit session started
+  
+  // Final Plan Visibility
+  finalPlanSentToMaster: boolean("final_plan_sent_to_master").default(false), // After approval, sent back to master
+  finalPlanSentToMarketing: boolean("final_plan_sent_to_marketing").default(false), // After approval, sent back to marketing
   distributedToAccountManager: boolean("distributed_to_account_manager").default(false),
   distributedToSocialMedia: boolean("distributed_to_social_media").default(false),
   accountManagerNotifiedAt: timestamp("account_manager_notified_at"),

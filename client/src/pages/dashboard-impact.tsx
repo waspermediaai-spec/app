@@ -18,6 +18,7 @@ import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
+import { PlanEditor } from '@/components/plan-editor';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import NotificationBell from '@/components/ui/notification-bell';
@@ -120,6 +121,9 @@ const formatDate = (dateString: string) => {
 const ImpactDashboard = () => {
   const [activeTab, setActiveTab] = useState('ai-chat');
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [planStatus, setPlanStatus] = useState('draft');
+  const [showPlanEditor, setShowPlanEditor] = useState(false);
+  const [marketingPlan, setMarketingPlan] = useState<any>(null);
   const [currentWeekTasks, setCurrentWeekTasks] = useState<any[]>([]);
   const [completedTasks, setCompletedTasks] = useState<any[]>([]);
   const [notes, setNotes] = useState<any[]>([]);
@@ -221,9 +225,7 @@ const ImpactDashboard = () => {
     attachedFiles: [] as File[]
   });
   
-  // Marketing Plan State for Impact Dashboard
-  const [marketingPlan, setMarketingPlan] = useState<any>(null);
-  const [planStatus, setPlanStatus] = useState<string>('none'); // none, pending_review, approved, revision_required
+  // Marketing Plan State for Impact Dashboard  
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [showPlanDetails, setShowPlanDetails] = useState(false);
   
@@ -286,6 +288,65 @@ const ImpactDashboard = () => {
     const roi = ((revenue - investment) / investment) * 100;
     setROIData(prev => ({ ...prev, result: roi }));
     setShowROICalculator(true);
+  };
+
+  // Collaborative Plan Editing Functions
+  const handlePlanSave = async (editedPlan: any, editSummary: string) => {
+    if (!marketingPlan?.id) return;
+    
+    const response = await fetch(`/api/plan/save-edit/${marketingPlan.id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        editedPlan,
+        editorType: 'impact_user',
+        editorName: 'Impact User',
+        editSummary
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to save plan edits');
+    }
+    
+    // Update local state with saved plan
+    setMarketingPlan(prev => ({
+      ...prev,
+      plan: editedPlan
+    }));
+    
+    setPlanStatus('pending_impact_approval');
+  };
+
+  const approveFinalPlan = async () => {
+    if (!marketingPlan?.id) return;
+    
+    try {
+      const response = await fetch(`/api/impact/approve-final-plan/${marketingPlan.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          finalApproval: true,
+          approvalNotes: 'Plan approved by Impact user for team distribution'
+        })
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        setPlanStatus('approved_final');
+        toast({
+          title: "Plan Approved!",
+          description: result.message,
+        });
+      }
+    } catch (error) {
+      console.error('Error approving plan:', error);
+      toast({
+        title: "Approval Failed",
+        description: "Failed to approve marketing plan. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const manageBrandGuidelines = () => {
@@ -928,56 +989,14 @@ const ImpactDashboard = () => {
 
   // Simulate plan approval for testing (for demo purposes)
   const simulateApproval = () => {
-    setPlanStatus('approved_pending_user_confirmation');
+    setPlanStatus('returned_for_impact_edit');
     toast({
-      title: 'Plan Approved! (Demo)',
-      description: 'Your marketing plan has been approved! Please confirm to forward to your Account Manager.',
+      title: 'Plan Reviewed (Demo)',
+      description: 'Your marketing plan has been reviewed and returned for your review. You can edit it or approve it.',
     });
   }
 
-  // Confirm approved plan and forward to Account Manager
-  const confirmApprovedPlan = async () => {
-    if (!marketingPlan?.planId) return;
-    
-    try {
-      const response = await fetch(`/api/impact/confirm-plan/${marketingPlan.planId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userConfirmation: true,
-          userNotes: "Plan approved and ready for team distribution"
-        })
-      });
-      
-      if (response.ok) {
-        const result = await response.json();
-        setPlanStatus('approved_ready_for_account_manager');
-        
-        toast({
-          title: "Plan Confirmed",
-          description: result.message,
-        });
-        
-        // Show next step info
-        setTimeout(() => {
-          toast({
-            title: "Next Step",
-            description: result.nextStep,
-          });
-        }, 2000);
-      } else {
-        throw new Error('Failed to confirm plan');
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to confirm plan. Please try again.",
-        variant: "destructive"
-      });
-    }
-  };;
+
 
   // Check user authentication and load data with fallback support
   const checkUserStatus = async () => {
@@ -2711,18 +2730,106 @@ const ImpactDashboard = () => {
             {/* Marketing Plan Content */}
             {marketingPlan ? (
               <div className="space-y-6">
+                {/* Enhanced Collaborative Workflow Status Display */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CheckCircle2 className="h-5 w-5" style={{ color: '#F5C72E' }} />
+                      Collaborative Marketing Plan Workflow
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="font-medium">Step 1: Impact User Generated Plan</span>
+                        </div>
+                        <Badge variant="secondary">Completed</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                          <span className="font-medium">Step 2: Admin & Marketing Editing</span>
+                        </div>
+                        <Badge variant="outline">
+                          {planStatus === 'being_edited_by_admin' ? 'Admin Editing' :
+                           planStatus === 'being_edited_by_marketing' ? 'Marketing Editing' :
+                           planStatus === 'returned_for_impact_edit' ? 'Returned for Review' : 'Ready for Edit'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="font-medium">Step 3: Impact User Edit & Approval</span>
+                        </div>
+                        <Badge variant="outline">
+                          {planStatus === 'returned_for_impact_edit' ? 'Ready for Your Review' :
+                           planStatus === 'pending_impact_approval' ? 'Ready for Approval' :
+                           planStatus === 'approved_final' ? 'Approved' : 'Waiting'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="font-medium">Step 4: Account Manager Distribution</span>
+                        </div>
+                        <Badge variant="outline">
+                          {planStatus === 'approved_final' ? 'In Progress' : 'Waiting'}
+                        </Badge>
+                      </div>
+
+                      {/* Plan Editor and Approval Buttons */}
+                      <div className="pt-4 space-y-3">
+                        {/* Demo simulation - show edit interface for demonstration */}
+                        <div className="space-y-2">
+                          <Button
+                            onClick={() => setShowPlanEditor(true)}
+                            className="w-full bg-blue-600 hover:bg-blue-700"
+                          >
+                            <Edit2 className="h-4 w-4 mr-2" />
+                            Edit Marketing Plan
+                          </Button>
+                          <Button
+                            onClick={approveFinalPlan}
+                            className="w-full bg-green-600 hover:bg-green-700"
+                          >
+                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                            Approve Final Plan
+                          </Button>
+                        </div>
+                        
+                        {planStatus === 'approved_final' && (
+                          <div className="bg-green-100 p-3 rounded-lg border border-green-200">
+                            <div className="flex items-center gap-2 text-green-700">
+                              <CheckCircle2 className="h-4 w-4" />
+                              <span className="font-medium">Plan Approved & Distributed!</span>
+                            </div>
+                            <p className="text-sm text-green-600 mt-1">
+                              Your marketing plan has been sent to the Account Manager and leadership team.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {/* Plan Overview Card */}
-                <Card className="border-2" style={{ borderColor: planStatus === 'approved' ? '#10B981' : planStatus === 'revision_required' ? '#EF4444' : '#F5C72E' }}>
-                  <CardHeader className={`${planStatus === 'approved' ? 'bg-green-50' : planStatus === 'revision_required' ? 'bg-red-50' : 'bg-yellow-50'}`}>
+                <Card className="border-2" style={{ borderColor: planStatus === 'approved_final' ? '#10B981' : planStatus === 'revision_required' ? '#EF4444' : '#F5C72E' }}>
+                  <CardHeader className={`${planStatus === 'approved_final' ? 'bg-green-50' : planStatus === 'revision_required' ? 'bg-red-50' : 'bg-yellow-50'}`}>
                     <CardTitle className="flex items-center gap-2">
                       <Lightbulb className="w-5 h-5" />
-                      Preliminary Marketing Plan
+                      Collaborative Marketing Plan
                       <Badge variant="outline" className="ml-auto">
                         Generated with Grok AI
                       </Badge>
                     </CardTitle>
                     <CardDescription>
-                      AI-powered marketing strategy considering current trends, competitor analysis, and industry specifics
+                      AI-powered marketing strategy with collaborative editing by Master Admin, Marketing Manager, and Impact User
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="p-6">
@@ -6943,6 +7050,28 @@ const ImpactDashboard = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* AI Questionnaire Modal */}
+      <AIQuestionnaire 
+        open={showAIQuestionnaire}
+        onOpenChange={setShowAIQuestionnaire}
+        onComplete={handleAIQuestionnaireComplete}
+        prefill={{
+          companyName: userProfile?.companyName || '',
+          businessType: userProfile?.businessType || '',
+          industry: userProfile?.industry || ''
+        }}
+      />
+
+      {/* Collaborative Plan Editor */}
+      <PlanEditor
+        open={showPlanEditor}
+        onOpenChange={setShowPlanEditor}
+        planData={marketingPlan}
+        onSave={handlePlanSave}
+        editorType="impact_user"
+        editorName="Impact User"
+      />
     </div>
   );
 };

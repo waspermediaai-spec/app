@@ -7381,14 +7381,112 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
     }
   });
 
-  // Impact User Confirms Approved Plan - Updated Workflow Step 2
-  app.post('/api/impact/confirm-plan/:planId', async (req, res) => {
+  // Start Plan Editing Session - Lock plan for editing
+  app.post('/api/plan/start-edit/:planId', async (req, res) => {
     try {
       const planId = req.params.planId;
-      const { userConfirmation, userNotes } = req.body;
+      const { editorType, editorName } = req.body; // master_admin, marketing_branding, impact_user
       
-      if (!userConfirmation) {
-        return res.status(400).json({ error: 'User confirmation required' });
+      // Check if plan exists and can be edited
+      const [plan] = await db.select().from(marketingPlans).where(eq(marketingPlans.planId, planId));
+      if (!plan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+
+      if (plan.isBeingEdited) {
+        return res.status(409).json({ 
+          error: `Plan is currently being edited by ${plan.editedBy}`,
+          currentEditor: plan.editedBy,
+          editStartedAt: plan.editStartedAt
+        });
+      }
+
+      // Lock plan for editing
+      await db.update(marketingPlans)
+        .set({
+          isBeingEdited: true,
+          editedBy: editorName,
+          editStartedAt: new Date(),
+          status: editorType === 'master_admin' ? 'being_edited_by_admin' : 
+                  editorType === 'marketing_branding' ? 'being_edited_by_marketing' : 
+                  'returned_for_impact_edit'
+        })
+        .where(eq(marketingPlans.planId, planId));
+
+      console.log(`[PLAN EDITING] ${editorName} (${editorType}) started editing plan ${planId}`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Plan locked for editing',
+        editorType,
+        editorName,
+        editStartedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error starting plan edit:', error);
+      res.status(500).json({ error: 'Failed to start plan editing' });
+    }
+  });
+
+  // Save Plan Edits and Release Lock
+  app.post('/api/plan/save-edit/:planId', async (req, res) => {
+    try {
+      const planId = req.params.planId;
+      const { editedPlan, editorType, editorName, editSummary } = req.body;
+      
+      const [plan] = await db.select().from(marketingPlans).where(eq(marketingPlans.planId, planId));
+      if (!plan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+
+      // Create edit history entry
+      const editEntry = {
+        version: plan.currentVersion + 1,
+        editedBy: editorName,
+        editorType: editorType,
+        editedAt: new Date(),
+        summary: editSummary || `Plan edited by ${editorName}`,
+        previousVersion: plan.marketingPlan
+      };
+
+      const updatedEditHistory = [...(plan.editHistory || []), editEntry];
+
+      // Update plan with edits and release lock
+      await db.update(marketingPlans)
+        .set({
+          marketingPlan: editedPlan,
+          currentVersion: plan.currentVersion + 1,
+          editHistory: updatedEditHistory,
+          isBeingEdited: false,
+          editedBy: null,
+          editStartedAt: null,
+          status: editorType === 'impact_user' ? 'pending_impact_approval' : 'returned_for_impact_edit',
+          lastUpdated: new Date()
+        })
+        .where(eq(marketingPlans.planId, planId));
+
+      console.log(`[PLAN EDITING] ${editorName} saved edits to plan ${planId} (version ${plan.currentVersion + 1})`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Plan edits saved successfully',
+        newVersion: plan.currentVersion + 1,
+        nextStep: editorType === 'impact_user' ? 'Ready for final approval' : 'Returned for Impact user review'
+      });
+    } catch (error) {
+      console.error('Error saving plan edits:', error);
+      res.status(500).json({ error: 'Failed to save plan edits' });
+    }
+  });
+
+  // Impact User Final Approval - Enhanced Workflow
+  app.post('/api/impact/approve-final-plan/:planId', async (req, res) => {
+    try {
+      const planId = req.params.planId;
+      const { finalApproval, approvalNotes } = req.body;
+      
+      if (!finalApproval) {
+        return res.status(400).json({ error: 'Final approval required' });
       }
 
       // Get the plan and team assignment
@@ -7402,30 +7500,31 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
         return res.status(404).json({ error: 'Team assignment not found' });
       }
 
-      // Update plan to show user confirmed - now ready for Account Manager
+      // Update plan with final approval
       await db.update(marketingPlans)
         .set({
-          status: 'approved_ready_for_account_manager',
-          userConfirmedPlan: true,
-          userConfirmedAt: new Date(),
-          reviewNotes: userNotes || plan.reviewNotes
+          status: 'approved_final',
+          userApprovedPlan: true,
+          userApprovedAt: new Date(),
+          reviewNotes: approvalNotes || plan.reviewNotes,
+          // Send final plan back to master admin and marketing
+          finalPlanSentToMaster: true,
+          finalPlanSentToMarketing: true
         })
         .where(eq(marketingPlans.planId, planId));
 
-      console.log(`[WORKFLOW STEP 2] Impact user confirmed plan ${planId}`);
-      console.log(`[WORKFLOW STEP 3] Forwarding to Account Manager: ${assignment.accountManagerId}`);
-      
-      // Now the Account Manager gets notified
-      console.log(`[ACCOUNT MANAGER NOTIFICATION] Plan ${planId} ready for Account Manager: ${assignment.accountManagerId}`);
+      console.log(`[FINAL APPROVAL] Impact user gave final approval for plan ${planId}`);
+      console.log(`[FINAL VISIBILITY] Plan sent back to Master Admin and Marketing & Branding for visibility`);
+      console.log(`[ACCOUNT MANAGER] Plan ready for Account Manager: ${assignment.accountManagerId}`);
       
       res.json({ 
         success: true, 
-        message: 'Plan confirmed and forwarded to Account Manager',
-        nextStep: `Account Manager (${assignment.accountManagerId}) will now decide team distribution`
+        message: 'Plan approved! Sent to Account Manager and leadership team.',
+        nextStep: `Account Manager (${assignment.accountManagerId}) will decide team distribution. Master Admin and Marketing & Branding have been notified.`
       });
     } catch (error) {
-      console.error('Error confirming plan:', error);
-      res.status(500).json({ error: 'Failed to confirm plan' });
+      console.error('Error approving final plan:', error);
+      res.status(500).json({ error: 'Failed to approve final plan' });
     }
   });
 
@@ -10145,5 +10244,141 @@ Current context: ${context || 'General account management query'}`;
   });
 
   const httpServer = createServer(app);
+  // API route for starting collaborative editing session
+  app.post('/api/plan/start-edit/:planId', async (req, res) => {
+    const { planId } = req.params;
+    const { editorType, editorName } = req.body;
+    
+    try {
+      // Check if plan exists
+      const [currentPlan] = await db.select()
+        .from(marketingPlans)
+        .where(eq(marketingPlans.planId, planId));
+      
+      if (!currentPlan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+      
+      // For demo purposes, allow editing regardless of current state
+      // In production, you'd implement lock mechanisms
+      
+      res.json({
+        success: true,
+        message: `Editing session started for ${editorName}`,
+        editSession: {
+          planId,
+          editorType,
+          editorName,
+          startedAt: new Date().toISOString()
+        }
+      });
+    } catch (error) {
+      console.error('Error starting edit session:', error);
+      res.status(500).json({ error: 'Failed to start editing session' });
+    }
+  });
+
+  // API route for saving plan edits with version tracking
+  app.post('/api/plan/save-edit/:planId', async (req, res) => {
+    const { planId } = req.params;
+    const { editedPlan, editorType, editorName, editSummary } = req.body;
+    
+    try {
+      // Get current plan
+      const [currentPlan] = await db.select()
+        .from(marketingPlans)
+        .where(eq(marketingPlans.planId, planId));
+      
+      if (!currentPlan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+      
+      // Create version entry
+      const [versionEntry] = await db.insert(planVersions)
+        .values({
+          planId,
+          versionNumber: (currentPlan.currentVersion || 1) + 1,
+          planContent: editedPlan,
+          editedBy: editorName,
+          editorType,
+          summary: editSummary,
+          editedAt: new Date()
+        })
+        .returning();
+      
+      // Create edit history entry
+      await db.insert(planEditHistory)
+        .values({
+          planId,
+          version: versionEntry.versionNumber,
+          editedBy: editorName,
+          editorType,
+          summary: editSummary,
+          editedAt: new Date()
+        });
+      
+      // Update the main plan with new content and version
+      await db.update(marketingPlans)
+        .set({
+          marketingPlan: editedPlan,
+          currentVersion: versionEntry.versionNumber,
+          lastEditedBy: editorName,
+          lastEditedAt: new Date(),
+          status: editorType === 'impact_user' ? 'pending_impact_approval' : 'under_review'
+        })
+        .where(eq(marketingPlans.planId, planId));
+      
+      res.json({
+        success: true,
+        message: `Plan updated successfully by ${editorName}`,
+        version: versionEntry.versionNumber,
+        nextStep: editorType === 'impact_user' ? 
+          'Plan ready for your final approval' : 
+          'Plan updated and ready for next reviewer'
+      });
+    } catch (error) {
+      console.error('Error saving plan edits:', error);
+      res.status(500).json({ error: 'Failed to save plan edits' });
+    }
+  });
+
+  // API route for Impact user final plan approval  
+  app.post('/api/impact/approve-final-plan/:planId', async (req, res) => {
+    const { planId } = req.params;
+    const { finalApproval, approvalNotes } = req.body;
+    
+    try {
+      // Update plan status to approved and ready for Account Manager
+      await db.update(marketingPlans)
+        .set({
+          status: 'approved_final',
+          approvedBy: 'Impact User',
+          approvedAt: new Date(),
+          approvalNotes: approvalNotes || 'Plan approved by Impact user'
+        })
+        .where(eq(marketingPlans.planId, planId));
+      
+      // Add approval to edit history
+      await db.insert(planEditHistory)
+        .values({
+          planId,
+          version: 0, // Approval entry
+          editedBy: 'Impact User',
+          editorType: 'impact_user',
+          summary: 'Plan approved for team distribution',
+          editedAt: new Date()
+        });
+      
+      res.json({
+        success: true,
+        message: 'Marketing plan approved successfully!',
+        nextStep: 'Your approved plan has been forwarded to the Account Manager for team distribution.'
+      });
+    } catch (error) {
+      console.error('Error approving final plan:', error);
+      res.status(500).json({ error: 'Failed to approve plan' });
+    }
+  });
+
   return httpServer;
 }
