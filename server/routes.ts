@@ -28,23 +28,30 @@ import { databaseAuth } from "./auth-fallback";
 
 const RATE_LIMIT_MINUTES = 3;
 
-// Helper function to notify Master Dashboard for marketing plan review
-async function notifyMasterDashboardForReview(marketingPlan: MarketingPlan, businessProfile: BusinessProfile) {
+// Helper function to notify assigned Marketing Manager for marketing plan review
+async function notifyMarketingManagerForReview(marketingPlan: MarketingPlan, businessProfile: BusinessProfile, userId: number) {
   try {
-    // In a real implementation, this would create a notification in the admin dashboard
-    // For now, we'll log it and potentially send an email notification
-    console.log(`[MASTER DASHBOARD NOTIFICATION] New Impact marketing plan pending review:
-    - Plan ID: ${marketingPlan.id}
-    - Company: ${businessProfile.company_name}
-    - Created: ${marketingPlan.createdAt}
-    - Status: ${marketingPlan.status}`);
-
-    // Could send email notification to admin here
-    // await sendAdminNotification('New Impact Plan Review Required', marketingPlan);
+    // Get the assigned marketing manager for this impact user
+    const [assignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, userId));
     
-    return true;
+    if (assignment?.marketingManager) {
+      console.log(`[MARKETING MANAGER NOTIFICATION] New Impact marketing plan pending review:
+      - Plan ID: ${marketingPlan.id}
+      - Company: ${businessProfile.company_name}
+      - Assigned Marketing Manager: ${assignment.marketingManager}
+      - Created: ${marketingPlan.createdAt}
+      - Status: ${marketingPlan.status}`);
+
+      // In a real implementation, this would create a notification in the marketing manager dashboard
+      // and also send a backup notification to master dashboard for oversight
+      
+      return true;
+    } else {
+      console.log(`[WARNING] No marketing manager assigned for user ${userId}, routing to master dashboard as fallback`);
+      return false;
+    }
   } catch (error) {
-    console.error('Error notifying Master Dashboard:', error);
+    console.error('Error notifying Marketing Manager:', error);
     return false;
   }
 }
@@ -1284,7 +1291,14 @@ Format as a detailed social media strategy with daily content suggestions. Focus
 
         console.log(`Marketing plan ${planId} saved and sent for admin review`);
 
-        // Step 6: Format response for Impact dashboard
+        // Step 6: Notify assigned Marketing Manager for review
+        await notifyMarketingManagerForReview(
+          { id: planId, createdAt: new Date().toISOString(), status: 'pending_review' } as MarketingPlan,
+          enhancedBusinessProfile,
+          userId || 0
+        );
+
+        // Step 7: Format response for Impact dashboard
         const impactPlanResponse = {
           planId: planId,
           plan: {

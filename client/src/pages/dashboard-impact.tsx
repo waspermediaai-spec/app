@@ -2829,7 +2829,7 @@ const ImpactDashboard = () => {
                       
                       <div className="flex items-center gap-3">
                         <div className={`w-3 h-3 rounded-full ${planStatus === 'pending_review' ? 'bg-yellow-500 animate-pulse' : planStatus === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                        <span className="text-sm">Master Dashboard Review</span>
+                        <span className="text-sm">Marketing Manager Review</span>
                         <Badge variant="outline" className="text-xs">
                           {planStatus === 'pending_review' ? 'In Progress' : planStatus === 'approved' ? 'Approved' : 'Pending'}
                         </Badge>
@@ -2915,7 +2915,7 @@ const ImpactDashboard = () => {
                     )}
                   </Button>
                   <p className="text-xs text-gray-500 mt-3">
-                    Plan will be reviewed by our Master Dashboard team and distributed to your Account Manager
+                    Plan will be reviewed by your dedicated Marketing Manager and distributed to your Account Manager
                   </p>
                 </CardContent>
               </Card>

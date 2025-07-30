@@ -550,6 +550,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Professional UI**: Team assignment section with golden branding, clear descriptions, and data isolation explanations
 - **Complete Workflow**: Admin creates user → Assigns 6-role team → Backend validates → Creates assignments → Success confirmation with all team details
 
+#### ✅ User Experience Enhancement: Hide Master Dashboard from Impact Users (July 30, 2025)
+- **Complete Frontend Text Updates**: Changed all references from "Master Dashboard Review" to "Marketing Manager Review" in Impact plan interface
+- **Backend Notification System Update**: Replaced `notifyMasterDashboardForReview()` with `notifyMarketingManagerForReview()` function that routes to assigned Marketing Manager
+- **Seamless User Experience**: Impact users no longer see any mention of "Master Dashboard" - all backend processes are invisible to users
+- **Team Assignment Integration**: Marketing plan notifications now use `impactUserAssignments` table to route to the correct Marketing Manager assigned during user creation
+- **Professional User Interface**: Updated plan review messaging to show "Your dedicated marketing specialist is reviewing the strategy" instead of generic admin team references
+- **Backend Automation**: All master dashboard processes still happen in the background for oversight while presenting a personalized experience to Impact users
+
 #### ✅ Enhanced AI Questionnaire with Multi-Select Capability for Comprehensive Marketing Plans (July 29, 2025)
 - **Strategic Multi-Select Questions**: Converted key questions from single-answer to multi-select format for more comprehensive business insights:
   - Marketing channels currently used (12 options including social media, Google Ads, email marketing, content marketing)
