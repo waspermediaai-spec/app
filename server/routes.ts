@@ -197,6 +197,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin dashboard statistics
+  // Admin analytics endpoint
+  app.get('/api/admin/analytics', checkAdminAuth, async (req, res) => {
+    try {
+      const totalUsers = await db.select({ count: count() }).from(users);
+      const activeUsers = await db.select({ count: count() }).from(users).where(eq(users.subscriptionStatus, 'active'));
+      
+      res.json({
+        totalUsers: totalUsers[0]?.count || 0,
+        activeUsers: activeUsers[0]?.count || 0,
+        monthlyRevenue: 0,
+        conversionRate: 0,
+        lastUpdated: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Admin analytics error:', error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
+  // Admin staff endpoint
+  app.get('/api/admin/staff', checkAdminAuth, async (req, res) => {
+    try {
+      const staffData = await db.select().from(staffMembers);
+      res.json(staffData);
+    } catch (error) {
+      console.error('Admin staff error:', error);
+      res.status(500).json({ error: "Failed to fetch staff members" });
+    }
+  });
+
   app.get('/api/admin/dashboard-stats', checkAdminAuth, async (req, res) => {
     try {
       // Get all users with enhanced stats
@@ -4423,7 +4453,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Real-time revenue data endpoint
-  app.get('/api/admin/revenue-data', checkAdminAuth, async (req, res) => {
+  app.get('/api/admin/revenue', checkAdminAuth, async (req, res) => {
     try {
       // Use raw SQL query to avoid TypeScript issues
       // Note: Currently excluding all users from revenue calculation as they are test accounts
