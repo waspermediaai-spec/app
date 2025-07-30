@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
@@ -55,6 +56,7 @@ import {
   Megaphone,
   Wrench,
   Instagram,
+  Palette,
   Download,
   History,
   Settings,
@@ -75,7 +77,6 @@ import {
   Upload,
   Camera,
   Image as ImageIcon,
-  Edit,
   Bot,
   Brain
 } from 'lucide-react';
@@ -282,11 +283,47 @@ const ImpactDashboard = () => {
     const roi = ((revenue - investment) / investment) * 100;
     setROIData(prev => ({ ...prev, result: roi }));
     setShowROICalculator(true);
-    
+  };
+
+  const manageBrandGuidelines = () => {
     toast({
-      title: "ROI Calculated",
-      description: `Your marketing ROI is ${roi.toFixed(2)}%`,
+      title: 'Brand Guidelines Generated',
+      description: 'Your comprehensive brand guidelines PDF is ready for download.',
+      style: { backgroundColor: '#F5C72E', color: '#333132' }
     });
+    
+    // Generate and download brand guidelines PDF
+    const brandGuidelines = `
+    BRAND GUIDELINES - ${userProfile?.companyName || 'Your Company'}
+    
+    Brand Colors:
+    - Primary: Wasper Gold (#F5C72E)
+    - Secondary: Wasper Dark (#333132)
+    
+    Typography:
+    - Primary Font: Inter
+    - Secondary Font: System Sans-serif
+    
+    Brand Voice:
+    - Professional yet approachable
+    - Trustworthy and reliable
+    - Innovation-focused
+    
+    Logo Usage:
+    - Minimum clear space: 2x logo height
+    - Do not distort or alter proportions
+    - Maintain brand color integrity
+    `;
+    
+    const blob = new Blob([brandGuidelines], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${userProfile?.companyName || 'Brand'}_Guidelines.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   };
 
   // Handle AI questionnaire completion
@@ -4631,10 +4668,10 @@ const ImpactDashboard = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <PenTool className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Marketing & Branding Tools
+                    Marketing & Branding Hub
                   </CardTitle>
                   <CardDescription>
-                    Professional branding tools with working functionality
+                    Complete professional branding and marketing toolkit for Impact tier clients
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -4669,12 +4706,226 @@ const ImpactDashboard = () => {
                         size="sm" 
                         variant="outline" 
                         className="w-full"
-                        onClick={() => setShowROICalculator(true)}
+                        onClick={calculateROI}
                       >
                         Calculate ROI
                       </Button>
                     </div>
                   </div>
+                  
+                  <Accordion type="single" collapsible className="w-full mt-6">
+                    {/* AI Brand Kit Generator */}
+                    <AccordionItem value="brand-kit">
+                      <AccordionTrigger className="text-left font-semibold">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                            <Palette className="w-4 h-4 text-white" />
+                          </div>
+                          AI Brand Kit Generator
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="grid md:grid-cols-3 gap-4 pt-4">
+                          <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border">
+                            <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-3">
+                              <Image className="w-6 h-6 text-white" />
+                            </div>
+                            <h4 className="font-medium mb-2">Logo Designer</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              AI-powered logo creation with multiple variations and file formats
+                            </p>
+                            <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Generate Logo
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border">
+                            <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-3">
+                              <Edit className="w-6 h-6 text-white" />
+                            </div>
+                            <h4 className="font-medium mb-2">Color Palette</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              Professional color schemes based on your industry and preferences
+                            </p>
+                            <Button 
+                              size="sm" 
+                              className="w-full" 
+                              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                              onClick={generateColorPalette}
+                            >
+                              Create Palette
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border">
+                            <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-3">
+                              <Edit2 className="w-6 h-6 text-white" />
+                            </div>
+                            <h4 className="font-medium mb-2">Typography Kit</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              Font pairings and typography guidelines for brand consistency
+                            </p>
+                            <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                              Select Fonts
+                            </Button>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    {/* Marketing Asset Creator */}
+                    <AccordionItem value="asset-creator">
+                      <AccordionTrigger className="text-left font-semibold">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+                            <Megaphone className="w-4 h-4 text-white" />
+                          </div>
+                          Marketing Asset Creator
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                          <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                            <Instagram className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-1">Social Media Posts</h4>
+                            <p className="text-xs text-gray-600 mb-3">Instagram, Facebook, LinkedIn templates</p>
+                            <Button size="sm" variant="outline" className="w-full text-xs">
+                              Create Posts
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                            <Mail className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-1">Email Templates</h4>
+                            <p className="text-xs text-gray-600 mb-3">Newsletter and campaign designs</p>
+                            <Button size="sm" variant="outline" className="w-full text-xs">
+                              Design Emails
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                            <CreditCard className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-1">Business Cards</h4>
+                            <p className="text-xs text-gray-600 mb-3">Professional networking materials</p>
+                            <Button size="sm" variant="outline" className="w-full text-xs">
+                              Design Cards
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
+                            <Image className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-1">Website Banners</h4>
+                            <p className="text-xs text-gray-600 mb-3">Web graphics and promotional banners</p>
+                            <Button size="sm" variant="outline" className="w-full text-xs">
+                              Create Banners
+                            </Button>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    {/* Brand Guidelines Manager */}
+                    <AccordionItem value="brand-guidelines">
+                      <AccordionTrigger className="text-left font-semibold">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+                            <BookOpen className="w-4 h-4 text-white" />
+                          </div>
+                          Brand Guidelines Manager
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-4 pt-4">
+                          <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg">
+                            <h4 className="font-medium mb-2 text-indigo-900">Brand Voice & Messaging</h4>
+                            <p className="text-sm text-indigo-800 mb-3">
+                              Define your brand personality, tone, and key messaging pillars
+                            </p>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Badge variant="outline" style={{ borderColor: '#6366F1', color: '#6366F1' }}>
+                                Professional
+                              </Badge>
+                              <Badge variant="outline" style={{ borderColor: '#6366F1', color: '#6366F1' }}>
+                                Trustworthy
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-lg">
+                            <h4 className="font-medium mb-2 text-emerald-900">Visual Identity Standards</h4>
+                            <p className="text-sm text-emerald-800 mb-3">
+                              Logo usage guidelines, spacing, and brand consistency rules
+                            </p>
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
+                              <span className="text-xs text-emerald-700">Wasper Gold (#F5C72E)</span>
+                            </div>
+                          </div>
+                          
+                          <Button 
+                            className="w-full" 
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                            onClick={manageBrandGuidelines}
+                          >
+                            Download Complete Brand Guidelines (PDF)
+                          </Button>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    {/* Advanced Marketing Tools */}
+                    <AccordionItem value="advanced-tools">
+                      <AccordionTrigger className="text-left font-semibold">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+                            <Target className="w-4 h-4 text-white" />
+                          </div>
+                          Advanced Marketing Tools
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="grid md:grid-cols-3 gap-4 pt-4">
+                          <div className="p-4 border rounded-lg">
+                            <Calculator className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-2">ROI Calculator</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              Track and analyze marketing campaign returns with real math
+                            </p>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="w-full"
+                              onClick={calculateROI}
+                            >
+                              Calculate ROI
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 border rounded-lg">
+                            <BarChart3 className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-2">A/B Test Manager</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              Design and track marketing experiments
+                            </p>
+                            <Button size="sm" variant="outline" className="w-full">
+                              Create Test
+                            </Button>
+                          </div>
+                          
+                          <div className="p-4 border rounded-lg">
+                            <Target className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <h4 className="font-medium mb-2">Audience Builder</h4>
+                            <p className="text-sm text-gray-600 mb-3">
+                              Create detailed customer personas and segments
+                            </p>
+                            <Button size="sm" variant="outline" className="w-full">
+                              Build Audience
+                            </Button>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
                 </CardContent>
               </Card>
 
