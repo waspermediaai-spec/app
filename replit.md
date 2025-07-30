@@ -313,6 +313,14 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **VAT Collection**: Optional VAT numbers collected for record-keeping purposes only
 - **Irish Tax Compliance**: Full support for Irish VAT requirements and EU business exemptions
 
+#### ✅ Custom Pricing Field Implementation for Growth/Impact Plans (July 30, 2025)
+- **Custom Pricing Field Added**: Admin can now set actual monthly price for Growth (€399+) and Impact (€899+) plans since charges vary from base rates
+- **Revenue Calculation Enhancement**: System uses custom pricing field for revenue dashboard calculations instead of fixed plan prices
+- **Validation System**: Backend validates that custom pricing is provided for Growth/Impact plans during user creation
+- **Database Integration**: Custom pricing stored in cents in users.customPricing field and properly converted for display
+- **UI Enhancement**: Custom pricing field appears conditionally when Growth/Impact is selected with helpful placeholder values
+- **Admin Dashboard Update**: Revenue calculations now reflect actual charged amounts rather than base plan prices for accurate financial tracking
+
 #### ✅ Admin Dashboard Statistics Strip Reorganization (July 26, 2025)
 - **Client-Focused Metrics**: Changed "Total Users" to "Total Clients" showing business count (Essential + Growth + Impact)
 - **Revenue Clarity**: Monthly Revenue card shows total monthly revenue with clear labeling

@@ -4986,6 +4986,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         email, 
         businessName, 
         subscriptionTier = 'essential', 
+        customPricing = null, // Custom pricing for Growth/Impact plans (in euros)
         seats = 1, 
         hasIntegrations = false,
         paymentMethod = 'stripe',
@@ -5003,6 +5004,11 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       if (!email || !businessName) {
         return res.status(400).json({ error: "Email and business name are required" });
+      }
+
+      // Validate custom pricing for Growth/Impact plans
+      if ((subscriptionTier === 'growth' || subscriptionTier === 'impact') && (!customPricing || parseFloat(customPricing) <= 0)) {
+        return res.status(400).json({ error: `Custom pricing is required for ${subscriptionTier} plan clients` });
       }
 
       // Validate team assignments for Impact plans
@@ -5066,6 +5072,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         email,
         businessName,
         subscriptionTier,
+        customPricing: customPricing ? Math.round(parseFloat(customPricing) * 100) : null, // Convert euros to cents
         integrationAccess: integrations,
       }).returning();
 

@@ -92,6 +92,7 @@ const AdminDashboard = () => {
     email: '',
     businessName: '',
     subscriptionTier: 'essential',
+    customPricing: '', // Custom pricing for Growth/Impact plans (in euros)
     seats: 1,
     hasIntegrations: false,
     paymentMethod: 'stripe',
@@ -405,6 +406,7 @@ const AdminDashboard = () => {
         email: '', 
         businessName: '', 
         subscriptionTier: 'essential',
+        customPricing: '',
         seats: 1,
         hasIntegrations: false,
         paymentMethod: 'stripe',
@@ -469,6 +471,16 @@ const AdminDashboard = () => {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate custom pricing for Growth/Impact plans
+    if ((newUser.subscriptionTier === 'growth' || newUser.subscriptionTier === 'impact') && (!newUser.customPricing || parseFloat(newUser.customPricing) <= 0)) {
+      toast({
+        title: "Custom Pricing Required",
+        description: `Please enter the actual monthly price for this ${newUser.subscriptionTier} plan client.`,
         variant: "destructive"
       });
       return;
@@ -2495,6 +2507,29 @@ const AdminDashboard = () => {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {(newUser.subscriptionTier === 'growth' || newUser.subscriptionTier === 'impact') && (
+                  <div>
+                    <Label htmlFor="customPricing">
+                      Actual Monthly Price (€) *
+                      <span className="text-xs text-gray-500 ml-1">
+                        {newUser.subscriptionTier === 'growth' ? '(Default: €399)' : '(Default: €899+)'}
+                      </span>
+                    </Label>
+                    <Input
+                      id="customPricing"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={newUser.subscriptionTier === 'growth' ? '399.00' : '899.00'}
+                      value={newUser.customPricing}
+                      onChange={(e) => setNewUser({...newUser, customPricing: e.target.value})}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      This will be used for revenue calculations instead of the base plan price.
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <Label htmlFor="seats">Number of Seats</Label>
