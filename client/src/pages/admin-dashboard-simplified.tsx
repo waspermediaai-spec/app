@@ -43,6 +43,9 @@ import {
   Lightbulb,
   Crown,
   Brain,
+  Plus,
+  Lock,
+  Unlock,
   AlertCircle
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
@@ -86,6 +89,10 @@ const AdminDashboard = () => {
   });
   const [showAddUser, setShowAddUser] = useState(false);
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [showUserDetails, setShowUserDetails] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showRestrictConfirm, setShowRestrictConfirm] = useState(false);
   const [, setLocation] = useLocation();
   const [lastActivity, setLastActivity] = useState(Date.now());
   const [newUser, setNewUser] = useState({
@@ -176,6 +183,71 @@ const AdminDashboard = () => {
       toast({
         title: "Error",
         description: error.message || "Failed to allow questionnaire retake",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Update user mutation
+  const updateUserMutation = useMutation({
+    mutationFn: (userData: any) => apiRequest('PUT', `/api/admin/update-user/${userData.id}`, userData).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      setShowUserDetails(false);
+      setSelectedUser(null);
+      toast({
+        title: "User Updated",
+        description: "User details have been successfully updated."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to update user details.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Restrict user mutation (suspend dashboard access)
+  const restrictUserMutation = useMutation({
+    mutationFn: (userId: number) => apiRequest('POST', `/api/admin/restrict-user/${userId}`).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      setShowRestrictConfirm(false);
+      setSelectedUser(null);
+      toast({
+        title: "User Access Restricted",
+        description: "User dashboard access has been suspended."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Restriction Failed",
+        description: error.message || "Failed to restrict user access.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Delete user mutation
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId: number) => apiRequest('DELETE', `/api/admin/delete-user/${userId}`).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      setShowDeleteConfirm(false);
+      setSelectedUser(null);
+      toast({
+        title: "User Deleted",
+        description: "User has been permanently removed from the system."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Deletion Failed",
+        description: error.message || "Failed to delete user.",
         variant: "destructive"
       });
     }
@@ -1257,8 +1329,12 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <Tabs defaultValue="pending" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-2">
+              <Tabs defaultValue="user-management" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="user-management" className="flex items-center gap-2">
+                    <Settings className="w-4 h-4" />
+                    User Management ({users?.length || 0})
+                  </TabsTrigger>
                   <TabsTrigger value="pending" className="flex items-center gap-2">
                     <Activity className="w-4 h-4" />
                     Pending Approval ({pendingClients.length})
@@ -1268,6 +1344,177 @@ const AdminDashboard = () => {
                     Approved Clients ({approvedClients.length})
                   </TabsTrigger>
                 </TabsList>
+
+                {/* User Management Tab - Complete user management system */}
+                <TabsContent value="user-management">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold" style={{ color: '#333132' }}>
+                          Complete User Management System
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          View, edit, restrict, and delete users across all subscription tiers
+                        </p>
+                      </div>
+                      <Button 
+                        onClick={() => setShowAddUser(true)}
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        className="hover:opacity-90"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add New User
+                      </Button>
+                    </div>
+
+                    {usersLoading ? (
+                      <div className="text-center py-8">
+                        <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-4" />
+                        <p className="text-gray-600">Loading users...</p>
+                      </div>
+                    ) : !users || users.length === 0 ? (
+                      <Card>
+                        <CardContent className="p-8 text-center">
+                          <Users className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                          <h4 className="text-lg font-medium text-gray-900 mb-2">No Users Yet</h4>
+                          <p className="text-gray-600 mb-4">Create your first user to get started</p>
+                          <Button 
+                            onClick={() => setShowAddUser(true)}
+                            style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add First User
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ) : (
+                      <div className="grid gap-4">
+                        {users.map((user) => (
+                          <Card key={user.id} className={`border-l-4 ${
+                            user.subscriptionTier === 'impact' ? 'border-purple-400' : 
+                            user.subscriptionTier === 'growth' ? 'border-green-400' : 
+                            'border-blue-400'
+                          } ${user.dashboardRestricted ? 'opacity-60 bg-gray-50' : ''}`}>
+                            <CardHeader>
+                              <div className="flex items-center justify-between">
+                                <CardTitle className="flex items-center gap-3">
+                                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                    user.subscriptionTier === 'impact' ? 'bg-purple-100' : 
+                                    user.subscriptionTier === 'growth' ? 'bg-green-100' : 
+                                    'bg-blue-100'
+                                  }`}>
+                                    <User className={`w-5 h-5 ${
+                                      user.subscriptionTier === 'impact' ? 'text-purple-600' : 
+                                      user.subscriptionTier === 'growth' ? 'text-green-600' : 
+                                      'text-blue-600'
+                                    }`} />
+                                  </div>
+                                  <div>
+                                    <h4 className="font-semibold">{user.businessName}</h4>
+                                    <p className="text-sm text-gray-600 flex items-center gap-2">
+                                      <span className={`inline-block w-2 h-2 rounded-full ${
+                                        user.dashboardRestricted ? 'bg-red-500' : 'bg-green-500'
+                                      }`}></span>
+                                      {user.subscriptionTier?.charAt(0).toUpperCase() + user.subscriptionTier?.slice(1)} Plan
+                                      {user.customPricing && ` - €${(user.customPricing / 100).toFixed(2)}/mo`}
+                                      {user.dashboardRestricted && ' (RESTRICTED)'}
+                                    </p>
+                                  </div>
+                                </CardTitle>
+                                <div className="flex items-center gap-2">
+                                  {user.dashboardRestricted ? (
+                                    <Badge variant="destructive">Restricted</Badge>
+                                  ) : (
+                                    <Badge className="bg-green-100 text-green-700">Active</Badge>
+                                  )}
+                                  <div className="flex gap-1">
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={() => {
+                                        setSelectedUser(user);
+                                        setShowUserDetails(true);
+                                      }}
+                                    >
+                                      <Edit className="w-4 h-4" />
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={() => {
+                                        setSelectedUser(user);
+                                        setShowRestrictConfirm(true);
+                                      }}
+                                      className={user.dashboardRestricted ? "text-green-600 border-green-200" : "text-yellow-600 border-yellow-200"}
+                                    >
+                                      {user.dashboardRestricted ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={() => {
+                                        setSelectedUser(user);
+                                        setShowDeleteConfirm(true);
+                                      }}
+                                      className="text-red-600 border-red-200"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                              <div className="grid md:grid-cols-4 gap-4 text-sm">
+                                <div>
+                                  <span className="text-gray-600 font-medium">Contact:</span>
+                                  <p>{user.email}</p>
+                                  <p className="text-gray-500">{user.seats} seat{user.seats !== 1 ? 's' : ''}</p>
+                                </div>
+                                <div>
+                                  <span className="text-gray-600 font-medium">Pricing:</span>
+                                  <p className="text-green-600 font-medium">
+                                    {user.subscriptionTier === 'essential' ? '€49/mo' : 
+                                     user.customPricing ? `€${(user.customPricing / 100).toFixed(2)}/mo` : 
+                                     user.subscriptionTier === 'growth' ? '€399/mo' : '€899+/mo'}
+                                  </p>
+                                  {user.integrationAccess && user.subscriptionTier === 'essential' && (
+                                    <p className="text-purple-600 text-xs">+€79 Integrations</p>
+                                  )}
+                                </div>
+                                <div>
+                                  <span className="text-gray-600 font-medium">Status:</span>
+                                  <p className={user.dashboardRestricted ? 'text-red-600' : 'text-green-600'}>
+                                    {user.dashboardRestricted ? 'Access Suspended' : 'Active User'}
+                                  </p>
+                                  <p className="text-gray-500 text-xs">
+                                    Created {new Date(user.createdAt).toLocaleDateString()}
+                                  </p>
+                                </div>
+                                <div>
+                                  <span className="text-gray-600 font-medium">Actions:</span>
+                                  <div className="flex gap-1 mt-1">
+                                    <Button 
+                                      size="sm" 
+                                      variant="ghost"
+                                      onClick={() => {
+                                        setSelectedUser(user);
+                                        setShowUserDetails(true);
+                                      }}
+                                      className="h-6 px-2 text-xs"
+                                    >
+                                      Edit Details
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
 
                 <TabsContent value="pending">
                   {pendingLoading ? (
@@ -3556,6 +3803,273 @@ const AdminDashboard = () => {
                 <p>Select a questionnaire to view details</p>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* User Details Edit Modal */}
+        <Dialog open={showUserDetails} onOpenChange={setShowUserDetails}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Edit className="w-5 h-5 text-[#F5C72E]" />
+                Edit User Details
+              </DialogTitle>
+              <DialogDescription>
+                Update user information, subscription details, and access settings
+              </DialogDescription>
+            </DialogHeader>
+            
+            {selectedUser && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="editEmail">Email Address</Label>
+                    <Input
+                      id="editEmail"
+                      type="email"
+                      value={selectedUser.email}
+                      onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editBusinessName">Business Name</Label>
+                    <Input
+                      id="editBusinessName"
+                      value={selectedUser.businessName}
+                      onChange={(e) => setSelectedUser({...selectedUser, businessName: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="editTier">Subscription Tier</Label>
+                    <Select 
+                      value={selectedUser.subscriptionTier} 
+                      onValueChange={(value) => setSelectedUser({...selectedUser, subscriptionTier: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="essential">Essential (€49/mo)</SelectItem>
+                        <SelectItem value="growth">Growth (€399+/mo)</SelectItem>
+                        <SelectItem value="impact">Impact (€899+/mo)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="editSeats">Number of Seats</Label>
+                    <Select 
+                      value={selectedUser.seats?.toString()} 
+                      onValueChange={(value) => setSelectedUser({...selectedUser, seats: parseInt(value)})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">1 Seat</SelectItem>
+                        {(selectedUser.subscriptionTier === 'growth' || selectedUser.subscriptionTier === 'impact') && (
+                          <SelectItem value="2">2 Seats</SelectItem>
+                        )}
+                        {selectedUser.subscriptionTier === 'impact' && (
+                          <SelectItem value="3">3 Seats</SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {(selectedUser.subscriptionTier === 'growth' || selectedUser.subscriptionTier === 'impact') && (
+                  <div>
+                    <Label htmlFor="editCustomPricing">Custom Monthly Pricing (€)</Label>
+                    <Input
+                      id="editCustomPricing"
+                      type="number"
+                      step="0.01"
+                      placeholder={selectedUser.subscriptionTier === 'growth' ? '399.00' : '899.00'}
+                      value={selectedUser.customPricing ? (selectedUser.customPricing / 100).toFixed(2) : ''}
+                      onChange={(e) => setSelectedUser({
+                        ...selectedUser, 
+                        customPricing: e.target.value ? Math.round(parseFloat(e.target.value) * 100) : null
+                      })}
+                    />
+                  </div>
+                )}
+
+                {selectedUser.subscriptionTier === 'essential' && (
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="editIntegrations"
+                      checked={selectedUser.integrationAccess}
+                      onCheckedChange={(checked) => setSelectedUser({...selectedUser, integrationAccess: !!checked})}
+                    />
+                    <Label htmlFor="editIntegrations" className="text-sm">
+                      Enable Integrations (+€79/mo)
+                    </Label>
+                  </div>
+                )}
+
+                <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                  <Checkbox
+                    id="editRestricted"
+                    checked={selectedUser.dashboardRestricted}
+                    onCheckedChange={(checked) => setSelectedUser({...selectedUser, dashboardRestricted: !!checked})}
+                  />
+                  <Label htmlFor="editRestricted" className="text-sm">
+                    Restrict Dashboard Access (Suspend User)
+                  </Label>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowUserDetails(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      updateUserMutation.mutate(selectedUser);
+                    }}
+                    disabled={updateUserMutation.isPending}
+                    style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                    className="hover:opacity-90"
+                  >
+                    {updateUserMutation.isPending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      'Save Changes'
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Restrict/Unrestrict Confirmation Modal */}
+        <Dialog open={showRestrictConfirm} onOpenChange={setShowRestrictConfirm}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {selectedUser?.dashboardRestricted ? (
+                  <>
+                    <Unlock className="w-5 h-5 text-green-600" />
+                    Restore User Access
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-5 h-5 text-yellow-600" />
+                    Restrict User Access
+                  </>
+                )}
+              </DialogTitle>
+              <DialogDescription>
+                {selectedUser?.dashboardRestricted ? (
+                  <>Are you sure you want to restore dashboard access for <strong>{selectedUser?.businessName}</strong>? The user will be able to login and use all features again.</>
+                ) : (
+                  <>Are you sure you want to restrict dashboard access for <strong>{selectedUser?.businessName}</strong>? The user will not be able to login until access is restored.</>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="flex justify-end gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowRestrictConfirm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  if (selectedUser) {
+                    updateUserMutation.mutate({
+                      ...selectedUser,
+                      dashboardRestricted: !selectedUser.dashboardRestricted
+                    });
+                    setShowRestrictConfirm(false);
+                  }
+                }}
+                disabled={updateUserMutation.isPending}
+                className={selectedUser?.dashboardRestricted ? 
+                  "bg-green-600 hover:bg-green-700 text-white" : 
+                  "bg-yellow-600 hover:bg-yellow-700 text-white"
+                }
+              >
+                {updateUserMutation.isPending ? (
+                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                ) : selectedUser?.dashboardRestricted ? (
+                  <Unlock className="w-4 h-4 mr-2" />
+                ) : (
+                  <Lock className="w-4 h-4 mr-2" />
+                )}
+                {selectedUser?.dashboardRestricted ? 'Restore Access' : 'Restrict Access'}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete User Confirmation Modal */}
+        <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Trash2 className="w-5 h-5 text-red-600" />
+                Delete User Account
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to permanently delete <strong>{selectedUser?.businessName}</strong>? 
+                This action cannot be undone and will remove all user data, marketing plans, and billing records.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle className="w-4 h-4 text-red-600" />
+                <span className="text-sm font-medium text-red-800">Warning: This action is permanent</span>
+              </div>
+              <ul className="text-xs text-red-700 space-y-1">
+                <li>• All user data and marketing plans will be deleted</li>
+                <li>• Billing records and revenue tracking will be updated</li>
+                <li>• User will be immediately logged out from all devices</li>
+                <li>• This action cannot be reversed</li>
+              </ul>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteConfirm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  if (selectedUser) {
+                    deleteUserMutation.mutate(selectedUser.id);
+                    setShowDeleteConfirm(false);
+                  }
+                }}
+                disabled={deleteUserMutation.isPending}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                {deleteUserMutation.isPending ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Permanently
+                  </>
+                )}
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
         </div>
