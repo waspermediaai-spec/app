@@ -271,6 +271,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // Admin users endpoint - Returns user data for admin dashboard
+  app.get('/api/admin/users', checkAdminAuth, async (req, res) => {
+    try {
+      const users = await storage.getAllUsersWithStats();
+      
+      // Map users to include plan values for admin dashboard
+      const usersWithPlanValues = users.map(user => ({
+        ...user,
+        planValue: getPlanValue(user.subscriptionTier || 'free'),
+        lastActivity: user.updatedAt,
+        totalLogins: 1 // Would be calculated from login logs in production
+      }));
+
+      res.json(usersWithPlanValues);
+    } catch (error) {
+      console.error('Admin users fetch error:', error);
+      res.status(500).json({ message: 'Failed to fetch users' });
+    }
+  });
+
   // Real storage API endpoints for production-ready file management
   app.get('/api/storage/files', async (req, res) => {
     try {

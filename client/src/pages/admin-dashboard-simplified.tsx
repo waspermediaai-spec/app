@@ -472,7 +472,7 @@ const AdminDashboard = () => {
 
   // Add user mutation
   const addUserMutation = useMutation({
-    mutationFn: (userData: any) => apiRequest('POST', '/api/admin/add-user', userData).then(res => res.json()),
+    mutationFn: (userData: any) => apiRequest('POST', '/api/admin/create-user', userData).then(res => res.json()),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
