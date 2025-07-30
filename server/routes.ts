@@ -3106,36 +3106,54 @@ Return JSON: { "questions": [{"id": "q_id", "text": "Question?", "type": "text",
     }
   });
 
-  // Competitor Analysis API endpoint
+  // Transparent Competitor Analysis API endpoint
   app.post("/api/competitor-analysis", async (req, res) => {
     try {
-      const { businessType, location, specificCompetitors, userId } = req.body;
+      const { businessName, businessType, location, specificCompetitors, userId } = req.body;
 
-      if (!businessType || !location) {
-        return res.status(400).json({ error: "Business type and location are required" });
+      if (!businessName || !businessType || !location || !specificCompetitors) {
+        return res.status(400).json({ 
+          error: "Business name, business type, location, and competitors are required",
+          methodology: "Transparent competitive research requires complete business context"
+        });
       }
 
-      // Get user data for context
-      const user = await storage.getUserById(userId || 1);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
-
-      const analysisRequest: CompetitorAnalysisRequest = {
+      console.log(`🔍 Generating transparent competitor analysis for ${businessName}`);
+      console.log(`📊 Industry: ${businessType}, Location: ${location}`);
+      console.log(`🏢 Competitors: ${specificCompetitors}`);
+      
+      const { conductTransparentCompetitorResearch } = await import('./services/real-competitor-research');
+      
+      const competitorResearch = await conductTransparentCompetitorResearch(
+        businessName,
         businessType,
+        businessType, // Using businessType as industry
         location,
-        specificCompetitors: specificCompetitors ? specificCompetitors.split(',').map((c: string) => c.trim()) : undefined,
-        businessName: user.businessName || 'Your Business'
-      };
+        specificCompetitors.split(',').map((c: string) => c.trim())
+      );
 
-      const analysis = await generateCompetitorAnalysis(analysisRequest, user);
-
-
-      res.json(analysis);
+      console.log('✅ Transparent competitor research completed');
+      
+      res.json({
+        methodology: competitorResearch.methodology,
+        dataSource: competitorResearch.dataSource,
+        limitations: competitorResearch.limitations,
+        competitors: competitorResearch.competitors,
+        marketIntelligence: competitorResearch.marketIntelligence,
+        // Legacy format for compatibility
+        marketOverview: {
+          marketSize: `Strategic analysis for ${businessName} in the ${businessType} industry`,
+          keyTrends: competitorResearch.marketIntelligence.industryTrends,
+          opportunities: competitorResearch.marketIntelligence.competitiveGaps
+        }
+      });
     } catch (error) {
-      // console.error("Competitor analysis error:", error);
-      res.status(500).json({ error: "Failed to generate competitor analysis" });
+      console.error("❌ Error in transparent competitor analysis:", error);
+      res.status(500).json({ 
+        error: "Failed to generate transparent competitor analysis",
+        methodology: "Analysis failed due to service error",
+        limitations: ["Service temporarily unavailable", "Please try again later"]
+      });
     }
   });
 

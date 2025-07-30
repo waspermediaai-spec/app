@@ -174,6 +174,7 @@ const ImpactDashboard = () => {
   const [competitorAnalysis, setCompetitorAnalysis] = useState<any>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [analysisInputs, setAnalysisInputs] = useState({
+    businessName: '',
     businessType: '',
     location: '',
     specificCompetitors: ''
@@ -570,6 +571,17 @@ const ImpactDashboard = () => {
         console.log('Questionnaire status data:', status);
         console.log('Completion data structure:', status.completionData);
         setQuestionnaireStatus(status);
+        
+        // Auto-populate competitor analysis form if questionnaire is completed
+        if (status.isCompleted && status.completionData && status.completionData.answers) {
+          const answers = status.completionData.answers;
+          setAnalysisInputs(prev => ({
+            ...prev,
+            businessName: answers.businessName || prev.businessName,
+            businessType: answers.businessType || answers.industry || prev.businessType,
+            location: answers.businessLocation || prev.location
+          }));
+        }
       }
     } catch (error) {
       console.error('Error checking questionnaire status:', error);
@@ -1417,12 +1429,12 @@ const ImpactDashboard = () => {
 
 
 
-  // Handle competitor analysis
+  // Handle transparent competitor analysis
   const handleCompetitorAnalysis = async () => {
-    if (!analysisInputs.businessType || !analysisInputs.location) {
+    if (!analysisInputs.businessName || !analysisInputs.businessType || !analysisInputs.location || !analysisInputs.specificCompetitors) {
       toast({
         title: "Missing Information",
-        description: "Please fill in your business type and location to proceed.",
+        description: "Please fill in all fields including your business name and competitors.",
         variant: "destructive",
       });
       return;
@@ -1436,6 +1448,7 @@ const ImpactDashboard = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          businessName: analysisInputs.businessName,
           businessType: analysisInputs.businessType,
           location: analysisInputs.location,
           specificCompetitors: analysisInputs.specificCompetitors,
@@ -1447,13 +1460,14 @@ const ImpactDashboard = () => {
         const analysis = await response.json();
         setCompetitorAnalysis(analysis);
         toast({
-          title: "Enterprise Analysis Complete!",
-          description: `Found ${analysis.competitors.length} key competitors with strategic insights.`,
+          title: "Transparent Analysis Complete!",
+          description: `Generated strategic intelligence for ${analysis.competitors?.length || 0} competitors using ${analysis.dataSource || 'AI analysis'}.`,
         });
       } else {
+        const errorData = await response.json();
         toast({
           title: "Analysis Failed",
-          description: "Failed to analyze competitors. Please try again.",
+          description: errorData.error || "Failed to analyze competitors. Please try again.",
           variant: "destructive",
         });
       }
@@ -3497,29 +3511,61 @@ const ImpactDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
+                    {/* Methodology Explanation */}
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                      <div className="flex items-start gap-3">
+                        <span className="text-2xl">🔍</span>
+                        <div>
+                          <h3 className="font-semibold text-blue-900 mb-2">How Our Competitive Research Works</h3>
+                          <div className="text-sm text-blue-800 space-y-1">
+                            <p><strong>AI System:</strong> Grok AI (xAI's Grok-2-1212 model) for industry intelligence</p>
+                            <p><strong>Data Source:</strong> AI-simulated competitive analysis based on industry knowledge patterns</p>
+                            <p><strong>Methodology:</strong> Strategic assessment using market research principles</p>
+                          </div>
+                          <div className="bg-blue-100 p-3 rounded mt-3">
+                            <p className="text-xs font-medium text-blue-900">
+                              ⚠️ <strong>Transparency Notice:</strong> This analysis provides strategic insights based on industry patterns and competitive intelligence principles. 
+                              It does not access live competitor data or scrape websites in real-time.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="bg-gradient-to-r from-yellow-50 to-amber-50 p-4 rounded-lg border border-amber-200">
                       <h3 className="font-semibold mb-2 text-amber-800 flex items-center gap-2">
                         <Crown className="w-4 h-4" />
-                        Enterprise Intelligence Framework
+                        Strategic Competitive Intelligence
                       </h3>
                       <ul className="text-sm text-amber-700 space-y-1">
-                        <li>• Advanced AI analysis with global market intelligence</li>
-                        <li>• Multi-regional competitive landscape mapping</li>
-                        <li>• Enterprise-level strategic positioning insights</li>
-                        <li>• Industry benchmarking and performance analytics</li>
-                        <li>• Custom market opportunity identification</li>
+                        <li>• AI-powered industry competitive analysis</li>
+                        <li>• Strategic positioning and differentiation insights</li>
+                        <li>• Market opportunity identification</li>
+                        <li>• Competitive landscape assessment</li>
+                        <li>• Business strategy recommendations</li>
                       </ul>
                       <div className="mt-3 p-3 bg-amber-100 rounded text-xs text-amber-800">
-                        <strong>Impact Plan Exclusive:</strong> Enhanced AI analysis with enterprise market intelligence
+                        <strong>Impact Plan Exclusive:</strong> Enhanced AI analysis with transparent methodology
                       </div>
                     </div>
                     
                     <div className="grid gap-4">
                       <div>
+                        <label className="block text-sm font-medium mb-2">Your Business Name</label>
+                        <input 
+                          type="text" 
+                          placeholder="e.g., Your Company Name"
+                          className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-wasper-gold"
+                          value={analysisInputs.businessName}
+                          onChange={(e) => setAnalysisInputs(prev => ({ ...prev, businessName: e.target.value }))}
+                        />
+                      </div>
+
+                      <div>
                         <label className="block text-sm font-medium mb-2">Your Industry/Business Type</label>
                         <input 
                           type="text" 
-                          placeholder="e.g., Enterprise Software, Global Consulting, Multi-location Retail"
+                          placeholder="e.g., Software Development, Marketing Agency, Restaurant"
                           className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-wasper-gold"
                           value={analysisInputs.businessType}
                           onChange={(e) => setAnalysisInputs(prev => ({ ...prev, businessType: e.target.value }))}
@@ -3527,10 +3573,10 @@ const ImpactDashboard = () => {
                       </div>
                       
                       <div>
-                        <label className="block text-sm font-medium mb-2">Primary Market Location</label>
+                        <label className="block text-sm font-medium mb-2">Business Location</label>
                         <input 
                           type="text" 
-                          placeholder="e.g., Dublin, Ireland (Global Operations)"
+                          placeholder="e.g., Dublin, Ireland"
                           className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-wasper-gold"
                           value={analysisInputs.location}
                           onChange={(e) => setAnalysisInputs(prev => ({ ...prev, location: e.target.value }))}
@@ -3538,10 +3584,10 @@ const ImpactDashboard = () => {
                       </div>
                       
                       <div>
-                        <label className="block text-sm font-medium mb-2">Key Competitors & Market Players</label>
+                        <label className="block text-sm font-medium mb-2">Known Competitors</label>
                         <input 
                           type="text" 
-                          placeholder="e.g., enterprise-competitor1.com, major-player2.com, industry-leader3.com"
+                          placeholder="e.g., Company A, Company B, Company C"
                           className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-wasper-gold"
                           value={analysisInputs.specificCompetitors}
                           onChange={(e) => setAnalysisInputs(prev => ({ ...prev, specificCompetitors: e.target.value }))}
@@ -3553,17 +3599,17 @@ const ImpactDashboard = () => {
                       style={{ backgroundColor: '#F5C72E', color: '#333132' }} 
                       className="w-full h-12 text-lg font-semibold"
                       onClick={handleCompetitorAnalysis}
-                      disabled={loadingAnalysis}
+                      disabled={loadingAnalysis || !analysisInputs.businessName || !analysisInputs.businessType || !analysisInputs.location || !analysisInputs.specificCompetitors}
                     >
                       {loadingAnalysis ? (
                         <>
                           <div className="animate-spin w-5 h-5 border-2 border-current border-t-transparent rounded-full mr-2" />
-                          Conducting Enterprise Market Analysis...
+                          Generating Transparent Competitive Analysis...
                         </>
                       ) : (
                         <>
-                          <Crown className="w-5 h-5 mr-2" />
-                          Launch Global Intelligence Analysis
+                          <span className="mr-2">🔍</span>
+                          Generate Transparent Competitive Analysis
                         </>
                       )}
                     </Button>
@@ -3579,7 +3625,7 @@ const ImpactDashboard = () => {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                    Enterprise Market Intelligence Results
+                    Transparent Competitive Analysis Results
                   </h2>
                   <Button 
                     variant="outline" 
@@ -3588,6 +3634,43 @@ const ImpactDashboard = () => {
                     New Analysis
                   </Button>
                 </div>
+
+                {/* Transparency Information */}
+                {competitorAnalysis.methodology && (
+                  <Card className="border-2 border-blue-200 bg-blue-50">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-blue-800">
+                        <Brain className="w-5 h-5" />
+                        Methodology & Data Transparency
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div>
+                        <h4 className="font-semibold mb-2 text-blue-900">Analysis Method:</h4>
+                        <p className="text-sm text-blue-800">{competitorAnalysis.methodology}</p>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold mb-2 text-blue-900">Data Source:</h4>
+                        <p className="text-sm text-blue-800">{competitorAnalysis.dataSource}</p>
+                      </div>
+                      
+                      {competitorAnalysis.limitations && competitorAnalysis.limitations.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold mb-2 text-blue-900">Analysis Limitations:</h4>
+                          <ul className="space-y-1">
+                            {competitorAnalysis.limitations.map((limitation: string, index: number) => (
+                              <li key={index} className="text-sm text-blue-700 flex items-start gap-2">
+                                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                {limitation}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
 
                 {/* Enhanced Market Overview for Impact */}
                 <Card>
