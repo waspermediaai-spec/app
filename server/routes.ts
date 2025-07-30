@@ -3162,6 +3162,175 @@ Return JSON: { "questions": [{"id": "q_id", "text": "Question?", "type": "text",
     res.json(COMPETITOR_ANALYSIS_METHODOLOGY);
   });
 
+  // SendGrid configuration and testing endpoints
+  app.get("/api/sendgrid/status", (req, res) => {
+    const isConfigured = !!process.env.SENDGRID_API_KEY;
+    res.json({
+      configured: isConfigured,
+      status: isConfigured ? "ready" : "awaiting_api_key",
+      fromEmail: "team@wasper.ai",
+      systemEmail: "noreply@wasper.ai",
+      supportEmail: "support@wasper.ai"
+    });
+  });
+
+  app.post("/api/sendgrid/test-email", async (req, res) => {
+    try {
+      const { email, type = 'test' } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: "Email address required" });
+      }
+
+      if (!process.env.SENDGRID_API_KEY) {
+        return res.status(400).json({ 
+          error: "SendGrid not configured",
+          message: "SENDGRID_API_KEY environment variable required"
+        });
+      }
+
+      const { sendSystemEmail } = await import('./email');
+      
+      const success = await sendSystemEmail({
+        to: email,
+        subject: "SendGrid Test - Wasper.ai Email System",
+        content: `This is a test email from the Wasper.ai email system.
+
+Your SendGrid integration is working correctly!
+
+**Email System Features:**
+- Professional branded templates
+- Marketing campaigns
+- System notifications
+- Password resets
+- Welcome emails
+
+The email system is ready to send automated emails to your users.`,
+        type: 'system',
+        cta: {
+          text: 'Visit Dashboard',
+          url: `${process.env.FRONTEND_URL || 'https://wasper.ai'}/dashboard`
+        }
+      });
+
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Test email sent successfully to ${email}`,
+          timestamp: new Date().toISOString()
+        });
+      } else {
+        res.status(500).json({ 
+          error: "Failed to send test email",
+          message: "Check SendGrid API key and configuration"
+        });
+      }
+    } catch (error) {
+      console.error("SendGrid test email error:", error);
+      res.status(500).json({ 
+        error: "Email system error",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Send marketing campaign email
+  app.post("/api/sendgrid/campaign", async (req, res) => {
+    try {
+      const { subject, content, targetAudience = 'all', cta } = req.body;
+      
+      if (!subject || !content) {
+        return res.status(400).json({ error: "Subject and content required" });
+      }
+
+      if (!process.env.SENDGRID_API_KEY) {
+        return res.status(400).json({ 
+          error: "SendGrid not configured",
+          message: "SENDGRID_API_KEY environment variable required"
+        });
+      }
+
+      // Get users based on target audience
+      const users = await storage.getUsersByTier(targetAudience);
+      
+      if (users.length === 0) {
+        return res.status(400).json({ 
+          error: "No recipients found",
+          message: `No users found for target audience: ${targetAudience}`
+        });
+      }
+
+      const { sendBulkMarketingEmail } = await import('./email');
+      
+      const result = await sendBulkMarketingEmail(
+        users.map(user => ({ email: user.email, name: user.businessName })),
+        subject,
+        content
+      );
+
+      res.json({ 
+        success: true, 
+        message: `Campaign sent to ${result.sent} recipients`,
+        statistics: {
+          sent: result.sent,
+          failed: result.failed,
+          targetAudience,
+          timestamp: new Date().toISOString()
+        }
+      });
+    } catch (error) {
+      console.error("SendGrid campaign error:", error);
+      res.status(500).json({ 
+        error: "Campaign failed",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Get email campaign statistics
+  app.get("/api/sendgrid/campaigns", async (req, res) => {
+    try {
+      // Mock campaign data for now - in production would be stored in database
+      const campaigns = [
+        {
+          id: '1',
+          subject: 'Welcome to Wasper.ai - Your AI Marketing Journey Begins!',
+          status: 'sent',
+          sentAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+          recipients: 156,
+          openRate: 42.3,
+          clickRate: 12.8,
+          targetAudience: 'all'
+        },
+        {
+          id: '2',
+          subject: 'New AI Features: Enhanced Marketing Plan Generation',
+          status: 'sent',
+          sentAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+          recipients: 134,
+          openRate: 38.1,
+          clickRate: 9.4,
+          targetAudience: 'growth,impact'
+        },
+        {
+          id: '3',
+          subject: 'Weekly Marketing Tips: Boost Your Social Media Engagement',
+          status: 'draft',
+          recipients: 0,
+          targetAudience: 'essential,growth'
+        }
+      ];
+
+      res.json({ campaigns });
+    } catch (error) {
+      console.error("Failed to fetch campaigns:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch campaigns",
+        message: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Generate monthly marketing strategy
   app.post("/api/strategy/monthly", async (req, res) => {
     try {

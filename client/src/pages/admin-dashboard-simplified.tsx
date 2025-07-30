@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import CalendarAvailabilityManager from '@/components/CalendarAvailabilityManager';
 import FinancialManagementSystem from '@/components/FinancialManagementSystem';
+import SendGridEmailSystem from '@/components/SendGridEmailSystem';
 
 // Department-Role mappings for staff management
 const DEPARTMENT_ROLES = {
@@ -640,7 +641,7 @@ const AdminDashboard = () => {
         <div className="px-6">
           {/* Main Navigation Tabs */}
           <Tabs value={activeSection} onValueChange={setActiveSection} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-8">
+            <TabsList className="grid w-full grid-cols-9">
               <TabsTrigger 
                 value="wasper-ai" 
                 className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
@@ -712,6 +713,18 @@ const AdminDashboard = () => {
               >
                 <Shield className="w-4 h-4" />
                 Marketing Plans
+              </TabsTrigger>
+              <TabsTrigger 
+                value="email-system" 
+                className="flex items-center gap-2 transition-all duration-200 rounded-lg hover:bg-gray-100"
+                style={{
+                  backgroundColor: activeSection === 'email-system' ? '#F5C72E' : '',
+                  color: activeSection === 'email-system' ? '#333132' : '',
+                  fontWeight: activeSection === 'email-system' ? '600' : ''
+                }}
+              >
+                <Mail className="w-4 h-4" />
+                Email System
               </TabsTrigger>
               <TabsTrigger 
                 value="wasper-media" 
@@ -1836,6 +1849,11 @@ const AdminDashboard = () => {
                 )}
               </div>
             </div>
+          </TabsContent>
+
+          {/* Email System Section */}
+          <TabsContent value="email-system">
+            <SendGridEmailSystem />
           </TabsContent>
 
           <TabsContent value="wasper-media">
