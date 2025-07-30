@@ -56,23 +56,49 @@ async function notifyMarketingManagerForReview(marketingPlan: MarketingPlan, bus
   }
 }
 
-// Helper function to distribute approved plans to teams
-async function distributePlanToTeams(planId: string, reviewNotes: string, reviewerName: string) {
+// Team Distribution Function for approved marketing plans with user-to-user communication
+async function distributePlanToAssignedTeam(plan: any, reviewNotes: string, reviewerName: string) {
   try {
-    console.log(`[PLAN DISTRIBUTION] Distributing approved plan ${planId}:
-    - Reviewer: ${reviewerName}
-    - Notes: ${reviewNotes}
-    - Sending to: Account Manager Dashboard, Social Media Dashboard`);
+    const userId = plan.userId;
+    
+    // Get team assignments for this Impact user
+    const [assignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, userId));
+    
+    if (!assignment) {
+      console.log(`[TEAM DISTRIBUTION] No team assignments found for user ${userId}`);
+      return false;
+    }
 
-    // In a real implementation, this would:
-    // 1. Update the plan status in database
-    // 2. Create notifications for Account Manager
-    // 3. Create notifications for Social Media team
-    // 4. Send plan data to respective dashboards
+    console.log(`[TEAM DISTRIBUTION] Approved plan ${plan.planId} being distributed to team:`);
+    console.log(`- Account Manager: ${assignment.accountManager}`);
+    console.log(`- Social Media Manager: ${assignment.socialMediaManager}`);
+    console.log(`- Video Production Manager: ${assignment.videoProductionManager}`);
+    console.log(`- Marketing Manager: ${assignment.marketingManager}`);
+    
+    // Update marketing plan to show it's been distributed
+    await db.update(marketingPlans)
+      .set({
+        distributedToAccountManager: true,
+        distributedToSocialMedia: true,
+        accountManagerNotifiedAt: new Date(),
+        socialMediaNotifiedAt: new Date(),
+        reviewedBy: reviewerName,
+        reviewNotes: reviewNotes,
+        approvedAt: new Date()
+      })
+      .where(eq(marketingPlans.planId, plan.planId));
+
+    // First, send notification back to Impact user that plan is approved
+    console.log(`[USER NOTIFICATION] Plan ${plan.planId} approved - notifying Impact user ${userId}`);
+    
+    // Then distribute to individual assigned team members via user communication
+    console.log(`[TEAM NOTIFICATION] Distributing to Account Manager user: ${assignment.accountManager}`);
+    console.log(`[TEAM NOTIFICATION] Distributing to Social Media user: ${assignment.socialMediaManager}`);
+    console.log(`[TEAM NOTIFICATION] Distributing to Video Production user: ${assignment.videoProductionManager}`);
     
     return true;
   } catch (error) {
-    console.error('Error distributing plan to teams:', error);
+    console.error('Error distributing plan to team:', error);
     return false;
   }
 }
@@ -1291,14 +1317,33 @@ Format as a detailed social media strategy with daily content suggestions. Focus
 
         console.log(`Marketing plan ${planId} saved and sent for admin review`);
 
-        // Step 6: Notify assigned Marketing Manager for review
+        // Step 6: Create team assignments for impact@waspermedia.ie if not exists
+        if (userId) {
+          const [existingAssignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, userId));
+          
+          if (!existingAssignment) {
+            await db.insert(impactUserAssignments).values({
+              userId: userId,
+              accountManager: "sidra.manager",
+              socialMediaManager: "dace", 
+              videoProductionManager: "current_system_user",
+              marketingManager: "admin", // Routes to master admin for oversight
+              productionManager: "admin",
+              videoEditor: "admin"
+            });
+            console.log(`Created team assignments for user ${userId}`);
+          }
+        }
+
+        // Step 7: Notify Master Admin Dashboard (always) AND assigned Marketing Manager
+        console.log(`[MASTER ADMIN NOTIFICATION] Marketing plan ${planId} sent to Master Admin Dashboard for review`);
         await notifyMarketingManagerForReview(
           { id: planId, createdAt: new Date().toISOString(), status: 'pending_review' } as MarketingPlan,
           enhancedBusinessProfile,
           userId || 0
         );
 
-        // Step 7: Format response for Impact dashboard
+        // Step 8: Format response for Impact dashboard
         const impactPlanResponse = {
           planId: planId,
           plan: {
@@ -7095,19 +7140,25 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
       const plans = await db
         .select({
           id: marketingPlans.id,
+          planId: marketingPlans.planId,
           userId: marketingPlans.userId,
-          planContent: marketingPlans.planContent,
+          businessProfile: marketingPlans.businessProfile,
+          marketingPlan: marketingPlans.marketingPlan,
           status: marketingPlans.status,
-          createdAt: marketingPlans.createdAt,
-          reviewedAt: marketingPlans.reviewedAt,
-          distributedToTeams: marketingPlans.distributedToTeams,
+          reviewedBy: marketingPlans.reviewedBy,
+          reviewNotes: marketingPlans.reviewNotes,
+          approvedAt: marketingPlans.approvedAt,
+          lastUpdated: marketingPlans.lastUpdated,
+          distributedToAccountManager: marketingPlans.distributedToAccountManager,
+          distributedToSocialMedia: marketingPlans.distributedToSocialMedia,
           businessName: users.businessName,
           userEmail: users.email
         })
         .from(marketingPlans)
         .leftJoin(users, eq(marketingPlans.userId, users.id))
-        .orderBy(desc(marketingPlans.createdAt));
+        .orderBy(desc(marketingPlans.lastUpdated));
 
+      console.log(`[MASTER ADMIN API] Found ${plans.length} marketing plans for review`);
       res.json(plans);
     } catch (error) {
       console.error('Error fetching marketing plans:', error);
@@ -7285,7 +7336,7 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
     }
   });
 
-  // Admin Dashboard - Review marketing plan (approve/reject)
+  // Admin Dashboard - Review marketing plan (approve/reject) with Team Distribution
   app.post('/api/admin/marketing-plans/:id/review', checkAdminAuth, async (req, res) => {
     try {
       const planId = parseInt(req.params.id);
@@ -7295,19 +7346,21 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
         return res.status(400).json({ error: 'Invalid action' });
       }
 
-      const updateData = {
+      const updateData: any = {
         status: action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'revision_requested',
-        reviewedAt: new Date(),
         reviewNotes: reviewNotes || null,
-        reviewerName: reviewerName || 'Admin'
+        reviewedBy: reviewerName || 'Admin'
       };
 
-      // If approved, mark as distributed to teams
+      // If approved, add approval timestamp
       if (action === 'approve') {
-        updateData.distributedToTeams = true;
+        updateData.approvedAt = new Date();
         
-        // Distribute plan to teams
-        await distributePlanToTeams(planId.toString(), reviewNotes, reviewerName);
+        // Distribute approved plan to assigned team members
+        const plan = await db.select().from(marketingPlans).where(eq(marketingPlans.id, planId)).limit(1);
+        if (plan[0]) {
+          await distributePlanToAssignedTeam(plan[0], reviewNotes, reviewerName);
+        }
       }
 
       const [updatedPlan] = await db
@@ -7329,6 +7382,66 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
     } catch (error) {
       console.error('Error reviewing marketing plan:', error);
       res.status(500).json({ error: 'Failed to review marketing plan' });
+    }
+  });
+
+  // Impact Dashboard - Get marketing plan status for user
+  app.get('/api/impact/marketing-plan-status/:userId', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      // Get latest marketing plan for this user
+      const [plan] = await db
+        .select()
+        .from(marketingPlans)
+        .where(eq(marketingPlans.userId, userId))
+        .orderBy(desc(marketingPlans.lastUpdated))
+        .limit(1);
+      
+      if (!plan) {
+        return res.json({ 
+          hasActivePlan: false,
+          status: null,
+          workflow: null
+        });
+      }
+
+      // Get team assignments for workflow display
+      const [assignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, userId));
+      
+      // Build workflow status based on plan status
+      let workflowStatus = {
+        planGenerated: { status: 'completed', date: plan.lastUpdated },
+        marketingManagerReview: { 
+          status: plan.status === 'pending_review' ? 'in_progress' : 
+                  plan.status === 'approved' ? 'completed' : 'waiting',
+          date: plan.status === 'approved' ? plan.approvedAt : null
+        },
+        distributionToAccountManager: { 
+          status: plan.distributedToAccountManager ? 'completed' : 'waiting',
+          date: plan.accountManagerNotifiedAt,
+          assignedTo: assignment?.accountManager
+        },
+        distributionToSocialMedia: { 
+          status: plan.distributedToSocialMedia ? 'completed' : 'waiting',
+          date: plan.socialMediaNotifiedAt,
+          assignedTo: assignment?.socialMediaManager
+        }
+      };
+
+      res.json({
+        hasActivePlan: true,
+        planId: plan.planId,
+        status: plan.status,
+        reviewNotes: plan.reviewNotes,
+        reviewedBy: plan.reviewedBy,
+        approvedAt: plan.approvedAt,
+        workflow: workflowStatus,
+        teamAssignments: assignment
+      });
+    } catch (error) {
+      console.error('Error fetching marketing plan status:', error);
+      res.status(500).json({ error: 'Failed to fetch marketing plan status' });
     }
   });
 

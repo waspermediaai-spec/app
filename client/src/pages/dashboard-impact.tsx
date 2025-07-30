@@ -440,19 +440,43 @@ const ImpactDashboard = () => {
     checkTeamAssignment();
   }, []);
 
-  // Check team assignment status for Impact users
+  // Check team assignment status for Impact users and marketing plan workflow status
   const checkTeamAssignment = async () => {
     try {
       const userId = 1; // For demo purposes, use user ID 1
+      
+      // Check marketing plan workflow status
+      const statusResponse = await fetch(`/api/impact/marketing-plan-status/${userId}`);
+      if (statusResponse.ok) {
+        const statusData = await statusResponse.json();
+        if (statusData.hasActivePlan) {
+          setPlanStatus(statusData.status);
+          setTeamAssignment(statusData.teamAssignments);
+          setHasTeamAssignment(!!statusData.teamAssignments);
+          
+          // Update marketing plan with workflow information
+          if (marketingPlan) {
+            setMarketingPlan({
+              ...marketingPlan,
+              workflow: statusData.workflow,
+              reviewNotes: statusData.reviewNotes,
+              reviewedBy: statusData.reviewedBy
+            });
+          }
+        }
+      }
+      
+      // Fallback to team assignment check if no active plan
       const response = await fetch(`/api/impact/team-assignment/${userId}`);
       if (response.ok) {
         const data = await response.json();
-        setHasTeamAssignment(data.hasAssignment);
-        setTeamAssignment(data.assignment);
+        if (!hasTeamAssignment) {
+          setHasTeamAssignment(data.hasAssignment);
+          setTeamAssignment(data.assignment);
+        }
         
         // Show team assignment setup if not assigned
-        if (!data.hasAssignment) {
-          // Add a small delay to ensure other modals don't conflict
+        if (!data.hasAssignment && !hasTeamAssignment) {
           setTimeout(() => {
             setShowTeamAssignmentSetup(true);
           }, 1000);
@@ -2851,14 +2875,31 @@ const ImpactDashboard = () => {
                         <Badge variant="outline" className="text-xs">
                           {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
                         </Badge>
+                        {teamAssignment?.accountManager && (
+                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.accountManager})</span>
+                        )}
                       </div>
                       
                       <div className="flex items-center gap-3">
                         <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
-                        <span className="text-sm">Distribution to Social Media Team</span>
+                        <span className="text-sm">Distribution to Social Media Manager</span>
                         <Badge variant="outline" className="text-xs">
                           {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
                         </Badge>
+                        {teamAssignment?.socialMediaManager && (
+                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.socialMediaManager})</span>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Distribution to Video Production Manager</span>
+                        <Badge variant="outline" className="text-xs">
+                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                        </Badge>
+                        {teamAssignment?.videoProductionManager && (
+                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.videoProductionManager})</span>
+                        )}
                       </div>
                     </div>
                   </CardContent>
