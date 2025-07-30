@@ -3540,7 +3540,7 @@ const AdminDashboard = () => {
             </DialogHeader>
             
             <div className="space-y-3">
-              {staffLoading ? (
+              {staffMembersLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
                 </div>
