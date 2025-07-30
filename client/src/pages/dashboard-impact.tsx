@@ -19,6 +19,7 @@ import VideoCreator from '@/components/dashboard/video-creator';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
 import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import NotificationBell from '@/components/ui/notification-bell';
 import { 
   MessageSquare, 
@@ -135,6 +136,7 @@ const ImpactDashboard = () => {
   const [showTeamAssignmentSetup, setShowTeamAssignmentSetup] = useState(false);
   const [hasTeamAssignment, setHasTeamAssignment] = useState(false);
   const [teamAssignment, setTeamAssignment] = useState<any>(null);
+  const [loadingChecklist, setLoadingChecklist] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [teamPermissions, setTeamPermissions] = useState({
     billingAccess: false,
@@ -783,7 +785,7 @@ const ImpactDashboard = () => {
         const data = await response.json();
         setWeeklyTasksData(data.checklist);
         setCurrentWeekTasks(data.checklist.weeklyPlans?.[0]?.tasks || []);
-        setChecklistSetupMode('ai_generated');
+        setChecklistSetupMode('ai');
         
         toast({
           title: 'AI Checklist Created!',
@@ -2834,7 +2836,7 @@ const ImpactDashboard = () => {
                         {planStatus === 'pending_review' && (
                           <Button
                             onClick={simulateApproval}
-                            size="xs"
+                            size="sm"
                             className="ml-2"
                             style={{ backgroundColor: '#F5C72E', color: '#333132' }}
                           >
@@ -4729,7 +4731,7 @@ const ImpactDashboard = () => {
                         <div className="grid md:grid-cols-3 gap-4 pt-4">
                           <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border">
                             <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-3">
-                              <Image className="w-6 h-6 text-white" />
+                              <ImageIcon className="w-6 h-6 text-white" />
                             </div>
                             <h4 className="font-medium mb-2">Logo Designer</h4>
                             <p className="text-sm text-gray-600 mb-3">
@@ -4814,7 +4816,7 @@ const ImpactDashboard = () => {
                           </div>
                           
                           <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                            <Image className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
+                            <ImageIcon className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
                             <h4 className="font-medium mb-1">Website Banners</h4>
                             <p className="text-xs text-gray-600 mb-3">Web graphics and promotional banners</p>
                             <Button size="sm" variant="outline" className="w-full text-xs">
