@@ -2095,10 +2095,7 @@ const ImpactDashboard = () => {
               <CheckCircle2 className="w-3 h-3" />
               Checklist
             </TabsTrigger>
-            <TabsTrigger value="branding" className="flex items-center gap-1 text-xs">
-              <PenTool className="w-3 h-3" />
-              Marketing & Branding
-            </TabsTrigger>
+
             <TabsTrigger value="wasper-media" className="flex items-center gap-1 text-xs">
               <Users className="w-3 h-3" />
               Wasper Media
@@ -4440,261 +4437,6 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* Marketing & Branding Tab */}
-          <TabsContent value="branding" className="space-y-6 mt-8">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                  Marketing & Branding Hub
-                </h2>
-                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  Professional Brand Tools
-                </Badge>
-              </div>
-
-              {/* AI Brand Kit Generator */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <PenTool className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    AI Brand Kit Generator
-                  </CardTitle>
-                  <CardDescription>
-                    Generate professional brand assets instantly with AI-powered tools
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border">
-                      <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-3">
-                        <ImageIcon className="w-6 h-6 text-white" />
-                      </div>
-                      <h4 className="font-medium mb-2">Logo Designer</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        AI-powered logo creation with multiple variations and file formats
-                      </p>
-                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                        Generate Logo
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border">
-                      <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-3">
-                        <Edit className="w-6 h-6 text-white" />
-                      </div>
-                      <h4 className="font-medium mb-2">Color Palette</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        Professional color schemes based on your industry and preferences
-                      </p>
-                      <Button 
-                        size="sm" 
-                        className="w-full" 
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        onClick={generateColorPalette}
-                      >
-                        Create Palette
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border">
-                      <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-3">
-                        <Edit2 className="w-6 h-6 text-white" />
-                      </div>
-                      <h4 className="font-medium mb-2">Typography Kit</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        Font pairings and typography guidelines for brand consistency
-                      </p>
-                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                        Select Fonts
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Marketing Asset Creator */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Megaphone className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Marketing Asset Creator
-                  </CardTitle>
-                  <CardDescription>
-                    Professional marketing materials tailored to your brand
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                      <Instagram className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-1">Social Media Posts</h4>
-                      <p className="text-xs text-gray-600 mb-3">Instagram, Facebook, LinkedIn templates</p>
-                      <Button size="sm" variant="outline" className="w-full text-xs">
-                        Create Posts
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                      <Mail className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-1">Email Templates</h4>
-                      <p className="text-xs text-gray-600 mb-3">Newsletter and campaign designs</p>
-                      <Button size="sm" variant="outline" className="w-full text-xs">
-                        Design Emails
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                      <FileText className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-1">Business Cards</h4>
-                      <p className="text-xs text-gray-600 mb-3">Professional networking cards</p>
-                      <Button size="sm" variant="outline" className="w-full text-xs">
-                        Create Cards
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 border rounded-lg hover:border-yellow-300 transition-colors">
-                      <Globe className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-1">Website Banners</h4>
-                      <p className="text-xs text-gray-600 mb-3">Header and promotional banners</p>
-                      <Button size="sm" variant="outline" className="w-full text-xs">
-                        Design Banners
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Brand Guidelines Manager */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Brand Guidelines Manager
-                  </CardTitle>
-                  <CardDescription>
-                    Maintain consistent brand identity across all marketing materials
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-3 gap-6">
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Brand Identity</h4>
-                      <div className="space-y-3">
-                        <div className="p-3 border rounded-lg">
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#F5C72E' }}></div>
-                            <span className="text-sm font-medium">Primary Color</span>
-                          </div>
-                          <p className="text-xs text-gray-600">#F5C72E - Wasper Gold</p>
-                        </div>
-                        <div className="p-3 border rounded-lg">
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="w-4 h-4 rounded-full bg-gray-800"></div>
-                            <span className="text-sm font-medium">Secondary Color</span>
-                          </div>
-                          <p className="text-xs text-gray-600">#333132 - Wasper Dark</p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Typography</h4>
-                      <div className="space-y-3">
-                        <div className="p-3 border rounded-lg">
-                          <span className="text-sm font-semibold font-sans">Heading Font</span>
-                          <p className="text-xs text-gray-600 mt-1">Inter - Professional & Modern</p>
-                        </div>
-                        <div className="p-3 border rounded-lg">
-                          <span className="text-sm font-normal">Body Text Font</span>
-                          <p className="text-xs text-gray-600 mt-1">Inter - Clean & Readable</p>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <h4 className="font-medium">Brand Voice</h4>
-                      <div className="space-y-3">
-                        <div className="p-3 border rounded-lg">
-                          <span className="text-sm font-medium">Tone</span>
-                          <p className="text-xs text-gray-600 mt-1">Professional, Friendly, Results-Driven</p>
-                        </div>
-                        <div className="p-3 border rounded-lg">
-                          <span className="text-sm font-medium">Messaging</span>
-                          <p className="text-xs text-gray-600 mt-1">AI-Powered Marketing Intelligence</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="mt-6 flex gap-3">
-                    <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                      <Download className="w-4 h-4 mr-2" />
-                      Download Brand Kit
-                    </Button>
-                    <Button variant="outline">
-                      <Edit className="w-4 h-4 mr-2" />
-                      Edit Guidelines
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Advanced Marketing Tools */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Wrench className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                    Advanced Marketing Tools
-                  </CardTitle>
-                  <CardDescription>
-                    Professional marketing utilities for Impact tier clients
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div className="p-4 border rounded-lg">
-                      <Calculator className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-2">ROI Calculator</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        Calculate marketing return on investment across campaigns
-                      </p>
-                      <Button 
-                        size="sm" 
-                        variant="outline" 
-                        className="w-full"
-                        onClick={() => setShowROICalculator(true)}
-                      >
-                        Launch Calculator
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 border rounded-lg">
-                      <BarChart3 className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-2">A/B Test Manager</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        Design and track marketing experiments
-                      </p>
-                      <Button size="sm" variant="outline" className="w-full">
-                        Create Test
-                      </Button>
-                    </div>
-                    
-                    <div className="p-4 border rounded-lg">
-                      <Target className="w-8 h-8 mb-3" style={{ color: '#F5C72E' }} />
-                      <h4 className="font-medium mb-2">Audience Builder</h4>
-                      <p className="text-sm text-gray-600 mb-3">
-                        Create detailed customer personas and segments
-                      </p>
-                      <Button size="sm" variant="outline" className="w-full">
-                        Build Audience
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
           {/* Emails Tab */}
           <TabsContent value="emails" className="space-y-6 mt-8">
             <div className="space-y-6">
@@ -4870,45 +4612,7 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* Emails Tab */}
-          <TabsContent value="emails" className="space-y-6 mt-8">
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold" style={{ color: '#333132' }}>
-                  Enterprise Email Communications
-                </h2>
-                <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                  {emailHistory.length} Enterprise Messages
-                </Badge>
-              </div>
 
-              {/* Simple Email History - Clean Version */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Mail className="w-5 h-5" />
-                    Email History
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {emailHistory.map((email) => (
-                      <div key={email.id} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <h3 className="font-medium">{email.subject}</h3>
-                          <p className="text-sm text-gray-600">{email.date}</p>
-                        </div>
-                        <Badge variant="outline">
-                          {email.type}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-            </div>
-          </TabsContent>
 
           {/* Team Management Tab */}
           <TabsContent value="wasper-media" className="space-y-6 mt-8">
@@ -4921,6 +4625,58 @@ const ImpactDashboard = () => {
                   Impact Plan Exclusive
                 </Badge>
               </div>
+
+              {/* Marketing & Branding Hub - WORKING FEATURES */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PenTool className="w-5 h-5" style={{ color: '#F5C72E' }} />
+                    Marketing & Branding Tools
+                  </CardTitle>
+                  <CardDescription>
+                    Professional branding tools with working functionality
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border">
+                      <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-3">
+                        <Edit className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="font-medium mb-2">Color Palette Generator</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Create professional color schemes with hex codes and copy functionality
+                      </p>
+                      <Button 
+                        size="sm" 
+                        className="w-full" 
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        onClick={generateColorPalette}
+                      >
+                        Generate Colors
+                      </Button>
+                    </div>
+                    
+                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border">
+                      <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-3">
+                        <Calculator className="w-6 h-6 text-white" />
+                      </div>
+                      <h4 className="font-medium mb-2">ROI Calculator</h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Calculate marketing return on investment with real math
+                      </p>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => setShowROICalculator(true)}
+                      >
+                        Calculate ROI
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Team Operations Dashboard */}
               <div className="grid md:grid-cols-2 gap-6">
@@ -5001,243 +4757,7 @@ const ImpactDashboard = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="team" className="space-y-6 mt-8">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" style={{ color: '#F5C72E' }} />
-                  Team Management
-                  <Badge style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
-                    Impact Plan: 3 Seats
-                  </Badge>
-                </CardTitle>
-                <CardDescription>
-                  Manage your enterprise team with full collaboration features
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  {/* Enterprise Team Status */}
-                  <div className="p-6 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-semibold text-purple-900">Enterprise Team Status</h4>
-                      <Badge variant="outline" style={{ borderColor: '#F5C72E', color: '#F5C72E' }}>
-                        {teamMembers.length + 1}/3 seats used
-                      </Badge>
-                    </div>
-                    <p className="text-purple-800 mb-3">
-                      Your Impact plan includes 3 enterprise seats with dedicated support and priority access.
-                    </p>
-                    <div className="flex items-center gap-2 text-sm">
-                      <Crown className="w-4 h-4 text-purple-600" />
-                      <span className="text-purple-700">Enterprise-level collaboration and priority support</span>
-                    </div>
-                  </div>
 
-                  {/* Team Members Section */}
-                  <div className="space-y-4">
-                    <h4 className="font-semibold">Enterprise Team Members</h4>
-                    
-                    {/* Main Account */}
-                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                          <Crown className="w-6 h-6 text-green-600" />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-green-900">{userProfile?.name || 'Enterprise Owner'}</p>
-                          <p className="text-sm text-green-700">{userProfile?.email || 'impact@wasper.ai'}</p>
-                          <Badge variant="outline" className="mt-1 text-xs" style={{ borderColor: '#10B981', color: '#10B981' }}>
-                            Enterprise Account Owner
-                          </Badge>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge style={{ backgroundColor: '#10B981', color: 'white' }}>
-                          Active
-                        </Badge>
-                        <Badge style={{ backgroundColor: '#7C3AED', color: 'white' }}>
-                          Admin
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {/* Additional Seats */}
-                    {Array.from({ length: 2 }, (_, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 border-2 border-dashed border-gray-300 rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                            <Users className="w-6 h-6 text-gray-400" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-600">Enterprise Seat {index + 2}</p>
-                            <p className="text-sm text-gray-500">Available for team member</p>
-                            <Badge variant="outline" className="mt-1 text-xs text-gray-500">
-                              Full Dashboard Access
-                            </Badge>
-                          </div>
-                        </div>
-                        <Button 
-                          onClick={() => setShowInviteModal(true)}
-                          style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        >
-                          <Mail className="w-4 h-4 mr-2" />
-                          Invite Member
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Enterprise Team Features */}
-                  <div className="p-6 bg-gray-50 border rounded-lg">
-                    <h5 className="font-semibold text-gray-900 mb-4">Enterprise Team Benefits</h5>
-                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Full enterprise dashboard access
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Individual login credentials
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Shared company workspace
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Priority support access
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Advanced collaboration tools
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
-                        Enterprise SLA coverage
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Enterprise Support */}
-                  <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Phone className="w-4 h-4 text-blue-600" />
-                      <span className="font-medium text-blue-900">Enterprise Support</span>
-                    </div>
-                    <p className="text-sm text-blue-800">
-                      Need help managing your team? Contact our enterprise support team at enterprise@wasper.ai or use the dedicated support channel.
-                    </p>
-                  </div>
-
-                  {/* Enterprise Team Permissions Section */}
-                  <div className="border-t pt-6">
-                    <h4 className="font-medium mb-4 flex items-center gap-2">
-                      <Settings className="w-4 h-4" style={{ color: '#F5C72E' }} />
-                      Enterprise Team Access Permissions
-                    </h4>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Control what your enterprise team members can access in your company account
-                    </p>
-                    
-                    <div className="space-y-4">
-                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                        <div className="flex items-center gap-2 mb-3">
-                          <AlertTriangle className="w-4 h-4 text-red-600" />
-                          <span className="text-sm font-medium text-red-800">Critical Enterprise Access Controls</span>
-                        </div>
-                        <div className="space-y-3">
-                          <label className="flex items-start space-x-3">
-                            <input
-                              type="checkbox"
-                              checked={teamPermissions.billingAccess}
-                              onChange={(e) => setTeamPermissions({...teamPermissions, billingAccess: e.target.checked})}
-                              className="rounded border-gray-300 mt-0.5"
-                            />
-                            <div>
-                              <div className="text-sm font-medium text-gray-700">Enterprise Billing & Payments</div>
-                              <div className="text-xs text-gray-500">View enterprise invoices, payment methods, billing history, and subscription management</div>
-                            </div>
-                          </label>
-                          
-                          <label className="flex items-start space-x-3">
-                            <input
-                              type="checkbox"
-                              checked={teamPermissions.cancellationAccess}
-                              onChange={(e) => setTeamPermissions({...teamPermissions, cancellationAccess: e.target.checked})}
-                              className="rounded border-gray-300 mt-0.5"
-                            />
-                            <div>
-                              <div className="text-sm font-medium text-gray-700">Contract Cancellation Authority</div>
-                              <div className="text-xs text-gray-500">Cancel enterprise contracts, request refunds, and modify high-value subscription settings</div>
-                            </div>
-                          </label>
-                          
-                          <label className="flex items-start space-x-3">
-                            <input
-                              type="checkbox"
-                              checked={teamPermissions.accountSettingsAccess}
-                              onChange={(e) => setTeamPermissions({...teamPermissions, accountSettingsAccess: e.target.checked})}
-                              className="rounded border-gray-300 mt-0.5"
-                            />
-                            <div>
-                              <div className="text-sm font-medium text-gray-700">Enterprise Account Management</div>
-                              <div className="text-xs text-gray-500">Edit enterprise profile, contact information, and critical enterprise account settings</div>
-                            </div>
-                          </label>
-                        </div>
-                      </div>
-                      
-                      <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
-                        <div className="flex items-center gap-2 mb-3">
-                          <Crown className="w-4 h-4 text-purple-600" />
-                          <span className="text-sm font-medium text-purple-800">Enterprise Access (Always Enabled)</span>
-                        </div>
-                        <div className="grid grid-cols-1 gap-2">
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
-                            <span className="text-xs text-purple-700">All AI Marketing Tools & Priority Consultation</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
-                            <span className="text-xs text-purple-700">Enterprise Email & Communication Center</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
-                            <span className="text-xs text-purple-700">Advanced Analytics & Custom Reports</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
-                            <span className="text-xs text-purple-700">Custom Integrations & Enterprise Tools</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3 h-3 text-purple-600" />
-                            <span className="text-xs text-purple-700">Dedicated Account Manager Access</span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <Button 
-                        className="w-full" 
-                        size="sm"
-                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-                        onClick={() => {
-                          toast({ 
-                            title: "Enterprise team permissions updated", 
-                            description: "Changes will apply to all enterprise team members immediately",
-                            style: { backgroundColor: '#7C3AED', color: 'white' }
-                          });
-                        }}
-                      >
-                        <Save className="w-4 h-4 mr-2" />
-                        Save Enterprise Permission Settings
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
           {/* WhatsApp Business Widget Tab */}
           <TabsContent value="whatsapp" className="space-y-6 mt-8">
@@ -5455,12 +4975,12 @@ const ImpactDashboard = () => {
               </Button>
               <Button 
                 variant="outline"
-                onClick={() => setActiveTab('team')}
+                onClick={() => setActiveTab('whatsapp')}
                 style={{ borderColor: '#F5C72E', color: '#333132' }}
                 className="hover:bg-wasper-gold hover:text-wasper-dark"
               >
-                <Users className="w-4 h-4 mr-2" />
-                Team Management
+                <Phone className="w-4 h-4 mr-2" />
+                WhatsApp Support
               </Button>
               <Button 
                 variant="outline"
