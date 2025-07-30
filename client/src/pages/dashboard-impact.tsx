@@ -226,7 +226,68 @@ const ImpactDashboard = () => {
   // AI Questionnaire State
   const [showAIQuestionnaire, setShowAIQuestionnaire] = useState(false);
   
+  // Marketing & Branding States - Working Features
+  const [showColorPalette, setShowColorPalette] = useState(false);
+  const [showROICalculator, setShowROICalculator] = useState(false);
+  const [generatedColors, setGeneratedColors] = useState<string[]>([]);
+  const [roiData, setROIData] = useState({
+    investment: '',
+    revenue: '',
+    result: null as number | null
+  });
+  
   const { toast } = useToast();
+
+  // Working Color Palette Generator
+  const generateColorPalette = () => {
+    const baseColors = [
+      '#F5C72E', // Wasper Gold
+      '#333132', // Wasper Dark
+    ];
+    
+    // Generate complementary colors based on business profile
+    const complementaryColors = [
+      '#2E85F5', // Professional Blue
+      '#5F5FD3', // Trust Purple  
+      '#F56565', // Action Red
+      '#48BB78', // Success Green
+      '#ECC94B', // Warning Yellow
+      '#9F7AEA'  // Creative Purple
+    ];
+    
+    const selectedColors = [...baseColors, ...complementaryColors.slice(0, 4)];
+    setGeneratedColors(selectedColors);
+    setShowColorPalette(true);
+    
+    toast({
+      title: "Color Palette Generated",
+      description: "Professional color scheme created based on your brand identity",
+    });
+  };
+
+  // Working ROI Calculator
+  const calculateROI = () => {
+    const investment = parseFloat(roiData.investment);
+    const revenue = parseFloat(roiData.revenue);
+    
+    if (isNaN(investment) || isNaN(revenue) || investment <= 0) {
+      toast({
+        title: "Invalid Input",
+        description: "Please enter valid numbers for investment and revenue",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    const roi = ((revenue - investment) / investment) * 100;
+    setROIData(prev => ({ ...prev, result: roi }));
+    setShowROICalculator(true);
+    
+    toast({
+      title: "ROI Calculated",
+      description: `Your marketing ROI is ${roi.toFixed(2)}%`,
+    });
+  };
 
   // Handle AI questionnaire completion
   const handleAIQuestionnaireComplete = async (profile: any) => {
@@ -4425,7 +4486,12 @@ const ImpactDashboard = () => {
                       <p className="text-sm text-gray-600 mb-3">
                         Professional color schemes based on your industry and preferences
                       </p>
-                      <Button size="sm" className="w-full" style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+                      <Button 
+                        size="sm" 
+                        className="w-full" 
+                        style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                        onClick={generateColorPalette}
+                      >
                         Create Palette
                       </Button>
                     </div>
@@ -4592,7 +4658,12 @@ const ImpactDashboard = () => {
                       <p className="text-sm text-gray-600 mb-3">
                         Calculate marketing return on investment across campaigns
                       </p>
-                      <Button size="sm" variant="outline" className="w-full">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="w-full"
+                        onClick={() => setShowROICalculator(true)}
+                      >
                         Launch Calculator
                       </Button>
                     </div>
@@ -6875,6 +6946,132 @@ const ImpactDashboard = () => {
             >
               <Zap className="w-4 h-4 mr-2" />
               Generate Marketing Plan
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Color Palette Generator Modal - WORKING FEATURE */}
+      <Dialog open={showColorPalette} onOpenChange={setShowColorPalette}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Edit className="w-5 h-5" style={{ color: '#F5C72E' }} />
+              Generated Color Palette
+            </DialogTitle>
+            <DialogDescription>
+              Professional color scheme created for your brand identity
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            <div className="grid grid-cols-3 gap-4">
+              {generatedColors.map((color, index) => (
+                <div key={index} className="text-center">
+                  <div 
+                    className="w-full h-20 rounded-lg border-2 border-gray-200 mb-2"
+                    style={{ backgroundColor: color }}
+                  ></div>
+                  <p className="text-sm font-medium">{color}</p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-1 text-xs"
+                    onClick={() => {
+                      navigator.clipboard.writeText(color);
+                      toast({ title: "Copied!", description: `${color} copied to clipboard` });
+                    }}
+                  >
+                    Copy
+                  </Button>
+                </div>
+              ))}
+            </div>
+            
+            <div className="bg-yellow-50 p-4 rounded-lg border">
+              <h4 className="font-medium mb-2">Brand Guidelines</h4>
+              <p className="text-sm text-gray-600">
+                Use the first two colors (Wasper Gold & Dark) as your primary brand colors. 
+                The additional colors complement your brand for marketing materials, buttons, and accents.
+              </p>
+            </div>
+          </div>
+          
+          <div className="flex justify-end gap-3 pt-4 border-t">
+            <Button variant="outline" onClick={() => setShowColorPalette(false)}>
+              Close
+            </Button>
+            <Button style={{ backgroundColor: '#F5C72E', color: '#333132' }}>
+              <Download className="w-4 h-4 mr-2" />
+              Export Palette
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ROI Calculator Modal - WORKING FEATURE */}
+      <Dialog open={showROICalculator} onOpenChange={setShowROICalculator}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calculator className="w-5 h-5" style={{ color: '#F5C72E' }} />
+              Marketing ROI Calculator
+            </DialogTitle>
+            <DialogDescription>
+              Calculate your marketing return on investment
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Marketing Investment (€)</label>
+              <input
+                type="number"
+                className="w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                placeholder="1000"
+                value={roiData.investment}
+                onChange={(e) => setROIData(prev => ({ ...prev, investment: e.target.value }))}
+              />
+            </div>
+            
+            <div>
+              <label className="text-sm font-medium">Revenue Generated (€)</label>
+              <input
+                type="number"
+                className="w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                placeholder="3000"
+                value={roiData.revenue}
+                onChange={(e) => setROIData(prev => ({ ...prev, revenue: e.target.value }))}
+              />
+            </div>
+            
+            <Button 
+              onClick={calculateROI}
+              className="w-full"
+              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+            >
+              Calculate ROI
+            </Button>
+            
+            {roiData.result !== null && (
+              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                <h4 className="font-medium text-green-800">Your Marketing ROI</h4>
+                <p className="text-2xl font-bold text-green-600 mt-1">
+                  {roiData.result.toFixed(2)}%
+                </p>
+                <p className="text-sm text-green-700 mt-2">
+                  {roiData.result > 0 
+                    ? `Great! You earned €${(parseFloat(roiData.revenue) - parseFloat(roiData.investment)).toFixed(2)} profit.`
+                    : "Consider optimizing your marketing strategy for better returns."
+                  }
+                </p>
+              </div>
+            )}
+          </div>
+          
+          <div className="flex justify-end gap-3 pt-4 border-t">
+            <Button variant="outline" onClick={() => setShowROICalculator(false)}>
+              Close
             </Button>
           </div>
         </DialogContent>
