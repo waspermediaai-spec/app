@@ -724,11 +724,15 @@ export const marketingPlans = pgTable("marketing_plans", {
   userId: integer("user_id").references(() => users.id),
   businessProfile: jsonb("business_profile").notNull(), // Complete onboarding data
   marketingPlan: jsonb("marketing_plan").notNull(), // Complete AI-generated plan
-  status: text("status").default("pending_review").notNull(), // draft, pending_review, approved, revision_required, in_progress
+  status: text("status").default("pending_review").notNull(), // draft, pending_review, approved, revision_required, approved_pending_user_confirmation, in_progress
   generatedWith: text("generated_with").default("grok-ai"), // AI service used (grok-ai, openai)
   reviewedBy: text("reviewed_by"), // Admin who reviewed the plan
   reviewNotes: text("review_notes"), // Admin review comments
   approvedAt: timestamp("approved_at"),
+  returnedToImpactUser: boolean("returned_to_impact_user").default(false), // New workflow step
+  returnedToImpactAt: timestamp("returned_to_impact_at"), // When plan was returned to Impact user
+  userConfirmedPlan: boolean("user_confirmed_plan").default(false), // Impact user confirms approved plan
+  userConfirmedAt: timestamp("user_confirmed_at"), // When user confirmed
   distributedToAccountManager: boolean("distributed_to_account_manager").default(false),
   distributedToSocialMedia: boolean("distributed_to_social_media").default(false),
   accountManagerNotifiedAt: timestamp("account_manager_notified_at"),

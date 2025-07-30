@@ -928,12 +928,56 @@ const ImpactDashboard = () => {
 
   // Simulate plan approval for testing (for demo purposes)
   const simulateApproval = () => {
-    setPlanStatus('approved');
+    setPlanStatus('approved_pending_user_confirmation');
     toast({
       title: 'Plan Approved! (Demo)',
-      description: 'Your marketing plan is now approved. You can create your execution checklist.',
+      description: 'Your marketing plan has been approved! Please confirm to forward to your Account Manager.',
     });
-  };
+  }
+
+  // Confirm approved plan and forward to Account Manager
+  const confirmApprovedPlan = async () => {
+    if (!marketingPlan?.planId) return;
+    
+    try {
+      const response = await fetch(`/api/impact/confirm-plan/${marketingPlan.planId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userConfirmation: true,
+          userNotes: "Plan approved and ready for team distribution"
+        })
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        setPlanStatus('approved_ready_for_account_manager');
+        
+        toast({
+          title: "Plan Confirmed",
+          description: result.message,
+        });
+        
+        // Show next step info
+        setTimeout(() => {
+          toast({
+            title: "Next Step",
+            description: result.nextStep,
+          });
+        }, 2000);
+      } else {
+        throw new Error('Failed to confirm plan');
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to confirm plan. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };;
 
   // Check user authentication and load data with fallback support
   const checkUserStatus = async () => {
@@ -2852,10 +2896,11 @@ const ImpactDashboard = () => {
                       </div>
                       
                       <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${planStatus === 'pending_review' ? 'bg-yellow-500 animate-pulse' : planStatus === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'pending_review' ? 'bg-yellow-500 animate-pulse' : planStatus === 'approved' || planStatus === 'approved_pending_user_confirmation' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
                         <span className="text-sm">Marketing Manager Review</span>
                         <Badge variant="outline" className="text-xs">
-                          {planStatus === 'pending_review' ? 'In Progress' : planStatus === 'approved' ? 'Approved' : 'Pending'}
+                          {planStatus === 'pending_review' ? 'In Progress' : 
+                           planStatus === 'approved' || planStatus === 'approved_pending_user_confirmation' ? 'Approved' : 'Pending'}
                         </Badge>
                         {planStatus === 'pending_review' && (
                           <Button
@@ -2868,38 +2913,45 @@ const ImpactDashboard = () => {
                           </Button>
                         )}
                       </div>
-                      
+
+                      {/* NEW STEP: User Confirmation */}
                       <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
-                        <span className="text-sm">Distribution to Account Manager</span>
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved_pending_user_confirmation' ? 'bg-yellow-500 animate-pulse' : planStatus === 'approved_ready_for_account_manager' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Plan Confirmation (You)</span>
                         <Badge variant="outline" className="text-xs">
-                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                          {planStatus === 'approved_pending_user_confirmation' ? 'Action Required' : 
+                           planStatus === 'approved_ready_for_account_manager' ? 'Confirmed' : 'Waiting'}
                         </Badge>
-                        {teamAssignment?.accountManager && (
-                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.accountManager})</span>
+                        {planStatus === 'approved_pending_user_confirmation' && (
+                          <Button
+                            onClick={() => confirmApprovedPlan()}
+                            size="sm"
+                            className="ml-2"
+                            style={{ backgroundColor: '#10B981', color: 'white' }}
+                          >
+                            Confirm & Forward to Account Manager
+                          </Button>
                         )}
                       </div>
                       
                       <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
-                        <span className="text-sm">Distribution to Social Media Manager</span>
+                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved_ready_for_account_manager' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                        <span className="text-sm">Account Manager Review</span>
                         <Badge variant="outline" className="text-xs">
-                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                          {planStatus === 'approved_ready_for_account_manager' ? 'In Progress' : 'Waiting'}
                         </Badge>
-                        {teamAssignment?.socialMediaManager && (
-                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.socialMediaManager})</span>
+                        {teamAssignment?.accountManagerId && (
+                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.accountManagerId})</span>
                         )}
                       </div>
                       
                       <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${planStatus === 'approved' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-300'}`}></div>
-                        <span className="text-sm">Distribution to Video Production Manager</span>
+                        <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+                        <span className="text-sm">Team Distribution (Account Manager Decision)</span>
                         <Badge variant="outline" className="text-xs">
-                          {planStatus === 'approved' ? 'In Progress' : 'Waiting'}
+                          Pending Account Manager
                         </Badge>
-                        {teamAssignment?.videoProductionManager && (
-                          <span className="text-xs text-gray-500 ml-2">(→ {teamAssignment.videoProductionManager})</span>
-                        )}
+                        <span className="text-xs text-gray-500 ml-2">(Social Media, Video Production, etc.)</span>
                       </div>
                     </div>
                   </CardContent>

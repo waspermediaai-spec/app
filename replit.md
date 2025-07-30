@@ -572,6 +572,16 @@ Complete version with extensive pricing section, 5 personas, and full-service ma
 - **Fixed Navigation Issues**: Resolved button display problems and validation errors with proper array handling for multi-select responses
 - **Strategic Business Focus**: Questionnaire designed to gather intelligence that directly translates into actionable, comprehensive marketing plans
 
+#### ✅ Enhanced User-to-User Communication Workflow for Impact Plans (July 30, 2025)
+- **Improved Workflow Logic**: Updated the Impact plan workflow to be more business-logical: Impact User → Master Admin → Marketing Manager → Back to Impact User for CONFIRMATION → Account Manager → Account Manager decides team distribution
+- **User Confirmation Step**: Added mandatory user confirmation step after plan approval, giving Impact clients control over when their plan moves to the Account Manager
+- **Account Manager Distribution Control**: Account Manager now decides which team members to involve (Social Media, Video Production, Video Editor, Production Manager) instead of automatic distribution
+- **Enhanced Database Schema**: Added `returnedToImpactUser`, `returnedToImpactAt`, `userConfirmedPlan`, `userConfirmedAt` fields to support the improved workflow
+- **New API Endpoints**: Created `/api/impact/confirm-plan/:planId` for Impact users to confirm approved plans before forwarding to Account Manager
+- **Updated Status Tracking**: New status `approved_pending_user_confirmation` and `approved_ready_for_account_manager` for better workflow visibility
+- **Enhanced Dashboard Display**: Impact dashboard now shows 4-step workflow with user confirmation button and Account Manager decision-making step
+- **User-to-User Communication**: Complete traceability showing which specific team members (admin → sidra.manager → dace) are involved at each step
+
 #### ✅ Complete Impact Plan Implementation with Comprehensive AI-Powered Marketing Workflow (July 29, 2025)
 - **Revolutionary Trend-Aware Marketing Plans**: Successfully implemented cutting-edge marketing intelligence using xAI's Grok-2-1212 model for trend-aware, emotionally-driven marketing plans with comprehensive competitor intelligence analysis
 - **Complete End-to-End Workflow**: Built comprehensive system from questionnaire → marketing plan generation → admin approval → automated checklist creation → weekly task distribution

@@ -56,7 +56,7 @@ async function notifyMarketingManagerForReview(marketingPlan: MarketingPlan, bus
   }
 }
 
-// Team Distribution Function for approved marketing plans with user-to-user communication
+// Team Distribution Function - Updated workflow: Impact User → Account Manager → Team Distribution
 async function distributePlanToAssignedTeam(plan: any, reviewNotes: string, reviewerName: string) {
   try {
     const userId = plan.userId;
@@ -69,32 +69,28 @@ async function distributePlanToAssignedTeam(plan: any, reviewNotes: string, revi
       return false;
     }
 
-    console.log(`[TEAM DISTRIBUTION] Approved plan ${plan.planId} being distributed to team:`);
-    console.log(`- Account Manager: ${assignment.accountManager}`);
-    console.log(`- Social Media Manager: ${assignment.socialMediaManager}`);
-    console.log(`- Video Production Manager: ${assignment.videoProductionManager}`);
-    console.log(`- Marketing Manager: ${assignment.marketingManager}`);
+    console.log(`[IMPROVED WORKFLOW] Plan ${plan.planId} approved - starting user-to-user distribution:`);
+    console.log(`Step 1: Plan approved → returning to Impact user ${userId}`);
+    console.log(`Step 2: Impact user confirms → forwarding to Account Manager: ${assignment.accountManager}`);
+    console.log(`Step 3: Account Manager will decide team distribution (Social Media, Video Production, etc.)`);
     
-    // Update marketing plan to show it's been distributed
+    // Update marketing plan - only mark as returned to Impact user initially
     await db.update(marketingPlans)
       .set({
-        distributedToAccountManager: true,
-        distributedToSocialMedia: true,
-        accountManagerNotifiedAt: new Date(),
-        socialMediaNotifiedAt: new Date(),
+        status: 'approved_pending_user_confirmation', // New status for this workflow step
+        returnedToImpactUser: true,
+        returnedToImpactAt: new Date(),
         reviewedBy: reviewerName,
         reviewNotes: reviewNotes,
         approvedAt: new Date()
       })
       .where(eq(marketingPlans.planId, plan.planId));
 
-    // First, send notification back to Impact user that plan is approved
-    console.log(`[USER NOTIFICATION] Plan ${plan.planId} approved - notifying Impact user ${userId}`);
+    // Step 1: Notify Impact user that plan is approved and ready for confirmation
+    console.log(`[STEP 1] Plan ${plan.planId} approved - notifying Impact user for confirmation`);
     
-    // Then distribute to individual assigned team members via user communication
-    console.log(`[TEAM NOTIFICATION] Distributing to Account Manager user: ${assignment.accountManager}`);
-    console.log(`[TEAM NOTIFICATION] Distributing to Social Media user: ${assignment.socialMediaManager}`);
-    console.log(`[TEAM NOTIFICATION] Distributing to Video Production user: ${assignment.videoProductionManager}`);
+    // Account Manager will only be notified after Impact user confirms
+    console.log(`[STEP 2] Waiting for Impact user confirmation before notifying Account Manager: ${assignment.accountManager}`);
     
     return true;
   } catch (error) {
@@ -7382,6 +7378,54 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
     } catch (error) {
       console.error('Error reviewing marketing plan:', error);
       res.status(500).json({ error: 'Failed to review marketing plan' });
+    }
+  });
+
+  // Impact User Confirms Approved Plan - Updated Workflow Step 2
+  app.post('/api/impact/confirm-plan/:planId', async (req, res) => {
+    try {
+      const planId = req.params.planId;
+      const { userConfirmation, userNotes } = req.body;
+      
+      if (!userConfirmation) {
+        return res.status(400).json({ error: 'User confirmation required' });
+      }
+
+      // Get the plan and team assignment
+      const [plan] = await db.select().from(marketingPlans).where(eq(marketingPlans.planId, planId));
+      if (!plan) {
+        return res.status(404).json({ error: 'Marketing plan not found' });
+      }
+
+      const [assignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, plan.userId));
+      if (!assignment) {
+        return res.status(404).json({ error: 'Team assignment not found' });
+      }
+
+      // Update plan to show user confirmed - now ready for Account Manager
+      await db.update(marketingPlans)
+        .set({
+          status: 'approved_ready_for_account_manager',
+          userConfirmedPlan: true,
+          userConfirmedAt: new Date(),
+          reviewNotes: userNotes || plan.reviewNotes
+        })
+        .where(eq(marketingPlans.planId, planId));
+
+      console.log(`[WORKFLOW STEP 2] Impact user confirmed plan ${planId}`);
+      console.log(`[WORKFLOW STEP 3] Forwarding to Account Manager: ${assignment.accountManagerId}`);
+      
+      // Now the Account Manager gets notified
+      console.log(`[ACCOUNT MANAGER NOTIFICATION] Plan ${planId} ready for Account Manager: ${assignment.accountManagerId}`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Plan confirmed and forwarded to Account Manager',
+        nextStep: `Account Manager (${assignment.accountManagerId}) will now decide team distribution`
+      });
+    } catch (error) {
+      console.error('Error confirming plan:', error);
+      res.status(500).json({ error: 'Failed to confirm plan' });
     }
   });
 
