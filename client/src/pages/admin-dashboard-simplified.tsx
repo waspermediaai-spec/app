@@ -545,7 +545,7 @@ const AdminDashboard = () => {
       setShowAddStaff(false);
       toast({
         title: "Staff Member Added Successfully",
-        description: `${data.staff.name} has been created with dashboard access.`
+        description: `${data.staff.name} has been created with username: ${data.staff.username} (Default password: staff2025)`
       });
     },
     onError: (error: any) => {

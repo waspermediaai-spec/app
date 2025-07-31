@@ -274,6 +274,11 @@ export const createStaffMember = async (staffData: {
     throw new Error('Staff member with this username already exists');
   }
 
+  // Validate password
+  if (!staffData.password || typeof staffData.password !== 'string') {
+    throw new Error('Password is required and must be a string');
+  }
+
   // Default to Ireland location and EUR currency if not specified
   const location = staffData.location || 'ireland';
   const currency = staffData.currency || 'EUR';

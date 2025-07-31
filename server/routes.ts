@@ -5112,14 +5112,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         });
       }
 
+      // Generate username from name (lowercase, replace spaces with dots)
+      const username = name.toLowerCase().replace(/\s+/g, '.');
+      
+      // Generate default password (can be changed later)
+      const defaultPassword = 'staff2025';
+
       const staff = await createStaffMember({
+        username,
         name,
         email,
         role,
         department,
+        password: defaultPassword,
         location,
-        currency,
-        permissions: 'standard'
+        currency
       });
       
       res.json({
