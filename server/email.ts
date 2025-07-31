@@ -139,8 +139,8 @@ export async function sendMarketingEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: 'team@wasper.ai',
-        name: 'Wasper Media Team'
+        email: process.env.SENDGRID_FROM_EMAIL || 'team@wasper.ai',
+        name: process.env.SENDGRID_FROM_NAME || 'Wasper Media Team'
       },
       subject: data.subject,
       html: htmlContent.replace('{{to}}', data.to),
@@ -173,8 +173,8 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: 'noreply@wasper.ai',
-        name: 'Wasper.ai System'
+        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@wasper.ai',
+        name: process.env.SENDGRID_FROM_NAME || 'Wasper.ai System'
       },
       subject: data.subject,
       html: htmlContent.replace('{{to}}', data.to),
@@ -190,6 +190,9 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
     return true;
   } catch (error) {
     console.error('SendGrid system email error:', error);
+    if (error.response && error.response.body) {
+      console.error('SendGrid error details:', JSON.stringify(error.response.body, null, 2));
+    }
     return false;
   }
 }
@@ -269,6 +272,44 @@ export async function sendBulkMarketingEmail(
 
   console.log(`📧 Bulk email complete: ${sent} sent, ${failed} failed`);
   return { sent, failed };
+}
+
+// Send staff creation notification email
+export async function sendStaffCreationEmail(email: string, staffDetails: {
+  name: string;
+  username: string;
+  password: string;
+  role: string;
+  department: string;
+}): Promise<boolean> {
+  return await sendSystemEmail({
+    to: email,
+    subject: 'Welcome to Wasper.ai Team - Your Dashboard Access',
+    content: `Hi ${staffDetails.name},
+
+Welcome to the Wasper.ai team! You've been added as a ${staffDetails.role} in the ${staffDetails.department} department.
+
+**Your Dashboard Login Credentials:**
+- Username: ${staffDetails.username}
+- Password: ${staffDetails.password}
+- Role: ${staffDetails.role}
+- Department: ${staffDetails.department}
+
+**Getting Started:**
+1. Log in to your staff dashboard using the credentials above
+2. Complete your profile setup
+3. Review your department's current projects
+4. Connect with your team lead for onboarding
+
+For security, please change your password after your first login.
+
+If you have any questions or need technical support, contact our IT team.`,
+    type: 'system',
+    cta: {
+      text: 'Access Staff Dashboard',
+      url: `${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login`
+    }
+  });
 }
 
 // Send payment due notification email

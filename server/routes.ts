@@ -8,7 +8,7 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, analyzeMarketingChannelsEffectiveness, analyzeMarketingChallenges, analyzeCustomerAcquisition, analyzeUniqueValueProposition, analyzeContentStrategy, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail } from "./email";
+import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment, userBillingPeriods } from "@shared/schema";
@@ -5128,6 +5128,21 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
         location,
         currency
       });
+
+      // Send welcome email to the new staff member
+      try {
+        await sendStaffCreationEmail(email, {
+          name,
+          username,
+          password: defaultPassword,
+          role,
+          department
+        });
+        console.log(`📧 Staff welcome email sent to ${email}`);
+      } catch (emailError) {
+        console.error('Failed to send staff welcome email:', emailError);
+        // Don't fail the entire request if email fails
+      }
       
       res.json({
         success: true,
@@ -5342,73 +5357,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  // Add new staff member endpoint for admin (SECURE VERSION)
-  app.post("/api/admin/add-staff", checkAdminAuth, async (req, res) => {
-    try {
-      const { 
-        name, 
-        email, 
-        role = 'Marketing Manager', 
-        department = 'Marketing', 
-        permissions = 'standard',
-        location = 'ireland',
-        currency = 'EUR'
-      } = req.body;
 
-      if (!name || !email) {
-        return res.status(400).json({ error: "Name and email are required" });
-      }
-
-      // Generate username from name (ensure uniqueness)
-      const baseUsername = name.toLowerCase().replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '');
-      let username = baseUsername;
-      let counter = 1;
-      
-      // Check for username uniqueness in database
-      const { createSecureStaffMember } = require('./secure-staff-auth');
-      
-      try {
-        const result = await createSecureStaffMember({
-          username,
-          email,
-          name,
-          role,
-          department,
-          permissions,
-          location,
-          currency,
-          createdBy: req.adminUser?.username || 'admin'
-        });
-
-        // SECURITY: Do not log the password in production
-
-        res.json({
-          success: true,
-          staff: {
-            id: result.staff.id,
-            name: result.staff.name,
-            email: result.staff.email,
-            role: result.staff.role,
-            department: result.staff.department,
-            username: result.staff.username,
-            permissions: result.staff.permissions,
-            temporaryPassword: result.temporaryPassword, // Only returned once
-            location: result.staff.location,
-            currency: result.staff.currency,
-            mustChangePassword: result.staff.mustChangePassword
-          }
-        });
-      } catch (dbError: any) {
-        if (dbError.code === '23505') { // Unique constraint violation
-          return res.status(409).json({ error: "Username or email already exists" });
-        }
-        throw dbError;
-      }
-    } catch (error) {
-      // console.error('Add staff error:', error);
-      res.status(500).json({ error: "Failed to create staff member" });
-    }
-  });
 
   app.get("/api/admin/system-health", async (req, res) => {
     const startTime = Date.now();
