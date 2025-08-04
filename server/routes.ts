@@ -6222,7 +6222,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
   });
 
   // Staff management API endpoints
-  app.get("/api/admin/staff-members", checkAdminAuth, async (req, res) => {
+  app.get("/api/admin/staff-members", secureAdminAuth, async (req, res) => {
     try {
       const staff = await getAllStaffMembers();
       
@@ -6252,7 +6252,7 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
     }
   });
 
-  app.post("/api/admin/add-staff", checkAdminAuth, async (req, res) => {
+  app.post("/api/admin/add-staff", secureAdminAuth, async (req, res) => {
     try {
       const { name, email, role, department, location = 'ireland', currency = 'EUR' } = req.body;
       

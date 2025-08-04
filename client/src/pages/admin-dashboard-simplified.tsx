@@ -195,10 +195,11 @@ const AdminDashboard = () => {
   const { data: staffData, isLoading: staffMembersLoading, refetch: refetchStaff } = useQuery({
     queryKey: ['/api/admin/staff-members'],
     queryFn: async () => {
+      const adminToken = localStorage.getItem('adminToken');
       const response = await fetch('/api/admin/staff-members', {
-        credentials: 'include', // Include HTTP-only cookies
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
         }
       });
       if (!response.ok) {
