@@ -379,7 +379,7 @@ Our AI marketing experts are ready to help you grow your business with data-driv
     type: 'system',
     cta: {
       text: 'Access Your Dashboard',
-      url: `${process.env.FRONTEND_URL || 'https://wasper.ai'}/dashboard`
+      url: `https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/dashboard`
     }
   });
 }
@@ -513,7 +513,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" 
+            <a href="https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/staff-login" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               Access Your Staff Dashboard
             </a>
@@ -1236,7 +1236,7 @@ export async function sendWhatsAppBackupEmail(
 // Send password reset email
 export async function sendPasswordResetEmail(email: string, resetToken: string, userType: 'staff' | 'customer' = 'customer'): Promise<boolean> {
   try {
-    const resetUrl = `${process.env.FRONTEND_URL || 'https://wasper.ai'}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+    const resetUrl = `https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
     
     const premiumContent = `
       <div class="welcome-title">🔐 Password Reset Request</div>
