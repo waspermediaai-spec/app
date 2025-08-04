@@ -518,9 +518,9 @@ const AdminDashboard = () => {
       const response = await fetch('/api/admin/add-staff', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
+        credentials: 'include', // Include cookies for admin session authentication
         body: JSON.stringify(staffData)
       });
       if (!response.ok) {

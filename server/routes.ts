@@ -800,6 +800,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add staff endpoint for admin dashboard 
+  app.post('/api/admin/add-staff', secureAdminAuth, async (req, res) => {
+    try {
+      const { name, email, role, department, location = 'ireland', currency = 'EUR' } = req.body;
+      
+      if (!name || !email || !role || !department) {
+        return res.status(400).json({ error: 'Name, email, role, and department are required' });
+      }
+
+      // Generate username from email (before @ symbol)
+      const username = email.split('@')[0].toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
+      
+      // Generate temporary password 
+      const tempPassword = 'staff2025';
+
+      // Check if username already exists
+      try {
+        const existingStaffDb = await db.select().from(staffMembers).where(eq(staffMembers.username, username)).limit(1);
+        if (existingStaffDb.length > 0) {
+          return res.status(409).json({ error: 'Username already exists - user with this email may already exist' });
+        }
+      } catch (dbError) {
+        console.error('Database check error:', dbError);
+      }
+
+      const newStaff = await createStaffMember({
+        username,
+        name,
+        email,  
+        role,
+        department,
+        password: tempPassword
+      });
+
+      // Send welcome email to new staff member
+      await sendStaffCreationEmail(email, {
+        name,
+        username,
+        temporaryPassword: tempPassword,
+        role,
+        department,
+        location: location === 'ireland' ? 'Ireland' : 'Pakistan',
+        currency: currency === 'EUR' ? 'EUR' : 'PKR'
+      });
+
+      console.log(`✅ Staff member created: ${name} (${username}) - ${role} in ${department}`);
+
+      res.json({ 
+        message: 'Staff member created successfully',
+        staff: {
+          username,
+          name,
+          email,
+          role,
+          department,
+          location,
+          currency,
+          temporaryPassword: tempPassword
+        }
+      });
+    } catch (error) {
+      console.error('Create staff member error:', error);
+      res.status(500).json({ error: 'Failed to create staff member' });
+    }
+  });
+
   // Create new staff member (admin only) - Enhanced with database integration
   app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
     try {
