@@ -31,6 +31,7 @@ import SocialMediaDashboard from "@/pages/departments/social-media-dashboard";
 import AccountManagerDashboard from "@/pages/departments/account-manager-dashboard";
 import ClientDetails from "@/pages/client-details";
 import CreativeDesignDashboard from "@/pages/departments/creative-design-dashboard";
+import StaffDashboard from "@/pages/staff-dashboard";
 
 import AboutPage from "@/pages/about";
 import HowItWorksPage from "@/pages/how-it-works";
@@ -65,13 +66,19 @@ function Router() {
       <Route path="/collaboration-tracker" component={CollaborationTracker} />
       <Route path="/wasper-ai-business" component={WasperAIBusinessDashboard} />
       <Route path="/staff-login" component={StaffLogin} />
-      <Route path="/staff-dashboard" component={SocialMediaDashboard} />
-      <Route path="/video-production-dashboard" component={VideoProductionDashboard} />
-      <Route path="/creative-design-dashboard" component={CreativeDesignDashboard} />
       
-      {/* Department Dashboards */}
+      {/* Dynamic Staff Dashboard Routes - Each staff gets personalized dashboard */}
+      <Route path="/staff-dashboard" component={StaffDashboard} />
+      <Route path="/staff-dashboard/social-media" component={SocialMediaDashboard} />
+      <Route path="/staff-dashboard/account-manager" component={AccountManagerDashboard} />
+      <Route path="/staff-dashboard/creative-design" component={CreativeDesignDashboard} />
+      <Route path="/staff-dashboard/video-production" component={VideoProductionDashboard} />
+      
+      {/* Legacy Department Dashboard Routes */}
       <Route path="/social-media-dashboard" component={SocialMediaDashboard} />
       <Route path="/account-manager-dashboard" component={AccountManagerDashboard} />
+      <Route path="/video-production-dashboard" component={VideoProductionDashboard} />
+      <Route path="/creative-design-dashboard" component={CreativeDesignDashboard} />
       <Route path="/departments/account-manager-dashboard" component={AccountManagerDashboard} />
       <Route path="/departments/social-media-dashboard" component={SocialMediaDashboard} />
       <Route path="/client-details/:id" component={ClientDetails} />

@@ -431,6 +431,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get staff profile for dashboard routing
+  app.get('/api/staff/profile', staffAuthMiddleware, (req, res) => {
+    try {
+      const staffUser = req.staffUser;
+      if (!staffUser) {
+        return res.status(401).json({ error: 'No staff user found' });
+      }
+
+      console.log(`📋 Staff profile requested: ${staffUser.name} (${staffUser.role}) - ${staffUser.department}`);
+      res.json(staffUser);
+    } catch (error) {
+      console.error('Error fetching staff profile:', error);
+      res.status(500).json({ error: 'Failed to fetch profile' });
+    }
+  });
+
   // Get all staff members from database (for admin use)
   app.get('/api/staff/all', checkAdminAuth, async (req, res) => {
     try {
