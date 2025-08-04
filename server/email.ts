@@ -480,11 +480,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
       <table width="100%" style="margin: 20px 0;">
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px;">
-              <tr>
-                <td style="text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; padding: 0; margin: 0;">1</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; color: #000000; font-weight: bold; font-size: 14px; padding-top: 8px; padding-left: 11px; font-family: Arial, sans-serif;">1</div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Log in to your staff dashboard using the credentials above
@@ -492,11 +488,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px;">
-              <tr>
-                <td style="text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; padding: 0; margin: 0;">2</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; color: #000000; font-weight: bold; font-size: 14px; padding-top: 8px; padding-left: 11px; font-family: Arial, sans-serif;">2</div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Complete your profile setup and personal preferences
@@ -504,11 +496,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px;">
-              <tr>
-                <td style="text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; padding: 0; margin: 0;">3</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; color: #000000; font-weight: bold; font-size: 14px; padding-top: 8px; padding-left: 11px; font-family: Arial, sans-serif;">3</div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Review your department's current projects and active campaigns
@@ -516,11 +504,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px;">
-              <tr>
-                <td style="text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; padding: 0; margin: 0;">4</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; color: #000000; font-weight: bold; font-size: 14px; padding-top: 8px; padding-left: 11px; font-family: Arial, sans-serif;">4</div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Connect with your team lead for personalized onboarding
