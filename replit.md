@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 - **AI Integration**: OpenAI GPT-4o and xAI's Grok-2-1212 model for marketing consultation, plan generation, and intelligent analysis.
 - **Email Service**: SendGrid with comprehensive premium branded email system including task assignments, holiday request notifications, project team assignments, attendance alerts, department updates, invoice reminders, WhatsApp backup emails, and staff welcome messages. All emails use professional Wasper.ai branding with noreply@wasper.ai as the verified sender address for guaranteed delivery. Optimized configuration with 5-second timeout and proper tracking settings for instant email delivery. Proper domain routing configuration ensures all email links route to wasper.ai in production.
 - **Session Management**: In-memory storage with rate limiting.
-- **Authentication**: JWT-based authentication for admin and staff, Supabase for customer users. Bcrypt hashing for password security.
+- **Authentication**: Enhanced secure authentication system with database-backed admin accounts featuring HTTP-only cookies, IP tracking, activity logging, password reset capabilities, and security questions. JWT-based authentication for staff, Supabase for customer users. Bcrypt hashing for password security. Fallback support for legacy admin authentication during transition period.
 - **Deployment**: Designed for serverless deployment, with static assets served from `dist/public`.
 
 ### Key Features & System Design
@@ -38,7 +38,7 @@ Preferred communication style: Simple, everyday language.
 - **Social Media Dashboard**: Advanced features for Impact clients including Google Drive and WeTransfer integration for content management, content calendar, and direct social platform management.
 - **Impact Plan Workflow**: Multi-step workflow for Impact clients including plan generation, admin approval, user confirmation, and Account Manager distribution of tasks to the wider team. Includes a comprehensive Impact Plan Team Assignment System.
 - **Branding Hub**: For Impact clients, includes AI Brand Kit Generator (logo, color palette, typography), Marketing Asset Creator (social posts, email templates), Brand Guidelines Manager, and Advanced Marketing Tools (ROI Calculator, A/B Test Manager, Audience Builder).
-- **Security**: GDPR-compliant cookie consent, XSS protection, Zod validation, JWT authentication, bcrypt hashing, role-based access control, and user data isolation for dashboards.
+- **Security**: Enhanced security framework with GDPR-compliant cookie consent, XSS protection, Zod validation, secure admin authentication with HTTP-only cookies, IP tracking, user agent logging, activity auditing, password reset tokens, security questions for account recovery, bcrypt hashing, role-based access control, and user data isolation for dashboards. Comprehensive admin activity logging and audit trail system.
 - **Domain Configuration**: Centralized domain routing system (server/config.ts) that automatically routes to wasper.ai in production while supporting development environments. All email templates and password reset flows use proper domain configuration.
 - **Hosting Considerations**: Designed for serverless deployment.
 

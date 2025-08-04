@@ -38,11 +38,15 @@ const AdminLogin = () => {
     console.log('Login attempt with:', { username: credentials.username, password: credentials.password ? '***masked***' : 'empty' });
 
     try {
-      // First try admin login
+      // Try enhanced secure admin login first (supports both email and username)
       const adminResponse = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials),
+        body: JSON.stringify({
+          emailOrUsername: credentials.username, // Support both email and username
+          username: credentials.username, // Legacy support
+          password: credentials.password
+        }),
       });
       
       console.log('Admin response status:', adminResponse.status);
@@ -61,10 +65,23 @@ const AdminLogin = () => {
           localStorage.removeItem('wasper_saved_credentials');
         }
         
+        // Enhanced success message based on auth type
+        const authType = adminData.authType || 'legacy';
+        const securityLevel = adminData.securityLevel || 'basic';
+        
         toast({
-          title: 'Admin Login Successful',
-          description: 'Welcome to the Master Dashboard!',
+          title: authType === 'secure' ? 'Secure Admin Login Successful' : 'Admin Login Successful',
+          description: authType === 'secure' 
+            ? `Welcome ${adminData.user?.firstName || adminData.user?.username}! Enhanced security active.`
+            : 'Welcome to the Master Dashboard!',
         });
+
+        console.log(`✅ Admin authenticated via ${authType} system (${securityLevel} security)`);
+        
+        // Log security level for debugging
+        if (authType === 'secure') {
+          console.log('🔒 Enhanced security features active: HTTP-only cookies, activity logging, password reset capability');
+        }
 
         setLocation('/admin-dashboard');
         return;

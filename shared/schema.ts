@@ -240,6 +240,50 @@ export const accountSeats = pgTable("account_seats", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Secure Admin System with Email-Based Authentication
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").unique().notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  username: text("username").unique().notNull(),
+  passwordHash: text("password_hash").notNull(), // bcrypt hashed password
+  role: text("role").notNull().default("admin"), // admin, super_admin, marketing_manager
+  department: text("department").default("operations"),
+  isActive: boolean("is_active").default(true),
+  mustChangePassword: boolean("must_change_password").default(true),
+  lastLogin: timestamp("last_login"),
+  loginAttempts: integer("login_attempts").default(0),
+  lockedUntil: timestamp("locked_until"), // Account lockout
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  twoFactorSecret: text("two_factor_secret"), // TOTP secret key
+  backupCodes: jsonb("backup_codes"), // Array of backup codes
+  securityQuestion1: text("security_question_1"),
+  securityAnswer1Hash: text("security_answer_1_hash"), // bcrypt hashed
+  securityQuestion2: text("security_question_2"),
+  securityAnswer2Hash: text("security_answer_2_hash"), // bcrypt hashed
+  passwordResetToken: text("password_reset_token"),
+  passwordResetExpires: timestamp("password_reset_expires"),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Admin audit logging for security compliance  
+export const adminAuditLog = pgTable("admin_audit_log", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id").references(() => adminUsers.id),
+  adminEmail: text("admin_email").notNull(),
+  action: text("action").notNull(), // login, logout, password_change, user_create, etc.
+  actionDetails: jsonb("action_details"), // Additional context data
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  sessionId: text("session_id"),
+  success: boolean("success").default(true),
+  errorMessage: text("error_message"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
 // Gamified Department Collaboration System
 export const collaborationTasks = pgTable("collaboration_tasks", {
   id: serial("id").primaryKey(),
@@ -779,6 +823,32 @@ export type InsertPlanReviewNotification = z.infer<typeof insertPlanReviewNotifi
 export type MarketingPlan = typeof marketingPlans.$inferSelect;
 export type PlanReviewNotification = typeof planReviewNotifications.$inferSelect;
 
+// Admin user types
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = typeof adminUsers.$inferInsert;
+
+export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  passwordHash: true, // Password will be hashed before insert
+  passwordResetToken: true,
+  passwordResetExpires: true,
+});
+
+export type InsertAdminUserType = z.infer<typeof insertAdminUserSchema>;
+
+// Admin audit log types
+export type AdminAuditLog = typeof adminAuditLog.$inferSelect;
+export type InsertAdminAuditLog = typeof adminAuditLog.$inferInsert;
+
+// Type exports for use across the application
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+
+export const insertUserSchema = createInsertSchema(users);
+export type InsertUserType = z.infer<typeof insertUserSchema>;
+
 // Real content calendar entries
 export const contentCalendarEntries = pgTable("content_calendar_entries", {
   id: serial("id").primaryKey(),
@@ -824,11 +894,6 @@ export const userBillingPeriods = pgTable("user_billing_periods", {
 });
 
 // Schema validations for new tables
-export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
 export const insertChecklistSchema = createInsertSchema(marketingChecklists).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertChecklist = z.infer<typeof insertChecklistSchema>;

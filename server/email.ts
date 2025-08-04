@@ -405,6 +405,52 @@ Our AI marketing experts are ready to help you grow your business with data-driv
   });
 }
 
+// Send admin account creation welcome email
+export async function sendAdminWelcomeEmail(email: string, adminName: string, temporaryPassword: string, role: string): Promise<boolean> {
+  return await sendSystemEmail({
+    to: email,
+    subject: `Welcome to Wasper.ai Admin Dashboard - Secure Account Created`,
+    content: `<div class="welcome-title">🛡️ Admin Account Created</div>
+      
+      <div class="welcome-text">
+        Hello ${adminName},<br><br>
+        Your secure admin account for Wasper.ai has been successfully created with <strong>${role}</strong> privileges.
+      </div>
+
+      <div style="margin: 25px 0; padding: 25px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #F5C72E;">
+        <h3 style="color: #333; margin: 0 0 15px 0; font-size: 18px;">🔐 Login Credentials</h3>
+        <p style="color: #666; margin: 8px 0; font-size: 16px;"><strong>Email:</strong> ${email}</p>
+        <p style="color: #666; margin: 8px 0; font-size: 16px;"><strong>Temporary Password:</strong> <code style="background: #e9ecef; padding: 4px 8px; border-radius: 4px; font-family: monospace; color: #d63384;">${temporaryPassword}</code></p>
+      </div>
+
+      <div style="margin: 30px 0; padding: 25px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+        <h3 style="color: #856404; margin: 0 0 15px 0; font-size: 18px;">⚠️ Security Requirements</h3>
+        <ul style="color: #856404; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6;">
+          <li><strong>Must change password</strong> on first login</li>
+          <li><strong>Set up security questions</strong> for account recovery</li>
+          <li><strong>Review security settings</strong> and enable 2FA if required</li>
+          <li><strong>Temporary password expires</strong> in 24 hours</li>
+        </ul>
+      </div>
+
+      <div style="margin: 30px 0; padding: 20px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #2196f3;">
+        <h4 style="color: #1976d2; margin: 0 0 10px 0; font-size: 16px;">Admin Dashboard Features:</h4>
+        <ul style="color: #1565c0; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5;">
+          <li>User management and subscription oversight</li>
+          <li>Revenue analytics and financial reporting</li>
+          <li>Marketing plan review and approval system</li>
+          <li>Staff management and audit logging</li>
+          <li>System security and compliance tools</li>
+        </ul>
+      </div>`,
+    type: 'system',
+    cta: {
+      text: 'Access Admin Dashboard',
+      url: getEmailUrls().baseUrl + '/admin-login'
+    }
+  });
+}
+
 // Send bulk marketing email to all users
 export async function sendBulkMarketingEmail(
   users: Array<{ email: string; name?: string }>, 

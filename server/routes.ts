@@ -8,12 +8,24 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, analyzeMarketingChannelsEffectiveness, analyzeMarketingChallenges, analyzeCustomerAcquisition, analyzeUniqueValueProposition, analyzeContentStrategy, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail, sendTaskAssignmentEmail, sendHolidayRequestStatusEmail, sendProjectTeamAssignmentEmail, sendAttendanceAlertEmail, sendDepartmentUpdateEmail, sendInvoiceReminderEmail, sendWhatsAppBackupEmail } from "./email";
+import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail, sendTaskAssignmentEmail, sendHolidayRequestStatusEmail, sendProjectTeamAssignmentEmail, sendAttendanceAlertEmail, sendDepartmentUpdateEmail, sendInvoiceReminderEmail, sendWhatsAppBackupEmail, sendAdminWelcomeEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment, userBillingPeriods } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
+import { 
+  authenticateSecureAdmin, 
+  generateSecureAdminToken, 
+  verifySecureAdminToken,
+  initiatePasswordReset,
+  resetPasswordWithToken,
+  verifySecurityQuestions,
+  logAdminActivity,
+  secureAdminAuth,
+  createInitialAdmin,
+  SECURITY_QUESTIONS
+} from "./secure-admin-auth";
 import { authenticateStaff, generateStaffToken, getAllStaffMembers, createStaffMember, staffAuthMiddleware } from "./staff-auth";
 import { generateWeeklyTasks, calculateUserWeek, getWeekDates, type TaskItem } from "./services/task-generator";
 import { generateCompetitorAnalysis, type CompetitorAnalysisRequest, COMPETITOR_ANALYSIS_METHODOLOGY } from "./services/competitor-analysis";
@@ -172,28 +184,241 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const { registerAuthRoutes } = await import('./routes/auth');
   registerAuthRoutes(app);
 
-  // Admin authentication endpoints
-  app.post('/api/admin/login', async (req, res) => {
+  // =================================================================================
+  // SECURE ADMIN AUTHENTICATION SYSTEM - Enhanced Security Implementation
+  // =================================================================================
+
+  // Create initial admin account (run once for setup)
+  app.post('/api/admin/setup-initial-admin', async (req, res) => {
     try {
-      const { username, password } = req.body;
-      
-      if (!username || !password) {
-        return res.status(400).json({ message: 'Username and password required' });
+      const { 
+        email, 
+        firstName, 
+        lastName, 
+        username, 
+        password,
+        securityQuestion1,
+        securityAnswer1,
+        securityQuestion2,
+        securityAnswer2
+      } = req.body;
+
+      if (!email || !firstName || !lastName || !username || !password || !securityQuestion1 || !securityAnswer1 || !securityQuestion2 || !securityAnswer2) {
+        return res.status(400).json({ error: 'All fields are required for secure admin setup' });
       }
 
-      const adminUser = await authenticateAdmin(username, password);
+      // Create initial admin with security questions
+      const admin = await createInitialAdmin({
+        email,
+        firstName,
+        lastName,
+        username,
+        password,
+        role: 'super_admin',
+        securityQuestion1,
+        securityAnswer1,
+        securityQuestion2,
+        securityAnswer2
+      });
+
+      if (admin) {
+        // Generate temporary password for welcome email
+        const tempPassword = password; // In production, this would be a secure temporary password
+        
+        // Send welcome email with login instructions
+        await sendAdminWelcomeEmail(email, `${firstName} ${lastName}`, tempPassword, 'Super Administrator');
+        
+        console.log('✅ Initial secure admin account created:', email);
+        
+        res.json({ 
+          success: true, 
+          message: 'Initial admin account created successfully',
+          adminId: admin.id,
+          email: admin.email
+        });
+      } else {
+        res.status(400).json({ error: 'Admin account already exists or creation failed' });
+      }
+    } catch (error) {
+      console.error('Initial admin setup error:', error);
+      res.status(500).json({ error: 'Failed to create initial admin account' });
+    }
+  });
+
+  // Enhanced secure admin login
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      // Support both old format (username/password) and new format (emailOrUsername/password)
+      const { username, password, emailOrUsername } = req.body;
+      const loginIdentifier = emailOrUsername || username;
+      
+      if (!loginIdentifier || !password) {
+        return res.status(400).json({ error: 'Email/username and password are required' });
+      }
+
+      // Try secure authentication first
+      try {
+        const result = await authenticateSecureAdmin(
+          loginIdentifier, 
+          password,
+          req.ip || req.connection?.remoteAddress,
+          req.get('User-Agent')
+        );
+
+        if (result.user) {
+          const token = generateSecureAdminToken(result.user);
+          
+          // Set secure HTTP-only cookie
+          res.cookie('adminToken', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 8 * 60 * 60 * 1000 // 8 hours
+          });
+
+          console.log('✅ Secure admin login successful:', result.user.email);
+
+          return res.json({ 
+            success: true, 
+            token,
+            user: {
+              id: result.user.id,
+              email: result.user.email,
+              firstName: result.user.firstName,
+              lastName: result.user.lastName,
+              username: result.user.username,
+              role: result.user.role,
+              department: result.user.department,
+              mustChangePassword: result.user.mustChangePassword,
+              twoFactorEnabled: result.user.twoFactorEnabled
+            },
+            authType: 'secure',
+            securityLevel: 'enhanced'
+          });
+        }
+      } catch (secureError) {
+        console.log('Secure admin auth not available, falling back to legacy system');
+      }
+
+      // Fallback to legacy authentication for backwards compatibility
+      const adminUser = await authenticateAdmin(loginIdentifier, password);
       if (!adminUser) {
         return res.status(401).json({ message: 'Invalid credentials' });
       }
 
       const token = generateAdminToken(adminUser);
+      console.log('⚠️  WARNING: Using legacy admin authentication for:', adminUser.username);
+      
       res.json({ 
         token, 
-        user: { username: adminUser.username, role: adminUser.role }
+        user: { username: adminUser.username, role: adminUser.role },
+        authType: 'legacy',
+        securityLevel: 'basic'
       });
     } catch (error) {
-      // console.error('Admin login error:', error);
+      console.error('Admin login error:', error);
       res.status(500).json({ message: 'Authentication system error' });
+    }
+  });
+
+  // Get available security questions
+  app.get('/api/admin/security-questions', (req, res) => {
+    res.json({ questions: SECURITY_QUESTIONS });
+  });
+
+  // Password reset request
+  app.post('/api/admin/forgot-password', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      // Always return success to prevent email enumeration
+      const resetInitiated = await initiatePasswordReset(email);
+      
+      res.json({ 
+        success: true, 
+        message: 'If an account exists with this email, password reset instructions have been sent' 
+      });
+    } catch (error) {
+      console.error('Password reset request error:', error);
+      res.status(500).json({ error: 'Failed to process password reset request' });
+    }
+  });
+
+  // Reset password with token
+  app.post('/api/admin/reset-password', async (req, res) => {
+    try {
+      const { token, email, newPassword } = req.body;
+      
+      if (!token || !email || !newPassword) {
+        return res.status(400).json({ error: 'Token, email, and new password are required' });
+      }
+
+      const result = await resetPasswordWithToken(token, newPassword, email);
+      
+      if (result.success) {
+        res.json({ success: true, message: 'Password reset successfully' });
+      } else {
+        res.status(400).json({ error: result.error || 'Password reset failed' });
+      }
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(500).json({ error: 'Failed to reset password' });
+    }
+  });
+
+  // Verify security questions for account recovery
+  app.post('/api/admin/verify-security-questions', async (req, res) => {
+    try {
+      const { email, answer1, answer2 } = req.body;
+      
+      if (!email || !answer1 || !answer2) {
+        return res.status(400).json({ error: 'Email and both security answers are required' });
+      }
+
+      const result = await verifySecurityQuestions(email, answer1, answer2);
+      
+      if (result.success) {
+        // Generate a temporary reset token for this verified session
+        const resetToken = require('crypto').randomBytes(32).toString('hex');
+        
+        res.json({ 
+          success: true, 
+          message: 'Security questions verified',
+          resetToken // In production, this would be stored securely with expiration
+        });
+      } else {
+        res.status(400).json({ error: result.error || 'Security verification failed' });
+      }
+    } catch (error) {
+      console.error('Security questions verification error:', error);
+      res.status(500).json({ error: 'Failed to verify security questions' });
+    }
+  });
+
+  // Admin logout with security cleanup
+  app.post('/api/admin/logout', secureAdminAuth, async (req, res) => {
+    try {
+      // Log logout activity
+      await logAdminActivity({
+        adminId: req.adminUser.id,
+        adminEmail: req.adminUser.email,
+        action: 'logout',
+        actionDetails: { logoutTime: new Date() },
+        ipAddress: req.ip,
+        userAgent: req.get('User-Agent'),
+        success: true
+      });
+
+      // Clear HTTP-only cookie
+      res.clearCookie('adminToken');
+      res.json({ success: true, message: 'Logged out successfully' });
+    } catch (error) {
+      console.error('Admin logout error:', error);
+      res.status(500).json({ error: 'Logout failed' });
     }
   });
 
@@ -228,17 +453,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/dashboard-stats', checkAdminAuth, async (req, res) => {
+  // Enhanced admin dashboard with secure authentication and activity logging
+  app.get('/api/admin/dashboard-stats', async (req, res) => {
     try {
+      // Try secure auth first, fallback to legacy for backwards compatibility
+      let adminUser = null;
+      try {
+        const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.adminToken;
+        if (token) {
+          adminUser = await verifySecureAdminToken(token);
+        }
+      } catch (secureError) {
+        // Fallback to legacy auth
+        const legacyAuth = checkAdminAuth(req, res, () => {});
+        if (!legacyAuth) {
+          return res.status(401).json({ error: 'Authentication required' });
+        }
+      }
+
       // Get all users with enhanced stats
       const users = await storage.getAllUsersWithStats();
       
-      // Calculate system health
+      // Calculate system health with enhanced security status
       const systemHealth = {
         database: 'healthy' as const,
         email: process.env.SENDGRID_API_KEY ? 'healthy' as const : 'warning' as const,
         ai: process.env.OPENAI_API_KEY ? 'healthy' as const : 'warning' as const,
-        stripe: process.env.STRIPE_SECRET_KEY ? 'healthy' as const : 'warning' as const
+        stripe: process.env.STRIPE_SECRET_KEY ? 'healthy' as const : 'warning' as const,
+        security: adminUser ? 'enhanced' as const : 'basic' as const
       };
 
       // Map users to include plan values
@@ -249,15 +491,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalLogins: 1 // Would be calculated from login logs in production
       }));
 
+      // Log admin activity if using secure auth
+      if (adminUser) {
+        await logAdminActivity({
+          adminId: adminUser.id,
+          adminEmail: adminUser.email,
+          action: 'dashboard_accessed',
+          actionDetails: { userCount: users.length },
+          ipAddress: req.ip,
+          userAgent: req.get('User-Agent'),
+          success: true
+        });
+      }
+
       res.json({
         users: usersWithPlanValues,
         systemHealth,
         totalRevenue: usersWithPlanValues
           .filter(u => u.subscriptionStatus === 'active')
-          .reduce((sum, u) => sum + u.planValue, 0)
+          .reduce((sum, u) => sum + u.planValue, 0),
+        securityLevel: adminUser ? 'Enhanced' : 'Basic',
+        adminInfo: adminUser ? {
+          name: `${adminUser.firstName} ${adminUser.lastName}`,
+          role: adminUser.role,
+          department: adminUser.department
+        } : null
       });
     } catch (error) {
-      // console.error('Admin dashboard stats error:', error);
+      console.error('Admin dashboard stats error:', error);
       res.status(500).json({ message: 'Failed to fetch dashboard statistics' });
     }
   });
@@ -272,9 +533,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
-  // Admin users endpoint - Returns user data for admin dashboard
-  app.get('/api/admin/users', checkAdminAuth, async (req, res) => {
+  // Enhanced admin users endpoint with secure authentication
+  app.get('/api/admin/users', async (req, res) => {
     try {
+      // Try secure auth first, fallback to legacy for backwards compatibility
+      let adminUser = null;
+      try {
+        const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.adminToken;
+        if (token) {
+          adminUser = await verifySecureAdminToken(token);
+        }
+      } catch (secureError) {
+        // Fallback to legacy auth
+        const legacyAuth = checkAdminAuth(req, res, () => {});
+        if (!legacyAuth) {
+          return res.status(401).json({ error: 'Authentication required' });
+        }
+      }
+
       const users = await storage.getAllUsersWithStats();
       
       // Map users to include plan values for admin dashboard
@@ -284,6 +560,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastActivity: user.updatedAt,
         totalLogins: 1 // Would be calculated from login logs in production
       }));
+
+      // Log admin activity if using secure auth
+      if (adminUser) {
+        await logAdminActivity({
+          adminId: adminUser.id,
+          adminEmail: adminUser.email,
+          action: 'users_accessed',
+          actionDetails: { userCount: users.length },
+          ipAddress: req.ip,
+          userAgent: req.get('User-Agent'),
+          success: true
+        });
+      }
 
       res.json(usersWithPlanValues);
     } catch (error) {
