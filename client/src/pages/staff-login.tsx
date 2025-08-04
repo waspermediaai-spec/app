@@ -38,6 +38,16 @@ const StaffLogin: React.FC = () => {
           description: `Welcome back, ${data.staff.name}!`,
         });
 
+        // Check if staff member needs to set up security questions (first-time login)
+        if (!data.staff.hasSetupSecurity) {
+          toast({
+            title: 'Security Setup Required',
+            description: 'Please set up your security questions before accessing your dashboard.',
+          });
+          setLocation('/staff-security-setup');
+          return;
+        }
+
         // Redirect to specialized dashboard based on role or department
         if (data.staff.role === 'Account Manager' || data.staff.department === 'Account Management') {
           setLocation('/account-manager-dashboard');

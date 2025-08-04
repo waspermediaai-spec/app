@@ -341,6 +341,15 @@ export const staffMembers = pgTable("staff_members", {
   resetToken: text("reset_token"), // For password reset functionality
   resetTokenExpires: timestamp("reset_token_expires"), // Reset token expiration
   lastLogin: timestamp("last_login"),
+  
+  // Security Questions for enhanced protection (Phase 1 Security)
+  hasSetupSecurity: boolean("has_setup_security").default(false).notNull(),
+  securityQuestion1: text("security_question_1"), // First security question
+  securityAnswer1Hash: text("security_answer_1_hash"), // Hashed answer
+  securityQuestion2: text("security_question_2"), // Second security question
+  securityAnswer2Hash: text("security_answer_2_hash"), // Hashed answer
+  securitySetupAt: timestamp("security_setup_at"), // When security was configured
+  
   createdBy: text("created_by").notNull(), // Admin who created this user
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

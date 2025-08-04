@@ -866,6 +866,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Staff security questions setup (first-time login)
+  app.post('/api/staff/setup-security', async (req, res) => {
+    try {
+      const { securityQuestion1, securityAnswer1, securityQuestion2, securityAnswer2 } = req.body;
+      
+      // Get staff user from JWT token
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Invalid authentication token' });
+      }
+
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const staffUsername = decoded.username;
+
+      if (!securityQuestion1 || !securityAnswer1 || !securityQuestion2 || !securityAnswer2) {
+        return res.status(400).json({ error: 'All security questions and answers are required' });
+      }
+
+      if (securityQuestion1 === securityQuestion2) {
+        return res.status(400).json({ error: 'Security questions must be different' });
+      }
+
+      // Hash the security answers
+      const answer1Hash = await bcrypt.hash(securityAnswer1.trim().toLowerCase(), 10);
+      const answer2Hash = await bcrypt.hash(securityAnswer2.trim().toLowerCase(), 10);
+
+      // Update staff member in database
+      await db.update(staffMembers)
+        .set({
+          hasSetupSecurity: true,
+          securityQuestion1,
+          securityAnswer1Hash: answer1Hash,
+          securityQuestion2,
+          securityAnswer2Hash: answer2Hash,
+          securitySetupAt: new Date(),
+          updatedAt: new Date()
+        })
+        .where(eq(staffMembers.username, staffUsername));
+
+      // Get updated staff data
+      const [updatedStaff] = await db.select().from(staffMembers).where(eq(staffMembers.username, staffUsername));
+      
+      if (!updatedStaff) {
+        return res.status(404).json({ error: 'Staff member not found' });
+      }
+
+      // Log security setup activity
+      await logStaffActivity({
+        staffId: staffUsername,
+        staffUsername,
+        staffName: updatedStaff.name,
+        staffEmail: updatedStaff.email,
+        staffRole: updatedStaff.role,
+        staffDepartment: updatedStaff.department,
+        action: 'security_setup',
+        actionBy: staffUsername,
+        newData: { hasSetupSecurity: true, securitySetupAt: new Date() },
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.get('User-Agent'),
+        notes: 'Staff member completed first-time security questions setup'
+      });
+
+      console.log(`✅ Security setup completed for staff member: ${updatedStaff.name} (${staffUsername})`);
+
+      res.json({ 
+        message: 'Security questions set up successfully',
+        staff: {
+          username: updatedStaff.username,
+          name: updatedStaff.name,
+          role: updatedStaff.role,
+          department: updatedStaff.department,
+          hasSetupSecurity: true
+        }
+      });
+    } catch (error) {
+      console.error('Security setup error:', error);
+      if (error.name === 'JsonWebTokenError') {
+        return res.status(401).json({ error: 'Invalid authentication token' });
+      }
+      res.status(500).json({ error: 'Failed to set up security questions' });
+    }
+  });
+
   // Create new staff member (admin only) - Enhanced with database integration
   app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
     try {

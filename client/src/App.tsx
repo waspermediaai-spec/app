@@ -24,6 +24,7 @@ import AdminForgotPassword from "@/pages/admin-forgot-password";
 import AdminResetPassword from "@/pages/admin-reset-password";
 import CollaborationTracker from "@/pages/collaboration-tracker";
 import StaffLogin from "@/pages/staff-login";
+import StaffSecuritySetup from "@/pages/staff-security-setup";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
 import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
 import ForgotPassword from "@/pages/forgot-password";
@@ -72,6 +73,7 @@ function Router() {
       <Route path="/collaboration-tracker" component={CollaborationTracker} />
       <Route path="/wasper-ai-business" component={WasperAIBusinessDashboard} />
       <Route path="/staff-login" component={StaffLogin} />
+      <Route path="/staff-security-setup" component={StaffSecuritySetup} />
       
       {/* Dynamic Staff Dashboard Routes - Each staff gets personalized dashboard */}
       <Route path="/staff-dashboard" component={StaffDashboard} />
