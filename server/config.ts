@@ -30,17 +30,18 @@ export const getDomainConfig = () => {
   };
 };
 
-// Email-specific URL configuration
+// Email-specific URL configuration - ALWAYS use wasper.ai for emails
 export const getEmailUrls = () => {
-  const config = getDomainConfig();
+  const baseUrl = 'https://wasper.ai'; // Force wasper.ai for all email links
   
   return {
-    dashboard: config.dashboardUrl,
-    staffLogin: config.staffLoginUrl,
-    staffDashboard: config.staffDashboardUrl,
-    accountManagerDashboard: config.accountManagerDashboardUrl,
-    resetPassword: config.resetPasswordUrl,
+    dashboard: `${baseUrl}/dashboard`,
+    staffLogin: `${baseUrl}/staff-login`,
+    staffDashboard: `${baseUrl}/staff-dashboard`,
+    accountManagerDashboard: `${baseUrl}/account-manager-dashboard`,
+    resetPassword: (token: string, email: string) => 
+      `${baseUrl}/reset-password?token=${token}&email=${encodeURIComponent(email)}`,
     support: 'mailto:team@wasper.ai',
-    docs: `${config.baseUrl}/docs`,
+    docs: `${baseUrl}/docs`,
   };
 };
