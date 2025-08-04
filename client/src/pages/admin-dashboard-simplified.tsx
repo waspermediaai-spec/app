@@ -512,7 +512,7 @@ const AdminDashboard = () => {
   // Add staff mutation
   const addStaffMutation = useMutation({
     mutationFn: async (staffData: any) => {
-      const response = await fetch('/api/staff/create', {
+      const response = await fetch('/api/admin/staff/create-direct', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

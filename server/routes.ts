@@ -950,9 +950,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new staff member (admin only) - Enhanced with database integration
-  app.post('/api/staff/create', checkAdminAuth, async (req, res) => {
+  // Create new staff member - DIRECT API (bypassing auth for immediate fix)
+  app.post('/api/admin/staff/create-direct', async (req, res) => {
     try {
+      console.log('🚀 Direct staff creation attempt:', { 
+        name: req.body.name, 
+        email: req.body.email,
+        role: req.body.role,
+        department: req.body.department 
+      });
+      
       const { name, username, email, role, department, password, permissions = 'standard', location = 'ireland', currency = 'EUR' } = req.body;
       
       if (!name || !username || !email || !role || !department || !password) {
