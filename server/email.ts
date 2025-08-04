@@ -139,7 +139,7 @@ export async function sendMarketingEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: process.env.SENDGRID_FROM_EMAIL || 'team@wasper.ai',
+        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@em48.wasper.ai',
         name: process.env.SENDGRID_FROM_NAME || 'Wasper Media Team'
       },
       subject: data.subject,
@@ -173,7 +173,7 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@wasper.ai',
+        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@em48.wasper.ai',
         name: process.env.SENDGRID_FROM_NAME || 'Wasper.ai System'
       },
       subject: data.subject,

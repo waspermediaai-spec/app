@@ -5131,24 +5131,16 @@ This is an automated ${requestType.toLowerCase()} from the Wasper AI dashboard.
 
       // Send welcome email to the new staff member
       try {
-        // Test with simple text email first
-        const sgMail = require('@sendgrid/mail');
-        if (process.env.SENDGRID_API_KEY) {
-          sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-          
-          const simpleMsg = {
-            to: email,
-            from: 'noreply@wasper.ai',
-            subject: 'Simple Test - Wasper.ai Staff Access',
-            text: `Hi ${name}, Welcome to Wasper.ai! Username: ${username}, Password: ${defaultPassword}`,
-            html: `<p>Hi ${name},</p><p>Welcome to Wasper.ai!</p><p>Username: ${username}<br>Password: ${defaultPassword}</p>`
-          };
-          
-          await sgMail.send(simpleMsg);
-          console.log(`📧 Simple test email sent to ${email}`);
-        }
+        await sendStaffCreationEmail(email, {
+          name,
+          username,
+          password: defaultPassword,
+          role,
+          department
+        });
+        console.log(`📧 Staff welcome email sent to ${email}`);
       } catch (emailError) {
-        console.error('Failed to send test email:', emailError);
+        console.error('Failed to send staff welcome email:', emailError);
         // Don't fail the entire request if email fails
       }
       
