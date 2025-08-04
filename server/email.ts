@@ -1,4 +1,5 @@
 import sgMail from '@sendgrid/mail';
+import { getEmailUrls } from './config';
 
 // Initialize SendGrid with API key from environment
 if (process.env.SENDGRID_API_KEY) {
@@ -379,7 +380,7 @@ Our AI marketing experts are ready to help you grow your business with data-driv
     type: 'system',
     cta: {
       text: 'Access Your Dashboard',
-      url: `https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/dashboard`
+      url: getEmailUrls().dashboard
     }
   });
 }
@@ -513,7 +514,7 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/staff-login" 
+            <a href="${getEmailUrls().staffLogin}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               Access Your Staff Dashboard
             </a>
@@ -633,7 +634,7 @@ export async function sendTaskAssignmentEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard" 
+            <a href="${getEmailUrls().staffDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View Task in Dashboard
             </a>
@@ -723,7 +724,7 @@ export async function sendHolidayRequestStatusEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard" 
+            <a href="${getEmailUrls().staffDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View in Dashboard
             </a>
@@ -817,7 +818,7 @@ export async function sendProjectTeamAssignmentEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard" 
+            <a href="${getEmailUrls().staffDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View Project Dashboard
             </a>
@@ -909,7 +910,7 @@ export async function sendAttendanceAlertEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/account-manager-dashboard" 
+            <a href="${getEmailUrls().accountManagerDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View Attendance Dashboard
             </a>
@@ -1006,7 +1007,7 @@ export async function sendDepartmentUpdateEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard" 
+            <a href="${getEmailUrls().staffDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View Department Dashboard
             </a>
@@ -1113,7 +1114,7 @@ export async function sendInvoiceReminderEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard/invoices" 
+            <a href="${getEmailUrls().staffDashboard}/invoices" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               Submit Invoice
             </a>
@@ -1201,7 +1202,7 @@ export async function sendWhatsAppBackupEmail(
       <table style="margin: 0 auto;">
         <tr>
           <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
-            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-dashboard" 
+            <a href="${getEmailUrls().staffDashboard}" 
                style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
               View Full Context in Dashboard
             </a>
@@ -1236,7 +1237,7 @@ export async function sendWhatsAppBackupEmail(
 // Send password reset email
 export async function sendPasswordResetEmail(email: string, resetToken: string, userType: 'staff' | 'customer' = 'customer'): Promise<boolean> {
   try {
-    const resetUrl = `https://${process.env.REPLIT_DOMAINS || 'wasper.ai'}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+    const resetUrl = getEmailUrls().resetPassword(resetToken, email);
     
     const premiumContent = `
       <div class="welcome-title">🔐 Password Reset Request</div>

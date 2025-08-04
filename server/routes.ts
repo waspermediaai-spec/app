@@ -25,6 +25,7 @@ import { eq, desc, asc, and, gte, or, isNull, count, sum, lte, sql } from "drizz
 import { supabaseAdmin, testSupabaseConnection } from "./lib/supabase";
 import { testDatabaseConnection } from "./supabase-db";
 import { databaseAuth } from "./auth-fallback";
+import { getBaseUrl } from "./config";
 
 const RATE_LIMIT_MINUTES = 3;
 
