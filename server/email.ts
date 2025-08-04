@@ -277,9 +277,9 @@ function generateBrandedTemplate(data: EmailData): string {
           <div class="footer-logo">Wasper.ai</div>
           <div class="footer-text">Empowering businesses with AI-driven marketing intelligence</div>
           <div class="footer-links">
-            <a href="https://wasper.ai/dashboard" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Dashboard</a>
+            <a href="${getEmailUrls().dashboard}" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Dashboard</a>
             <a href="mailto:team@wasper.ai" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Support</a>
-            <a href="https://wasper.ai/docs" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Documentation</a>
+            <a href="${getEmailUrls().docs}" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Documentation</a>
           </div>
           <div class="footer-text">© 2025 Wasper Media. All rights reserved.</div>
           <div class="footer-text">This is an automated message from our secure system.</div>
