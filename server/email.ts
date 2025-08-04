@@ -188,7 +188,7 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
     await sgMail.send(msg);
     console.log(`✅ System email sent to ${data.to}: ${data.subject}`);
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('SendGrid system email error:', error);
     if (error.response && error.response.body) {
       console.error('SendGrid error details:', JSON.stringify(error.response.body, null, 2));
