@@ -117,17 +117,17 @@ export const authenticateSecureAdmin = async (
 ): Promise<{ user: SecureAdminUser | null; error?: string }> => {
   try {
     // Find admin by email or username
-    const [admin] = await db.select().from(adminUsers).where(
+    let admin = await db.select().from(adminUsers).where(
       eq(adminUsers.email, emailOrUsername)
-    ).limit(1);
+    ).limit(1).then(result => result[0]);
 
     if (!admin) {
       // Check by username as fallback
-      const [adminByUsername] = await db.select().from(adminUsers).where(
+      admin = await db.select().from(adminUsers).where(
         eq(adminUsers.username, emailOrUsername)
-      ).limit(1);
+      ).limit(1).then(result => result[0]);
       
-      if (!adminByUsername) {
+      if (!admin) {
         await logAdminActivity({
           adminEmail: emailOrUsername,
           action: 'login_attempt',
@@ -139,9 +139,6 @@ export const authenticateSecureAdmin = async (
         });
         return { user: null, error: 'Invalid credentials' };
       }
-      
-      // Use the found admin
-      Object.assign(admin, adminByUsername);
     }
 
     // Check if account is locked
