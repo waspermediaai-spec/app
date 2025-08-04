@@ -277,9 +277,9 @@ function generateBrandedTemplate(data: EmailData): string {
           <div class="footer-logo">Wasper.ai</div>
           <div class="footer-text">Empowering businesses with AI-driven marketing intelligence</div>
           <div class="footer-links">
-            <a href="${getEmailUrls().dashboard}" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Dashboard</a>
+            <a href="https://wasper.ai/dashboard" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Dashboard</a>
             <a href="mailto:team@wasper.ai" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Support</a>
-            <a href="${getEmailUrls().docs}" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Documentation</a>
+            <a href="https://wasper.ai/docs" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Documentation</a>
           </div>
           <div class="footer-text">© 2025 Wasper Media. All rights reserved.</div>
           <div class="footer-text">This is an automated message from our secure system.</div>
@@ -316,8 +316,7 @@ export async function sendMarketingEmail(data: EmailData): Promise<boolean> {
       },
       tracking_settings: {
         click_tracking: {
-          enable: true,
-          enable_text: false
+          enable: false  // Disable to prevent URL rewriting
         },
         open_tracking: {
           enable: true
@@ -360,8 +359,7 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
       },
       tracking_settings: {
         click_tracking: {
-          enable: true,
-          enable_text: false
+          enable: false  // Disable to prevent URL rewriting
         },
         open_tracking: {
           enable: true
@@ -1259,7 +1257,7 @@ export async function sendWhatsAppBackupEmail(
 // Send password reset email
 export async function sendPasswordResetEmail(email: string, resetToken: string, userType: 'staff' | 'customer' = 'customer'): Promise<boolean> {
   try {
-    const resetUrl = getEmailUrls().resetPassword(resetToken, email);
+    const resetUrl = `https://wasper.ai/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
     
     const premiumContent = `
       <div class="welcome-title">🔐 Password Reset Request</div>
