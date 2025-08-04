@@ -550,12 +550,13 @@ const AdminDashboard = () => {
   // Add staff mutation
   const addStaffMutation = useMutation({
     mutationFn: async (staffData: any) => {
+      const adminToken = localStorage.getItem('adminToken');
       const response = await fetch('/api/admin/staff/create-direct', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
         },
-        credentials: 'include', // Include cookies for admin session authentication
         body: JSON.stringify({
           ...staffData,
           password: 'staff2025', // Default password for new staff members
