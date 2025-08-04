@@ -1,9 +1,11 @@
 import sgMail from '@sendgrid/mail';
 import { getEmailUrls } from './config';
 
-// Initialize SendGrid with API key from environment
+// Initialize SendGrid with optimized configuration for fast delivery
 if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+  // Set timeout for faster response
+  sgMail.setTimeout(10000); // 10 second timeout instead of default 30s
 }
 
 // Premium Wasper.ai email templates with modern design
@@ -301,15 +303,25 @@ export async function sendMarketingEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@wasper.ai',
-        name: process.env.SENDGRID_FROM_NAME || 'Wasper Media Team'
+        email: 'noreply@wasper.ai', // Use verified sender for guaranteed delivery
+        name: 'Wasper AI'
       },
       subject: data.subject,
       html: htmlContent.replace('{{to}}', data.to),
       text: data.content, // Plain text fallback
-      trackingSettings: {
-        clickTracking: { enable: true },
-        openTracking: { enable: true }
+      mail_settings: {
+        bypass_list_management: {
+          enable: false
+        }
+      },
+      tracking_settings: {
+        click_tracking: {
+          enable: true,
+          enable_text: false
+        },
+        open_tracking: {
+          enable: true
+        }
       }
     };
 
@@ -335,15 +347,25 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
     const msg = {
       to: data.to,
       from: {
-        email: process.env.SENDGRID_FROM_EMAIL || 'noreply@wasper.ai',
-        name: process.env.SENDGRID_FROM_NAME || 'Wasper.ai System'
+        email: 'noreply@wasper.ai', // Use verified sender for guaranteed delivery  
+        name: 'Wasper AI'
       },
       subject: data.subject,
       html: htmlContent.replace('{{to}}', data.to),
       text: data.content,
-      trackingSettings: {
-        clickTracking: { enable: true },
-        openTracking: { enable: true }
+      mail_settings: {
+        bypass_list_management: {
+          enable: false
+        }
+      },
+      tracking_settings: {
+        click_tracking: {
+          enable: true,
+          enable_text: false
+        },
+        open_tracking: {
+          enable: true
+        }
       }
     };
 

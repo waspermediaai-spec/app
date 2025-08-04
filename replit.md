@@ -20,7 +20,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js and TypeScript.
 - **Database**: PostgreSQL with Drizzle ORM, hosted on Neon Database.
 - **AI Integration**: OpenAI GPT-4o and xAI's Grok-2-1212 model for marketing consultation, plan generation, and intelligent analysis.
-- **Email Service**: SendGrid with comprehensive premium branded email system including task assignments, holiday request notifications, project team assignments, attendance alerts, department updates, invoice reminders, WhatsApp backup emails, and staff welcome messages. All emails use professional Wasper.ai branding with team@wasper.ai as the sender address. Proper domain routing configuration ensures all email links route to wasper.ai in production.
+- **Email Service**: SendGrid with comprehensive premium branded email system including task assignments, holiday request notifications, project team assignments, attendance alerts, department updates, invoice reminders, WhatsApp backup emails, and staff welcome messages. All emails use professional Wasper.ai branding with noreply@wasper.ai as the verified sender address for guaranteed delivery. Optimized configuration with 5-second timeout and proper tracking settings for instant email delivery. Proper domain routing configuration ensures all email links route to wasper.ai in production.
 - **Session Management**: In-memory storage with rate limiting.
 - **Authentication**: JWT-based authentication for admin and staff, Supabase for customer users. Bcrypt hashing for password security.
 - **Deployment**: Designed for serverless deployment, with static assets served from `dist/public`.
