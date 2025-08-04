@@ -20,7 +20,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js and TypeScript.
 - **Database**: PostgreSQL with Drizzle ORM, hosted on Neon Database.
 - **AI Integration**: OpenAI GPT-4o and xAI's Grok-2-1212 model for marketing consultation, plan generation, and intelligent analysis.
-- **Email Service**: Nodemailer for automated responses.
+- **Email Service**: SendGrid with premium branded templates for automated responses and staff notifications.
 - **Session Management**: In-memory storage with rate limiting.
 - **Authentication**: JWT-based authentication for admin and staff, Supabase for customer users. Bcrypt hashing for password security.
 - **Deployment**: Designed for serverless deployment, with static assets served from `dist/public`.
@@ -33,7 +33,7 @@ Preferred communication style: Simple, everyday language.
 - **Onboarding & Dashboard**: Mandatory onboarding questionnaire for business goal collection. Comprehensive dashboard hub with 9+ tabs (Wasper AI, Checklist, Strategy Plans, Competitor Analysis, Notes, Analytics, Resources, Billing, Emails) providing AI-powered task checklists, strategy downloads, and centralized communication.
 - **Payment & Billing**: Stripe integration for recurring payments, with VAT calculation (23% Irish VAT). Invoice generation and download system.
 - **User Management**: Admin dashboard for user oversight, subscription management, revenue tracking, and staff management.
-- **Staff Management**: Unified Staff Hub with check-in/out, holiday tracking, invoicing, and task management. Department-based staff dashboards with role-based permissions (Account Management, Social Media, Creative Design, Video Production, SEO, etc.). Unified team login system.
+- **Staff Management**: Unified Staff Hub with check-in/out, holiday tracking, invoicing, and task management. Department-based staff dashboards with role-based permissions (Account Management, Social Media, Creative Design, Video Production, SEO, etc.). Unified team login system with automated premium email notifications for new staff onboarding.
 - **AI-Powered Marketing Plan System**: Comprehensive AI-driven marketing strategy generator using business questionnaire responses and competitor analysis. Generates detailed marketing strategies and converts them into easy-to-follow weekly action checklists. Supports dynamic target audience generation and intelligent form suggestions.
 - **Social Media Dashboard**: Advanced features for Impact clients including Google Drive and WeTransfer integration for content management, content calendar, and direct social platform management.
 - **Impact Plan Workflow**: Multi-step workflow for Impact clients including plan generation, admin approval, user confirmation, and Account Manager distribution of tasks to the wider team. Includes a comprehensive Impact Plan Team Assignment System.

@@ -140,7 +140,7 @@ const WASPER_EMAIL_STYLES = `
     }
     .step-number {
       background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%);
-      color: #333;
+      color: #000000;
       width: 32px;
       height: 32px;
       border-radius: 50%;
@@ -150,6 +150,8 @@ const WASPER_EMAIL_STYLES = `
       font-weight: bold;
       margin-right: 16px;
       flex-shrink: 0;
+      text-align: center;
+      line-height: 1;
     }
     .step-text {
       font-size: 16px;
@@ -162,7 +164,7 @@ const WASPER_EMAIL_STYLES = `
     .btn-primary {
       display: inline-block;
       background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%);
-      color: #333132;
+      color: #000000;
       padding: 18px 36px;
       text-decoration: none;
       border-radius: 50px;
@@ -224,8 +226,10 @@ const WASPER_EMAIL_STYLES = `
       text-decoration: none;
       margin: 0 12px;
       font-size: 14px;
+      font-weight: 500;
     }
     .footer-link:hover {
+      color: #FFD700;
       text-decoration: underline;
     }
   </style>
@@ -511,8 +515,8 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
     <div style="margin-top: 32px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
       <p style="margin: 0; color: #666; font-size: 14px;">
         <strong>Need Help?</strong><br>
-        Contact our IT support team at <a href="mailto:support@wasper.ai" style="color: #F5C72E;">support@wasper.ai</a><br>
-        or visit our <a href="https://wasper.ai/docs" style="color: #F5C72E;">documentation center</a>
+        Contact our team at <a href="mailto:team@wasper.ai" style="color: #F5C72E; font-weight: 600;">team@wasper.ai</a><br>
+        or visit our <a href="https://wasper.ai/docs" style="color: #F5C72E; font-weight: 600;">documentation center</a>
       </p>
     </div>
   `;
