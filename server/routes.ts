@@ -1012,6 +1012,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check if username already exists in legacy system or in-memory store
       const existingStaff = await authenticateStaff(username, 'dummy');
+      let finalUsername = username;
+      
       if (existingStaff) {
         // Generate unique username by appending number
         let uniqueUsername = username;
@@ -1023,7 +1025,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const testExisting = await authenticateStaff(uniqueUsername, 'dummy');
           if (!testExisting) {
             foundUnique = true;
-            username = uniqueUsername;
+            finalUsername = uniqueUsername;
             break;
           }
           counter++;
@@ -1033,11 +1035,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(409).json({ error: 'Unable to generate unique username' });
         }
         
-        console.log(`⚠️ Username conflict resolved: using ${username} instead`);
+        console.log(`⚠️ Username conflict resolved: using ${finalUsername} instead`);
       }
 
       const newStaff = await createStaffMember({
-        username,
+        username: finalUsername,
         name,
         email,  
         role,
@@ -1048,13 +1050,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Simple audit logging (temporarily disabled due to schema issue)
-      console.log('✅ Staff activity logged: created', username);
+      console.log('✅ Staff activity logged: created', finalUsername);
 
       // Send welcome email with temporary password
       try {
         await sendStaffCreationEmail(email, {
           name,
-          username,
+          username: finalUsername,
           temporaryPassword: password, // Using the provided password as temporary
           role,
           department,
