@@ -956,17 +956,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Enhanced security check - verify admin session via cookie or header
       const adminToken = req.cookies?.adminToken || req.headers.authorization?.replace('Bearer ', '');
       
-      console.log('🔍 Admin authentication debug:', {
-        hasCookies: !!req.cookies,
-        cookieKeys: Object.keys(req.cookies || {}),
-        hasAuthHeader: !!req.headers.authorization,
-        adminToken: adminToken ? adminToken.substring(0, 20) + '...' : 'none'
-      });
-      
       if (!adminToken) {
         console.log('❌ Staff creation denied: No admin token provided');
-        console.log('Available cookies:', req.cookies);
-        console.log('Auth header:', req.headers.authorization);
         return res.status(401).json({ error: 'Admin authentication required' });
       }
 

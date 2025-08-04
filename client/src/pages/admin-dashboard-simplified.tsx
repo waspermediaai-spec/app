@@ -328,7 +328,7 @@ const AdminDashboard = () => {
           description: "You've been logged out due to inactivity.",
           variant: "destructive"
         });
-        setLocation('/admin-login');
+        navigate('/admin-login');
       }
     };
 
@@ -352,7 +352,7 @@ const AdminDashboard = () => {
       });
       clearInterval(inactivityInterval);
     };
-  }, [lastActivity, setLocation, toast]);
+  }, [lastActivity, navigate, toast]);
 
   // Manual logout function
   const handleLogout = () => {
@@ -360,7 +360,7 @@ const AdminDashboard = () => {
       title: "Logged Out",
       description: "You have been successfully logged out.",
     });
-    setLocation('/admin-login');
+    navigate('/admin-login');
   };
 
   // Handle department click
