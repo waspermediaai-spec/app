@@ -950,29 +950,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new staff member - DIRECT API (bypassing auth for immediate fix)
+  // Create new staff member (admin only) - SECURE VERSION with proper authentication
   app.post('/api/admin/staff/create-direct', async (req, res) => {
     try {
-      console.log('🚀 Direct staff creation attempt:', { 
-        name: req.body.name, 
-        email: req.body.email,
-        role: req.body.role,
-        department: req.body.department 
-      });
+      // Enhanced security check - verify admin session via cookie or header
+      const adminToken = req.cookies?.adminToken || req.headers.authorization?.replace('Bearer ', '');
+      
+      if (!adminToken) {
+        console.log('❌ Staff creation denied: No admin token provided');
+        return res.status(401).json({ error: 'Admin authentication required' });
+      }
+
+      // Verify the admin token is valid
+      const adminUser = verifySecureAdminToken(adminToken);
+      if (!adminUser) {
+        console.log('❌ Staff creation denied: Invalid admin token');
+        return res.status(401).json({ error: 'Invalid admin credentials' });
+      }
+
+      // Additional database check to ensure admin is still active
+      const [dbAdmin] = await db.select().from(adminUsers).where(eq(adminUsers.id, adminUser.id));
+      if (!dbAdmin || !dbAdmin.isActive) {
+        console.log('❌ Staff creation denied: Admin account inactive');
+        return res.status(401).json({ error: 'Admin account disabled' });
+      }
+
+      console.log('✅ Authorized staff creation by admin:', adminUser.email);
       
       const { name, username, email, role, department, password, permissions = 'standard', location = 'ireland', currency = 'EUR' } = req.body;
       
+      // Enhanced input validation with security checks
       if (!name || !username || !email || !role || !department || !password) {
-        return res.status(400).json({ error: 'All fields are required' });
+        console.log('❌ Staff creation validation failed: Missing required fields');
+        return res.status(400).json({ error: 'All required fields must be provided' });
       }
 
-      // Check if username already exists in database first
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        console.log('❌ Staff creation validation failed: Invalid email format');
+        return res.status(400).json({ error: 'Invalid email format' });
+      }
+
+      // Validate password strength
+      if (password.length < 8) {
+        console.log('❌ Staff creation validation failed: Weak password');
+        return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+      }
+
+      // Validate role and department are from allowed values
+      const allowedRoles = [
+        'Account Manager', 'Creative Design Manager', 'Social Media Manager', 
+        'Video Production Manager', 'SEO Manager', 'Content Manager', 
+        'Marketing Coordinator', 'Project Manager', 'Staff', 'Manager'
+      ];
+      const allowedDepartments = [
+        'Account Management', 'Creative Design', 'Social Media', 
+        'Video Production', 'SEO', 'Content', 'Marketing', 'Management'
+      ];
+
+      if (!allowedRoles.includes(role)) {
+        console.log('❌ Staff creation validation failed: Invalid role');
+        return res.status(400).json({ error: 'Invalid role specified' });
+      }
+
+      if (!allowedDepartments.includes(department)) {
+        console.log('❌ Staff creation validation failed: Invalid department');
+        return res.status(400).json({ error: 'Invalid department specified' });
+      }
+
+      // Enhanced database security checks with transaction integrity
       try {
+        // Check for existing username in database
         const existingStaffDb = await db.select().from(staffMembers).where(eq(staffMembers.username, username)).limit(1);
         if (existingStaffDb.length > 0) {
+          console.log('❌ Username conflict in database:', username);
+          await logAdminActivity({
+            adminId: dbAdmin.id,
+            adminEmail: dbAdmin.email,
+            action: 'staff_creation_failed',
+            actionDetails: { reason: 'username_exists_db', username, email },
+            ipAddress: req.ip || req.connection.remoteAddress,
+            userAgent: req.get('User-Agent'),
+            success: false,
+            errorMessage: 'Username already exists in database'
+          });
           return res.status(409).json({ error: 'Username already exists in database' });
         }
+
+        // Check for existing email in database
+        const existingEmailDb = await db.select().from(staffMembers).where(eq(staffMembers.email, email)).limit(1);
+        if (existingEmailDb.length > 0) {
+          console.log('❌ Email conflict in database:', email);
+          await logAdminActivity({
+            adminId: dbAdmin.id,
+            adminEmail: dbAdmin.email,
+            action: 'staff_creation_failed',
+            actionDetails: { reason: 'email_exists_db', username, email },
+            ipAddress: req.ip || req.connection.remoteAddress,
+            userAgent: req.get('User-Agent'),
+            success: false,
+            errorMessage: 'Email already exists in database'
+          });
+          return res.status(409).json({ error: 'Email already exists in database' });
+        }
       } catch (dbError) {
+        console.error('Database validation error:', dbError);
+        return res.status(500).json({ error: 'Database validation failed' });
       }
 
       // Check if username already exists in legacy system
@@ -990,20 +1074,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         password
       });
 
-      // Log staff creation activity
+      // Enhanced audit logging with admin information
       await logStaffActivity({
-        staffId: username, // Use username as staffId (unique identifier)
+        staffId: username,
         staffUsername: username,
         staffName: name,
         staffEmail: email,
         staffRole: role,
         staffDepartment: department,
         action: 'created',
-        actionBy: req.adminUser?.username || 'admin',
-        newData: { username, name, email, role, department },
+        actionBy: adminUser.username || adminUser.email,
+        newData: { 
+          username, 
+          name, 
+          email, 
+          role, 
+          department, 
+          location, 
+          currency,
+          createdByAdmin: adminUser.email,
+          adminRole: dbAdmin.role,
+          securityCompliant: true
+        },
         ipAddress: req.ip || req.connection.remoteAddress,
         userAgent: req.get('User-Agent'),
-        notes: 'Staff member created via admin dashboard'
+        notes: `Staff member created via secure admin dashboard by ${adminUser.email} (${dbAdmin.role})`
+      });
+
+      // Also log admin activity for this staff creation
+      await logAdminActivity({
+        adminId: dbAdmin.id,
+        adminEmail: dbAdmin.email,
+        action: 'staff_member_created',
+        actionDetails: {
+          staffUsername: username,
+          staffName: name,
+          staffEmail: email,
+          staffRole: role,
+          staffDepartment: department,
+          location,
+          currency
+        },
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.get('User-Agent'),
+        success: true
       });
 
       res.json({ 
@@ -1012,8 +1126,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: newStaff.name
       });
     } catch (error) {
-      // console.error('Create staff member error:', error);
-      res.status(500).json({ error: 'Failed to create staff member' });
+      console.error('❌ Staff creation error:', error);
+      
+      // Enhanced error logging with admin context
+      try {
+        const adminToken = req.cookies?.adminToken || req.headers.authorization?.replace('Bearer ', '');
+        const adminUser = adminToken ? verifySecureAdminToken(adminToken) : null;
+        
+        if (adminUser) {
+          await logAdminActivity({
+            adminId: adminUser.id,
+            adminEmail: adminUser.email,
+            action: 'staff_creation_failed',
+            actionDetails: { 
+              reason: 'system_error',
+              username: req.body.username,
+              email: req.body.email,
+              error: error.message
+            },
+            ipAddress: req.ip || req.connection.remoteAddress,
+            userAgent: req.get('User-Agent'),
+            success: false,
+            errorMessage: error.message
+          });
+        }
+      } catch (logError) {
+        console.error('Failed to log admin activity:', logError);
+      }
+      
+      res.status(500).json({ 
+        error: 'Failed to create staff member',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   });
 
