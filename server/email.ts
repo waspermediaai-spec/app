@@ -480,11 +480,9 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
       <table width="100%" style="margin: 20px 0; border-spacing: 0;">
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; border-spacing: 0; margin: 0; padding: 0;">
-              <tr>
-                <td style="width: 32px; height: 32px; text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; border: 0;">1</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; position: relative;">
+              <span style="position: absolute; top: 7px; left: 12px; color: #000000; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif;">1</span>
+            </div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Log in to your staff dashboard using the credentials above
@@ -492,11 +490,9 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; border-spacing: 0; margin: 0; padding: 0;">
-              <tr>
-                <td style="width: 32px; height: 32px; text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; border: 0;">2</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; position: relative;">
+              <span style="position: absolute; top: 7px; left: 11px; color: #000000; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif;">2</span>
+            </div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Complete your profile setup and personal preferences
@@ -504,11 +500,9 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; border-spacing: 0; margin: 0; padding: 0;">
-              <tr>
-                <td style="width: 32px; height: 32px; text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; border: 0;">3</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; position: relative;">
+              <span style="position: absolute; top: 7px; left: 11px; color: #000000; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif;">3</span>
+            </div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Review your department's current projects and active campaigns
@@ -516,11 +510,9 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
         </tr>
         <tr>
           <td style="width: 40px; vertical-align: top; padding: 10px 0;">
-            <table style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; border-spacing: 0; margin: 0; padding: 0;">
-              <tr>
-                <td style="width: 32px; height: 32px; text-align: center; vertical-align: middle; color: #000000; font-weight: bold; font-size: 14px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; padding: 0; border: 0;">4</td>
-              </tr>
-            </table>
+            <div style="width: 32px; height: 32px; background: #F5C72E; border-radius: 16px; position: relative;">
+              <span style="position: absolute; top: 7px; left: 11px; color: #000000; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif;">4</span>
+            </div>
           </td>
           <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
             Connect with your team lead for personalized onboarding
