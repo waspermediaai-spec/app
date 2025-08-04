@@ -28,9 +28,17 @@ export default function AdminResetPassword() {
     const token = params.get('token');
     const email = params.get('email');
     
+    console.log('Reset password page loaded');
+    console.log('Current URL:', window.location.href);
+    console.log('URL search params:', window.location.search);
+    console.log('Extracted token:', token);
+    console.log('Extracted email:', email);
+    
     if (token && email) {
       setFormData(prev => ({ ...prev, token, email }));
+      console.log('Token and email set successfully');
     } else {
+      console.log('Missing token or email parameters');
       setMessage({ type: 'error', text: 'Invalid password reset link. Please request a new password reset.' });
     }
   }, []);

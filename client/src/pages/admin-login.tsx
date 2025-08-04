@@ -199,7 +199,7 @@ const AdminLogin = () => {
             <div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <Link href="/forgot-password">
+                <Link href="/admin-forgot-password">
                   <span className="text-sm hover:underline cursor-pointer" style={{ color: '#F5C72E' }}>
                     Forgot password?
                   </span>

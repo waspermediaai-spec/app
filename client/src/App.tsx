@@ -20,6 +20,7 @@ import AdminEmailTest from "@/pages/admin-email-test";
 import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard-simplified";
 import AdminSecureSetup from "@/pages/admin-secure-setup";
+import AdminForgotPassword from "@/pages/admin-forgot-password";
 import AdminResetPassword from "@/pages/admin-reset-password";
 import CollaborationTracker from "@/pages/collaboration-tracker";
 import StaffLogin from "@/pages/staff-login";
@@ -65,6 +66,7 @@ function Router() {
       <Route path="/admin-email-test" component={AdminEmailTest} />
       <Route path="/admin-login" component={AdminLogin} />
       <Route path="/admin-secure-setup" component={AdminSecureSetup} />
+      <Route path="/admin-forgot-password" component={AdminForgotPassword} />
       <Route path="/admin-reset-password" component={AdminResetPassword} />
       <Route path="/admin-dashboard" component={AdminDashboard} />
       <Route path="/collaboration-tracker" component={CollaborationTracker} />
