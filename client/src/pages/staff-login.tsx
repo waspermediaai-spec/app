@@ -108,7 +108,14 @@ const StaffLogin: React.FC = () => {
             </div>
             
             <div>
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link href="/forgot-password">
+                  <span className="text-sm hover:underline cursor-pointer" style={{ color: '#F5C72E' }}>
+                    Forgot password?
+                  </span>
+                </Link>
+              </div>
               <div className="relative mt-1">
                 <Input
                   id="password"

@@ -260,7 +260,16 @@ export default function LoginPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="password">Password</Label>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                    {!isSignUp && (
+                      <Link href="/forgot-password">
+                        <span className="text-sm hover:underline cursor-pointer" style={{ color: '#F5C72E' }}>
+                          Forgot password?
+                        </span>
+                      </Link>
+                    )}
+                  </div>
                   <Input
                     id="password"
                     type="password"

@@ -11189,6 +11189,219 @@ Current context: ${context || 'General account management query'}`;
     }
   });
 
+  // Password Reset Routes - for all user types (staff, account managers, customers)
+  app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required' });
+      }
+
+      // Check if user exists in staff system
+      let userType: 'staff' | 'customer' = 'customer';
+      const staffMember = await db.select().from(staffMembers).where(eq(staffMembers.email, email));
+      
+      if (staffMember.length > 0) {
+        userType = 'staff';
+      } else {
+        // Check in Supabase for regular customers
+        const { data: supabaseUser, error: supabaseError } = await supabaseAdmin
+          .from('profiles')
+          .select('id, email')
+          .eq('email', email)
+          .single();
+
+        if (supabaseError || !supabaseUser) {
+          return res.status(404).json({ error: 'User not found' });
+        }
+      }
+
+      // Generate reset token (valid for 1 hour)
+      const resetToken = Buffer.from(Math.random().toString(36).substring(2) + Date.now().toString(36)).toString('base64');
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+
+      // Store reset token
+      if (userType === 'staff') {
+        await db.update(staffMembers)
+          .set({
+            resetToken,
+            resetTokenExpires: expiresAt,
+          })
+          .where(eq(staffMembers.email, email));
+      } else {
+        // For customers, store in profiles table via RPC call
+        await supabaseAdmin.rpc('store_reset_token', {
+          user_email: email,
+          token: resetToken,
+          expires_at: expiresAt.toISOString()
+        });
+      }
+
+      // Send reset email
+      const emailSent = await sendPasswordResetEmail(email, resetToken, userType);
+
+      if (emailSent) {
+        res.json({ 
+          success: true, 
+          message: 'Password reset email sent successfully' 
+        });
+      } else {
+        res.status(500).json({ error: 'Failed to send reset email' });
+      }
+
+    } catch (error) {
+      console.error('Error in forgot password:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/auth/validate-reset-token', async (req, res) => {
+    try {
+      const { token, email } = req.body;
+
+      if (!token || !email) {
+        return res.status(400).json({ error: 'Token and email are required' });
+      }
+
+      // Check staff first
+      const [staffMember] = await db.select()
+        .from(staffMembers)
+        .where(and(
+          eq(staffMembers.email, email),
+          eq(staffMembers.resetToken, token)
+        ));
+
+      if (staffMember) {
+        if (!staffMember.resetTokenExpires || new Date() > staffMember.resetTokenExpires) {
+          return res.status(400).json({ error: 'Reset token has expired' });
+        }
+        return res.json({ valid: true, userType: 'staff' });
+      }
+
+      // Check customers via Supabase
+      const { data: customerData, error: customerError } = await supabaseAdmin
+        .from('profiles')
+        .select('reset_token, reset_token_expires')
+        .eq('email', email)
+        .single();
+
+      if (customerError || !customerData) {
+        return res.status(400).json({ error: 'Invalid reset token' });
+      }
+
+      if (customerData.reset_token !== token) {
+        return res.status(400).json({ error: 'Invalid reset token' });
+      }
+
+      if (!customerData.reset_token_expires || new Date() > new Date(customerData.reset_token_expires)) {
+        return res.status(400).json({ error: 'Reset token has expired' });
+      }
+
+      res.json({ valid: true, userType: 'customer' });
+
+    } catch (error) {
+      console.error('Error validating reset token:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+      const { token, email, password } = req.body;
+
+      if (!token || !email || !password) {
+        return res.status(400).json({ error: 'Token, email, and password are required' });
+      }
+
+      if (password.length < 8) {
+        return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+      }
+
+      // Check staff first
+      const [staffMember] = await db.select()
+        .from(staffMembers)
+        .where(and(
+          eq(staffMembers.email, email),
+          eq(staffMembers.resetToken, token)
+        ));
+
+      if (staffMember) {
+        if (!staffMember.resetTokenExpires || new Date() > staffMember.resetTokenExpires) {
+          return res.status(400).json({ error: 'Reset token has expired' });
+        }
+
+        // Hash new password
+        const bcrypt = await import('bcryptjs');
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        // Update password and clear reset token
+        await db.update(staffMembers)
+          .set({
+            passwordHash: hashedPassword,
+            resetToken: null,
+            resetTokenExpires: null,
+          })
+          .where(eq(staffMembers.email, email));
+
+        return res.json({ 
+          success: true, 
+          message: 'Password reset successfully',
+          userType: 'staff'
+        });
+      }
+
+      // Handle customers via Supabase
+      const { data: customerData, error: customerError } = await supabaseAdmin
+        .from('profiles')
+        .select('reset_token, reset_token_expires')
+        .eq('email', email)
+        .single();
+
+      if (customerError || !customerData) {
+        return res.status(400).json({ error: 'Invalid reset token' });
+      }
+
+      if (customerData.reset_token !== token) {
+        return res.status(400).json({ error: 'Invalid reset token' });
+      }
+
+      if (!customerData.reset_token_expires || new Date() > new Date(customerData.reset_token_expires)) {
+        return res.status(400).json({ error: 'Reset token has expired' });
+      }
+
+      // Update password in Supabase Auth
+      const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+        customerData.id,
+        { password }
+      );
+
+      if (updateError) {
+        console.error('Error updating customer password:', updateError);
+        return res.status(500).json({ error: 'Failed to update password' });
+      }
+
+      // Clear reset token
+      await supabaseAdmin
+        .from('profiles')
+        .update({
+          reset_token: null,
+          reset_token_expires: null
+        })
+        .eq('email', email);
+
+      res.json({ 
+        success: true, 
+        message: 'Password reset successfully',
+        userType: 'customer'
+      });
+
+    } catch (error) {
+      console.error('Error resetting password:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   const httpServer = createServer(app);
   // API route for starting collaborative editing session
   app.post('/api/plan/start-edit/:planId', async (req, res) => {

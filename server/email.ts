@@ -358,27 +358,7 @@ export async function sendSystemEmail(data: EmailData): Promise<boolean> {
   }
 }
 
-// Send password reset email
-export async function sendPasswordResetEmail(email: string, resetToken: string): Promise<boolean> {
-  const resetUrl = `${process.env.FRONTEND_URL || 'https://wasper.ai'}/reset-password?token=${resetToken}`;
-  
-  return await sendSystemEmail({
-    to: email,
-    subject: 'Reset Your Wasper.ai Password',
-    content: `You requested a password reset for your Wasper.ai account.
 
-Click the button below to create a new password. This link will expire in 1 hour for security.
-
-If you didn't request this reset, please ignore this email - your account remains secure.
-
-Need help? Contact our support team at support@wasper.ai`,
-    type: 'system',
-    cta: {
-      text: 'Reset Password',
-      url: resetUrl
-    }
-  });
-}
 
 // Send welcome email after subscription
 export async function sendWelcomeEmail(email: string, userName: string, planName: string): Promise<boolean> {
@@ -1251,4 +1231,77 @@ export async function sendWhatsAppBackupEmail(
     content: premiumContent,
     type: 'system'
   });
+}
+
+// Send password reset email
+export async function sendPasswordResetEmail(email: string, resetToken: string, userType: 'staff' | 'customer' = 'customer'): Promise<boolean> {
+  try {
+    const resetUrl = `${process.env.FRONTEND_URL || 'https://wasper.ai'}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+    
+    const premiumContent = `
+      <div class="welcome-title">🔐 Password Reset Request</div>
+      <div class="welcome-text">
+        Hello,<br><br>
+        We received a request to reset the password for your Wasper.ai ${userType} account: <strong>${email}</strong>
+      </div>
+
+      <div style="margin: 30px 0; padding: 25px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+        <h3 style="color: #856404; margin: 0 0 15px 0; font-size: 18px;">🔒 Security Notice</h3>
+        <p style="color: #856404; margin: 0; font-size: 14px; line-height: 1.6;">
+          If you requested this password reset, please click the button below to set a new password. 
+          This link will expire in 1 hour for security reasons.
+        </p>
+      </div>
+
+      <div class="cta-section">
+        <table style="margin: 0 auto;">
+          <tr>
+            <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
+              <a href="${resetUrl}" 
+                 style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
+                Reset My Password →
+              </a>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="margin: 30px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+        <p style="margin: 0 0 10px 0; color: #666; font-size: 14px; font-weight: bold;">
+          If the button doesn't work, copy and paste this link:
+        </p>
+        <p style="margin: 0; color: #F5C72E; font-size: 12px; word-break: break-all; font-family: monospace;">
+          ${resetUrl}
+        </p>
+      </div>
+
+      <div style="margin: 30px 0; padding: 20px; background: #e3f2fd; border-radius: 8px; border-left: 4px solid #2196f3;">
+        <h4 style="color: #1976d2; margin: 0 0 10px 0; font-size: 16px;">Important Security Information:</h4>
+        <ul style="color: #1565c0; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5;">
+          <li>This reset link expires in 1 hour</li>
+          <li>Only the most recent reset request will work</li>
+          <li>If you didn't request this reset, please ignore this email</li>
+          <li>Your password won't change unless you click the link above</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 32px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+        <p style="margin: 0; color: #666; font-size: 14px;">
+          <strong>Need Help?</strong><br>
+          If you didn't request a password reset, you can safely ignore this email.<br>
+          Contact our security team at <a href="mailto:team@wasper.ai" style="color: #F5C72E !important; font-weight: 600; text-decoration: none;">team@wasper.ai</a>
+        </p>
+      </div>
+    `;
+
+    return await sendSystemEmail({
+      to: email,
+      subject: '🔐 Password Reset Request - Wasper.ai',
+      content: premiumContent,
+      type: 'system'
+    });
+  } catch (error) {
+    console.error('❌ Error sending password reset email:', error);
+    return false;
+  }
 }

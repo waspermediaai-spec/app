@@ -23,6 +23,8 @@ import CollaborationTracker from "@/pages/collaboration-tracker";
 import StaffLogin from "@/pages/staff-login";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
 import WasperAIBusinessDashboard from "@/pages/wasper-ai-business-dashboard";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 
 // Department Dashboards
 import SocialMediaDashboard from "@/pages/departments/social-media-dashboard";
@@ -46,6 +48,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/login" component={LoginPage} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/checkout" component={CheckoutPage} />
       <Route path="/payment-success" component={PaymentSuccessPage} />

@@ -294,6 +294,8 @@ export const staffMembers = pgTable("staff_members", {
   currency: text("currency").default("EUR").notNull(), // EUR, PKR
   isActive: boolean("is_active").default(true).notNull(),
   mustChangePassword: boolean("must_change_password").default(true).notNull(),
+  resetToken: text("reset_token"), // For password reset functionality
+  resetTokenExpires: timestamp("reset_token_expires"), // Reset token expiration
   lastLogin: timestamp("last_login"),
   createdBy: text("created_by").notNull(), // Admin who created this user
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1003,7 +1005,7 @@ export const insertStaffAttendanceSchema = createInsertSchema(staffAttendance).o
 
 export const insertStaffLeaveSchema = createInsertSchema(staffLeave).omit({
   id: true,
-  requestDate: true,
+  createdAt: true,
 });
 
 export const insertManagerCalendarSchema = createInsertSchema(managerCalendar).omit({
@@ -1025,7 +1027,6 @@ export const insertStaffNotificationSchema = createInsertSchema(staffNotificatio
 
 export const insertInvoiceChecklistSchema = createInsertSchema(invoiceChecklist).omit({
   id: true,
-  lastUpdated: true,
   createdAt: true,
 });
 
