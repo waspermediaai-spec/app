@@ -79,6 +79,10 @@ export const createInitialAdmin = async (adminData: {
       securityQuestion2: adminData.securityQuestion2,
       securityAnswer2Hash,
       createdBy: 'system',
+      isActive: true,
+      mustChangePassword: false,
+      loginAttempts: 0,
+      twoFactorEnabled: false
     };
 
     const [createdAdmin] = await db.insert(adminUsers).values(newAdmin).returning();
