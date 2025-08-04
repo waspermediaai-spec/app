@@ -20,6 +20,7 @@ import AdminEmailTest from "@/pages/admin-email-test";
 import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard-simplified";
 import AdminSecureSetup from "@/pages/admin-secure-setup";
+import AdminResetPassword from "@/pages/admin-reset-password";
 import CollaborationTracker from "@/pages/collaboration-tracker";
 import StaffLogin from "@/pages/staff-login";
 import VideoProductionDashboard from "@/pages/video-production-dashboard";
@@ -64,6 +65,7 @@ function Router() {
       <Route path="/admin-email-test" component={AdminEmailTest} />
       <Route path="/admin-login" component={AdminLogin} />
       <Route path="/admin-secure-setup" component={AdminSecureSetup} />
+      <Route path="/admin-reset-password" component={AdminResetPassword} />
       <Route path="/admin-dashboard" component={AdminDashboard} />
       <Route path="/collaboration-tracker" component={CollaborationTracker} />
       <Route path="/wasper-ai-business" component={WasperAIBusinessDashboard} />

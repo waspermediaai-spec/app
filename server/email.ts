@@ -1301,15 +1301,15 @@ export async function sendWhatsAppBackupEmail(
 }
 
 // Send password reset email
-export async function sendPasswordResetEmail(email: string, resetToken: string, userType: 'staff' | 'customer' = 'customer'): Promise<boolean> {
+export async function sendPasswordResetEmail(email: string, resetToken: string, adminName?: string): Promise<boolean> {
   try {
-    const resetUrl = `https://wasper.ai/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+    const resetUrl = `${getEmailUrls().baseUrl}/admin-reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
     
     const premiumContent = `
-      <div class="welcome-title">🔐 Password Reset Request</div>
+      <div class="welcome-title">🔐 Admin Password Reset Request</div>
       <div class="welcome-text">
-        Hello,<br><br>
-        We received a request to reset the password for your Wasper.ai ${userType} account: <strong>${email}</strong>
+        Hello ${adminName || 'Admin'},<br><br>
+        We received a request to reset the password for your Wasper.ai admin account: <strong>${email}</strong>
       </div>
 
       <div style="margin: 30px 0; padding: 25px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
@@ -1363,7 +1363,7 @@ export async function sendPasswordResetEmail(email: string, resetToken: string, 
 
     return await sendSystemEmail({
       to: email,
-      subject: '🔐 Password Reset Request - Wasper.ai',
+      subject: '🔐 Admin Password Reset Request - Wasper.ai',
       content: premiumContent,
       type: 'system'
     });
