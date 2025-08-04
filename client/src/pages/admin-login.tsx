@@ -1,152 +1,67 @@
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { useLocation, Link } from 'wouter';
-import { Shield, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { useLocation } from 'wouter';
+import { Eye, EyeOff, Shield, Lock } from 'lucide-react';
 
-const AdminLogin = () => {
-  const [, setLocation] = useLocation();
-  const [credentials, setCredentials] = useState({ username: '', password: '' });
+export default function AdminLogin() {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    emailOrUsername: '',
+    password: '',
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [rememberLogin, setRememberLogin] = useState(false);
-  const { toast } = useToast();
 
-  // Load saved credentials on component mount
-  useEffect(() => {
-    const savedCredentials = localStorage.getItem('wasper_saved_credentials');
-    if (savedCredentials) {
-      try {
-        const parsed = JSON.parse(savedCredentials);
-        setCredentials({ username: parsed.username || '', password: parsed.password || '' });
-        setRememberLogin(true);
-      } catch (error) {
-        console.error('Error loading saved credentials:', error);
-      }
-    }
-  }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Debug logging
-    console.log('Login attempt with:', { username: credentials.username, password: credentials.password ? '***masked***' : 'empty' });
-
     try {
-      // Try enhanced secure admin login first (supports both email and username)
-      const adminResponse = await fetch('/api/admin/login', {
+      const response = await fetch('/api/admin/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          emailOrUsername: credentials.username, // Support both email and username
-          username: credentials.username, // Legacy support
-          password: credentials.password
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // Important for cookies
+        body: JSON.stringify(formData),
       });
-      
-      console.log('Admin response status:', adminResponse.status);
-      
-      if (adminResponse.ok) {
-        const adminData = await adminResponse.json();
-        localStorage.setItem('adminToken', adminData.token);
-        
-        // Save credentials if remember login is checked
-        if (rememberLogin) {
-          localStorage.setItem('wasper_saved_credentials', JSON.stringify({
-            username: credentials.username,
-            password: credentials.password
-          }));
-        } else {
-          localStorage.removeItem('wasper_saved_credentials');
-        }
-        
-        // Enhanced success message based on auth type
-        const authType = adminData.authType || 'legacy';
-        const securityLevel = adminData.securityLevel || 'basic';
-        
+
+      const data = await response.json();
+
+      if (response.ok) {
         toast({
-          title: authType === 'secure' ? 'Secure Admin Login Successful' : 'Admin Login Successful',
-          description: authType === 'secure' 
-            ? `Welcome ${adminData.user?.firstName || adminData.user?.username}! Enhanced security active.`
-            : 'Welcome to the Master Dashboard!',
+          title: "Login Successful",
+          description: `Welcome back, ${data.user?.firstName || 'Admin'}!`,
         });
-
-        console.log(`✅ Admin authenticated via ${authType} system (${securityLevel} security)`);
         
-        // Log security level for debugging
-        if (authType === 'secure') {
-          console.log('🔒 Enhanced security features active: HTTP-only cookies, activity logging, password reset capability');
-        }
-
-        setLocation('/admin-dashboard');
-        return;
-      }
-
-      // If admin login fails, try staff login
-      console.log('Trying staff login with:', credentials);
-      const staffResponse = await fetch('/api/staff/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials),
-      });
-      
-      console.log('Staff response status:', staffResponse.status);
-      console.log('Staff response headers:', Object.fromEntries(staffResponse.headers.entries()));
-      
-      if (staffResponse.ok) {
-        const staffData = await staffResponse.json();
-        localStorage.setItem('staff_token', staffData.token);
-        localStorage.setItem('staff_user', JSON.stringify(staffData.staff));
+        // Store admin info in localStorage for quick access
+        localStorage.setItem('admin_user', JSON.stringify({
+          email: data.user.email,
+          firstName: data.user.firstName,
+          lastName: data.user.lastName,
+          role: data.user.role
+        }));
         
-        // Save credentials if remember login is checked
-        if (rememberLogin) {
-          localStorage.setItem('wasper_saved_credentials', JSON.stringify({
-            username: credentials.username,
-            password: credentials.password
-          }));
-        } else {
-          localStorage.removeItem('wasper_saved_credentials');
-        }
-        
+        // Navigate to admin dashboard
+        navigate('/admin-dashboard');
+      } else {
         toast({
-          title: 'Staff Login Successful',
-          description: `Welcome back, ${staffData.staff.name}!`,
+          title: "Login Failed",
+          description: data.error || "Invalid credentials. Please try again.",
+          variant: "destructive",
         });
-
-        // Redirect to specialized dashboard based on role or department
-        if (staffData.staff.role === 'Account Manager' || staffData.staff.department === 'Account Management') {
-          setLocation('/account-manager-dashboard');
-        } else if (staffData.staff.role === 'Social Media Manager' || staffData.staff.department === 'Social Media') {
-          setLocation('/social-media-dashboard');
-        } else if (staffData.staff.role === 'Video Production' || staffData.staff.department === 'Video Production') {
-          setLocation('/video-production-dashboard');
-        } else if (staffData.staff.role === 'Creative Design Manager' || staffData.staff.role === 'Creative Designer' || staffData.staff.department === 'Creative Design') {
-          setLocation('/creative-design-dashboard');
-        } else {
-          setLocation('/social-media-dashboard'); // Default to social media dashboard
-        }
-        return;
       }
-
-      // Both logins failed
-      const staffError = await staffResponse.json().catch(() => ({ error: 'Invalid credentials' }));
-      toast({
-        title: 'Login Failed',
-        description: staffError.error || 'Invalid credentials',
-        variant: 'destructive',
-      });
-
     } catch (error) {
       console.error('Login error:', error);
       toast({
-        title: 'Connection Error',
-        description: 'Unable to connect to server',
-        variant: 'destructive',
+        title: "Login Error",
+        description: "Network error. Please check your connection and try again.",
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -154,116 +69,91 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-      {/* Back Button */}
-      <div className="absolute top-6 left-6">
-        <Button
-          variant="ghost"
-          onClick={() => setLocation('/')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 hover:bg-white/50"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </Button>
-      </div>
-      
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center mb-4">
-            <img 
-              src="/wasper-logo.png?v=2" 
-              alt="Wasper Media Logo" 
-              className="w-8 h-8 object-contain"
-            />
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-white/95 backdrop-blur-sm border-0 shadow-2xl">
+        <CardHeader className="text-center pb-2">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-2xl flex items-center justify-center mb-4">
+            <Shield className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-2xl font-bold" style={{ color: '#333132' }}>
-            Wasper Media Team
+          <CardTitle className="text-2xl font-bold text-gray-900">
+            Admin Login
           </CardTitle>
-          <p className="text-gray-600">Dashboard Access</p>
+          <p className="text-gray-600 text-sm">
+            Secure access to Wasper.ai administration
+          </p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <Label htmlFor="username">Username</Label>
+        
+        <CardContent className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="emailOrUsername" className="text-sm font-medium text-gray-700">
+                Email or Username
+              </Label>
               <Input
-                id="username"
+                id="emailOrUsername"
                 type="text"
-                value={credentials.username}
-                onChange={(e) => setCredentials(prev => ({ ...prev, username: e.target.value.trim() }))}
-                placeholder="Enter your username"
+                value={formData.emailOrUsername}
+                onChange={(e) => setFormData({ ...formData, emailOrUsername: e.target.value })}
+                placeholder="Enter your email or username"
                 required
-                className="mt-1"
+                className="h-11 bg-white border-gray-300 focus:border-yellow-500 focus:ring-yellow-500"
+                data-testid="input-email-username"
               />
             </div>
-            
-            <div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link href="/admin-forgot-password">
-                  <span className="text-sm hover:underline cursor-pointer" style={{ color: '#F5C72E' }}>
-                    Forgot password?
-                  </span>
-                </Link>
-              </div>
-              <div className="relative mt-1">
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                Password
+              </Label>
+              <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  value={credentials.password}
-                  onChange={(e) => setCredentials(prev => ({ ...prev, password: e.target.value.trim() }))}
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   placeholder="Enter your password"
                   required
+                  className="h-11 bg-white border-gray-300 focus:border-yellow-500 focus:ring-yellow-500 pr-10"
+                  data-testid="input-password"
                 />
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3"
                   onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  data-testid="button-toggle-password"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </Button>
+                </button>
               </div>
-            </div>
-
-            {/* Remember Login Details Checkbox */}
-            <div className="flex items-center space-x-2">
-              <Checkbox 
-                id="remember"
-                checked={rememberLogin}
-                onCheckedChange={(checked) => setRememberLogin(checked as boolean)}
-              />
-              <Label htmlFor="remember" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Remember login details
-              </Label>
             </div>
 
             <Button
               type="submit"
-              className="w-full"
-              style={{ backgroundColor: '#F5C72E', color: '#333132' }}
               disabled={isLoading}
+              className="w-full h-11 bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-white font-semibold transition-all duration-200 shadow-lg hover:shadow-xl"
+              data-testid="button-login"
             >
               {isLoading ? (
-                <>
-                  <div className="animate-spin w-4 h-4 border-2 border-current border-t-transparent rounded-full mr-2" />
-                  Authenticating...
-                </>
+                <div className="flex items-center space-x-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Signing In...</span>
+                </div>
               ) : (
-                'Access Dashboard'
+                <div className="flex items-center space-x-2">
+                  <Lock className="w-4 h-4" />
+                  <span>Sign In</span>
+                </div>
               )}
             </Button>
           </form>
 
-          <div className="mt-6 pt-4 border-t text-center">
+          <div className="text-center pt-4 border-t border-gray-200">
             <p className="text-xs text-gray-500">
-              Wasper Media authorized personnel only. All access is monitored.
+              Secure administrative access to Wasper.ai platform
             </p>
           </div>
         </CardContent>
       </Card>
     </div>
   );
-};
-
-export default AdminLogin;
+}

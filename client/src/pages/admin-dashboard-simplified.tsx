@@ -78,6 +78,48 @@ Object.entries(DEPARTMENT_ROLES).forEach(([department, roles]) => {
 });
 
 const AdminDashboard = () => {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Check admin authentication on component mount
+  useEffect(() => {
+    const checkAdminAuth = async () => {
+      try {
+        const response = await fetch('/api/admin/secure/dashboard-simple', {
+          method: 'GET',
+          credentials: 'include' // Include cookies for authentication
+        });
+        
+        if (response.status === 401) {
+          console.log('Admin authentication required, redirecting to login');
+          toast({
+            title: "Authentication Required",
+            description: "Please log in to access the admin dashboard.",
+            variant: "destructive",
+          });
+          navigate('/admin-login');
+          return;
+        }
+        
+        if (!response.ok) {
+          throw new Error('Failed to verify admin authentication');
+        }
+        
+      } catch (error) {
+        console.error('Admin auth check failed:', error);
+        toast({
+          title: "Authentication Error",
+          description: "Unable to verify admin access. Please log in again.",
+          variant: "destructive",
+        });
+        navigate('/admin-login');
+      }
+    };
+
+    checkAdminAuth();
+  }, [navigate, toast]);
+
   const [activeSection, setActiveSection] = useState('wasper-ai');
   const [availabilitySlots, setAvailabilitySlots] = useState([]);
   const [planningCallBookings, setPlanningCallBookings] = useState([]);
@@ -93,7 +135,6 @@ const AdminDashboard = () => {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showRestrictConfirm, setShowRestrictConfirm] = useState(false);
-  const [, setLocation] = useLocation();
   const [lastActivity, setLastActivity] = useState(Date.now());
   const [newUser, setNewUser] = useState({
     email: '',
@@ -146,9 +187,6 @@ const AdminDashboard = () => {
   const [selectedQuestionnaire, setSelectedQuestionnaire] = useState<any>(null);
   const [resetReason, setResetReason] = useState('');
   const [loadingQuestionnaire, setLoadingQuestionnaire] = useState(false);
-  
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
   
   // Admin authentication is now handled via secure HTTP-only cookies
   // No need for localStorage tokens anymore
