@@ -5,67 +5,228 @@ if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 }
 
-// Wasper.ai branded email templates
+// Premium Wasper.ai email templates with modern design
 const WASPER_EMAIL_STYLES = `
   <style>
-    .email-container {
-      max-width: 600px;
-      margin: 0 auto;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
       line-height: 1.6;
-      color: #333132;
     }
-    .email-header {
-      background: linear-gradient(135deg, #F5C72E 0%, #E6B429 100%);
-      padding: 30px 20px;
-      text-align: center;
-      border-radius: 8px 8px 0 0;
-    }
-    .email-logo {
-      font-size: 28px;
-      font-weight: bold;
-      color: #333132;
-      margin: 0;
-    }
-    .email-tagline {
-      color: #333132;
-      font-size: 14px;
-      margin: 5px 0 0 0;
-      opacity: 0.8;
-    }
-    .email-content {
+    .email-wrapper { 
+      max-width: 650px; 
+      margin: 0 auto; 
       background: #ffffff;
-      padding: 40px 30px;
-      border-left: 1px solid #e0e0e0;
-      border-right: 1px solid #e0e0e0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
     }
-    .email-footer {
-      background: #333132;
-      color: #ffffff;
-      padding: 20px 30px;
+    .email-header { 
+      background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%);
+      padding: 50px 40px;
       text-align: center;
-      border-radius: 0 0 8px 8px;
-      font-size: 12px;
+      position: relative;
+      overflow: hidden;
     }
-    .email-footer a {
-      color: #F5C72E;
-      text-decoration: none;
+    .email-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { transform: translateX(-50%) translateY(-50%) rotate(0deg); }
+      50% { transform: translateX(-50%) translateY(-50%) rotate(180deg); }
+    }
+    .email-logo { 
+      font-size: 48px; 
+      font-weight: 900; 
+      color: #333132; 
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 2;
+    }
+    .email-tagline { 
+      font-size: 18px; 
+      color: #444; 
+      font-weight: 500;
+      position: relative;
+      z-index: 2;
+    }
+    .email-content { 
+      padding: 50px 40px; 
+      background: #ffffff;
+    }
+    .welcome-title { 
+      font-size: 28px; 
+      color: #333132; 
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    .welcome-text { 
+      font-size: 16px; 
+      color: #555; 
+      margin-bottom: 32px;
+    }
+    .credentials-section {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 12px;
+      padding: 32px;
+      margin: 32px 0;
+      border: 2px solid #F5C72E;
+      position: relative;
+    }
+    .credentials-title {
+      font-size: 20px;
+      color: #333132;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+    .credentials-title::before {
+      content: '🔐';
+      margin-right: 10px;
+      font-size: 24px;
+    }
+    .credential-item {
+      background: #ffffff;
+      padding: 16px 20px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border-left: 4px solid #F5C72E;
+      font-family: 'Courier New', monospace;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .credential-label {
+      font-size: 14px;
+      color: #666;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .credential-value {
+      font-size: 16px;
+      color: #333;
+      font-weight: bold;
+    }
+    .steps-section {
+      margin: 40px 0;
+    }
+    .steps-title {
+      font-size: 22px;
+      color: #333132;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      margin: 16px 0;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+    }
+    .step:hover {
+      transform: translateX(4px);
+      background: #e9ecef;
+    }
+    .step-number {
+      background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%);
+      color: #333;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 16px;
+      color: #555;
+    }
+    .cta-section {
+      text-align: center;
+      margin: 40px 0;
     }
     .btn-primary {
-      background: #F5C72E;
-      color: #333132;
-      padding: 12px 24px;
-      text-decoration: none;
-      border-radius: 6px;
-      font-weight: bold;
       display: inline-block;
+      background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%);
+      color: #333132;
+      padding: 18px 36px;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 8px 16px rgba(245, 199, 46, 0.3);
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(245, 199, 46, 0.4);
+    }
+    .security-note {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 32px 0;
+    }
+    .security-note-title {
+      font-weight: 600;
+      color: #856404;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .security-note-title::before {
+      content: '⚠️';
+      margin-right: 8px;
+    }
+    .security-note-text {
+      color: #856404;
+      font-size: 14px;
+    }
+    .email-footer {
+      background: linear-gradient(135deg, #333132 0%, #444 100%);
+      color: #ffffff;
+      padding: 40px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      color: #F5C72E;
+    }
+    .footer-text {
+      font-size: 14px;
+      color: #ccc;
+      margin: 8px 0;
+    }
+    .footer-links {
       margin: 20px 0;
     }
-    .highlight-box {
-      background: #FEF9E7;
-      border-left: 4px solid #F5C72E;
-      padding: 15px;
-      margin: 20px 0;
+    .footer-link {
+      color: #F5C72E;
+      text-decoration: none;
+      margin: 0 12px;
+      font-size: 14px;
+    }
+    .footer-link:hover {
+      text-decoration: underline;
     }
   </style>
 `;
@@ -81,7 +242,7 @@ interface EmailData {
   };
 }
 
-// Generate branded HTML email template
+// Generate premium branded HTML email template
 function generateBrandedTemplate(data: EmailData): string {
   const { content, type = 'marketing', cta } = data;
   
@@ -91,34 +252,30 @@ function generateBrandedTemplate(data: EmailData): string {
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Welcome to Wasper.ai</title>
       ${WASPER_EMAIL_STYLES}
     </head>
     <body>
-      <div class="email-container">
+      <div class="email-wrapper">
         <div class="email-header">
-          <h1 class="email-logo">Wasper.ai</h1>
-          <p class="email-tagline">AI Marketing Intelligence</p>
+          <div class="email-logo">Wasper.ai</div>
+          <div class="email-tagline">AI Marketing Intelligence Platform</div>
         </div>
         
         <div class="email-content">
-          ${content.split('\n').map(paragraph => 
-            paragraph.trim() ? `<p>${paragraph.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>` : ''
-          ).join('')}
-          
-          ${cta ? `<a href="${cta.url}" class="btn-primary">${cta.text}</a>` : ''}
+          ${content}
         </div>
         
         <div class="email-footer">
-          <p><strong>Wasper Media</strong> - Dublin's AI Marketing Agency</p>
-          <p>
-            <a href="https://wasper.ai">Visit Website</a> | 
-            <a href="https://wasper.ai/dashboard">Login to Dashboard</a> | 
-            <a href="mailto:support@wasper.ai">Support</a>
-          </p>
-          <p style="margin-top: 15px; opacity: 0.7;">
-            This email was sent to {{to}}. 
-            <a href="#">Unsubscribe</a> | <a href="#">Manage Preferences</a>
-          </p>
+          <div class="footer-logo">Wasper.ai</div>
+          <div class="footer-text">Empowering businesses with AI-driven marketing intelligence</div>
+          <div class="footer-links">
+            <a href="https://wasper.ai/dashboard" class="footer-link">Dashboard</a>
+            <a href="mailto:support@wasper.ai" class="footer-link">Support</a>
+            <a href="https://wasper.ai/docs" class="footer-link">Documentation</a>
+          </div>
+          <div class="footer-text">© 2025 Wasper Media. All rights reserved.</div>
+          <div class="footer-text">This is an automated message from our secure system.</div>
         </div>
       </div>
     </body>
@@ -282,33 +439,89 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
   role: string;
   department: string;
 }): Promise<boolean> {
+  const premiumContent = `
+    <div class="welcome-title">Welcome to the Team! 🎉</div>
+    <div class="welcome-text">
+      Hi <strong>${staffDetails.name}</strong>,<br><br>
+      We're excited to welcome you to the Wasper.ai team! You've been added as a <strong>${staffDetails.role}</strong> in our <strong>${staffDetails.department}</strong> department.
+    </div>
+
+    <div class="credentials-section">
+      <div class="credentials-title">Your Dashboard Login Credentials</div>
+      
+      <div class="credential-item">
+        <div class="credential-label">Username</div>
+        <div class="credential-value">${staffDetails.username}</div>
+      </div>
+      
+      <div class="credential-item">
+        <div class="credential-label">Temporary Password</div>
+        <div class="credential-value">${staffDetails.password}</div>
+      </div>
+      
+      <div class="credential-item">
+        <div class="credential-label">Your Role</div>
+        <div class="credential-value">${staffDetails.role}</div>
+      </div>
+      
+      <div class="credential-item">
+        <div class="credential-label">Department</div>
+        <div class="credential-value">${staffDetails.department}</div>
+      </div>
+    </div>
+
+    <div class="steps-section">
+      <div class="steps-title">Getting Started - Your First Steps</div>
+      
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-text">Log in to your staff dashboard using the credentials above</div>
+      </div>
+      
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-text">Complete your profile setup and personal preferences</div>
+      </div>
+      
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-text">Review your department's current projects and active campaigns</div>
+      </div>
+      
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-text">Connect with your team lead for personalized onboarding</div>
+      </div>
+    </div>
+
+    <div class="security-note">
+      <div class="security-note-title">Important Security Notice</div>
+      <div class="security-note-text">
+        For security reasons, please change your password immediately after your first login. 
+        Keep your credentials confidential and never share them with unauthorized personnel.
+      </div>
+    </div>
+
+    <div class="cta-section">
+      <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" class="btn-primary">
+        Access Your Staff Dashboard
+      </a>
+    </div>
+
+    <div style="margin-top: 32px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+      <p style="margin: 0; color: #666; font-size: 14px;">
+        <strong>Need Help?</strong><br>
+        Contact our IT support team at <a href="mailto:support@wasper.ai" style="color: #F5C72E;">support@wasper.ai</a><br>
+        or visit our <a href="https://wasper.ai/docs" style="color: #F5C72E;">documentation center</a>
+      </p>
+    </div>
+  `;
+
   return await sendSystemEmail({
     to: email,
     subject: 'Welcome to Wasper.ai Team - Your Dashboard Access',
-    content: `Hi ${staffDetails.name},
-
-Welcome to the Wasper.ai team! You've been added as a ${staffDetails.role} in the ${staffDetails.department} department.
-
-**Your Dashboard Login Credentials:**
-- Username: ${staffDetails.username}
-- Password: ${staffDetails.password}
-- Role: ${staffDetails.role}
-- Department: ${staffDetails.department}
-
-**Getting Started:**
-1. Log in to your staff dashboard using the credentials above
-2. Complete your profile setup
-3. Review your department's current projects
-4. Connect with your team lead for onboarding
-
-For security, please change your password after your first login.
-
-If you have any questions or need technical support, contact our IT team.`,
-    type: 'system',
-    cta: {
-      text: 'Access Staff Dashboard',
-      url: `${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login`
-    }
+    content: premiumContent,
+    type: 'system'
   });
 }
 
