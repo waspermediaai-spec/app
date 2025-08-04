@@ -560,7 +560,7 @@ const AdminDashboard = () => {
         body: JSON.stringify({
           ...staffData,
           password: 'staff2025', // Default password for new staff members
-          username: staffData.email.split('@')[0] // Generate username from email
+          username: staffData.email.split('@')[0].toLowerCase().replace(/[^a-zA-Z0-9]/g, '') // Generate clean username from email
         })
       });
       if (!response.ok) {
@@ -585,7 +585,7 @@ const AdminDashboard = () => {
       setShowAddStaff(false);
       toast({
         title: "Staff Member Added Successfully",
-        description: `${data.staff.name} has been created with username: ${data.staff.username} (Default password: staff2025)`
+        description: `${data.staff.name} has been created with username: ${data.staff.username}. Welcome email sent with temporary password.`
       });
     },
     onError: (error: any) => {

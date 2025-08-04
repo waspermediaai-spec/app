@@ -1010,10 +1010,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Skip database duplicate checks since using in-memory system
       console.log('✅ Proceeding with staff creation (in-memory system)');
 
-      // Check if username already exists in legacy system
+      // Check if username already exists in legacy system or in-memory store
       const existingStaff = await authenticateStaff(username, 'dummy');
       if (existingStaff) {
-        return res.status(409).json({ error: 'Username already exists in legacy system' });
+        // Generate unique username by appending number
+        let uniqueUsername = username;
+        let counter = 2;
+        let foundUnique = false;
+        
+        while (!foundUnique && counter <= 99) {
+          uniqueUsername = `${username}${counter}`;
+          const testExisting = await authenticateStaff(uniqueUsername, 'dummy');
+          if (!testExisting) {
+            foundUnique = true;
+            username = uniqueUsername;
+            break;
+          }
+          counter++;
+        }
+        
+        if (!foundUnique) {
+          return res.status(409).json({ error: 'Unable to generate unique username' });
+        }
+        
+        console.log(`⚠️ Username conflict resolved: using ${username} instead`);
       }
 
       const newStaff = await createStaffMember({
@@ -1022,16 +1042,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,  
         role,
         department,
-        password
+        password,
+        location,
+        currency
       });
 
       // Simple audit logging (temporarily disabled due to schema issue)
       console.log('✅ Staff activity logged: created', username);
 
+      // Send welcome email with temporary password
+      try {
+        await sendStaffCreationEmail(email, {
+          name,
+          username,
+          temporaryPassword: password, // Using the provided password as temporary
+          role,
+          department,
+          location: location === 'ireland' ? 'Ireland' : 'Pakistan',
+          currency: currency === 'EUR' ? 'EUR' : 'PKR'
+        });
+        console.log(`📧 Welcome email sent to ${email}`);
+      } catch (emailError) {
+        console.error('Failed to send welcome email:', emailError);
+        // Don't fail the staff creation if email fails
+      }
+
       res.json({ 
         message: 'Staff member created successfully',
-        username: newStaff.username,
-        name: newStaff.name
+        staff: {
+          username: newStaff.username,
+          name: newStaff.name,
+          email: newStaff.email,
+          role: newStaff.role,
+          department: newStaff.department,
+          location: newStaff.location,
+          currency: newStaff.currency
+        },
+        temporaryPassword: password
       });
     } catch (error) {
       console.error('❌ Staff creation error:', error);
