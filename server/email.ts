@@ -477,25 +477,40 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
     <div class="steps-section">
       <div class="steps-title">Getting Started - Your First Steps</div>
       
-      <div class="step">
-        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">1</div>
-        <div class="step-text">Log in to your staff dashboard using the credentials above</div>
-      </div>
-      
-      <div class="step">
-        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">2</div>
-        <div class="step-text">Complete your profile setup and personal preferences</div>
-      </div>
-      
-      <div class="step">
-        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">3</div>
-        <div class="step-text">Review your department's current projects and active campaigns</div>
-      </div>
-      
-      <div class="step">
-        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">4</div>
-        <div class="step-text">Connect with your team lead for personalized onboarding</div>
-      </div>
+      <table width="100%" style="margin: 20px 0;">
+        <tr>
+          <td style="width: 40px; vertical-align: top; padding: 10px 0;">
+            <div style="background: #F5C72E; color: #000000; width: 32px; height: 32px; border-radius: 16px; text-align: center; line-height: 32px; font-weight: bold; font-size: 14px;">1</div>
+          </td>
+          <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
+            Log in to your staff dashboard using the credentials above
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 40px; vertical-align: top; padding: 10px 0;">
+            <div style="background: #F5C72E; color: #000000; width: 32px; height: 32px; border-radius: 16px; text-align: center; line-height: 32px; font-weight: bold; font-size: 14px;">2</div>
+          </td>
+          <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
+            Complete your profile setup and personal preferences
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 40px; vertical-align: top; padding: 10px 0;">
+            <div style="background: #F5C72E; color: #000000; width: 32px; height: 32px; border-radius: 16px; text-align: center; line-height: 32px; font-weight: bold; font-size: 14px;">3</div>
+          </td>
+          <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
+            Review your department's current projects and active campaigns
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 40px; vertical-align: top; padding: 10px 0;">
+            <div style="background: #F5C72E; color: #000000; width: 32px; height: 32px; border-radius: 16px; text-align: center; line-height: 32px; font-weight: bold; font-size: 14px;">4</div>
+          </td>
+          <td style="vertical-align: top; padding: 10px 0 10px 16px; color: #555; font-size: 16px;">
+            Connect with your team lead for personalized onboarding
+          </td>
+        </tr>
+      </table>
     </div>
 
     <div class="security-note">
@@ -507,10 +522,16 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
     </div>
 
     <div class="cta-section">
-      <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" 
-         style="display: inline-block; background: #F5C72E; background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%); color: #000000 !important; padding: 18px 36px; text-decoration: none !important; border-radius: 50px; font-weight: 700; font-size: 16px; box-shadow: 0 8px 16px rgba(245, 199, 46, 0.3); border: none; font-family: Arial, sans-serif;">
-        <span style="color: #000000 !important; text-decoration: none !important;">Access Your Staff Dashboard</span>
-      </a>
+      <table style="margin: 0 auto;">
+        <tr>
+          <td style="background: #F5C72E; padding: 18px 36px; border-radius: 50px; text-align: center;">
+            <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" 
+               style="color: #000000; text-decoration: none; font-weight: 700; font-size: 16px; font-family: Arial, sans-serif; display: block;">
+              Access Your Staff Dashboard
+            </a>
+          </td>
+        </tr>
+      </table>
     </div>
 
     <div style="margin-top: 32px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
