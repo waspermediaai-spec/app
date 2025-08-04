@@ -1307,6 +1307,9 @@ export async function sendPasswordResetEmail(email: string, resetToken: string, 
     const resetUrl = emailUrls.adminResetPassword(resetToken, email);
     
     console.log('🔗 Admin reset URL generated:', resetUrl);
+    console.log('📧 Email URLs config:', emailUrls);
+    console.log('🌍 Environment check - FRONTEND_URL:', process.env.FRONTEND_URL);
+    console.log('🌍 Environment check - REPLIT_DOMAINS:', process.env.REPLIT_DOMAINS);
     
     const premiumContent = `
       <div class="welcome-title">🔐 Admin Password Reset Request</div>
