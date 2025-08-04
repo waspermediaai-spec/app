@@ -39,13 +39,18 @@ export default function AdminLogin() {
           description: `Welcome back, ${data.user?.firstName || 'Admin'}!`,
         });
         
-        // Store admin info in localStorage for quick access
+        // Store admin info and token in localStorage for quick access
         localStorage.setItem('admin_user', JSON.stringify({
           email: data.user.email,
           firstName: data.user.firstName,
           lastName: data.user.lastName,
           role: data.user.role
         }));
+        
+        // Store admin token for API authentication
+        if (data.token) {
+          localStorage.setItem('adminToken', data.token);
+        }
         
         // Navigate to admin dashboard
         navigate('/admin-dashboard');
