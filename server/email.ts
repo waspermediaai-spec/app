@@ -1303,7 +1303,10 @@ export async function sendWhatsAppBackupEmail(
 // Send password reset email
 export async function sendPasswordResetEmail(email: string, resetToken: string, adminName?: string): Promise<boolean> {
   try {
-    const resetUrl = `${getEmailUrls().baseUrl}/admin-reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+    const emailUrls = getEmailUrls();
+    const resetUrl = emailUrls.adminResetPassword(resetToken, email);
+    
+    console.log('🔗 Admin reset URL generated:', resetUrl);
     
     const premiumContent = `
       <div class="welcome-title">🔐 Admin Password Reset Request</div>
