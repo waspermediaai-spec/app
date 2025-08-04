@@ -478,22 +478,22 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
       <div class="steps-title">Getting Started - Your First Steps</div>
       
       <div class="step">
-        <div class="step-number">1</div>
+        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">1</div>
         <div class="step-text">Log in to your staff dashboard using the credentials above</div>
       </div>
       
       <div class="step">
-        <div class="step-number">2</div>
+        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">2</div>
         <div class="step-text">Complete your profile setup and personal preferences</div>
       </div>
       
       <div class="step">
-        <div class="step-number">3</div>
+        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">3</div>
         <div class="step-text">Review your department's current projects and active campaigns</div>
       </div>
       
       <div class="step">
-        <div class="step-number">4</div>
+        <div class="step-number" style="background: linear-gradient(135deg, #F5C72E 0%, #FFD700 100%); color: #000000 !important; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 16px; text-align: center; line-height: 1;">4</div>
         <div class="step-text">Connect with your team lead for personalized onboarding</div>
       </div>
     </div>
@@ -507,7 +507,9 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
     </div>
 
     <div class="cta-section">
-      <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" class="btn-primary">
+      <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" 
+         class="btn-primary" 
+         style="display: inline-block; background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%); color: #000000 !important; padding: 18px 36px; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 16px; box-shadow: 0 8px 16px rgba(245, 199, 46, 0.3);">
         Access Your Staff Dashboard
       </a>
     </div>
@@ -515,8 +517,8 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
     <div style="margin-top: 32px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
       <p style="margin: 0; color: #666; font-size: 14px;">
         <strong>Need Help?</strong><br>
-        Contact our team at <a href="mailto:team@wasper.ai" style="color: #F5C72E; font-weight: 600;">team@wasper.ai</a><br>
-        or visit our <a href="https://wasper.ai/docs" style="color: #F5C72E; font-weight: 600;">documentation center</a>
+        Contact our team at <a href="mailto:team@wasper.ai" style="color: #F5C72E !important; font-weight: 600; text-decoration: none;">team@wasper.ai</a><br>
+        or visit our <a href="https://wasper.ai/docs" style="color: #F5C72E !important; font-weight: 600; text-decoration: none;">documentation center</a>
       </p>
     </div>
   `;
