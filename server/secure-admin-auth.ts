@@ -332,6 +332,19 @@ export const resetPasswordWithToken = async (
   email: string
 ): Promise<{ success: boolean; error?: string }> => {
   try {
+    console.log('🔍 Password reset attempt:', { email, token: token.substring(0, 10) + '...', timestamp: new Date().toISOString() });
+    
+    // Check if user exists and get their reset token info
+    const [adminCheck] = await db.select().from(adminUsers).where(eq(adminUsers.email, email));
+    if (adminCheck) {
+      console.log('👤 User found. Token comparison:', {
+        providedToken: token.substring(0, 10) + '...',
+        dbToken: adminCheck.passwordResetToken?.substring(0, 10) + '...',
+        expires: adminCheck.passwordResetExpires,
+        isExpired: adminCheck.passwordResetExpires ? new Date() > adminCheck.passwordResetExpires : 'No expiry set'
+      });
+    }
+    
     const [admin] = await db.select().from(adminUsers).where(
       and(
         eq(adminUsers.email, email),
@@ -341,8 +354,11 @@ export const resetPasswordWithToken = async (
     );
 
     if (!admin) {
+      console.log('❌ Token validation failed for email:', email);
       return { success: false, error: 'Invalid or expired reset token' };
     }
+    
+    console.log('✅ Token validated successfully for:', email);
 
     // Hash new password
     const newPasswordHash = await bcrypt.hash(newPassword, 12);
