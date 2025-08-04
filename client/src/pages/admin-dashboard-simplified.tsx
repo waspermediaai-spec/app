@@ -150,16 +150,16 @@ const AdminDashboard = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  // Get admin token from localStorage
-  const token = localStorage.getItem('adminToken');
+  // Admin authentication is now handled via secure HTTP-only cookies
+  // No need for localStorage tokens anymore
 
   // Fetch staff members from database
   const { data: staffData, isLoading: staffMembersLoading, refetch: refetchStaff } = useQuery({
     queryKey: ['/api/admin/staff-members'],
     queryFn: async () => {
       const response = await fetch('/api/admin/staff-members', {
+        credentials: 'include', // Include HTTP-only cookies
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
@@ -169,7 +169,7 @@ const AdminDashboard = () => {
       const data = await response.json();
       return data;
     },
-    enabled: !!token && activeSection === 'wasper-staff'
+    enabled: activeSection === 'wasper-staff'
   });
 
   const staffMembers = staffData?.staff || [];
@@ -420,16 +420,15 @@ const AdminDashboard = () => {
     queryKey: ['/api/admin/revenue-data'],
     queryFn: async () => {
       const response = await fetch('/api/admin/revenue-data', {
+        credentials: 'include', // Include HTTP-only cookies
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
       if (!response.ok) throw new Error('Failed to fetch revenue data');
       return response.json();
     },
-    refetchInterval: 30000, // Refresh every 30 seconds
-    enabled: !!token
+    refetchInterval: 30000 // Refresh every 30 seconds
   });
 
   // Fetch pending client onboarding
@@ -437,8 +436,8 @@ const AdminDashboard = () => {
     queryKey: ['/api/client-onboarding/pending'],
     queryFn: async () => {
       const response = await fetch('/api/client-onboarding/pending', {
+        credentials: 'include', // Include HTTP-only cookies
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
@@ -446,8 +445,7 @@ const AdminDashboard = () => {
       const data = await response.json();
       return data.clients || [];
     },
-    refetchInterval: 60000, // Refresh every minute
-    enabled: !!token
+    refetchInterval: 60000 // Refresh every minute
   });
 
   // Fetch approved client onboarding
@@ -455,8 +453,8 @@ const AdminDashboard = () => {
     queryKey: ['/api/client-onboarding/approved'],
     queryFn: async () => {
       const response = await fetch('/api/client-onboarding/approved', {
+        credentials: 'include', // Include HTTP-only cookies
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
@@ -464,8 +462,7 @@ const AdminDashboard = () => {
       const data = await response.json();
       return data.clients || [];
     },
-    refetchInterval: 60000, // Refresh every minute
-    enabled: !!token
+    refetchInterval: 60000 // Refresh every minute
   });
 
   // Remove duplicate query - using earlier staffData query above
@@ -515,13 +512,17 @@ const AdminDashboard = () => {
   // Add staff mutation
   const addStaffMutation = useMutation({
     mutationFn: async (staffData: any) => {
-      const response = await fetch('/api/admin/add-staff', {
+      const response = await fetch('/api/staff/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         credentials: 'include', // Include cookies for admin session authentication
-        body: JSON.stringify(staffData)
+        body: JSON.stringify({
+          ...staffData,
+          password: 'staff2025', // Default password for new staff members
+          username: staffData.email.split('@')[0] // Generate username from email
+        })
       });
       if (!response.ok) {
         const error = await response.json();
