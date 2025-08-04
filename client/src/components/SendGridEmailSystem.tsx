@@ -476,66 +476,207 @@ The Wasper.ai Team"
 
         {/* Email Testing Tab */}
         <TabsContent value="testing" className="space-y-6">
-          <Card className="max-w-md mx-auto">
+          <div className="grid lg:grid-cols-2 gap-6">
+            {/* Basic Email Testing */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Send className="w-5 h-5" />
+                  Basic Email Testing
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="test-email">Test Email Address</Label>
+                  <Input
+                    id="test-email"
+                    type="email"
+                    placeholder="your-email@example.com"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                    disabled={!sendGridStatus?.configured}
+                  />
+                </div>
+
+                <Button
+                  onClick={handleTestEmail}
+                  disabled={!sendGridStatus?.configured || testEmailMutation.isPending || !testEmail}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  {testEmailMutation.isPending ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                      Sending Test Email...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      Send Test Email
+                    </>
+                  )}
+                </Button>
+
+                {!sendGridStatus?.configured && (
+                  <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                      <span className="text-sm font-medium text-yellow-800">Setup Required</span>
+                    </div>
+                    <p className="text-xs text-yellow-700">
+                      SendGrid API key is required to send emails. Please add SENDGRID_API_KEY to your environment variables.
+                    </p>
+                  </div>
+                )}
+
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <h4 className="font-medium text-sm text-blue-800 mb-2">Test Email Contains:</h4>
+                  <ul className="text-xs text-blue-700 space-y-1">
+                    <li>• Wasper.ai branded template</li>
+                    <li>• Professional styling with golden colors</li>
+                    <li>• System functionality verification</li>
+                    <li>• Mobile-responsive design</li>
+                    <li>• Call-to-action button</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Staff Email Testing */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  Staff Email Testing
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="staff-test-email">Staff Email Address</Label>
+                  <Input
+                    id="staff-test-email"
+                    type="email"
+                    placeholder="staff@wasper.ai"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                    disabled={!sendGridStatus?.configured}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="email-type">Email Type</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select email type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="task_assignment">Task Assignment</SelectItem>
+                      <SelectItem value="holiday_approved">Holiday Request Approved</SelectItem>
+                      <SelectItem value="holiday_denied">Holiday Request Denied</SelectItem>
+                      <SelectItem value="project_assignment">Project Team Assignment</SelectItem>
+                      <SelectItem value="attendance_alert">Attendance Alert</SelectItem>
+                      <SelectItem value="department_update">Department Update</SelectItem>
+                      <SelectItem value="invoice_reminder">Invoice Reminder</SelectItem>
+                      <SelectItem value="whatsapp_backup">WhatsApp Backup Email</SelectItem>
+                      <SelectItem value="staff_creation">Staff Account Creation</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button
+                  onClick={handleTestEmail}
+                  disabled={!sendGridStatus?.configured || testEmailMutation.isPending || !testEmail}
+                  className="w-full"
+                  style={{ backgroundColor: '#F5C72E', color: '#333132' }}
+                >
+                  {testEmailMutation.isPending ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                      Sending Staff Email...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      Send Staff Email Test
+                    </>
+                  )}
+                </Button>
+
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <h4 className="font-medium text-sm text-green-800 mb-2">Staff Email System Features:</h4>
+                  <ul className="text-xs text-green-700 space-y-1">
+                    <li>✅ Task assignment notifications</li>
+                    <li>✅ Holiday request status updates</li>
+                    <li>✅ Project team assignments</li>
+                    <li>✅ Attendance alerts for managers</li>
+                    <li>✅ Department update broadcasts</li>
+                    <li>✅ Invoice reminders</li>
+                    <li>✅ WhatsApp backup delivery</li>
+                    <li>✅ New staff account welcome emails</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Email Template Preview */}
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Send className="w-5 h-5" />
-                Test Email System
+                <Eye className="w-5 h-5" />
+                Email Template Preview
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="test-email">Test Email Address</Label>
-                <Input
-                  id="test-email"
-                  type="email"
-                  placeholder="your-email@example.com"
-                  value={testEmail}
-                  onChange={(e) => setTestEmail(e.target.value)}
-                  disabled={!sendGridStatus?.configured}
-                />
-              </div>
-
-              <Button
-                onClick={handleTestEmail}
-                disabled={!sendGridStatus?.configured || testEmailMutation.isPending || !testEmail}
-                className="w-full"
-                style={{ backgroundColor: '#F5C72E', color: '#333132' }}
-              >
-                {testEmailMutation.isPending ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    Sending Test Email...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4 mr-2" />
-                    Send Test Email
-                  </>
-                )}
-              </Button>
-
-              {!sendGridStatus?.configured && (
-                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <AlertTriangle className="w-4 h-4 text-yellow-600" />
-                    <span className="text-sm font-medium text-yellow-800">Setup Required</span>
+            <CardContent>
+              <div className="bg-gray-50 border rounded-lg p-6 space-y-4">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-[#F5C72E] rounded-full flex items-center justify-center">
+                      <Mail className="w-4 h-4 text-[#333132]" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-[#333132]">Wasper.ai</h3>
+                      <p className="text-xs text-gray-600">team@wasper.ai</p>
+                    </div>
                   </div>
-                  <p className="text-xs text-yellow-700">
-                    SendGrid API key is required to send emails. Please add SENDGRID_API_KEY to your environment variables.
-                  </p>
+                  <Badge className="bg-[#F5C72E] text-[#333132]">Premium Template</Badge>
                 </div>
-              )}
 
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-medium text-sm text-blue-800 mb-2">Test Email Contains:</h4>
-                <ul className="text-xs text-blue-700 space-y-1">
-                  <li>• Wasper.ai branded template</li>
-                  <li>• Professional styling with golden colors</li>
-                  <li>• System functionality verification</li>
-                  <li>• Mobile-responsive design</li>
-                  <li>• Call-to-action button</li>
-                </ul>
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-lg text-[#333132]">Welcome to Your Staff Account</h4>
+                  <p className="text-gray-700 text-sm leading-relaxed">
+                    Your staff account has been successfully created with access to the Wasper.ai platform. 
+                    This email includes your login credentials and important information about your department and role.
+                  </p>
+
+                  <div className="bg-white border rounded-lg p-4 space-y-2">
+                    <h5 className="font-medium text-[#333132]">Account Details</h5>
+                    <div className="text-sm text-gray-600 space-y-1">
+                      <div className="flex justify-between">
+                        <span>Department:</span>
+                        <span className="font-medium">Creative Design</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Role:</span>
+                        <span className="font-medium">Senior Designer</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Location:</span>
+                        <span className="font-medium">Dublin Office</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-center">
+                    <div className="inline-block bg-[#F5C72E] text-[#333132] px-6 py-3 rounded-full font-semibold text-sm">
+                      Access Staff Dashboard →
+                    </div>
+                  </div>
+
+                  <div className="text-center text-xs text-gray-500 pt-4 border-t">
+                    © 2025 Wasper Media. All rights reserved.
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

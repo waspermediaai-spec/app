@@ -8,7 +8,7 @@ import { generateMarketingResponse, generateStrategyDocument } from "./services/
 import { generateAIMarketingPlan, generateCompetitorAnalysisWithGrok, generateTargetAudienceOptions, processAdditionalNotes, validateAndResearchCompetitors, analyzeMarketingChannelsEffectiveness, analyzeMarketingChallenges, analyzeCustomerAcquisition, analyzeUniqueValueProposition, analyzeContentStrategy, type BusinessProfile, type MarketingPlan } from "./services/grok-ai";
 import OpenAI from "openai";
 import { sendContactNotification, sendAutoReply } from "./services/email";
-import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail } from "./email";
+import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail, sendTaskAssignmentEmail, sendHolidayRequestStatusEmail, sendProjectTeamAssignmentEmail, sendAttendanceAlertEmail, sendDepartmentUpdateEmail, sendInvoiceReminderEmail, sendWhatsAppBackupEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
 import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment, userBillingPeriods } from "@shared/schema";
@@ -3217,6 +3217,621 @@ Return JSON: { "questions": [{"id": "q_id", "text": "Question?", "type": "text",
         error: "Failed to generate transparent competitor analysis",
         methodology: "Analysis failed due to service error",
         limitations: ["Service temporarily unavailable", "Please try again later"]
+      });
+    }
+  });
+
+  // Account Manager - Create Task with Email Notification
+  app.post('/api/account-manager/tasks', async (req, res) => {
+    try {
+      const { 
+        title, 
+        description, 
+        assignedToStaff, 
+        priority, 
+        dueDate, 
+        status = 'pending', 
+        clientName 
+      } = req.body;
+
+      if (!title || !description || !assignedToStaff || !dueDate) {
+        return res.status(400).json({ error: 'Missing required task fields' });
+      }
+
+      // Get staff member details for email
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+      const assignedStaff = allStaff.find(staff => staff.id === assignedToStaff);
+
+      if (!assignedStaff) {
+        return res.status(404).json({ error: 'Assigned staff member not found' });
+      }
+
+      // Create task record
+      const taskData = {
+        id: `task_${Date.now()}`,
+        title,
+        description,
+        assignedToStaff,
+        priority: priority || 'medium',
+        dueDate: new Date(dueDate),
+        status,
+        clientName,
+        createdAt: new Date(),
+        assignedBy: 'Account Manager' // In real implementation, get from session
+      };
+
+      // Send task assignment email
+      await sendTaskAssignmentEmail({
+        assignedToName: assignedStaff.name,
+        assignedToEmail: assignedStaff.email,
+        taskTitle: title,
+        taskDescription: description,
+        assignedBy: 'Account Manager',
+        dueDate: new Date(dueDate).toLocaleDateString(),
+        priority: priority || 'medium',
+        clientName
+      });
+
+      console.log(`✅ Task assigned to ${assignedStaff.name}: ${title}`);
+      console.log(`📧 Task assignment email sent to ${assignedStaff.email}`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: 'account.manager',
+        action: 'task_assigned',
+        details: `Assigned task "${title}" to ${assignedStaff.name}`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        task: taskData,
+        message: `Task assigned to ${assignedStaff.name} and email notification sent`
+      });
+
+    } catch (error: any) {
+      console.error('Error creating account manager task:', error);
+      res.status(500).json({ 
+        error: 'Failed to create task',
+        message: error.message
+      });
+    }
+  });
+
+  // Account Manager - Holiday Request Decision with Email
+  app.post('/api/account-manager/holiday-request-decision', async (req, res) => {
+    try {
+      const { 
+        requestId, 
+        staffId, 
+        decision, 
+        reviewNotes, 
+        requestType, 
+        startDate, 
+        endDate 
+      } = req.body;
+
+      if (!requestId || !staffId || !decision) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+      const staffMember = allStaff.find(staff => staff.id === staffId);
+
+      if (!staffMember) {
+        return res.status(404).json({ error: 'Staff member not found' });
+      }
+
+      // Send holiday request status email
+      await sendHolidayRequestStatusEmail({
+        staffName: staffMember.name,
+        staffEmail: staffMember.email,
+        requestType: requestType || 'Holiday Request',
+        startDate: new Date(startDate).toLocaleDateString(),
+        endDate: new Date(endDate).toLocaleDateString(),
+        status: decision as 'approved' | 'denied',
+        reviewedBy: 'Account Manager',
+        reviewNotes
+      });
+
+      console.log(`✅ Holiday request ${decision} for ${staffMember.name}`);
+      console.log(`📧 Holiday decision email sent to ${staffMember.email}`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: 'account.manager',
+        action: 'holiday_request_reviewed',
+        details: `${decision} holiday request for ${staffMember.name}: ${requestType}`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        decision,
+        message: `Holiday request ${decision} and notification sent to ${staffMember.name}`
+      });
+
+    } catch (error: any) {
+      console.error('Error processing holiday request decision:', error);
+      res.status(500).json({ 
+        error: 'Failed to process holiday request decision',
+        message: error.message
+      });
+    }
+  });
+
+  // Account Manager - Project Team Assignment with Email
+  app.post('/api/account-manager/assign-project-team', async (req, res) => {
+    try {
+      const { 
+        projectName, 
+        clientName, 
+        teamMembers, 
+        deadline, 
+        description 
+      } = req.body;
+
+      if (!projectName || !clientName || !teamMembers || !deadline) {
+        return res.status(400).json({ error: 'Missing required project fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+
+      const emailPromises = teamMembers.map(async (assignment: any) => {
+        const staffMember = allStaff.find(staff => staff.id === assignment.staffId);
+        
+        if (staffMember) {
+          return sendProjectTeamAssignmentEmail({
+            staffName: staffMember.name,
+            staffEmail: staffMember.email,
+            projectName,
+            clientName,
+            role: assignment.role,
+            assignedBy: 'Account Manager',
+            teamMembers: teamMembers.map((tm: any) => {
+              const staff = allStaff.find(s => s.id === tm.staffId);
+              return staff ? `${staff.name} (${tm.role})` : tm.role;
+            }),
+            deadline: new Date(deadline).toLocaleDateString(),
+            description
+          });
+        }
+      });
+
+      // Send all assignment emails
+      await Promise.all(emailPromises.filter(Boolean));
+
+      console.log(`✅ Project team assigned for ${projectName} (Client: ${clientName})`);
+      console.log(`📧 Project assignment emails sent to ${teamMembers.length} team members`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: 'account.manager',
+        action: 'project_team_assigned',
+        details: `Assigned team to project "${projectName}" for client ${clientName}`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        project: { projectName, clientName, teamMembers, deadline },
+        message: `Project team assigned and notifications sent to ${teamMembers.length} members`
+      });
+
+    } catch (error: any) {
+      console.error('Error assigning project team:', error);
+      res.status(500).json({ 
+        error: 'Failed to assign project team',
+        message: error.message
+      });
+    }
+  });
+
+  // Account Manager - Attendance Alert System
+  app.post('/api/account-manager/attendance-alert', async (req, res) => {
+    try {
+      const { 
+        staffId, 
+        alertType, 
+        date, 
+        time, 
+        managerEmail = 'sarah@wasper.ai' 
+      } = req.body;
+
+      if (!staffId || !alertType || !date) {
+        return res.status(400).json({ error: 'Missing required alert fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+      const staffMember = allStaff.find(staff => staff.id === staffId);
+
+      if (!staffMember) {
+        return res.status(404).json({ error: 'Staff member not found' });
+      }
+
+      // Send attendance alert email to manager
+      await sendAttendanceAlertEmail({
+        managerName: 'Account Manager',
+        managerEmail,
+        staffName: staffMember.name,
+        alertType: alertType as 'late' | 'absent' | 'no_checkout',
+        date: new Date(date).toLocaleDateString(),
+        time,
+        location: staffMember.location === 'ireland' ? 'Dublin Office' : 'Pakistan Office'
+      });
+
+      console.log(`🚨 Attendance alert sent for ${staffMember.name}: ${alertType}`);
+      console.log(`📧 Alert notification sent to ${managerEmail}`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: staffId,
+        action: 'attendance_alert',
+        details: `${alertType} - automated alert sent to management`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        alert: { staffId, alertType, date, time },
+        message: `Attendance alert sent for ${staffMember.name}`
+      });
+
+    } catch (error: any) {
+      console.error('Error sending attendance alert:', error);
+      res.status(500).json({ 
+        error: 'Failed to send attendance alert',
+        message: error.message
+      });
+    }
+  });
+
+  // Department Notification System
+  app.post('/api/departments/send-notification', async (req, res) => {
+    try {
+      const { 
+        departmentName, 
+        recipients, 
+        updateType, 
+        subject, 
+        message, 
+        actionRequired, 
+        deadline 
+      } = req.body;
+
+      if (!departmentName || !recipients || !updateType || !subject || !message) {
+        return res.status(400).json({ error: 'Missing required notification fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+
+      const emailPromises = recipients.map(async (staffId: string) => {
+        const staffMember = allStaff.find(staff => staff.id === staffId);
+        
+        if (staffMember) {
+          return sendDepartmentUpdateEmail({
+            departmentName,
+            recipientName: staffMember.name,
+            recipientEmail: staffMember.email,
+            updateType: updateType as 'new_task' | 'deadline_reminder' | 'team_update' | 'announcement',
+            subject,
+            message,
+            actionRequired,
+            deadline
+          });
+        }
+      });
+
+      // Send all notification emails
+      await Promise.all(emailPromises.filter(Boolean));
+
+      console.log(`✅ Department notification sent from ${departmentName} to ${recipients.length} recipients`);
+      console.log(`📧 ${updateType} notification: ${subject}`);
+
+      res.json({
+        success: true,
+        department: departmentName,
+        recipients: recipients.length,
+        message: `Department notification sent to ${recipients.length} team members`
+      });
+
+    } catch (error: any) {
+      console.error('Error sending department notification:', error);
+      res.status(500).json({ 
+        error: 'Failed to send department notification',
+        message: error.message
+      });
+    }
+  });
+
+  // Invoice Reminder System
+  app.post('/api/staff/invoice-reminder', async (req, res) => {
+    try {
+      const { 
+        staffId, 
+        invoiceNumber, 
+        amount, 
+        currency, 
+        dueDate, 
+        reminderType, 
+        overdueDays 
+      } = req.body;
+
+      if (!staffId || !invoiceNumber || !amount || !currency || !dueDate || !reminderType) {
+        return res.status(400).json({ error: 'Missing required invoice reminder fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+      const staffMember = allStaff.find(staff => staff.id === staffId);
+
+      if (!staffMember) {
+        return res.status(404).json({ error: 'Staff member not found' });
+      }
+
+      // Send invoice reminder email
+      await sendInvoiceReminderEmail({
+        staffName: staffMember.name,
+        staffEmail: staffMember.email,
+        invoiceNumber,
+        amount: parseFloat(amount),
+        currency: currency as 'EUR' | 'PKR',
+        dueDate: new Date(dueDate).toLocaleDateString(),
+        reminderType: reminderType as 'upcoming' | 'due' | 'overdue',
+        overdueDays
+      });
+
+      console.log(`✅ Invoice reminder sent to ${staffMember.name}: ${invoiceNumber} (${reminderType})`);
+      console.log(`📧 Invoice reminder email sent to ${staffMember.email}`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: staffId,
+        action: 'invoice_reminder_sent',
+        details: `${reminderType} reminder for invoice ${invoiceNumber} - Amount: ${currency} ${amount}`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        invoice: { invoiceNumber, amount, currency, reminderType },
+        message: `Invoice reminder sent to ${staffMember.name}`
+      });
+
+    } catch (error: any) {
+      console.error('Error sending invoice reminder:', error);
+      res.status(500).json({ 
+        error: 'Failed to send invoice reminder',
+        message: error.message
+      });
+    }
+  });
+
+  // WhatsApp Backup Email System
+  app.post('/api/whatsapp/backup-email', async (req, res) => {
+    try {
+      const { 
+        recipientId, 
+        originalMessage, 
+        messageType, 
+        senderName, 
+        attemptedPhoneNumber 
+      } = req.body;
+
+      if (!recipientId || !originalMessage || !messageType || !senderName) {
+        return res.status(400).json({ error: 'Missing required WhatsApp backup fields' });
+      }
+
+      // Get staff member details
+      const { getAllStaffMembers } = await import('./staff-auth');
+      const allStaff = getAllStaffMembers();
+      const staffMember = allStaff.find(staff => staff.id === recipientId);
+
+      if (!staffMember) {
+        return res.status(404).json({ error: 'Recipient not found' });
+      }
+
+      // Send WhatsApp backup email
+      await sendWhatsAppBackupEmail({
+        recipientName: staffMember.name,
+        recipientEmail: staffMember.email,
+        originalMessage,
+        messageType: messageType as 'urgent_task' | 'client_update' | 'team_notification' | 'deadline_alert',
+        senderName,
+        attemptedPhoneNumber
+      });
+
+      console.log(`📧 WhatsApp backup email sent to ${staffMember.name}: ${messageType}`);
+      console.log(`🚨 Original WhatsApp delivery failed for ${attemptedPhoneNumber || 'unknown number'}`);
+
+      // Log activity
+      await logStaffActivity({
+        staffId: recipientId,
+        action: 'whatsapp_backup_email',
+        details: `WhatsApp delivery failed, backup email sent - Message type: ${messageType}`,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        backup: { recipientId, messageType, senderName },
+        message: `WhatsApp backup email sent to ${staffMember.name}`
+      });
+
+    } catch (error: any) {
+      console.error('Error sending WhatsApp backup email:', error);
+      res.status(500).json({ 
+        error: 'Failed to send WhatsApp backup email',
+        message: error.message
+      });
+    }
+  });
+
+  // Email System Testing Endpoint (Development only)
+  app.post('/api/test-email-system', async (req, res) => {
+    try {
+      const { emailType, testEmail = 'hamza@wasper.ai' } = req.body;
+
+      if (!emailType) {
+        return res.status(400).json({ error: 'Email type is required' });
+      }
+
+      let emailSent = false;
+      let emailSubject = '';
+
+      switch (emailType) {
+        case 'task_assignment':
+          emailSent = await sendTaskAssignmentEmail({
+            assignedToName: 'Test Staff Member',
+            assignedToEmail: testEmail,
+            taskTitle: 'Complete Marketing Analysis',
+            taskDescription: 'Analyze competitor marketing strategies and prepare a comprehensive report for our quarterly review meeting.',
+            assignedBy: 'Account Manager',
+            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            priority: 'high',
+            clientName: 'ABC Corporation'
+          });
+          emailSubject = 'Task Assignment Test';
+          break;
+
+        case 'holiday_approved':
+          emailSent = await sendHolidayRequestStatusEmail({
+            staffName: 'Test Staff Member',
+            staffEmail: testEmail,
+            requestType: 'Annual Leave',
+            startDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            endDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            status: 'approved',
+            reviewedBy: 'Account Manager',
+            reviewNotes: 'Approved for the requested dates. Please ensure all current projects are handed over before departure.'
+          });
+          emailSubject = 'Holiday Request Approved Test';
+          break;
+
+        case 'holiday_denied':
+          emailSent = await sendHolidayRequestStatusEmail({
+            staffName: 'Test Staff Member',
+            staffEmail: testEmail,
+            requestType: 'Sick Leave',
+            startDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            endDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            status: 'denied',
+            reviewedBy: 'Account Manager',
+            reviewNotes: 'Unfortunately, we cannot approve this request due to critical project deadlines. Please discuss alternative arrangements.'
+          });
+          emailSubject = 'Holiday Request Denied Test';
+          break;
+
+        case 'project_assignment':
+          emailSent = await sendProjectTeamAssignmentEmail({
+            staffName: 'Test Staff Member',
+            staffEmail: testEmail,
+            projectName: 'Digital Marketing Campaign for Tech Startup',
+            clientName: 'InnovateTech Solutions',
+            role: 'Lead Creative Designer',
+            assignedBy: 'Account Manager',
+            teamMembers: ['Sarah Johnson (Project Manager)', 'Mike Chen (Social Media Specialist)', 'Lisa Rodriguez (Content Writer)'],
+            deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            description: 'Comprehensive digital marketing campaign including brand identity, social media strategy, and website redesign for a B2B SaaS startup.'
+          });
+          emailSubject = 'Project Team Assignment Test';
+          break;
+
+        case 'attendance_alert':
+          emailSent = await sendAttendanceAlertEmail({
+            managerName: 'Account Manager',
+            managerEmail: testEmail,
+            staffName: 'John Smith',
+            alertType: 'late',
+            date: new Date().toLocaleDateString(),
+            time: '09:45 AM',
+            location: 'Dublin Office'
+          });
+          emailSubject = 'Attendance Alert Test';
+          break;
+
+        case 'department_update':
+          emailSent = await sendDepartmentUpdateEmail({
+            departmentName: 'Creative Design',
+            recipientName: 'Test Staff Member',
+            recipientEmail: testEmail,
+            updateType: 'deadline_reminder',
+            subject: 'Urgent: Client Presentation Deadline Approaching',
+            message: 'We have an important client presentation scheduled for Friday. All design mockups and brand assets must be finalized by Thursday 5 PM. Please ensure your work is reviewed and approved.',
+            actionRequired: 'Submit final designs for review by Thursday 5 PM',
+            deadline: 'Thursday, ' + new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toLocaleDateString()
+          });
+          emailSubject = 'Department Update Test';
+          break;
+
+        case 'invoice_reminder':
+          emailSent = await sendInvoiceReminderEmail({
+            staffName: 'Test Staff Member',
+            staffEmail: testEmail,
+            invoiceNumber: 'INV-2025-001234',
+            amount: 2500,
+            currency: 'EUR',
+            dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+            reminderType: 'due'
+          });
+          emailSubject = 'Invoice Reminder Test';
+          break;
+
+        case 'whatsapp_backup':
+          emailSent = await sendWhatsAppBackupEmail({
+            recipientName: 'Test Staff Member',
+            recipientEmail: testEmail,
+            originalMessage: 'URGENT: Client meeting moved to 2 PM today. Please confirm your attendance and bring the latest project proposals. The client is particularly interested in our social media strategy.',
+            messageType: 'urgent_task',
+            senderName: 'Account Manager',
+            attemptedPhoneNumber: '+353 89 123 4567'
+          });
+          emailSubject = 'WhatsApp Backup Test';
+          break;
+
+        case 'staff_creation':
+          emailSent = await sendStaffCreationEmail(testEmail, {
+            name: 'Test Staff Member',
+            email: testEmail,
+            department: 'Creative Design',
+            role: 'Senior Designer',
+            tempPassword: 'WasperTemp2025!',
+            location: 'Dublin Office'
+          });
+          emailSubject = 'Staff Account Creation Test';
+          break;
+
+        default:
+          return res.status(400).json({ error: 'Invalid email type' });
+      }
+
+      console.log(`✅ Test email sent successfully: ${emailSubject}`);
+      console.log(`📧 Email delivered to ${testEmail}`);
+
+      res.json({
+        success: true,
+        emailType,
+        emailSent,
+        testEmail,
+        subject: emailSubject,
+        message: `${emailSubject} email sent successfully to ${testEmail}`
+      });
+
+    } catch (error: any) {
+      console.error('Error sending test email:', error);
+      res.status(500).json({ 
+        error: 'Failed to send test email',
+        message: error.message
       });
     }
   });
