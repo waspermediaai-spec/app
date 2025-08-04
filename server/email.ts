@@ -274,9 +274,9 @@ function generateBrandedTemplate(data: EmailData): string {
           <div class="footer-logo">Wasper.ai</div>
           <div class="footer-text">Empowering businesses with AI-driven marketing intelligence</div>
           <div class="footer-links">
-            <a href="https://wasper.ai/dashboard" class="footer-link">Dashboard</a>
-            <a href="mailto:support@wasper.ai" class="footer-link">Support</a>
-            <a href="https://wasper.ai/docs" class="footer-link">Documentation</a>
+            <a href="https://wasper.ai/dashboard" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Dashboard</a>
+            <a href="mailto:team@wasper.ai" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Support</a>
+            <a href="https://wasper.ai/docs" class="footer-link" style="color: #F5C72E !important; text-decoration: none !important;">Documentation</a>
           </div>
           <div class="footer-text">© 2025 Wasper Media. All rights reserved.</div>
           <div class="footer-text">This is an automated message from our secure system.</div>
@@ -508,9 +508,8 @@ export async function sendStaffCreationEmail(email: string, staffDetails: {
 
     <div class="cta-section">
       <a href="${process.env.FRONTEND_URL || 'https://wasper.ai'}/staff-login" 
-         class="btn-primary" 
-         style="display: inline-block; background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%); color: #000000 !important; padding: 18px 36px; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 16px; box-shadow: 0 8px 16px rgba(245, 199, 46, 0.3);">
-        Access Your Staff Dashboard
+         style="display: inline-block; background: #F5C72E; background: linear-gradient(135deg, #F5C72E 0%, #FFD700 50%, #FFA500 100%); color: #000000 !important; padding: 18px 36px; text-decoration: none !important; border-radius: 50px; font-weight: 700; font-size: 16px; box-shadow: 0 8px 16px rgba(245, 199, 46, 0.3); border: none; font-family: Arial, sans-serif;">
+        <span style="color: #000000 !important; text-decoration: none !important;">Access Your Staff Dashboard</span>
       </a>
     </div>
 
