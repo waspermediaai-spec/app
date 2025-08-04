@@ -153,7 +153,13 @@ export default function AdminLogin() {
           </form>
 
           <div className="text-center pt-4 border-t border-gray-200">
-            <p className="text-xs text-gray-500">
+            <a 
+              href="/admin-forgot-password" 
+              className="text-sm text-yellow-600 hover:text-yellow-700 font-medium"
+            >
+              Forgot your password?
+            </a>
+            <p className="text-xs text-gray-500 mt-2">
               Secure administrative access to Wasper.ai platform
             </p>
           </div>
