@@ -17,6 +17,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import StoryBuilderEntryCard from '@/features/ai/story-builder/EntryCard';
+import AdvancedVideoCard from '@/features/ai/advanced-video/AdvancedVideoCard';
 import { BrandWorkspace } from '@/components/brand-workspace/BrandWorkspace';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
@@ -2270,7 +2271,7 @@ const ImpactDashboard = () => {
           </TabsList>
 
           <TabsContent value="ai-chat" className="space-y-6 mt-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
               {/* Wasper AI Chat */}
               <Card className="lg:col-span-1">
                 <CardHeader>
@@ -2425,6 +2426,13 @@ const ImpactDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <StoryBuilderEntryCard />
+                </CardContent>
+              </Card>
+
+              {/* Advanced Video (Runway) - Fourth AI Feature */}
+              <Card className="lg:col-span-1 xl:col-span-1">
+                <CardContent className="p-0">
+                  <AdvancedVideoCard />
                 </CardContent>
               </Card>
             </div>

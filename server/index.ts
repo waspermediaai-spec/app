@@ -108,6 +108,10 @@ app.use('/api/staff', authLimiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Mount Runway video routes
+import { mountRunwayVideo } from "./routes/video-runway";
+mountRunwayVideo(app);
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;

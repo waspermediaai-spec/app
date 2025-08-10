@@ -1,0 +1,391 @@
+Perfect—let’s add a fourth card: “Advanced Video (Runway, beta)”. It lives under your existing AI tab, lazy-loads on click, and does not touch any other parts of your app. The server side is a small, isolated proxy so your API key never hits the browser.
+
+Below is surgical code: two new frontend files, two new server files, and one single-line mount. Nothing else changes.
+
+0) Secrets to add in Replit
+Left sidebar → Secrets:
+
+ini
+Copy
+Edit
+RUNWAY_API_KEY=<<your Runway API key>>
+RUNWAY_RATE_EUROCENTS_PER_SEC=12       # ≈ €0.12/sec (adjust to your real rate)
+RUNWAY_INCLUDED_EUROCENTS=300           # €3 included for Impact plan
+If you haven’t got a key yet, keep the files—routes will return a clear 501 error until the key is set.
+
+1) Server — provider wrapper (isolated)
+Create: server/providers/runway.ts
+
+ts
+Copy
+Edit
+// Minimal Runway adapter (text->video). Update ENDPOINTS to match current docs once you have them.
+// We keep this in ONE file so you can tweak without touching your app.
+
+type SubmitInput = {
+  prompt: string;
+  seconds: 6 | 8;
+  // Future: imageUrl?: string;
+  // Future: style?: string;
+};
+
+type Job = { id: string };
+
+const RUNWAY_BASE = process.env.RUNWAY_API_BASE ?? "https://api.runwayml.com/v1";
+const ENDPOINTS = {
+  submit: `${RUNWAY_BASE}/video/generations`,          // TODO: confirm path in Runway docs
+  job: (id: string) => `${RUNWAY_BASE}/video/generations/${id}`, // TODO: confirm path
+};
+
+function assertKey() {
+  if (!process.env.RUNWAY_API_KEY) {
+    const e = new Error("RUNWAY_API_KEY not set");
+    (e as any).status = 501;
+    throw e;
+  }
+}
+
+export async function runwaySubmitTextToVideo(input: SubmitInput): Promise<Job> {
+  assertKey();
+  // NOTE: adjust payload keys to what Runway expects.
+  const payload = {
+    prompt: input.prompt,
+    duration: input.seconds, // or "duration_seconds": input.seconds
+    // seed, guidance, ratio, etc...
+  };
+
+  const res = await fetch(ENDPOINTS.submit, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${process.env.RUNWAY_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    const e = new Error(`Runway submit failed: ${res.status} ${text}`);
+    (e as any).status = res.status;
+    throw e;
+  }
+
+  const data = await res.json() as { id: string };
+  return { id: data.id };
+}
+
+export async function runwayPollJob(id: string): Promise<{
+  status: "queued"|"running"|"succeeded"|"failed";
+  url?: string;
+  error?: string;
+}> {
+  assertKey();
+
+  const res = await fetch(ENDPOINTS.job(id), {
+    headers: { "Authorization": `Bearer ${process.env.RUNWAY_API_KEY}` }
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    const e = new Error(`Runway poll failed: ${res.status} ${text}`);
+    (e as any).status = res.status;
+    throw e;
+  }
+
+  // Adjust mapping to Runway’s schema
+  const data = await res.json() as any;
+  // Example mapping (tweak per real API):
+  // data.status in ["queued","running","succeeded","failed"]
+  // data.output?.url is the downloadable video
+  return {
+    status: data.status,
+    url: data.output?.url,
+    error: data.error,
+  };
+}
+2) Server — routes + simple credit guard (isolated)
+Create: server/routes/video-runway.ts
+
+ts
+Copy
+Edit
+import type { Application, Request, Response } from "express";
+import { runwaySubmitTextToVideo, runwayPollJob } from "../providers/runway";
+
+// Simple in-memory spend per workspace. Replace with DB later.
+const spendPerWs = new Map<string, number>();
+
+function getWsId(req: Request): string {
+  // Adapt to your auth: we try a few safe places and default to "demo"
+  return (req as any).user?.workspace_id
+      || (req as any).user?.workspaceId
+      || (req.headers["x-workspace-id"] as string)
+      || "demo";
+}
+
+const RATE = parseInt(process.env.RUNWAY_RATE_EUROCENTS_PER_SEC || "12", 10);      // cents per second
+const INCLUDED = parseInt(process.env.RUNWAY_INCLUDED_EUROCENTS || "300", 10);     // cents total included
+
+export function mountRunwayVideo(app: Application) {
+  // Balance endpoint (for the UI)
+  app.get("/api/video/runway/balance", (req: Request, res: Response) => {
+    const ws = getWsId(req);
+    const spent = spendPerWs.get(ws) || 0;
+    const remaining = Math.max(0, INCLUDED - spent);
+    res.json({ eurocents_remaining: remaining, eurocents_rate_per_sec: RATE });
+  });
+
+  // Submit a generation job
+  app.post("/api/video/runway/jobs", async (req: Request, res: Response) => {
+    try {
+      const ws = getWsId(req);
+      const { prompt, seconds } = req.body as { prompt: string; seconds: 6|8 };
+
+      if (!prompt || ![6,8].includes(seconds as any)) {
+        return res.status(400).json({ error: "Bad input. Provide {prompt, seconds: 6|8}." });
+      }
+
+      const estimate = RATE * seconds;
+      const spent = spendPerWs.get(ws) || 0;
+      const remaining = INCLUDED - spent;
+      if (estimate > remaining) {
+        return res.status(402).json({ error: "Insufficient included credit for this job", estimate_eurocents: estimate, eurocents_remaining: remaining });
+      }
+
+      const job = await runwaySubmitTextToVideo({ prompt, seconds });
+      // Reserve estimate (optimistic). You could move this to "succeeded" if preferred.
+      spendPerWs.set(ws, spent + estimate);
+
+      res.json({ id: job.id, estimate_eurocents: estimate, eurocents_remaining_after: Math.max(0, remaining - estimate) });
+    } catch (e: any) {
+      const code = e.status || 500;
+      res.status(code).json({ error: e.message || "Runway submit failed" });
+    }
+  });
+
+  // Poll a job
+  app.get("/api/video/runway/jobs/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const info = await runwayPollJob(id);
+      res.json(info);
+    } catch (e: any) {
+      res.status(e.status || 500).json({ error: e.message || "Runway poll failed" });
+    }
+  });
+}
+Wire it once in your server entry (after you call express.json()):
+
+ts
+Copy
+Edit
+// server/index.ts
+import { mountRunwayVideo } from "./routes/video-runway";
+mountRunwayVideo(app);
+That’s the only change to your existing server file.
+
+3) Frontend — the new card (lazy-loaded)
+Create: client/src/features/ai/advanced-video/AdvancedVideoCard.tsx
+
+tsx
+Copy
+Edit
+import React, { useEffect, useState, Suspense, lazy } from "react";
+
+function Euro({ cents }: { cents: number }) {
+  return <>{(cents/100).toFixed(2)}</>;
+}
+
+export default function AdvancedVideoCard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="rounded-2xl border p-4 bg-white shadow-sm">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-lg">Advanced Video (Runway) — beta</h3>
+            <p className="text-sm text-gray-600">Generate short, cinematic clips from text. 6–8 seconds.</p>
+          </div>
+          <button onClick={()=>setOpen(true)} className="rounded-lg bg-black text-white px-4 py-2 text-sm font-medium">
+            Open
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <Suspense fallback={
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+            <div className="bg-white px-6 py-4 rounded-xl shadow">Loading…</div>
+          </div>
+        }>
+          <RunwayModal onClose={()=>setOpen(false)} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+// Lazy inline (keeps bundle small)
+function RunwayModal({ onClose }: { onClose: ()=>void }) {
+  const [balance, setBalance] = useState<{ eurocents_remaining:number; eurocents_rate_per_sec:number }|null>(null);
+  const [prompt, setPrompt] = useState("Cinematic slow-motion coffee pour on a wooden table, natural light, product-focused");
+  const [seconds, setSeconds] = useState<6|8>(6);
+  const [jobId, setJobId] = useState<string| null>(null);
+  const [status, setStatus] = useState<"idle"|"queued"|"running"|"succeeded"|"failed">("idle");
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function loadBalance() {
+    const res = await fetch("/api/video/runway/balance");
+    if (res.ok) setBalance(await res.json());
+  }
+
+  useEffect(()=>{ loadBalance(); },[]);
+
+  const estimate = balance ? balance.eurocents_rate_per_sec * seconds : 0;
+  const canAfford = balance ? estimate <= balance.eurocents_remaining : true;
+
+  async function submit() {
+    setError(null); setUrl(null); setStatus("queued");
+    const res = await fetch("/api/video/runway/jobs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, seconds })
+    });
+    if (!res.ok) {
+      const j = await res.json().catch(()=>({}));
+      setError(j.error || "Submit failed");
+      setStatus("failed");
+      return;
+    }
+    const j = await res.json();
+    setJobId(j.id);
+    poll(j.id);
+    loadBalance(); // refresh credits
+  }
+
+  async function poll(id: string) {
+    setStatus("running");
+    const tick = async () => {
+      const r = await fetch(`/api/video/runway/jobs/${id}`);
+      if (!r.ok) {
+        const j = await r.json().catch(()=>({}));
+        setError(j.error || "Poll failed");
+        setStatus("failed");
+        return;
+      }
+      const j = await r.json() as { status: string; url?: string; error?: string };
+      if (j.status === "succeeded" && j.url) {
+        setStatus("succeeded");
+        setUrl(j.url);
+      } else if (j.status === "failed") {
+        setStatus("failed");
+        setError(j.error || "Generation failed");
+      } else {
+        setTimeout(tick, 3500);
+      }
+    };
+    tick();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
+      <div className="bg-white w-[960px] max-w-[95vw] rounded-2xl shadow-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3 border-b">
+          <h2 className="font-semibold text-lg">Advanced Video (Runway) — beta</h2>
+          <button onClick={onClose} className="text-sm px-3 py-1 rounded bg-gray-100 hover:bg-gray-200">Close</button>
+        </div>
+
+        <div className="grid grid-cols-12 gap-6 p-5">
+          {/* Left: form */}
+          <div className="col-span-5 space-y-4">
+            <div>
+              <label className="text-sm font-medium">Prompt</label>
+              <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={5}
+                        className="mt-1 w-full rounded border px-3 py-2" />
+              <p className="text-xs text-gray-500 mt-1">
+                Keep it product-safe and specific. We’ll enforce content policy on the server.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium">Duration</label>
+              <select value={seconds} onChange={e=>setSeconds(parseInt(e.target.value) as 6|8)}
+                      className="rounded border px-2 py-1">
+                <option value={6}>6 seconds</option>
+                <option value={8}>8 seconds</option>
+              </select>
+            </div>
+
+            <div className="rounded-lg bg-gray-50 p-3 text-sm">
+              {balance ? (
+                <>
+                  <div>Included credit: <b>€<Euro cents={balance.eurocents_remaining} /></b> remaining</div>
+                  <div>Estimated cost: <b>€<Euro cents={estimate} /></b> ({seconds}s @ €<Euro cents={balance.eurocents_rate_per_sec} />/s)</div>
+                </>
+              ) : <div>Checking credits…</div>}
+            </div>
+
+            <button
+              disabled={!canAfford || status==="running"}
+              onClick={submit}
+              className="w-full rounded-lg bg-yellow-500 text-black font-semibold px-4 py-2 disabled:opacity-50">
+              {canAfford ? "Generate Video" : "Not enough included credit"}
+            </button>
+
+            {error && <p className="text-sm text-red-600">{error}</p>}
+          </div>
+
+          {/* Right: status / result */}
+          <div className="col-span-7">
+            <div className="rounded-xl border bg-white p-4 h-[420px] flex items-center justify-center">
+              {status === "idle" && <p className="text-gray-500">Ready when you are.</p>}
+              {status === "queued" && <p>Queued…</p>}
+              {status === "running" && <p>Generating… this usually takes ~30–90 seconds.</p>}
+              {status === "failed" && <p className="text-red-600">Generation failed. {error}</p>}
+              {status === "succeeded" && url && (
+                <video src={url} controls playsInline className="max-h-[360px] rounded-lg shadow" />
+              )}
+            </div>
+
+            {url && (
+              <a href={url} download className="inline-block mt-3 text-sm underline text-blue-600">
+                Download video
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+4) Place the card in your AI tab (one line)
+In the component that renders your AI tab (the page that shows “Marketing Assistant”, “Picture→Video”, “Story/Reel Builder”), add:
+
+tsx
+Copy
+Edit
+import AdvancedVideoCard from "@/features/ai/advanced-video/AdvancedVideoCard";
+
+// …where you render the three existing cards:
+<AdvancedVideoCard />
+That’s all on the client. The card lazy-loads its modal; your normal dashboard bundle stays light.
+
+5) (Optional) CSP
+You’re calling Runway from the server, so no extra CSP is required client-side. If you later call Runway directly from the browser (not recommended), you’d add https://api.runwayml.com to connect-src.
+
+How this protects performance and cost
+The new card and modal are lazy-loaded; 1,000 visitors see no slowdown unless they open it.
+
+Generation runs off-box (Runway) and is polled via your server.
+
+The server enforces included credit (€3) and shows an estimate before the user clicks.
+
+You can tune RUNWAY_RATE_EUROCENTS_PER_SEC and RUNWAY_INCLUDED_EUROCENTS anytime without changing code.
+
+What you’ll still need to do (2 mins)
+Replace the placeholder Runway endpoints in providers/runway.ts with the exact ones from your Runway account docs (paths and fields vary by model release). The structure is already there—just tweak ENDPOINTS and the JSON keys.
+
+If you want persistent credit tracking per workspace, swap the in-memory Map with a DB table later.
+
+If you want, paste your AI tab component path (and the top ~50 lines) and I’ll mark the exact spot to drop <AdvancedVideoCard /> so you can paste and ship.
