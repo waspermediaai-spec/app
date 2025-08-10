@@ -29,15 +29,43 @@ app.set('trust proxy', 1);
 // Security Configuration
 app.use(helmet({
   contentSecurityPolicy: {
+    useDefaults: true,
     directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
-      imgSrc: ["'self'", "data:", "https:", "blob:"],
-      connectSrc: ["'self'", "https://api.openai.com", "https://*.supabase.co", "https://api.stripe.com", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://www.googletagmanager.com"],
-      frameSrc: ["'self'", "https://js.stripe.com"],
-    },
+      "default-src": ["'self'"],
+      "script-src": [
+        "'self'",
+        "'unsafe-inline'",
+        "https://www.googletagmanager.com",
+        "https://www.google-analytics.com"
+      ],
+      "connect-src": [
+        "'self'",
+        "https://*.supabase.co",
+        "https://api.openai.com",
+        "https://api.stripe.com",
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",   // covers region1, region2, etc.
+        "https://www.googletagmanager.com",
+        "ws:",
+        "wss:"
+      ],
+      "img-src": [
+        "'self'",
+        "data:",
+        "blob:",
+        "https:",
+        "https://www.google-analytics.com",
+        "https://www.googletagmanager.com"
+      ],
+      "frame-src": [
+        "'self'",
+        "https://js.stripe.com",
+        "https://www.googletagmanager.com"  // GTM preview/iframe
+      ],
+      "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
+      "object-src": ["'none'"]
+    }
   },
   crossOriginEmbedderPolicy: false // Allow embedding for Stripe and other integrations
 }));
