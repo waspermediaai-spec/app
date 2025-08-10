@@ -35,7 +35,7 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       scriptSrc: ["'self'", "'unsafe-inline'", "https://www.googletagmanager.com", "https://www.google-analytics.com"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
-      connectSrc: ["'self'", "https://api.openai.com", "https://*.supabase.co", "https://api.stripe.com", "https://www.google-analytics.com"],
+      connectSrc: ["'self'", "https://api.openai.com", "https://*.supabase.co", "https://api.stripe.com", "https://www.google-analytics.com", "https://region1.google-analytics.com", "https://www.googletagmanager.com"],
       frameSrc: ["'self'", "https://js.stripe.com"],
     },
   },

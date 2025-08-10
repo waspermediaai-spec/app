@@ -1,0 +1,140 @@
+Got you. Let’s treat this like a real bug, not hide it. That Vite overlay means a fetch() is still failing. In your stack there are only a few places that can happen. Here’s the clean, no-workaround path to identify the exact failing request and fix it.
+
+0) What’s most likely in your project
+From your code/layout, the failure almost always comes from one of these:
+
+Supabase init on the client uses a missing/typo’d env var → URL is undefined → Failed to fetch.
+
+CSP blocking connect-src to https://<project>.supabase.co (Helmet).
+
+A stray absolute URL (e.g. http://localhost:3000 or a hardcoded domain) still being called by the client.
+
+CORS if you’re hitting a different origin in dev.
+
+Route genuinely 404/500 on your server.
+
+We’re going to prove which one it is in <3 minutes.
+
+1) See the failing URL (adds no workarounds, just truth)
+Add this once near the top of your client entry (main.tsx / index.tsx) and refresh:
+
+ts
+Copy
+Edit
+// TEMP DEBUG: show which URL actually fails
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const [input] = args;
+  const url = typeof input === 'string' ? input : input.url;
+  try {
+    const res = await _fetch(...args);
+    return res;
+  } catch (e) {
+    console.error('[FETCH FAILED]', url, e);
+    throw e; // don't swallow — let Vite overlay show, but now we see the URL
+  }
+};
+Reload, reproduce, then open DevTools → Console.
+You’ll see:
+[FETCH FAILED] https://... <TypeError: Failed to fetch>
+Tell me that URL and I can point to the exact file/line. If you want to finish it yourself, continue with steps 2–4.
+
+2) Validate Supabase env on the client (fail fast)
+In client/src/lib/supabase.ts (or wherever you create the client) make it strict:
+
+ts
+Copy
+Edit
+import { createClient } from '@supabase/supabase-js';
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const anon = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!url || !anon) {
+  throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY');
+}
+
+export const supabase = createClient(url, anon, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+});
+
+// Smoke test (remove after fixing)
+fetch(`${url}/auth/v1/health`).then(r => console.log('supabase health', r.status));
+Then verify in the browser console:
+
+js
+Copy
+Edit
+console.log('VITE_SUPABASE_URL=', import.meta.env.VITE_SUPABASE_URL);
+If this prints undefined or an empty string, the overlay will persist forever. Fix by setting Replit Secrets exactly:
+
+VITE_SUPABASE_URL = https://<project-ref>.supabase.co
+
+VITE_SUPABASE_ANON_KEY = <anon key from Settings → API Keys → API Keys tab>
+
+Stop the repl → Run again (Vite needs a rebuild to inject VITE_ vars).
+
+Common gotchas: wrong variable names (VITE_SUPABASEURL), using the Postgres URI instead of the Project URL, or putting the keys only in server env (they must be VITE_ to reach the browser).
+
+3) Allow Supabase in your CSP (if Helmet is on)
+If you added Helmet CSP already, ensure it includes Supabase:
+
+ts
+Copy
+Edit
+app.use(helmet.contentSecurityPolicy({
+  useDefaults: true,
+  directives: {
+    "default-src": ["'self'"],
+    "connect-src": [
+      "'self'",
+      "https://*.supabase.co",
+      "https://api.openai.com",
+      "https://api.stripe.com",
+      "ws:",
+      "wss:"
+    ],
+    "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
+    "frame-src": ["'self'"], // add Stripe frames if you use them later
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "font-src": ["'self'", "data:"],
+    "object-src": ["'none'"]
+  }
+}));
+If connect-src doesn’t include https://*.supabase.co, the browser will block the request and you’ll see “Failed to fetch”.
+
+4) Eliminate hardcoded absolute URLs on the client
+Search your client for these patterns and replace with relative calls:
+
+http://localhost:3000
+
+https://<your-repl>.replit.dev
+
+https://wasper.ai (for API calls)
+
+Use:
+
+ts
+Copy
+Edit
+const API = import.meta.env.VITE_API_BASE ?? ''; // '' in dev → same-origin
+await fetch(`${API}/api/whatever`, { ... });
+If you must hit a different origin in dev, add it to your CORS allowlist on the server (but prefer same-origin in dev).
+
+5) Quick health to separate client vs server issues
+Add a health route on your server (if you don’t already have one):
+
+ts
+Copy
+Edit
+app.get('/api/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
+Then in the browser console:
+
+js
+Copy
+Edit
+fetch('/api/health').then(r => console.log('api health', r.status)).catch(e => console.log('api health fail', e.message));
+If this also fails: your client is pointing to the wrong origin (or server isn’t running).
+
+If this works but a Supabase URL fails in step 1: it’s a Supabase URL/CSP/env issue only.
+
