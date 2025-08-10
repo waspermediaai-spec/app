@@ -1,0 +1,142 @@
+Absolutely—here’s Consent Mode v2 the right way, no fluff. Pick A (gtag.js directly) or B (GTM)—use only one.
+
+A) Using gtag.js (direct GA4) — simplest
+1) Put this at the very top of <head> (before any GA/ads scripts)
+index.html (Vite) or your app’s HTML template:
+
+html
+Copy
+Edit
+<script>
+  // Consent defaults (v2) — start DENIED
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+
+  // Deny everything by default (required signals for v2)
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+
+  // (Optional) Region-specific default for EU/UK only
+  // gtag('consent', 'default',
+  //   { ad_storage:'denied', analytics_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', wait_for_update:500 },
+  //   { region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB'] }
+  // );
+</script>
+2) Load GA4 after the defaults
+html
+Copy
+Edit
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+<script>
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXX', { anonymize_ip: true });
+</script>
+3) Wire your cookie banner buttons
+In your banner logic, call update on Accept / Reject:
+
+html
+Copy
+Edit
+<script>
+  // Accept all
+  function acceptAll() {
+    gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted'
+    });
+  }
+
+  // Reject all (or save minimal)
+  function rejectAll() {
+    gtag('consent', 'update', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+  }
+
+  // Example: only analytics
+  function acceptAnalyticsOnly() {
+    gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+  }
+</script>
+Persist the user’s choice (e.g., localStorage or a cookie) and re-apply on next load before firing gtag('config', ...).
+
+B) Using Google Tag Manager (GTM) — if you already use GTM
+In GTM, create a Consent Initialization tag (fires on All Pages):
+
+Set Default consent state to Denied for: Analytics, Ads Storage, Ad User Data, Ad Personalization.
+
+Your GA4 Configuration tag should wait for consent (it will fire after consent is granted).
+
+On cookie banner Accept/Reject, push updates:
+
+html
+Copy
+Edit
+<script>
+  // GTM consent updates map to the same four signals
+  function acceptAll(){
+    dataLayer.push({ event:'gtm.consentUpdate',
+      ad_storage:'granted', analytics_storage:'granted',
+      ad_user_data:'granted', ad_personalization:'granted'
+    });
+  }
+  function rejectAll(){
+    dataLayer.push({ event:'gtm.consentUpdate',
+      ad_storage:'denied', analytics_storage:'denied',
+      ad_user_data:'denied', ad_personalization:'denied'
+    });
+  }
+</script>
+Where to place in your app
+Vite/React: put the scripts above in index.html’s <head> (or your SSR head).
+
+Ensure your CSP already allowlists:
+
+script-src: https://www.googletagmanager.com https://www.google-analytics.com
+
+connect-src: https://*.google-analytics.com https://www.googletagmanager.com
+
+(add https://stats.g.doubleclick.net only if you enable Ads features)
+
+Quick verification (takes 30 seconds)
+Open DevTools → Console:
+
+js
+Copy
+Edit
+// Should show current consent values
+gtag('get', 'G-XXXXXXX', 'analytics_storage', v => console.log('analytics_storage=', v));
+gtag('get', 'G-XXXXXXX', 'ad_user_data', v => console.log('ad_user_data=', v));
+Before consent: all should be 'denied'.
+
+After clicking Accept: should flip to 'granted' and GA requests to …/g/collect should return 200/204.
+Also check GA4 DebugView to confirm events when granted.
+
+If you tell me whether you’re using raw gtag or GTM, I can drop this into your exact file (path + final snippet with your GA ID) so you can paste it and ship.
+
+
+
+
+
+
+
+
+
+Sources
+
+Ask ChatGPT

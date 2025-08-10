@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-// Initialize Google Analytics
+// Initialize Google Analytics with EU Consent Mode v2
 export const initGA = () => {
   const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
@@ -23,6 +23,15 @@ export const initGA = () => {
     window.dataLayer.push(arguments);
   };
 
+  // EU Consent Mode v2 - Start with all denied (required for GDPR compliance)
+  window.gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+
   // Configure with current timestamp
   window.gtag('js', new Date());
   
@@ -32,12 +41,13 @@ export const initGA = () => {
   script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
   script1.onload = () => {
     console.log('Google Analytics script loaded successfully');
-    // Configure GA after script loads
+    // Configure GA after script loads (GDPR compliant with IP anonymization)
     window.gtag('config', measurementId, {
       page_title: document.title,
       page_location: window.location.href,
       send_page_view: true,
-      cookie_flags: 'SameSite=None;Secure'
+      cookie_flags: 'SameSite=None;Secure',
+      anonymize_ip: true
     });
     console.log('Google Analytics configured for', measurementId);
     
@@ -126,6 +136,126 @@ export const debugGA = () => {
   }
   
   console.groupEnd();
+};
+
+// EU Consent Management Functions for GDPR Compliance
+export const consentManager = {
+  // Accept all cookies and tracking
+  acceptAll: () => {
+    if (typeof window === 'undefined' || !window.gtag) return;
+    
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted'
+    });
+    
+    // Store consent choice
+    localStorage.setItem('ga_consent', JSON.stringify({
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted',
+      timestamp: Date.now()
+    }));
+    
+    console.log('All tracking consent granted');
+  },
+  
+  // Reject all tracking
+  rejectAll: () => {
+    if (typeof window === 'undefined' || !window.gtag) return;
+    
+    window.gtag('consent', 'update', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+    
+    // Store consent choice
+    localStorage.setItem('ga_consent', JSON.stringify({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      timestamp: Date.now()
+    }));
+    
+    console.log('All tracking consent denied');
+  },
+  
+  // Accept only analytics (no ads/personalization)
+  acceptAnalyticsOnly: () => {
+    if (typeof window === 'undefined' || !window.gtag) return;
+    
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
+    
+    // Store consent choice
+    localStorage.setItem('ga_consent', JSON.stringify({
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      timestamp: Date.now()
+    }));
+    
+    console.log('Analytics-only consent granted');
+  },
+  
+  // Load saved consent on page load
+  loadSavedConsent: () => {
+    if (typeof window === 'undefined' || !window.gtag) return false;
+    
+    try {
+      const saved = localStorage.getItem('ga_consent');
+      if (saved) {
+        const consent = JSON.parse(saved);
+        
+        // Apply saved consent (if not older than 13 months)
+        const isExpired = Date.now() - consent.timestamp > (13 * 30 * 24 * 60 * 60 * 1000);
+        if (!isExpired) {
+          window.gtag('consent', 'update', {
+            analytics_storage: consent.analytics_storage,
+            ad_storage: consent.ad_storage,
+            ad_user_data: consent.ad_user_data,
+            ad_personalization: consent.ad_personalization
+          });
+          
+          console.log('Saved consent loaded:', consent);
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to load saved consent:', e);
+    }
+    
+    return false;
+  },
+  
+  // Get current consent status
+  getConsentStatus: (callback: (status: any) => void) => {
+    if (typeof window === 'undefined' || !window.gtag) {
+      callback(null);
+      return;
+    }
+    
+    const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+    if (!measurementId) {
+      callback(null);
+      return;
+    }
+    
+    window.gtag('get', measurementId, 'analytics_storage', (value) => {
+      callback({ analytics_storage: value });
+    });
+  }
 };
 
 // Auto-debug in development
