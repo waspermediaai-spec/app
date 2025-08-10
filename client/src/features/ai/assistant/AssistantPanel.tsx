@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button';
 import { User, Calendar } from 'lucide-react';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 
-// Import persona images
-import humanCentricImg from '@assets/human-centric-strategy.jpg';
-import growthMarketingImg from '@assets/growth-marketing.jpg';
-import advertisingMarketingImg from '@assets/advertising-marketing.jpg';
-import socialMediaImg from '@assets/social-media.jpg';
-import hamzaFirdousImg from '@assets/hamza-firdous.jpg';
+// Persona image placeholders
+const personaImages = {
+  'human-centric-strategy': '/api/placeholder/100/100?text=EM',
+  'growth-marketing': '/api/placeholder/100/100?text=GM',
+  'advertising-marketing': '/api/placeholder/100/100?text=AM',
+  'social-media': '/api/placeholder/100/100?text=SM',
+  'hamza-firdous': '/api/placeholder/100/100?text=HF'
+};
 
 export default function AssistantPanel() {
   const [selectedPersona, setSelectedPersona] = useState<string>('human-centric-strategy');
@@ -43,8 +45,7 @@ export default function AssistantPanel() {
           >
             <CardContent className="p-3 text-center">
               <Avatar className="w-12 h-12 mx-auto mb-2">
-                <AvatarImage src={humanCentricImg} alt="Ethical Marketing" />
-                <AvatarFallback>EM</AvatarFallback>
+                <AvatarFallback className="bg-blue-100 text-blue-800">EM</AvatarFallback>
               </Avatar>
               <p className="text-xs font-medium text-gray-700">Ethical Marketing</p>
             </CardContent>
@@ -60,8 +61,7 @@ export default function AssistantPanel() {
           >
             <CardContent className="p-3 text-center">
               <Avatar className="w-12 h-12 mx-auto mb-2">
-                <AvatarImage src={growthMarketingImg} alt="Growth Marketing" />
-                <AvatarFallback>GM</AvatarFallback>
+                <AvatarFallback className="bg-green-100 text-green-800">GM</AvatarFallback>
               </Avatar>
               <p className="text-xs font-medium text-gray-700">Growth Marketing</p>
             </CardContent>
@@ -77,8 +77,7 @@ export default function AssistantPanel() {
           >
             <CardContent className="p-3 text-center">
               <Avatar className="w-12 h-12 mx-auto mb-2">
-                <AvatarImage src={advertisingMarketingImg} alt="Advertising Marketing" />
-                <AvatarFallback>AM</AvatarFallback>
+                <AvatarFallback className="bg-purple-100 text-purple-800">AM</AvatarFallback>
               </Avatar>
               <p className="text-xs font-medium text-gray-700">Advertising</p>
             </CardContent>
@@ -94,8 +93,7 @@ export default function AssistantPanel() {
           >
             <CardContent className="p-3 text-center">
               <Avatar className="w-12 h-12 mx-auto mb-2">
-                <AvatarImage src={socialMediaImg} alt="Social Media Marketing" />
-                <AvatarFallback>SM</AvatarFallback>
+                <AvatarFallback className="bg-pink-100 text-pink-800">SM</AvatarFallback>
               </Avatar>
               <p className="text-xs font-medium text-gray-700">Social Media</p>
             </CardContent>
@@ -111,8 +109,7 @@ export default function AssistantPanel() {
           >
             <CardContent className="p-3 text-center">
               <Avatar className="w-12 h-12 mx-auto mb-2">
-                <AvatarImage src={hamzaFirdousImg} alt="Hamza Firdous" />
-                <AvatarFallback>HF</AvatarFallback>
+                <AvatarFallback className="bg-orange-100 text-orange-800">HF</AvatarFallback>
               </Avatar>
               <p className="text-xs font-medium text-gray-700">Hamza Firdous</p>
             </CardContent>
