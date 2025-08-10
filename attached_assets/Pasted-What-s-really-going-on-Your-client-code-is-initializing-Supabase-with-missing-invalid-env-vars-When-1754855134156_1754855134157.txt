@@ -1,0 +1,73 @@
+What’s really going on
+Your client code is initializing Supabase with missing/invalid env vars. When the SDK tries to call VITE_SUPABASE_URL, it’s undefined (or a bad value), so the browser fetch fails → Vite overlay. Catching the promise rejection only suppresses the modal; the feature still doesn’t work.
+
+Do these 6 steps (exact + safe)
+1) Fix the client Supabase init (no fallbacks)
+client/src/lib/supabase.ts
+
+ts
+Copy
+Edit
+import { createClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const anon = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// Fail fast so you see the REAL error
+if (!url || !anon) {
+  throw new Error("Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY");
+}
+
+export const supabase = createClient(url, anon, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+});
+Remove any “fallbacks” you/agent added here. The client must not guess.
+
+2) Set the client env vars in Replit (Secrets)
+Left sidebar → Secrets:
+
+ini
+Copy
+Edit
+VITE_SUPABASE_URL=https://<your-project-id>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon-public-key>
+These two are public and safe for the browser.
+(Do NOT put your service role key in the client.)
+
+3) (Optional) Server-side Supabase uses server env
+If you also use Supabase on the server, set:
+
+ini
+Copy
+Edit
+SUPABASE_URL=https://<your-project-id>.supabase.co
+SUPABASE_SERVICE_KEY=<service-role-key>   # server only
+…and initialize the server client from those (not VITE_*).
+
+4) Remove the global “swallow errors” hack
+If you/agent added something like:
+
+js
+Copy
+Edit
+window.addEventListener("unhandledrejection", e => e.preventDefault());
+Delete it. You want real errors while you’re fixing this.
+
+5) Restart & hard-refresh
+Stop the Repl → Run again (Vite needs a fresh build with new envs).
+
+Open the preview in a new private/incognito window (to avoid cached bad code).
+
+6) Sanity checks in the app
+Temporarily add:
+
+ts
+Copy
+Edit
+console.log("SUPABASE_URL", import.meta.env.VITE_SUPABASE_URL?.slice(0, 30) + "…");
+supabase.auth.getSession().then(r => console.log("Session check:", !!r.data.session));
+In DevTools → Network, run your action again:
+
+The failing request should now go to https://<project>.supabase.co/... and return 200/4xx (not (failed)).
+
+If you still see (failed), copy the Request URL and error text and send it—I’ll point to the exact line to change.
