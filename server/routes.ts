@@ -11,7 +11,7 @@ import { sendContactNotification, sendAutoReply } from "./services/email";
 import { sendBulkMarketingEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPaymentDueEmail, sendStaffCreationEmail, sendTaskAssignmentEmail, sendHolidayRequestStatusEmail, sendProjectTeamAssignmentEmail, sendAttendanceAlertEmail, sendDepartmentUpdateEmail, sendInvoiceReminderEmail, sendWhatsAppBackupEmail, sendAdminWelcomeEmail } from "./email";
 import multer from 'multer';
 import { googleCloudStorage } from "./services/google-cloud-storage";
-import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment, userBillingPeriods } from "@shared/schema";
+import { insertContactSchema, insertBetaSignupSchema, insertNoteSchema, insertWeeklyTasksSchema, type PersonaKey, MARKETING_PERSONAS, users, availabilitySlots, planningCallBookings, insertAvailabilitySlotSchema, insertPlanningCallBookingSchema, staffAuditLog, type InsertStaffAuditLog, staffMembers, staffSessions, bankPayments, insertBankPaymentSchema, revenueRecords, operatingExpenses, insertOperatingExpenseSchema, clientPaymentDue, insertClientPaymentDueSchema, monthlyFinancialSummary, insertMonthlyFinancialSummarySchema, staffInvoices, wetransferNotifications, insertWetransferNotificationSchema, whatsappSessions, insertWhatsappSessionSchema, clientOnboarding, socialMediaAccounts, socialMediaPosts, marketingCampaigns, contentApprovals, insertClientOnboardingSchema, insertSocialMediaAccountSchema, insertSocialMediaPostSchema, insertMarketingCampaignSchema, insertContentApprovalSchema, type ClientOnboarding, type SocialMediaAccount, type SocialMediaPost, type MarketingCampaign, type ContentApproval, accountManagerTasks, insertAccountManagerTaskSchema, staffAttendance, insertStaffAttendanceSchema, staffLeave, insertStaffLeaveSchema, managerCalendar, insertManagerCalendarSchema, ideaPanel, insertIdeaPanelSchema, staffNotifications, insertStaffNotificationSchema, invoiceChecklist, insertInvoiceChecklistSchema, type AccountManagerTask, type StaffAttendance, type StaffLeave, type ManagerCalendar, type IdeaPanel, type StaffNotification, type InvoiceChecklist, creativeIdeas, ideaReactions, insertCreativeIdeaSchema, type CreativeIdea, type IdeaReaction, ideaShares, departmentConnections, insertIdeaShareSchema, insertDepartmentConnectionSchema, type IdeaShare, type DepartmentConnection, storageUsage, storageRequests, staffIdeas, marketingPlans, questionnaireCompletions, impactUserAssignments, insertImpactUserAssignmentSchema, type ImpactUserAssignment, userBillingPeriods, brandProfiles, brandKits, brandPreferences, brandExamples, brandOutputs } from "@shared/schema";
 import { createClientFolder, uploadFileToFolder, generateShareableLink, listFolderFiles, getFolderInfo } from "./google-drive";
 import { authenticateAdmin, generateAdminToken, checkAdminAuth } from "./admin-auth";
 import { 
@@ -9909,6 +9909,176 @@ Create 12-16 tasks total, distributed across 4 weeks with 3-4 tasks per week. Fo
   // ===============================================
   // ACCOUNT MANAGER DASHBOARD API ROUTES
   // ===============================================
+
+  // ===============================================
+  // BRAND BRAIN API ROUTES - Workspace Intelligence System
+  // ===============================================
+
+  // Get brand brain data for a user (workspace intelligence)
+  app.get("/api/brand/brain/:userId", async (req, res) => {
+    try {
+      const { fetchBrandBrain, initializeBrandWorkspace } = await import("./brand-brain");
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      let brain = await fetchBrandBrain(userId);
+      
+      // Initialize workspace if no brand data exists
+      if (!brain.profile && !brain.kit && !brain.preferences) {
+        brain = await initializeBrandWorkspace(userId);
+      }
+
+      res.json({ success: true, brain });
+    } catch (error) {
+      console.error("Error fetching brand brain:", error);
+      res.status(500).json({ error: "Failed to fetch brand intelligence" });
+    }
+  });
+
+  // Update brand profile
+  app.put("/api/brand/profile/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const profileData = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const [updatedProfile] = await db
+        .update(brandProfiles)
+        .set({
+          ...profileData,
+          updatedAt: new Date(),
+        })
+        .where(eq(brandProfiles.userId, userId))
+        .returning();
+
+      res.json({ success: true, profile: updatedProfile });
+    } catch (error) {
+      console.error("Error updating brand profile:", error);
+      res.status(500).json({ error: "Failed to update brand profile" });
+    }
+  });
+
+  // Update brand kit
+  app.put("/api/brand/kit/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const kitData = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const [updatedKit] = await db
+        .update(brandKits)
+        .set({
+          ...kitData,
+          updatedAt: new Date(),
+        })
+        .where(eq(brandKits.userId, userId))
+        .returning();
+
+      res.json({ success: true, kit: updatedKit });
+    } catch (error) {
+      console.error("Error updating brand kit:", error);
+      res.status(500).json({ error: "Failed to update brand kit" });
+    }
+  });
+
+  // Update brand preferences
+  app.put("/api/brand/preferences/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const preferencesData = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const [updatedPreferences] = await db
+        .update(brandPreferences)
+        .set({
+          ...preferencesData,
+          updatedAt: new Date(),
+        })
+        .where(eq(brandPreferences.userId, userId))
+        .returning();
+
+      res.json({ success: true, preferences: updatedPreferences });
+    } catch (error) {
+      console.error("Error updating brand preferences:", error);
+      res.status(500).json({ error: "Failed to update brand preferences" });
+    }
+  });
+
+  // Get brand system prompt for AI interactions
+  app.get("/api/brand/system-prompt/:userId", async (req, res) => {
+    try {
+      const { fetchBrandBrain, buildBrandSystemPrompt } = await import("./brand-brain");
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const brain = await fetchBrandBrain(userId);
+      const systemPrompt = buildBrandSystemPrompt(brain);
+
+      res.json({ success: true, systemPrompt });
+    } catch (error) {
+      console.error("Error building system prompt:", error);
+      res.status(500).json({ error: "Failed to build brand system prompt" });
+    }
+  });
+
+  // Record AI output for learning
+  app.post("/api/brand/output/:userId", async (req, res) => {
+    try {
+      const { recordBrandOutput } = await import("./brand-brain");
+      const userId = parseInt(req.params.userId);
+      const { kind, inputJson, draft, accepted } = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const output = await recordBrandOutput(userId, kind, inputJson, draft, accepted);
+      res.json({ success: true, output });
+    } catch (error) {
+      console.error("Error recording brand output:", error);
+      res.status(500).json({ error: "Failed to record brand output" });
+    }
+  });
+
+  // Add brand example
+  app.post("/api/brand/examples/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const exampleData = req.body;
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const [newExample] = await db
+        .insert(brandExamples)
+        .values({
+          userId,
+          ...exampleData,
+        })
+        .returning();
+
+      res.json({ success: true, example: newExample });
+    } catch (error) {
+      console.error("Error adding brand example:", error);
+      res.status(500).json({ error: "Failed to add brand example" });
+    }
+  });
 
   // Task Management Routes
   app.get('/api/account-manager/tasks', staffAuthMiddleware, async (req, res) => {

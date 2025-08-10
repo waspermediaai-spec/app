@@ -17,6 +17,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import StoryBuilderEntryCard from '@/features/ai/story-builder/EntryCard';
+import { BrandWorkspace } from '@/components/brand-workspace/BrandWorkspace';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
 import { PlanEditor } from '@/components/plan-editor';
@@ -2261,6 +2262,10 @@ const ImpactDashboard = () => {
             <TabsTrigger value="emails" className="flex items-center gap-1 text-xs">
               <Mail className="w-3 h-3" />
               Emails
+            </TabsTrigger>
+            <TabsTrigger value="brand-workspace" className="flex items-center gap-1 text-xs">
+              <Brain className="w-3 h-3" />
+              Brand Workspace
             </TabsTrigger>
           </TabsList>
 
@@ -5506,6 +5511,13 @@ const ImpactDashboard = () => {
                   </div>
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          {/* Brand Workspace Tab */}
+          <TabsContent value="brand-workspace" className="space-y-6 mt-8">
+            <div className="space-y-6">
+              <BrandWorkspace userId={userProfile?.id || 4} />
             </div>
           </TabsContent>
         </Tabs>

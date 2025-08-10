@@ -1554,3 +1554,163 @@ export const insertDepartmentConnectionSchema = createInsertSchema(departmentCon
 });
 export type InsertDepartmentConnection = z.infer<typeof insertDepartmentConnectionSchema>;
 export type DepartmentConnection = typeof departmentConnections.$inferSelect;
+
+// Brand workspace intelligence system - enhances existing user data for AI personalization
+export const brandProfiles = pgTable("brand_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  tone: text("tone").default("professional"), // conversational, authoritative, friendly, etc.
+  dos: text("dos").array(), // Brand do's - array of guidelines
+  donts: text("donts").array(), // Brand don'ts - array of restrictions
+  locales: text("locales").array().default(["Ireland"]), // Target locations
+  primaryOffer: text("primary_offer"), // Main offer/value proposition
+  niche: text("niche"), // Business niche/specialty
+  targetPersonas: jsonb("target_personas"), // Detailed persona data
+  brandVoiceNotes: text("brand_voice_notes"), // Additional voice guidelines
+  competitivePosition: text("competitive_position"), // How they differentiate
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandKits = pgTable("brand_kits", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  primaryColor: text("primary_color").default("#F5C72E"), // Wasper gold default
+  secondaryColor: text("secondary_color").default("#333132"), // Wasper dark default
+  accentColor: text("accent_color"), // Additional brand color
+  fontFamily: text("font_family").default("Inter"), // Primary font
+  secondaryFont: text("secondary_font"), // Secondary font for headings
+  logoUrl: text("logo_url"), // Main logo URL
+  logoVariantUrls: jsonb("logo_variant_urls"), // Logo variations
+  watermarkUrl: text("watermark_url"), // Brand watermark
+  ctaDefaults: jsonb("cta_defaults"), // Default CTA buttons
+  templatePreferences: jsonb("template_preferences"), // Preferred layouts/styles
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandPreferences = pgTable("brand_preferences", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  lessFormal: boolean("less_formal").default(false),
+  useEmoji: boolean("use_emoji").default(false),
+  strongerCta: boolean("stronger_cta").default(false),
+  addLocality: boolean("add_locality").default(true), // Irish businesses
+  includeTestimonials: boolean("include_testimonials").default(true),
+  emphasizeValue: boolean("emphasize_value").default(true),
+  useUrgency: boolean("use_urgency").default(false),
+  preferVideoContent: boolean("prefer_video_content").default(false),
+  focusOnBenefits: boolean("focus_on_benefits").default(true),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandExamples = pgTable("brand_examples", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  kind: text("kind").notNull(), // post, ad, headline, email, story, reel
+  label: text("label").notNull(), // User-friendly name
+  content: text("content").notNull(), // The actual content/copy
+  tags: text("tags").array(), // Categorization tags
+  performance: jsonb("performance"), // Engagement/conversion data
+  isApproved: boolean("is_approved").default(false),
+  approvedBy: text("approved_by"), // Who approved it
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandOutputs = pgTable("brand_outputs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  kind: text("kind").notNull(), // chat, story, video, post, ad
+  inputJson: jsonb("input_json").notNull(), // Original request/prompt
+  draft: text("draft").notNull(), // Generated content
+  finalVersion: text("final_version"), // User-edited version
+  accepted: boolean("accepted").default(false), // User approval
+  usedInCampaign: boolean("used_in_campaign").default(false),
+  performance: jsonb("performance"), // Performance metrics if used
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandFeedback = pgTable("brand_feedback", {
+  id: serial("id").primaryKey(),
+  outputId: integer("output_id").references(() => brandOutputs.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  closer: boolean("closer").default(false), // "Make it closer to my brand"
+  lessFormal: boolean("less_formal").default(false), // "Make it less formal"
+  addLocality: boolean("add_locality").default(false), // "Add Irish references"
+  useEmoji: boolean("use_emoji").default(false), // "Add/remove emojis"
+  strongerCta: boolean("stronger_cta").default(false), // "Stronger call-to-action"
+  rating: integer("rating"), // 1-5 star rating
+  notes: text("notes"), // Free-form feedback
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandAssets = pgTable("brand_assets", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  storage: text("storage").notNull(), // "supabase", "google_drive", "local"
+  uri: text("uri").notNull(), // File path/URL
+  kind: text("kind").notNull(), // "image", "video", "logo", "document"
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type"),
+  width: integer("width"), // For images/videos
+  height: integer("height"), // For images/videos
+  bytes: integer("bytes"), // File size
+  hash: text("hash"), // For deduplication
+  isPublic: boolean("is_public").default(false),
+  tags: text("tags").array(), // Asset categorization
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Brand workspace schema exports
+export const insertBrandProfileSchema = createInsertSchema(brandProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertBrandProfile = z.infer<typeof insertBrandProfileSchema>;
+export type BrandProfile = typeof brandProfiles.$inferSelect;
+
+export const insertBrandKitSchema = createInsertSchema(brandKits).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertBrandKit = z.infer<typeof insertBrandKitSchema>;
+export type BrandKit = typeof brandKits.$inferSelect;
+
+export const insertBrandPreferencesSchema = createInsertSchema(brandPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertBrandPreferences = z.infer<typeof insertBrandPreferencesSchema>;
+export type BrandPreferences = typeof brandPreferences.$inferSelect;
+
+export const insertBrandExampleSchema = createInsertSchema(brandExamples).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBrandExample = z.infer<typeof insertBrandExampleSchema>;
+export type BrandExample = typeof brandExamples.$inferSelect;
+
+export const insertBrandOutputSchema = createInsertSchema(brandOutputs).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBrandOutput = z.infer<typeof insertBrandOutputSchema>;
+export type BrandOutput = typeof brandOutputs.$inferSelect;
+
+export const insertBrandFeedbackSchema = createInsertSchema(brandFeedback).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBrandFeedback = z.infer<typeof insertBrandFeedbackSchema>;
+export type BrandFeedback = typeof brandFeedback.$inferSelect;
+
+export const insertBrandAssetSchema = createInsertSchema(brandAssets).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBrandAsset = z.infer<typeof insertBrandAssetSchema>;
+export type BrandAsset = typeof brandAssets.$inferSelect;
