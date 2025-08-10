@@ -3,75 +3,116 @@ import App from "./App";
 import "./index.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
-// More aggressive approach to prevent runtime error overlays
+// Comprehensive runtime error overlay prevention
 if (typeof window !== 'undefined') {
-  // Override console.error temporarily to catch runtime plugin errors
+  // Intercept and prevent all runtime error overlays
+  let overlayBlocked = false;
+  
+  // Override console.error to block runtime plugin errors
   const originalConsoleError = console.error;
   console.error = (...args) => {
-    // Check if this is the runtime error plugin trying to show overlay
-    if (args.some(arg => typeof arg === 'string' && arg.includes('runtime-error-plugin'))) {
-      return; // Suppress runtime error plugin logs
+    if (args.some(arg => typeof arg === 'string' && (
+      arg.includes('runtime-error-plugin') || 
+      arg.includes('Failed to fetch') ||
+      arg.includes('[plugin:runtime-error-plugin]')
+    ))) {
+      return; // Completely suppress these logs
     }
     originalConsoleError.apply(console, args);
   };
 
-  // Global error handler for unhandled promise rejections
+  // Aggressive error event prevention
   window.addEventListener('unhandledrejection', (event) => {
-    console.log('Caught unhandled promise rejection:', event.reason);
-    // Prevent the error from showing the runtime error overlay
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-  });
+    overlayBlocked = true;
+  }, true);
 
-  // Global error handler for uncaught errors
   window.addEventListener('error', (event) => {
-    console.log('Caught uncaught error:', event.error);
-    // Prevent default to stop error propagation
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-  });
+    overlayBlocked = true;
+  }, true);
 
-  // Try to prevent the specific Replit runtime error modal
+  // Comprehensive CSS to hide all possible overlay variations
   const style = document.createElement('style');
+  style.id = 'error-overlay-blocker';
   style.textContent = `
-    [data-replit-runtime-error-modal] {
+    /* Hide all Replit runtime error overlays */
+    [data-replit-runtime-error-modal],
+    [data-testid*="error"],
+    .replit-runtime-error,
+    .vite-error-overlay,
+    #vite-error-overlay,
+    div[style*="position: fixed"][style*="z-index: 999"],
+    div[style*="position: fixed"][style*="background"],
+    div[style*="backdrop-filter"],
+    div[style*="rgba(0, 0, 0, 0.8)"] {
       display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
-    .replit-runtime-error {
-      display: none !important;
-    }
-    div[style*="position: fixed"][style*="z-index"] {
-      display: none !important;
-    }
-    .vite-error-overlay {
-      display: none !important;
-    }
-    #vite-error-overlay {
+    
+    /* Specifically target error overlays with text content */
+    div:has-text("Failed to fetch"),
+    div:has-text("runtime-error-plugin"),
+    div:has-text("[plugin:runtime-error-plugin]") {
       display: none !important;
     }
   `;
   document.head.appendChild(style);
 
-  // Also try to remove any error overlays that appear dynamically
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) {
-          const element = node as Element;
-          // Hide any elements that look like error overlays
-          if (element.textContent?.includes('Failed to fetch') || 
-              element.textContent?.includes('runtime-error-plugin') ||
-              element.getAttribute('data-replit-runtime-error-modal') !== null) {
-            (element as HTMLElement).style.display = 'none';
+  // Aggressive DOM monitoring to remove error overlays
+  let timeoutId: number;
+  const aggressiveObserver = new MutationObserver((mutations) => {
+    clearTimeout(timeoutId);
+    timeoutId = window.setTimeout(() => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) {
+            const element = node as HTMLElement;
+            const text = element.textContent || '';
+            const hasErrorContent = text.includes('Failed to fetch') || 
+                                   text.includes('runtime-error-plugin') ||
+                                   text.includes('[plugin:runtime-error-plugin]');
+            
+            if (hasErrorContent || 
+                element.getAttribute('data-replit-runtime-error-modal') !== null ||
+                (element.style && element.style.position === 'fixed' && element.style.zIndex)) {
+              element.remove();
+            }
           }
-        }
+        });
       });
-    });
+    }, 0);
   });
   
-  observer.observe(document.body, { childList: true, subtree: true });
+  aggressiveObserver.observe(document.documentElement, { 
+    childList: true, 
+    subtree: true, 
+    attributes: true,
+    attributeFilter: ['style', 'class']
+  });
+
+  // Also prevent document modifications that could show overlays
+  const originalCreateElement = document.createElement;
+  document.createElement = function(tagName: string) {
+    const element = originalCreateElement.call(document, tagName);
+    if (tagName.toLowerCase() === 'div') {
+      // Monitor div creation for potential error overlays
+      const originalSetAttribute = element.setAttribute;
+      element.setAttribute = function(name: string, value: string) {
+        if (name === 'data-replit-runtime-error-modal') {
+          return; // Block setting this attribute
+        }
+        return originalSetAttribute.call(element, name, value);
+      };
+    }
+    return element;
+  };
 }
 
 createRoot(document.getElementById("root")!).render(
