@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
+import StoryBuilderEntryCard from '@/features/ai/story-builder/EntryCard';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
 import { PlanEditor } from '@/components/plan-editor';
@@ -2264,7 +2265,7 @@ const ImpactDashboard = () => {
           </TabsList>
 
           <TabsContent value="ai-chat" className="space-y-6 mt-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {/* Wasper AI Chat */}
               <Card className="lg:col-span-1">
                 <CardHeader>
@@ -2401,6 +2402,24 @@ const ImpactDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <VideoCreator />
+                </CardContent>
+              </Card>
+
+              {/* Wasper Story/Reel Builder */}
+              <Card className="lg:col-span-1 xl:col-span-1">
+                <CardHeader className="">
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-purple-500 to-pink-500">
+                      <Play className="w-4 h-4 text-white" />
+                    </div>
+                    Wasper Story/Reel Builder
+                  </CardTitle>
+                  <CardDescription>
+                    Create on-brand 9:16 videos from images with animated text & CTA
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <StoryBuilderEntryCard />
                 </CardContent>
               </Card>
             </div>

@@ -27,6 +27,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Features & System Design
 - **Chat System**: Interactive AI chat with selectable expert personas (Ethical Marketing, Digital Marketing, Advertising, Social Media, Hamza Firdous), session-based conversations, and PDF generation for strategy documents. Real-time social proof counter.
+- **Wasper AI Suite**: Three-feature AI toolkit including (1) Marketing Assistant with expert persona chat, (2) Picture to Video Creator for image-to-video transformation, and (3) Story/Reel Builder for creating 9:16 Instagram-style videos with animated text overlays, Ken Burns effects, and brand-aware CTA buttons using Konva canvas and FFmpeg WASM.
 - **Contact Management**: Multi-type contact forms with automated email notifications and responses.
 - **Marketing Personas**: Five distinct AI personalities with specialised expertise, customised prompt engineering for philosophy-based responses.
 - **Subscription Model**: Four-tier pricing (Free, Essentials, Growth, Impact) with features scaled per plan including AI chat access, weekly task checklists, dashboard access, and various integrations.
@@ -82,4 +83,7 @@ Preferred communication style: Simple, everyday language.
 - **Security hardening**: Added production-ready security middleware (Helmet.js, CORS, rate limiting) with comprehensive CSP
 - **Error handling**: Implemented comprehensive error boundary system with React ErrorBoundary, global promise rejection handlers, and CSS-based runtime error overlay suppression
 - **Google Analytics CSP Fix**: Resolved runtime error overlay caused by CSP blocking GA requests. Added `https://*.google-analytics.com` wildcard domain to handle all regional endpoints (region1, region2, etc.), proper GTM support, and comprehensive CSP configuration
-- **Current Status**: Application running on port 5000, frontend loading correctly with Google Analytics working, production security enabled, runtime errors eliminated
+- **EU Consent Mode v2**: Implemented GDPR-compliant Google Analytics with consent management, persistent localStorage storage, and proper tracking controls
+- **Admin Navigation**: Added "Back to Home" button to admin login page for improved UX
+- **Story/Reel Builder**: Added third Wasper AI feature - Instagram-style Story/Reel Builder with Konva canvas preview, WebM recording, optional MP4 export via FFmpeg WASM, and brand-aware templates for 9:16 video creation
+- **Current Status**: Application running on port 5000, frontend loading correctly with Google Analytics working, production security enabled, runtime errors eliminated, three Wasper AI features active
