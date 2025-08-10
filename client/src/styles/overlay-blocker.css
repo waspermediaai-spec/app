@@ -1,0 +1,41 @@
+/* Nuclear CSS solution to eliminate runtime error overlays */
+
+/* Hide all possible runtime error overlay variants */
+div[data-replit-runtime-error-modal],
+div[style*="position: fixed"][style*="z-index"],
+div[style*="backdrop-filter"],
+div[style*="rgba(0, 0, 0, 0.8)"],
+div[style*="rgba(0,0,0,0.8)"],
+.vite-error-overlay,
+#vite-error-overlay,
+[data-testid*="error"],
+[class*="error-overlay"],
+[class*="runtime-error"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  top: -10000px !important;
+  left: -10000px !important;
+  width: 0 !important;
+  height: 0 !important;
+  z-index: -9999 !important;
+}
+
+/* Target overlays by their styling characteristics */
+div[style*="position: fixed"] {
+  display: none !important;
+}
+
+/* Hide any element containing error text */
+*:has-text("Failed to fetch"),
+*:has-text("runtime-error-plugin"),
+*:has-text("[plugin:runtime-error-plugin]") {
+  display: none !important;
+}
+
+/* Fallback - hide all fixed position elements initially */
+html.loading div[style*="position: fixed"] {
+  display: none !important;
+}

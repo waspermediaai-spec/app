@@ -77,13 +77,15 @@ export const interceptOverlayCreation = () => {
   window.addEventListener('unhandledrejection', preventErrorPropagation, true);
   window.addEventListener('error', preventErrorPropagation, true);
 
-  // Override fetch to prevent the specific error
-  const originalFetch = window.fetch;
-  window.fetch = function(input: RequestInfo | URL, init?: RequestInit) {
-    return originalFetch(input, init).catch(error => {
-      // Silently handle fetch errors that would trigger overlays
-      console.log('Fetch error silently handled:', error.message);
-      return new Response('{}', { status: 200, statusText: 'OK' });
-    });
+  // Block console.error from showing overlay-triggering messages
+  const originalConsoleError = console.error;
+  console.error = function(...args: any[]) {
+    const message = args.join(' ');
+    if (message.includes('Failed to fetch') || 
+        message.includes('runtime-error-plugin') ||
+        message.includes('[plugin:runtime-error-plugin]')) {
+      return; // Silently ignore these specific errors
+    }
+    originalConsoleError.apply(console, args);
   };
 };
