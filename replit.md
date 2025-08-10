@@ -38,7 +38,7 @@ Preferred communication style: Simple, everyday language.
 - **Social Media Dashboard**: Advanced features for Impact clients including Google Drive and WeTransfer integration for content management, content calendar, and direct social platform management.
 - **Impact Plan Workflow**: Multi-step workflow for Impact clients including plan generation, admin approval, user confirmation, and Account Manager distribution of tasks to the wider team. Includes a comprehensive Impact Plan Team Assignment System.
 - **Branding Hub**: For Impact clients, includes AI Brand Kit Generator (logo, color palette, typography), Marketing Asset Creator (social posts, email templates), Brand Guidelines Manager, and Advanced Marketing Tools (ROI Calculator, A/B Test Manager, Audience Builder).
-- **Security**: Enhanced security framework with GDPR-compliant cookie consent, XSS protection, Zod validation, secure admin authentication with HTTP-only cookies, IP tracking, user agent logging, activity auditing, password reset tokens, security questions for account recovery, bcrypt hashing, role-based access control, and user data isolation for dashboards. Comprehensive admin activity logging and audit trail system.
+- **Security**: Enhanced security framework with GDPR-compliant cookie consent, XSS protection, Zod validation, secure admin authentication with HTTP-only cookies, IP tracking, user agent logging, activity auditing, password reset tokens, security questions for account recovery, bcrypt hashing, role-based access control, and user data isolation for dashboards. Comprehensive admin activity logging and audit trail system. **Production Security Features**: Helmet.js for security headers (CSP, X-Frame-Options, XSS protection), CORS configuration with domain whitelisting, multi-tier rate limiting (100 req/15min general, 5 req/15min auth endpoints), and comprehensive Content Security Policy allowing trusted domains (Google Analytics, Stripe, OpenAI, Supabase).
 - **Domain Configuration**: Centralized domain routing system (server/config.ts) that automatically routes to wasper.ai in production while supporting development environments. All email templates and password reset flows use proper domain configuration.
 - **Hosting Considerations**: Designed for serverless deployment.
 
@@ -79,4 +79,5 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 - **August 10, 2025**: Fixed critical JWT_SECRET startup failure - Application now running successfully
 - **Authentication modules**: All authentication files now have development fallbacks for JWT_SECRET
-- **Current Status**: Application running on port 5000, frontend loading correctly with Google Analytics
+- **Security hardening**: Added production-ready security middleware (Helmet.js, CORS, rate limiting) with comprehensive CSP
+- **Current Status**: Application running on port 5000, frontend loading correctly with Google Analytics, production security enabled
