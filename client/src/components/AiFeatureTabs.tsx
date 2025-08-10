@@ -41,8 +41,9 @@ export default function AiFeatureTabs({ tabs, storageKey = "ai_active_tab", clas
                 onClick={() => setActive(t.id)}
                 className={[
                   "whitespace-nowrap rounded-full border px-3 py-1.5 text-sm md:text-base",
-                  is ? "bg-black text-white border-black" : "bg-white text-gray-800 hover:bg-gray-50 border-gray-300"
+                  is ? "text-wasper-dark border-wasper-gold" : "bg-white text-gray-800 hover:bg-gray-50 border-gray-300"
                 ].join(" ")}
+                style={is ? { backgroundColor: '#F5C72E' } : {}}
                 aria-pressed={is}
               >
                 <span className="inline-flex items-center gap-2">
@@ -50,8 +51,9 @@ export default function AiFeatureTabs({ tabs, storageKey = "ai_active_tab", clas
                   <span>{t.label}</span>
                   {t.badge ? (
                     <span className={is
-                        ? "text-xs px-2 py-0.5 rounded bg-white/20"
-                        : "text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700"}>
+                        ? "text-xs px-2 py-0.5 rounded text-wasper-dark"
+                        : "text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700"}
+                      style={is ? { backgroundColor: 'rgba(51, 49, 50, 0.2)' } : {}}>
                       {t.badge}
                     </span>
                   ) : null}
