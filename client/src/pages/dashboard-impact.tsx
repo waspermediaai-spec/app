@@ -1,5 +1,5 @@
 // Impact Plan Dashboard - Enterprise-level features and premium access
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -18,6 +18,13 @@ import EmbeddedChat from '@/components/dashboard/embedded-chat';
 import VideoCreator from '@/components/dashboard/video-creator';
 import StoryBuilderEntryCard from '@/features/ai/story-builder/EntryCard';
 import AdvancedVideoCard from '@/features/ai/advanced-video/AdvancedVideoCard';
+import AiFeatureTabs from '@/components/AiFeatureTabs';
+
+// Lazy imports for AI features
+const AssistantPanel = React.lazy(() => import('@/features/ai/assistant/AssistantPanel'));
+const PictureToVideo = React.lazy(() => import('@/features/ai/picture-to-video/PictureToVideo'));
+const StoryBuilderPanel = React.lazy(() => import('@/features/ai/story-builder/StoryBuilderPanel'));
+const AdvancedVideoPanel = React.lazy(() => import('@/features/ai/advanced-video/AdvancedVideoPanel'));
 import { BrandWorkspace } from '@/components/brand-workspace/BrandWorkspace';
 import { AIQuestionnaire } from '@/components/ai-questionnaire';
 import { TeamAssignmentSetup } from '@/components/team-assignment-setup';
@@ -2271,171 +2278,53 @@ const ImpactDashboard = () => {
           </TabsList>
 
           <TabsContent value="ai-chat" className="space-y-6 mt-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-              {/* Wasper AI Chat */}
-              <Card className="lg:col-span-1">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#F5C72E' }}>
-                      <User className="w-4 h-4" style={{ color: '#333132' }} />
-                    </div>
-                    Wasper AI Marketing Assistant
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 mb-4">
-                    Get personalized marketing advice for {userProfile?.businessName || 'your business'}.
-                  </p>
-                  
-                  {/* Avatar Selection - Exact Homepage Match */}
-                  <div className="mb-4">
-                    <p className="text-sm font-medium mb-2">Choose your marketing expert:</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
-                      <Card
-                        onClick={() => setSelectedPersona('human-centric-strategy')}
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
-                          selectedPersona === 'human-centric-strategy' 
-                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        <CardContent className="p-3 text-center">
-                          <Avatar className="w-10 h-10 mx-auto mb-2">
-                            <AvatarImage src={humanCentricImg} alt="Ethical Marketing" />
-                            <AvatarFallback>EM</AvatarFallback>
-                          </Avatar>
-                          <p className="text-xs font-medium text-gray-700">Ethical Marketing</p>
-                        </CardContent>
-                      </Card>
-
-                      <Card
-                        onClick={() => setSelectedPersona('growth-marketing')}
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
-                          selectedPersona === 'growth-marketing' 
-                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        <CardContent className="p-3 text-center">
-                          <Avatar className="w-10 h-10 mx-auto mb-2">
-                            <AvatarImage src={growthMarketingImg} alt="Digital Marketing" />
-                            <AvatarFallback>DM</AvatarFallback>
-                          </Avatar>
-                          <p className="text-xs font-medium text-gray-700">Digital Marketing</p>
-                        </CardContent>
-                      </Card>
-
-                      <Card
-                        onClick={() => setSelectedPersona('creative-that-sells')}
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
-                          selectedPersona === 'creative-that-sells' 
-                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        <CardContent className="p-3 text-center">
-                          <Avatar className="w-10 h-10 mx-auto mb-2">
-                            <AvatarImage src={creativeThatSellsImg} alt="Advertising" />
-                            <AvatarFallback>AD</AvatarFallback>
-                          </Avatar>
-                          <p className="text-xs font-medium text-gray-700">Advertising</p>
-                        </CardContent>
-                      </Card>
-
-                      <Card
-                        onClick={() => setSelectedPersona('hustle-brand-voice')}
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
-                          selectedPersona === 'hustle-brand-voice' 
-                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        <CardContent className="p-3 text-center">
-                          <Avatar className="w-10 h-10 mx-auto mb-2">
-                            <AvatarImage src={hustleBrandVoiceImg} alt="Social Media" />
-                            <AvatarFallback>SM</AvatarFallback>
-                          </Avatar>
-                          <p className="text-xs font-medium text-gray-700">Social Media</p>
-                        </CardContent>
-                      </Card>
-
-                      <Card
-                        onClick={() => setSelectedPersona('hamza-firdous')}
-                        className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
-                          selectedPersona === 'hamza-firdous' 
-                            ? 'ring-2 ring-wasper-gold bg-wasper-gold/5' 
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        <CardContent className="p-3 text-center">
-                          <Avatar className="w-10 h-10 mx-auto mb-2">
-                            <AvatarImage src={hamzaFirdousImg} alt="Hamza Firdous" />
-                            <AvatarFallback>HF</AvatarFallback>
-                          </Avatar>
-                          <p className="text-xs font-medium text-gray-700">Hamza Firdous</p>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  </div>
-
-                  {/* Strategy Call Button */}
-                  <div className="mb-4">
-                    <Button 
-                      onClick={() => setShowStrategyModal(true)}
-                      className="w-full bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark font-semibold"
-                    >
-                      <Calendar className="w-4 h-4 mr-2" />
-                      Book 30-Minute Strategy Call
-                    </Button>
-                  </div>
-
-                  <EmbeddedChat selectedPersona={selectedPersona} />
-                </CardContent>
-              </Card>
-
-              {/* Wasper Picture to Video Creator - ClingAI Integration */}
-              <Card className="lg:col-span-1">
-                <CardHeader className="">
-                  <CardTitle className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-wasper-gold to-yellow-500">
-                      <VideoIcon className="w-4 h-4 text-wasper-dark" />
-                    </div>
-                    Wasper Picture to Video Creator
-                  </CardTitle>
-                  <CardDescription>
-                    Transform your images into engaging videos with AI
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <VideoCreator />
-                </CardContent>
-              </Card>
-
-              {/* Wasper Story/Reel Builder */}
-              <Card className="lg:col-span-1 xl:col-span-1">
-                <CardHeader className="">
-                  <CardTitle className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-r from-purple-500 to-pink-500">
-                      <Play className="w-4 h-4 text-white" />
-                    </div>
-                    Wasper Story/Reel Builder
-                  </CardTitle>
-                  <CardDescription>
-                    Create on-brand 9:16 videos from images with animated text & CTA
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <StoryBuilderEntryCard />
-                </CardContent>
-              </Card>
-
-              {/* Advanced Video (Runway) - Fourth AI Feature */}
-              <Card className="lg:col-span-1 xl:col-span-1">
-                <CardContent className="p-0">
-                  <AdvancedVideoCard />
-                </CardContent>
-              </Card>
-            </div>
+            <AiFeatureTabs
+              storageKey="ai_active_tab_wasper"
+              className="space-y-4 md:space-y-6"
+              tabs={[
+                {
+                  id: "assistant",
+                  label: "Marketing Assistant",
+                  icon: "🤖",
+                  render: () => (
+                    <React.Suspense fallback={<div className="text-center py-8">Loading assistant…</div>}>
+                      <AssistantPanel />
+                    </React.Suspense>
+                  ),
+                },
+                {
+                  id: "picture2video",
+                  label: "Picture → Video",
+                  icon: "🎞️",
+                  render: () => (
+                    <React.Suspense fallback={<div className="text-center py-8">Loading creator…</div>}>
+                      <PictureToVideo />
+                    </React.Suspense>
+                  ),
+                },
+                {
+                  id: "story",
+                  label: "Story / Reel Builder",
+                  icon: "▶️",
+                  render: () => (
+                    <React.Suspense fallback={<div className="text-center py-8">Loading builder…</div>}>
+                      <StoryBuilderPanel />
+                    </React.Suspense>
+                  ),
+                },
+                {
+                  id: "advanced",
+                  label: "Advanced Video (Runway)",
+                  badge: "beta",
+                  icon: "✨",
+                  render: () => (
+                    <React.Suspense fallback={<div className="text-center py-8">Loading Runway…</div>}>
+                      <AdvancedVideoPanel />
+                    </React.Suspense>
+                  ),
+                },
+              ]}
+            />
           </TabsContent>
 
           <TabsContent value="businessprofile" className="space-y-6 mt-8">

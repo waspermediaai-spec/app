@@ -1,0 +1,168 @@
+Totally. Let’s switch that busy 4-card grid to a single, clean tab bar inside your AI page. One click = one feature visible. No global rewiring, no heavy libs, and we lazy-load the video bits so performance stays crisp.
+
+Below is surgical code: one new component, then a tiny change in your AI page to use it.
+
+1) Add a tiny tab component (self-contained)
+Create: client/src/components/AiFeatureTabs.tsx
+
+tsx
+Copy
+Edit
+import React from "react";
+
+type TabDef = {
+  id: string;
+  label: string;
+  badge?: string;
+  icon?: React.ReactNode;
+  // Render the feature panel; you can wrap lazy components in <Suspense> here.
+  render: () => React.ReactNode;
+};
+
+type Props = {
+  tabs: TabDef[];
+  storageKey?: string; // remember last-opened tab per user
+  className?: string;
+};
+
+export default function AiFeatureTabs({ tabs, storageKey = "ai_active_tab", className }: Props) {
+  const [active, setActive] = React.useState<string>(() => {
+    const fromUrl = typeof window !== "undefined" ? new URLSearchParams(location.search).get("ai") : null;
+    const saved = typeof window !== "undefined" ? localStorage.getItem(storageKey) : null;
+    return fromUrl || saved || tabs[0]?.id;
+  });
+
+  React.useEffect(() => {
+    if (active) localStorage.setItem(storageKey, active);
+  }, [active, storageKey]);
+
+  const Current = tabs.find(t => t.id === active);
+
+  return (
+    <div className={className}>
+      {/* Tab bar */}
+      <div className="overflow-x-auto">
+        <div className="flex gap-2 md:gap-3">
+          {tabs.map(t => {
+            const is = t.id === active;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setActive(t.id)}
+                className={[
+                  "whitespace-nowrap rounded-full border px-3 py-1.5 text-sm md:text-base",
+                  is ? "bg-black text-white border-black" : "bg-white text-gray-800 hover:bg-gray-50 border-gray-300"
+                ].join(" ")}
+                aria-pressed={is}
+              >
+                <span className="inline-flex items-center gap-2">
+                  {t.icon ? <span className="text-base">{t.icon}</span> : null}
+                  <span>{t.label}</span>
+                  {t.badge ? (
+                    <span className={is
+                        ? "text-xs px-2 py-0.5 rounded bg-white/20"
+                        : "text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-700"}>
+                      {t.badge}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Panel */}
+      <div className="mt-4 md:mt-6 rounded-2xl border bg-white shadow-sm">
+        <div className="p-4 md:p-6">
+          {Current ? Current.render() : <div className="text-gray-500">Nothing selected.</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+2) Use it in your AI page (replace the crowded grid)
+In the component that renders your AI tab (the page showing the four features), remove the 3–4 column grid and add this:
+
+tsx
+Copy
+Edit
+// NEW imports (lazy so initial bundle stays light)
+import AiFeatureTabs from "@/components/AiFeatureTabs";
+
+// Adjust these paths to your existing components:
+const MarketingAssistant = React.lazy(() => import("@/features/ai/assistant/AssistantPanel"));       // your chat UI
+const PictureToVideo    = React.lazy(() => import("@/features/ai/picture-to-video/PictureToVideo")); // your current component
+const StoryBuilderCard  = React.lazy(() => import("@/features/ai/story-builder/EntryCard"));         // the card that opens the builder
+const AdvancedVideoCard = React.lazy(() => import("@/features/ai/advanced-video/AdvancedVideoCard"));// Runway card
+
+export default function AiHubPage() {
+  return (
+    <div className="space-y-4 md:space-y-6">
+      {/* Header stays the same (Impact banner, etc.) */}
+
+      <AiFeatureTabs
+        storageKey="ai_active_tab_wasper"   // remembers last open tab
+        tabs={[
+          {
+            id: "assistant",
+            label: "Marketing Assistant",
+            icon: "🤖",
+            render: () => (
+              <React.Suspense fallback={<div>Loading assistant…</div>}>
+                <MarketingAssistant />
+              </React.Suspense>
+            ),
+          },
+          {
+            id: "picture2video",
+            label: "Picture → Video",
+            icon: "🎞️",
+            render: () => (
+              <React.Suspense fallback={<div>Loading creator…</div>}>
+                <PictureToVideo />
+              </React.Suspense>
+            ),
+          },
+          {
+            id: "story",
+            label: "Story / Reel Builder",
+            icon: "▶️",
+            render: () => (
+              <React.Suspense fallback={<div>Loading builder…</div>}>
+                <StoryBuilderCard />
+              </React.Suspense>
+            ),
+          },
+          {
+            id: "advanced",
+            label: "Advanced Video (Runway)",
+            badge: "beta",
+            icon: "✨",
+            render: () => (
+              <React.Suspense fallback={<div>Loading Runway…</div>}>
+                <AdvancedVideoCard />
+              </React.Suspense>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}
+If your actual component paths differ, just update the import() paths. Nothing else in your app changes.
+
+Why this fixes the crowding (and performance)
+Only one feature panel is visible at a time → the page is calm, not overwhelming.
+
+All four features are lazy-loaded. Users who never open “Advanced Video” never download it.
+
+The tabs remember the last selection (localStorage) so returning users land where they left off.
+
+Mobile: the tab bar scrolls horizontally; panels are full-width with consistent padding.
+
+Optional polish (30-second tweaks)
+To deep-link a tab (e.g., ?ai=story), we already read ai from the URL. You can add ?ai=advanced to your CTA buttons if needed.
+
+Add a tiny subtitle under the panel title inside each feature (inside those components) for extra clarity.
+
