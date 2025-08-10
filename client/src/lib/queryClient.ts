@@ -12,29 +12,34 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  // Get admin token from localStorage for admin API calls
-  const adminToken = localStorage.getItem('adminToken');
-  
-  const headers: Record<string, string> = {};
-  
-  if (data) {
-    headers["Content-Type"] = "application/json";
-  }
-  
-  // Include Authorization header for admin API calls
-  if (adminToken && url.includes('/api/admin/')) {
-    headers["Authorization"] = `Bearer ${adminToken}`;
-  }
+  try {
+    // Get admin token from localStorage for admin API calls
+    const adminToken = localStorage.getItem('adminToken');
+    
+    const headers: Record<string, string> = {};
+    
+    if (data) {
+      headers["Content-Type"] = "application/json";
+    }
+    
+    // Include Authorization header for admin API calls
+    if (adminToken && url.includes('/api/admin/')) {
+      headers["Authorization"] = `Bearer ${adminToken}`;
+    }
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: "include",
+    });
 
-  await throwIfResNotOk(res);
-  return res;
+    await throwIfResNotOk(res);
+    return res;
+  } catch (error) {
+    console.error(`API request failed for ${method} ${url}:`, error);
+    throw error;
+  }
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
