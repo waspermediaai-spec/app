@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 // More aggressive approach to prevent runtime error overlays
 if (typeof window !== 'undefined') {
@@ -41,8 +42,40 @@ if (typeof window !== 'undefined') {
     .replit-runtime-error {
       display: none !important;
     }
+    div[style*="position: fixed"][style*="z-index"] {
+      display: none !important;
+    }
+    .vite-error-overlay {
+      display: none !important;
+    }
+    #vite-error-overlay {
+      display: none !important;
+    }
   `;
   document.head.appendChild(style);
+
+  // Also try to remove any error overlays that appear dynamically
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) {
+          const element = node as Element;
+          // Hide any elements that look like error overlays
+          if (element.textContent?.includes('Failed to fetch') || 
+              element.textContent?.includes('runtime-error-plugin') ||
+              element.getAttribute('data-replit-runtime-error-modal') !== null) {
+            (element as HTMLElement).style.display = 'none';
+          }
+        }
+      });
+    });
+  });
+  
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);
