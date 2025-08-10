@@ -6,10 +6,16 @@ const getOAuth2Client = () => {
     throw new Error('Google OAuth credentials not configured');
   }
 
-  // Get the current domain from Replit environment or default to localhost
-  const baseUrl = process.env.REPLIT_DEV_DOMAIN ? 
-    `https://${process.env.REPLIT_DEV_DOMAIN}` : 
-    'http://localhost:5000';
+  // Get the current domain from Replit environment or use same-origin
+  let baseUrl = '';
+  if (process.env.REPLIT_DOMAINS) {
+    const first = process.env.REPLIT_DOMAINS.split(",")[0].trim();
+    baseUrl = `https://${first}`;
+  } else if (process.env.FRONTEND_URL) {
+    baseUrl = process.env.FRONTEND_URL;
+  } else {
+    baseUrl = 'http://localhost:5000';
+  }
   
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_OAUTH_CLIENT_ID,

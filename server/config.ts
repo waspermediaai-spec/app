@@ -1,17 +1,18 @@
 // Domain and URL configuration
 export const getBaseUrl = (): string => {
-  // In production, use wasper.ai
-  if (process.env.NODE_ENV === 'production' || process.env.FRONTEND_URL) {
-    return process.env.FRONTEND_URL || 'https://wasper.ai';
+  // Production
+  if (process.env.NODE_ENV === 'production' && process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL;
   }
-  
-  // In development, check if we're on Replit
+
+  // Replit dev (REPLIT_DOMAINS can be comma-separated)
   if (process.env.REPLIT_DOMAINS) {
-    return `https://${process.env.REPLIT_DOMAINS}`;
+    const first = process.env.REPLIT_DOMAINS.split(",")[0].trim();
+    return `https://${first}`;
   }
-  
-  // Fallback to localhost for local development
-  return 'http://localhost:3000';
+
+  // Last resort: use same-origin in dev
+  return '';
 };
 
 export const getDomainConfig = () => {
@@ -39,9 +40,10 @@ export const getEmailUrls = () => {
   if (process.env.FRONTEND_URL) {
     baseUrl = process.env.FRONTEND_URL;
   } 
-  // For development on Replit, use the current domain
+  // For development on Replit, use the first domain from comma-separated list
   else if (process.env.REPLIT_DOMAINS) {
-    baseUrl = `https://${process.env.REPLIT_DOMAINS}`;
+    const first = process.env.REPLIT_DOMAINS.split(",")[0].trim();
+    baseUrl = `https://${first}`;
   }
   // Fallback to production domain
   else {

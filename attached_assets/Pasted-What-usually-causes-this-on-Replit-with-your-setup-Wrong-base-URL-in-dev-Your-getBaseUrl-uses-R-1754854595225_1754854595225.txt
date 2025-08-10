@@ -1,0 +1,153 @@
+What usually causes this on Replit (with your setup)
+Wrong base URL in dev.
+Your getBaseUrl() uses REPLIT_DOMAINS. On Replit this can be empty or comma-separated domains. If you build https://${process.env.REPLIT_DOMAINS}, you can end up with an invalid URL → Failed to fetch.
+
+Mixed content.
+Page loads over https (*.replit.dev), but your code calls http://localhost:3000 (or another http URL). Browsers block it silently → Failed to fetch.
+
+CORS.
+You’re calling a different origin (absolute URL) and your server isn’t allowing it yet.
+
+No route / crashed route.
+The path you’re calling doesn’t exist or your server 500’d.
+
+Quick diagnosis (1 minute)
+Open DevTools → Network tab in the preview, repeat the action, and click the red request.
+
+If Status = (failed) and Type = fetch, check the Request URL:
+
+http://localhost:3000/... → mixed content/misconfig
+
+https://wasper.ai/... → wrong domain in dev
+
+https://<something>.replit.dev/... with CORS error → allowlist missing
+
+If you see CORS in the console, that’s it.
+
+If it’s 404/500, it’s just a bad/buggy route.
+
+Fixes you can paste now
+1) Make dev base URL always valid on Replit
+Update server/config.ts so it picks a single hostname from REPLIT_DOMAINS and otherwise falls back safely:
+
+ts
+Copy
+Edit
+export const getBaseUrl = (): string => {
+  // Production
+  if (process.env.NODE_ENV === 'production' && process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL;
+  }
+
+  // Replit dev (REPLIT_DOMAINS can be comma-separated)
+  if (process.env.REPLIT_DOMAINS) {
+    const first = process.env.REPLIT_DOMAINS.split(",")[0].trim();
+    return `https://${first}`;
+  }
+
+  // Last resort: use same-origin in dev
+  return '';
+};
+In emails/use-cases that need an absolute URL, set a Replit Secret FRONTEND_URL=https://<your-repl>.replit.dev and the code above will use it.
+
+2) Call your API relative from the client
+In the frontend, avoid hard-coding http://localhost:3000 or a full domain. Do:
+
+ts
+Copy
+Edit
+const API = import.meta.env.VITE_API_BASE ?? ''; // set to '' in dev
+const res = await fetch(`${API}/api/whatever`, { method: 'POST', /* ... */ });
+Then set a Replit Secret for prod/staging if you need it:
+
+VITE_API_BASE="" (dev; same origin)
+
+VITE_API_BASE="https://app.yourdomain.com" (prod)
+
+3) If you must hit a different origin in dev, allow it (CORS)
+(In your Express boot file—after helmet() and before routes)
+
+ts
+Copy
+Edit
+import cors from "cors";
+
+const allowlist = [
+  "https://<your-repl>.replit.dev",
+  // add staging/prod domains here
+];
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true); // server-to-server
+    return allowlist.includes(origin) ? cb(null, true) : cb(new Error("CORS blocked"));
+  },
+  credentials: true,
+}));
+4) Mixed-content guard
+Never call http://localhost:… from pages that load over https. Use relative /api/... or the VITE_API_BASE trick above.
+
+Sanity check (2 minutes)
+Reload the preview, open DevTools → Network.
+
+Trigger the same action; the request should now hit a valid https URL and return 200/4xx/5xx (but not (failed)).
+
+Watch your server logs in Replit for any route errors.
+
+Optional: hide the overlay (not a fix, just less annoying)
+If you want to keep working while you debug:
+
+ts
+Copy
+Edit
+// vite.config.ts
+export default defineConfig({
+  // ...
+  server: {
+    hmr: { overlay: false },
+  },
+});
+But do fix the root cause first.
+
+Likely culprit in your repo
+Given your code structure (Vite mounted into Express, and a getBaseUrl that uses REPLIT_DOMAINS), the most common fix is:
+
+Use relative /api/... calls on the client, and
+
+Make getBaseUrl() safe (single domain, or FRONTEND_URL secret).
+
+If you paste the failing request URL from the Network tab, I’ll point to the exact line to change.
+
+
+
+
+
+
+
+
+
+Sources
+You said:
+is jiust in the development or would it show after deployment on the website ?
+
+
+ChatGPT said:
+
+Thought for 13s
+Short answer: the big black overlay is dev-only (Vite HMR error modal). You won’t see that in production.
+
+But—the underlying problem (“Failed to fetch”) can absolutely happen in production if the root cause isn’t fixed (wrong base URL, CORS, mixed content, or a missing/crashed route). In prod you’ll just see broken features + console/network errors, not the overlay.
+
+Here’s how to make sure it won’t happen after deploy:
+
+Use relative API calls from the client (/api/...) or set VITE_API_BASE to your live origin; don’t hard-code http://localhost:3000.
+
+Set FRONTEND_URL to your real domain (e.g. https://app.wasper.ai) and make getBaseUrl() prefer that in production.
+
+Lock CORS to your production domains only.
+
+Ensure everything is HTTPS (no http:// calls from an https:// page).
+
+Verify routes exist in prod (add a simple /api/health).
+
+If you want, paste the exact failing Request URL from your Network tab and I’ll point to the precise line to change.
