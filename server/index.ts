@@ -4,8 +4,24 @@ import cors from "cors";
 import rateLimit from "express-rate-limit";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { getBaseUrl } from "./config";
 
 const app = express();
+
+// Add diagnostic logging for base URL
+console.log('[config] BASE_URL =', getBaseUrl());
+
+// Add health check endpoint for debugging
+app.get('/api/health', (_req, res) => {
+  res.json({ 
+    ok: true, 
+    ts: Date.now(),
+    baseUrl: getBaseUrl(),
+    nodeEnv: process.env.NODE_ENV,
+    replitDomains: process.env.REPLIT_DOMAINS,
+    frontendUrl: process.env.FRONTEND_URL
+  });
+});
 
 // Trust proxy for rate limiting in hosted environments
 app.set('trust proxy', 1);

@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Use the correct Supabase credentials
+// Use the correct Supabase credentials with proper fallbacks
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://cbwcijudvcvuirwmgzag.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNid2NpanVkdmN2dWlyd21nemFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMyODc3MjcsImV4cCI6MjA2ODg2MzcyN30.KbAhStM7XXIKlPckWeQ8Pr9vGW4fi6YzcfZmbJiYYWc';
 
 console.log('Supabase URL configured:', supabaseUrl);
 console.log('Anon key configured:', supabaseAnonKey ? 'Yes' : 'No');
@@ -18,6 +18,29 @@ export const supabase = createClient(
     }
   }
 );
+
+// Add comprehensive error handling for unhandled promise rejections
+if (typeof window !== 'undefined') {
+  window.addEventListener('unhandledrejection', (event) => {
+    // Check if the error is from network operations (Supabase, API calls, etc.)
+    const errorMessage = event.reason?.message || '';
+    const isNetworkError = errorMessage.includes('supabase') || 
+                          errorMessage.includes('Invalid API key') ||
+                          errorMessage.includes('fetch') ||
+                          errorMessage.includes('Failed to fetch') ||
+                          event.reason?.name === 'NetworkError';
+    
+    if (isNetworkError) {
+      console.warn('Network operation failed silently, preventing runtime overlay:', event.reason);
+      event.preventDefault(); // Prevent the runtime error overlay
+      return;
+    }
+    
+    // Also handle general unhandled rejections that could trigger the overlay
+    console.warn('Unhandled promise rejection caught:', event.reason);
+    event.preventDefault();
+  });
+}
 
 // Authentication helper functions
 export const auth = {

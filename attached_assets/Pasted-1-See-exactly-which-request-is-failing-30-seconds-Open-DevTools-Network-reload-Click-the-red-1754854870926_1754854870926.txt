@@ -1,0 +1,119 @@
+1) See exactly which request is failing (30 seconds)
+Open DevTools → Network → reload. Click the red row.
+
+Note the Request URL and the error (“CORS”, “(failed)”, 404/500, mixed content).
+
+If you can, paste that URL to me and I’ll point to the exact line in your code.
+
+While you’re there, try this in the Console:
+
+js
+Copy
+Edit
+fetch('/api/health').then(r=>console.log('health:', r.status)).catch(e=>console.log(e.message))
+If this succeeds (200/404), your server is up; the failing call is to some other URL (base URL bug, CORS, or bad route).
+
+If this also fails, your server or prefix is wrong.
+
+2) Make the base URL bulletproof (dev + prod)
+Edit server/config.ts (or wherever getBaseUrl() lives) to handle Replit correctly and fall back to same-origin in dev:
+
+ts
+Copy
+Edit
+export const getBaseUrl = (): string => {
+  // Prefer explicit prod URL
+  if (process.env.NODE_ENV === 'production' && process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL;
+  }
+
+  // Replit dev: REPLIT_DOMAINS can be comma-separated
+  if (process.env.REPLIT_DOMAINS) {
+    const first = process.env.REPLIT_DOMAINS.split(",")[0].trim();
+    return `https://${first}`;
+  }
+
+  // Dev: use same-origin so client can call `/api/...`
+  return '';
+};
+Add a one-time boot log so you can see what it’s using:
+
+ts
+Copy
+Edit
+import { getBaseUrl } from './config';
+console.log('[config] BASE_URL =', getBaseUrl());
+3) Stop absolute URLs on the client (use same-origin)
+Anywhere you call the API from the frontend, use relative URLs:
+
+ts
+Copy
+Edit
+const API = import.meta.env.VITE_API_BASE ?? ''; // keep '' in dev
+const res = await fetch(`${API}/api/whatever`, { method: 'POST', /* ... */});
+Then:
+
+In dev (Replit): don’t set VITE_API_BASE → uses same origin.
+
+In prod: set VITE_API_BASE=https://app.yourdomain.com (if your API is on a different origin).
+
+Search your client for these anti-patterns and replace:
+
+http://localhost:3000
+
+https://wasper.ai
+
+any hard-coded https://<repl>.replit.dev
+
+4) If you must cross origins in dev, allow it (CORS)
+Add CORS once, near the top of your Express app (after helmet()):
+
+ts
+Copy
+Edit
+import cors from "cors";
+
+const allowlist = [
+  process.env.FRONTEND_URL, // prod if set
+  ...(process.env.REPLIT_DOMAINS ? process.env.REPLIT_DOMAINS.split(",").map(d=>`https://${d.trim()}`) : []),
+].filter(Boolean) as string[];
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true); // server-to-server & CLI
+    return allowlist.includes(origin) ? cb(null, true) : cb(new Error("CORS blocked"));
+  },
+  credentials: true,
+}));
+5) Add a quick health route (so you can verify instantly)
+In your server routes:
+
+ts
+Copy
+Edit
+app.get('/api/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
+Now test in the browser console:
+
+js
+Copy
+Edit
+fetch('/api/health').then(r=>r.json()).then(console.log)
+6) Common “still failing” culprits I see in your codebase
+REPLIT_DOMAINS still returns domain1,domain2 → becomes an invalid URL if you don’t split it (the overlay reappears).
+
+A single client call still hits http://localhost:3000 or a full https://wasper.ai/... path (one forgotten line is enough).
+
+CORS allowlist doesn’t include your current Replit preview hostname.
+
+Route missing (404) or crashing (500). The overlay will still say “Failed to fetch.” Your server log will show the error—check the Replit Console while you reproduce.
+
+7) Optional: silence the overlay while you fix (not a real fix)
+ts
+Copy
+Edit
+// vite.config.ts
+export default defineConfig({
+  server: { hmr: { overlay: false } }
+});
+This just hides the modal; it doesn’t fix fetch.
+
