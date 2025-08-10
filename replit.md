@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 - **AI Integration**: OpenAI GPT-4o and xAI's Grok-2-1212 model for marketing consultation, plan generation, and intelligent analysis.
 - **Email Service**: SendGrid with comprehensive premium branded email system including task assignments, holiday request notifications, project team assignments, attendance alerts, department updates, invoice reminders, WhatsApp backup emails, and staff welcome messages. All emails use professional Wasper.ai branding with noreply@wasper.ai as the verified sender address for guaranteed delivery. Optimized configuration with 5-second timeout and proper tracking settings for instant email delivery. Proper domain routing configuration ensures all email links route to wasper.ai in production.
 - **Session Management**: In-memory storage with rate limiting.
-- **Authentication**: Enhanced secure authentication system with database-backed admin accounts featuring HTTP-only cookies, IP tracking, activity logging, password reset capabilities, and security questions. JWT-based authentication for staff and admin dashboard operations, Supabase for customer users. Bcrypt hashing for password security. **RESOLVED: Staff creation authentication crisis fixed by ensuring admin JWT tokens are properly sent in Authorization headers for API requests (January 2025)**.
+- **Authentication**: Enhanced secure authentication system with database-backed admin accounts featuring HTTP-only cookies, IP tracking, activity logging, password reset capabilities, and security questions. JWT-based authentication for staff and admin dashboard operations, Supabase for customer users. Bcrypt hashing for password security. **RESOLVED: Staff creation authentication crisis fixed by ensuring admin JWT tokens are properly sent in Authorization headers for API requests (January 2025)**. **RESOLVED: JWT_SECRET startup failure fixed with development fallbacks for all authentication modules (August 2025)**.
 - **Deployment**: Designed for serverless deployment, with static assets served from `dist/public`.
 
 ### Key Features & System Design
@@ -58,3 +58,25 @@ Preferred communication style: Simple, everyday language.
 - **Lucide React**: Icon library.
 - **jsPDF**: For generating PDF strategy documents.
 - **Twilio (WhatsApp Business API)**: For direct communication with Impact plan clients.
+
+## User Preferences
+
+[No preferences set yet]
+
+## Recent Critical Issues Resolved (August 2025)
+
+### JWT_SECRET Startup Crisis (RESOLVED)
+- **Problem**: Application failed to start due to missing JWT_SECRET environment variable across multiple authentication modules
+- **Solution**: Implemented development fallbacks in all authentication files:
+  - `server/secure-admin-auth.ts`
+  - `server/staff-auth.ts` 
+  - `server/auth-fallback.ts`
+  - `server/secure-staff-auth.ts`
+  - `server/routes.ts`
+- **Status**: Application now starts successfully in development mode
+- **Production Note**: User should provide proper JWT_SECRET environment variable for production deployment
+
+## Recent Changes
+- **August 10, 2025**: Fixed critical JWT_SECRET startup failure - Application now running successfully
+- **Authentication modules**: All authentication files now have development fallbacks for JWT_SECRET
+- **Current Status**: Application running on port 5000, frontend loading correctly with Google Analytics

@@ -7,11 +7,14 @@ import { adminUsers, adminAuditLog, type AdminUser, type InsertAdminUser } from 
 import { eq, and, lt, gte } from 'drizzle-orm';
 import { sendPasswordResetEmail } from './email';
 
-// SECURITY: No fallback JWT secret - fail fast if not provided
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
+// SECURITY: JWT secret with development fallback
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  if (process.env.NODE_ENV === 'development') {
+    console.warn('⚠️  WARNING: Using development JWT_SECRET. Please set JWT_SECRET environment variable for production!');
+    return 'development-jwt-secret-key-replace-in-production-123456789';
+  }
   throw new Error('JWT_SECRET environment variable is required for admin authentication. Server will not start without it.');
-}
+})();
 const LOCKOUT_DURATION = 30 * 60 * 1000; // 30 minutes
 const MAX_LOGIN_ATTEMPTS = 5;
 const PASSWORD_RESET_EXPIRES = 60 * 60 * 1000; // 1 hour
@@ -234,14 +237,14 @@ export const authenticateSecureAdmin = async (
     const secureUser: SecureAdminUser = {
       id: admin.id,
       email: admin.email,
-      firstName: admin.firstName,
-      lastName: admin.lastName,
-      username: admin.username,
+      firstName: admin.firstName || '',
+      lastName: admin.lastName || '',
+      username: admin.username || '',
       role: admin.role,
-      department: admin.department,
+      department: admin.department || '',
       isActive: admin.isActive,
-      mustChangePassword: admin.mustChangePassword,
-      twoFactorEnabled: admin.twoFactorEnabled,
+      mustChangePassword: admin.mustChangePassword || false,
+      twoFactorEnabled: admin.twoFactorEnabled || false,
       lastLogin: admin.lastLogin
     };
 

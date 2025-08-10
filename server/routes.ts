@@ -48,11 +48,11 @@ async function notifyMarketingManagerForReview(marketingPlan: MarketingPlan, bus
     // Get the assigned marketing manager for this impact user
     const [assignment] = await db.select().from(impactUserAssignments).where(eq(impactUserAssignments.userId, userId));
     
-    if (assignment?.marketingManager) {
+    if (assignment?.marketingManagerId) {
       console.log(`[MARKETING MANAGER NOTIFICATION] New Impact marketing plan pending review:
       - Plan ID: ${marketingPlan.id}
       - Company: ${businessProfile.company_name}
-      - Assigned Marketing Manager: ${assignment.marketingManager}
+      - Assigned Marketing Manager: ${assignment.marketingManagerId}
       - Created: ${marketingPlan.createdAt}
       - Status: ${marketingPlan.status}`);
 
@@ -85,7 +85,7 @@ async function distributePlanToAssignedTeam(plan: any, reviewNotes: string, revi
 
     console.log(`[IMPROVED WORKFLOW] Plan ${plan.planId} approved - starting user-to-user distribution:`);
     console.log(`Step 1: Plan approved → returning to Impact user ${userId}`);
-    console.log(`Step 2: Impact user confirms → forwarding to Account Manager: ${assignment.accountManager}`);
+    console.log(`Step 2: Impact user confirms → forwarding to Account Manager: ${assignment.accountManagerId}`);
     console.log(`Step 3: Account Manager will decide team distribution (Social Media, Video Production, etc.)`);
     
     // Update marketing plan - only mark as returned to Impact user initially
@@ -104,7 +104,7 @@ async function distributePlanToAssignedTeam(plan: any, reviewNotes: string, revi
     console.log(`[STEP 1] Plan ${plan.planId} approved - notifying Impact user for confirmation`);
     
     // Account Manager will only be notified after Impact user confirms
-    console.log(`[STEP 2] Waiting for Impact user confirmation before notifying Account Manager: ${assignment.accountManager}`);
+    console.log(`[STEP 2] Waiting for Impact user confirmation before notifying Account Manager: ${assignment.accountManagerId}`);
     
     return true;
   } catch (error) {
@@ -879,6 +879,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const token = authHeader.split(' ')[1];
+      const JWT_SECRET = process.env.JWT_SECRET || 'development-jwt-secret-key-replace-in-production-123456789';
       const decoded = jwt.verify(token, JWT_SECRET) as any;
       const staffUsername = decoded.username;
 

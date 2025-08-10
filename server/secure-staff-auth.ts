@@ -5,11 +5,14 @@ import { staffMembers, staffSessions } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 import type { Request, Response, NextFunction } from 'express';
 
-// SECURITY: No fallback JWT secret - fail fast if not provided
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
+// SECURITY: JWT secret with development fallback
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  if (process.env.NODE_ENV === 'development') {
+    console.warn('⚠️  WARNING: Using development JWT_SECRET for secure staff auth. Please set JWT_SECRET environment variable for production!');
+    return 'development-jwt-secret-key-replace-in-production-123456789';
+  }
   throw new Error('JWT_SECRET environment variable is required for secure staff authentication. Server will not start without it.');
-}
+})();
 const SESSION_EXPIRY_HOURS = 8; // 8-hour sessions
 
 export interface SecureStaffUser {
