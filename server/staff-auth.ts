@@ -2,7 +2,11 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import type { Request, Response, NextFunction } from 'express';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'wasper-staff-secret-key-2025';
+// SECURITY: No fallback JWT secret - fail fast if not provided
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required for staff authentication. Server will not start without it.');
+}
 
 export interface StaffUser {
   id: string;
@@ -16,7 +20,11 @@ export interface StaffUser {
   currency: 'EUR' | 'PKR';
 }
 
-// Staff members database (in production, this would be in the database)
+// SECURITY: All hardcoded staff credentials removed
+// Staff authentication now uses secure-staff-auth.ts with database-backed credentials
+// NO MORE HARDCODED PASSWORDS
+
+// This object is now empty - staff data comes from database only
 export const staffUsers: Record<string, { 
   password: string; 
   name: string; 
@@ -27,97 +35,17 @@ export const staffUsers: Record<string, {
   location: 'ireland' | 'pakistan';
   currency: 'EUR' | 'PKR';
 }> = {
-  'sarah.connor': {
-    password: bcrypt.hashSync('account2025', 10),
-    name: 'Sarah Connor',
-    role: 'Account Manager',
-    department: 'Account Management',
-    email: 'sarah@wasper.ai',
-    permissions: 'manager',
-    location: 'ireland',
-    currency: 'EUR'
-  },
-  'sidra.manager': {
-    password: bcrypt.hashSync('Test1234', 10),
-    name: 'Sidra',
-    role: 'Account Manager',
-    department: 'Account Management',
-    email: 'sidra@wspermedia.ie',
-    permissions: 'manager',
-    location: 'ireland',
-    currency: 'EUR'
-  },
-  'john.smith': {
-    password: bcrypt.hashSync('social2025', 10),
-    name: 'John Smith',
-    role: 'Social Media Manager',
-    department: 'Social Media',
-    email: 'john@wasper.ai',
-    permissions: 'manager',
-    location: 'pakistan',
-    currency: 'PKR'
-  },
-  'emma.watson': {
-    password: bcrypt.hashSync('design2025', 10),
-    name: 'Emma Watson',
-    role: 'Creative Design Manager',
-    department: 'Creative Design',
-    email: 'emma@wasper.ai',
-    permissions: 'manager',
-    location: 'ireland',
-    currency: 'EUR'
-  },
-  'michael.brown': {
-    password: bcrypt.hashSync('video2025', 10),
-    name: 'Michael Brown',
-    role: 'Video Production', 
-    department: 'Video Production',
-    email: 'michael@wasper.ai',
-    permissions: 'manager',
-    location: 'ireland',
-    currency: 'EUR'
-  },
-
-  'dace': {
-    password: bcrypt.hashSync('azbr9olh3tdnvhl5', 10),
-    name: 'Dace',
-    role: 'Social Media Manager',
-    department: 'Social Media',
-    email: 'dace@waspermedia.ie',
-    permissions: 'standard',
-    location: 'ireland',
-    currency: 'EUR'
-  },
-  'hamza.designer': {
-    password: bcrypt.hashSync('hamza2025', 10),
-    name: 'Hamza',
-    role: 'Creative Designer',
-    department: 'Creative Design',
-    email: 'hamza@wasper.ai',
-    permissions: 'manager',
-    location: 'ireland',
-    currency: 'EUR'
-  }
+  // All staff credentials moved to database
+  // Use secure-staff-auth.ts for authentication
 };
 
 export const authenticateStaff = async (username: string, password: string): Promise<StaffUser | null> => {
-  const staff = staffUsers[username];
-  if (!staff) return null;
-
-  const isValid = await bcrypt.compare(password, staff.password);
-  if (!isValid) return null;
-
-  return {
-    id: username,
-    username,
-    name: staff.name,
-    role: staff.role,
-    department: staff.department,
-    email: staff.email,
-    permissions: staff.permissions,
-    location: staff.location,
-    currency: staff.currency
-  };
+  // SECURITY: Hardcoded authentication removed
+  // All staff authentication now goes through secure-staff-auth.ts
+  console.error('⚠️  Legacy staff authentication called. Use secure-staff-auth.ts instead.');
+  
+  // Always return null to force use of secure authentication
+  return null;
 };
 
 export const generateStaffToken = (staff: StaffUser): string => {
@@ -163,17 +91,11 @@ export const staffAuthMiddleware = (req: Request, res: Response, next: NextFunct
 };
 
 export const getAllStaffMembers = (): StaffUser[] => {
-  return Object.entries(staffUsers).map(([username, data]) => ({
-    id: username,
-    username,
-    name: data.name,
-    role: data.role,
-    department: data.department,
-    email: data.email,
-    permissions: data.permissions,
-    location: data.location,
-    currency: data.currency
-  }));
+  // SECURITY: Hardcoded staff list removed
+  // Use secure-staff-auth.ts for staff management
+  console.error('⚠️  Legacy getAllStaffMembers called. Use secure-staff-auth.ts instead.');
+  
+  return [];
 };
 
 // Access level definitions and permissions

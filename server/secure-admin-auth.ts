@@ -7,7 +7,11 @@ import { adminUsers, adminAuditLog, type AdminUser, type InsertAdminUser } from 
 import { eq, and, lt, gte } from 'drizzle-orm';
 import { sendPasswordResetEmail } from './email';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'wasper-admin-secret-key-2025';
+// SECURITY: No fallback JWT secret - fail fast if not provided
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required for admin authentication. Server will not start without it.');
+}
 const LOCKOUT_DURATION = 30 * 60 * 1000; // 30 minutes
 const MAX_LOGIN_ATTEMPTS = 5;
 const PASSWORD_RESET_EXPIRES = 60 * 60 * 1000; // 1 hour

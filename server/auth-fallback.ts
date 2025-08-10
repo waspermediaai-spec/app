@@ -3,8 +3,13 @@ import { users, type User, type InsertUser } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-change-in-production";
+// SECURITY: No fallback JWT secret - fail fast if not provided
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required for fallback authentication. Server will not start without it.');
+}
 
 /**
  * Database-backed authentication fallback system
@@ -26,7 +31,7 @@ export class DatabaseAuth {
       
       // Create user in database
       const [newUser] = await db.insert(users).values({
-        supabaseId: `fallback_${Date.now()}_${Math.random().toString(36).substring(7)}`, // Unique fallback ID
+        supabaseId: `fallback_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`, // Secure unique fallback ID
         email,
         name: userData.name,
         businessType: userData.businessType || 'small_business',

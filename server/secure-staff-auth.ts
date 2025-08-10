@@ -5,7 +5,11 @@ import { staffMembers, staffSessions } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 import type { Request, Response, NextFunction } from 'express';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'wasper-staff-secret-key-2025';
+// SECURITY: No fallback JWT secret - fail fast if not provided
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required for secure staff authentication. Server will not start without it.');
+}
 const SESSION_EXPIRY_HOURS = 8; // 8-hour sessions
 
 export interface SecureStaffUser {
