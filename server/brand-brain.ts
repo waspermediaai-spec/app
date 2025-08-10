@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "./storage";
+import { db } from "./db";
 import {
   brandProfiles,
   brandKits,
