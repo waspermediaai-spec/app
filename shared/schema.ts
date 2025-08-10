@@ -988,11 +988,9 @@ export const insertQuestionnaireCompletionSchema = createInsertSchema(questionna
   createdAt: true,
 });
 
-// Type definitions
-export type User = typeof users.$inferSelect;
+// Type definitions for questionnaire and other schemas (User types already defined above)
 export type QuestionnaireCompletion = typeof questionnaireCompletions.$inferSelect;
 export type InsertQuestionnaireCompletion = z.infer<typeof insertQuestionnaireCompletionSchema>;
-export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type AccountSeat = typeof accountSeats.$inferSelect;
 export type InsertAccountSeat = z.infer<typeof insertAccountSeatSchema>;
