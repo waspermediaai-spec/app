@@ -12,6 +12,10 @@ export const supabase = createClient(url, anon, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
+// Temporary debugging
+console.log("SUPABASE_URL", import.meta.env.VITE_SUPABASE_URL?.slice(0, 30) + "…");
+supabase.auth.getSession().then(r => console.log("Session check:", !!r.data.session));
+
 // Authentication helper functions
 export const auth = {
   // Sign up new user
