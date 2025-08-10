@@ -63,7 +63,7 @@ export default function OnboardingPage() {
     additionalContext: ''
   });
 
-  const totalSteps = plan === 'impact' ? 6 : 4;
+  const totalSteps = plan === 'impact' ? 7 : 4;
   const progress = (currentStep / totalSteps) * 100;
 
   useEffect(() => {
@@ -820,7 +820,7 @@ export default function OnboardingPage() {
           </div>
         );
 
-      case 4:
+      case 5:
         if (plan === 'impact') {
           return (
             <div className="space-y-6">
@@ -1004,7 +1004,7 @@ export default function OnboardingPage() {
           );
         }
 
-      case 5:
+      case 6:
         if (plan === 'impact') {
           return (
             <div className="space-y-6">
@@ -1082,7 +1082,7 @@ export default function OnboardingPage() {
         }
         return null;
 
-      case 6:
+      case 7:
         if (plan === 'impact') {
           return (
             <div className="space-y-6">
