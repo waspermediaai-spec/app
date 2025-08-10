@@ -48,9 +48,20 @@ export async function uploadFileToFolder(file: File, folderId: string): Promise<
   formData.append('file', file);
   formData.append('folderId', folderId);
 
+  // Use apiRequest but handle FormData properly
+  const adminToken = localStorage.getItem('adminToken');
+  const headers: Record<string, string> = {};
+  
+  // Include Authorization header for admin API calls
+  if (adminToken && '/api/google-drive/upload-file'.includes('/api/admin/')) {
+    headers["Authorization"] = `Bearer ${adminToken}`;
+  }
+
   const response = await fetch('/api/google-drive/upload-file', {
     method: 'POST',
-    body: formData
+    headers,
+    body: formData,
+    credentials: "include",
   });
 
   if (!response.ok) {
