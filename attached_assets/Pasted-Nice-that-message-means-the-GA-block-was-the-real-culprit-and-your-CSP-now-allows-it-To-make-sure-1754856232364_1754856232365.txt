@@ -1,0 +1,95 @@
+Nice — that message means the GA block was the real culprit and your CSP now allows it. To make sure you’re 100% good (and not papering over anything), do these quick verifications and you’re done:
+
+1) Confirm GA is actually firing
+Open your app → DevTools → Network → filter collect.
+You should see requests to https://region*.google-analytics.com/g/collect with 200/204 (not blocked).
+
+In your GA4 property: Admin → DebugView. Temporarily enable debug in code:
+
+html
+Copy
+Edit
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXX', { debug_mode: true });
+</script>
+You should see your device events live in DebugView. Remove debug_mode after testing.
+
+2) Keep the CSP minimal (what you actually need)
+You should have these (you’ve mostly added them already):
+
+script-src: https://www.googletagmanager.com https://www.google-analytics.com
+
+connect-src: https://*.google-analytics.com https://www.google-analytics.com https://www.googletagmanager.com
+
+img-src: add GA and GTM (you already did)
+
+frame-src: https://www.googletagmanager.com (for GTM preview)
+
+Only add https://stats.g.doubleclick.net if you enable Ads/remarketing.
+
+3) Remove any temporary debug code
+If you added a global fetch wrapper or “swallow unhandledrejection” handler, delete it. You want real errors in dev.
+
+4) Double-check your GA snippet & ID
+Make sure the measurement ID (G-XXXXXXX) is correct and loaded after the consent default (see below).
+
+If you’re using GTM, ensure your container ID and environment are correct; you don’t need both GTM and raw gtag unless you know why.
+
+5) EU compliance (Consent Mode v2)
+Since you’re operating in Ireland, ship Consent Mode defaults now (then update on accept):
+
+html
+Copy
+Edit
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    wait_for_update: 500
+  });
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXX"></script>
+<script>
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXX', { anonymize_ip: true });
+</script>
+On accept:
+
+js
+Copy
+Edit
+gtag('consent', 'update', {
+  analytics_storage: 'granted',
+  ad_storage: 'granted',
+  ad_user_data: 'granted',
+  ad_personalization: 'granted'
+});
+6) Supabase sanity (since we touched it earlier)
+Run in console just once:
+
+js
+Copy
+Edit
+fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/health`).then(r=>console.log('supabase health', r.status))
+You should see 200 (or 401 for some routes). No CSP errors in Console.
+
+If any GA request still shows blocked by CSP, copy the exact blocked URL from the Console and I’ll tell you the one line to add. Otherwise you’re good to go — GA is live, CSP is clean, and you don’t need any workarounds.
+
+
+
+
+
+
+
+
+
+Sources
+
+Ask ChatGPT
