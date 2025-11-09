@@ -27,6 +27,8 @@ export function registerAuthRoutes(app: Express) {
       const supabaseAvailable = await testSupabaseConnection();
       let result;
       
+      let method = 'database';
+      
       if (supabaseAvailable.success) {
         // Use Supabase for authentication
         try {
@@ -44,14 +46,15 @@ export function registerAuthRoutes(app: Express) {
             throw new Error(error.message);
           }
           
-          result = { success: true, user: data.user, method: 'supabase' };
+          result = { success: true, user: data.user };
+          method = 'supabase';
         } catch (supabaseError: any) {
           console.log('Supabase signup failed, using database fallback:', supabaseError.message);
           result = await databaseAuth.createUser(body.email, body.password, {
             name: body.name,
             businessType: body.businessType
           });
-          result.method = 'database';
+          method = 'database';
         }
       } else {
         // Use database authentication directly
@@ -59,14 +62,14 @@ export function registerAuthRoutes(app: Express) {
           name: body.name,
           businessType: body.businessType
         });
-        result.method = 'database';
+        method = 'database';
       }
       
       if (result.success) {
         res.json({
           success: true,
           user: result.user,
-          message: `Account created successfully using ${result.method} authentication`
+          message: `Account created successfully using ${method} authentication`
         });
       } else {
         res.status(400).json({
@@ -92,6 +95,7 @@ export function registerAuthRoutes(app: Express) {
       // Try Supabase first, fallback to database auth
       const supabaseAvailable = await testSupabaseConnection();
       let result;
+      let method = 'database';
       
       if (supabaseAvailable.success) {
         try {
@@ -109,19 +113,20 @@ export function registerAuthRoutes(app: Express) {
             
             if (signInError) throw new Error(signInError.message);
             
-            result = { success: true, user: signInData.user, method: 'supabase' };
+            result = { success: true, user: signInData.user };
+            method = 'supabase';
           } else {
             throw new Error('User not found in Supabase');
           }
         } catch (supabaseError: any) {
           console.log('Supabase signin failed, using database fallback:', supabaseError.message);
           result = await databaseAuth.signIn(body.email, body.password);
-          result.method = 'database';
+          method = 'database';
         }
       } else {
         // Use database authentication directly
         result = await databaseAuth.signIn(body.email, body.password);
-        result.method = 'database';
+        method = 'database';
       }
       
       if (result.success) {
@@ -129,7 +134,7 @@ export function registerAuthRoutes(app: Express) {
           success: true,
           user: result.user,
           token: result.token,
-          message: `Signed in successfully using ${result.method} authentication`
+          message: `Signed in successfully using ${method} authentication`
         });
       } else {
         res.status(401).json({
