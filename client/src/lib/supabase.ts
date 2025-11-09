@@ -74,6 +74,17 @@ export const auth = {
   // Listen to auth changes
   onAuthStateChange(callback: (event: string, session: any) => void) {
     return supabase.auth.onAuthStateChange(callback);
+  },
+
+  // Sign in with OAuth provider
+  async signInWithOAuth(provider: 'google' | 'github', redirectTo?: string) {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: redirectTo || `${window.location.origin}/dashboard`,
+      },
+    });
+    return { data, error };
   }
 };
 

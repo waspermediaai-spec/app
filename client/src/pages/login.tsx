@@ -65,60 +65,105 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        // For demo environment, handle signup gracefully
-        toast({
-          title: 'Sign Up Info',
-          description: 'Account creation is currently disabled in demo mode. Please use demo credentials.',
-          variant: 'destructive',
+        // Handle signup through API
+        const response = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            name: formData.name,
+            businessType: formData.businessName
+          }),
         });
-        return;
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Save credentials if remember me is checked
+          handleCredentialStorage(formData.email, formData.password);
+          
+          // Store user data and token
+          localStorage.setItem('user', JSON.stringify(data.user));
+          if (data.token) {
+            localStorage.setItem('authToken', data.token);
+          }
+          
+          toast({
+            title: 'Account created!',
+            description: 'Welcome to Wasper.ai!',
+          });
+          
+          // Redirect based on subscription tier
+          const tier = data.user.subscriptionTier || 'free';
+          if (tier === 'impact') {
+            navigate('/dashboard-impact');
+          } else if (tier === 'growth') {
+            navigate('/dashboard-growth');
+          } else {
+            navigate('/dashboard');
+          }
+        } else {
+          toast({
+            title: 'Sign Up Failed',
+            description: data.error || 'Unable to create account. Please try again.',
+            variant: 'destructive',
+          });
+        }
       } else {
-        // Handle demo login differently
-        if (formData.email === 'demo@wasper.ai' && formData.password === 'demo123') {
-          // Save credentials if remember me is checked
-          handleCredentialStorage(formData.email, formData.password);
-          
-          // Set demo login flag and navigate to dashboard
-          sessionStorage.setItem('demoLogin', 'true');
-          toast({
-            title: 'Demo login successful!',
-            description: 'Welcome to your demo dashboard.',
-          });
-          navigate('/dashboard');
-          return;
-        }
-
-        // Handle other demo accounts
-        if ((formData.email === 'growth@wasper.ai' && formData.password === 'growth123') ||
-            (formData.email === 'impact@wasper.ai' && formData.password === 'impact123')) {
-          // Save credentials if remember me is checked
-          handleCredentialStorage(formData.email, formData.password);
-          
-          // Set demo login flag and navigate to appropriate dashboard
-          sessionStorage.setItem('demoLogin', 'true');
-          
-          const dashboardRoute = formData.email === 'growth@wasper.ai' ? '/dashboard-growth' : '/dashboard-impact';
-          
-          toast({
-            title: 'Demo login successful!',
-            description: 'Welcome to your demo dashboard.',
-          });
-          navigate(dashboardRoute);
-          return;
-        }
-
-        // For demo environment, handle login attempts gracefully
-        toast({
-          title: 'Login Info',
-          description: 'Please use the demo credentials provided or contact support.',
-          variant: 'destructive',
+        // Handle signin through API
+        const response = await fetch('/api/auth/signin', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+          }),
         });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Save credentials if remember me is checked
+          handleCredentialStorage(formData.email, formData.password);
+          
+          // Store user data and token
+          localStorage.setItem('user', JSON.stringify(data.user));
+          if (data.token) {
+            localStorage.setItem('authToken', data.token);
+          }
+          
+          toast({
+            title: 'Login successful!',
+            description: `Welcome back, ${data.user.name}!`,
+          });
+          
+          // Redirect based on subscription tier
+          const tier = data.user.subscriptionTier || 'free';
+          if (tier === 'impact') {
+            navigate('/dashboard-impact');
+          } else if (tier === 'growth') {
+            navigate('/dashboard-growth');
+          } else {
+            navigate('/dashboard');
+          }
+        } else {
+          toast({
+            title: 'Login Failed',
+            description: data.error || 'Invalid email or password. Please try again.',
+            variant: 'destructive',
+          });
+        }
       }
     } catch (error: any) {
       console.error('Auth error:', error);
       toast({
         title: 'Authentication Error',
-        description: error.message || 'Please try again.',
+        description: error.message || 'Network error. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -127,11 +172,23 @@ export default function LoginPage() {
   };
 
   const handleGoogleSignIn = async () => {
-    toast({
-      title: 'Google Sign-In',
-      description: 'Google sign-in is currently disabled in demo mode.',
-      variant: 'destructive',
-    });
+    try {
+      const { data, error } = await auth.signInWithOAuth('google', `${window.location.origin}/dashboard`);
+
+      if (error) {
+        toast({
+          title: 'Google Sign-In Failed',
+          description: error.message,
+          variant: 'destructive',
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: 'Google Sign-In Error',
+        description: error.message || 'Unable to sign in with Google.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
