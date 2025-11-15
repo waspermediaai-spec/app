@@ -1,295 +1,239 @@
 import { Button } from "@/components/ui/button";
-import { Check, X, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
+import { Check, MessageSquare, Sparkles, TrendingUp, Crown } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Pricing() {
   const [, navigate] = useLocation();
 
-  const handlePlanSelection = (planName: string) => {
-    const planKey = planName.toLowerCase();
-    
-    console.log('Plan selected:', planName, 'Navigating to:', planKey);
-    
-    if (planName === 'Free') {
-      // Scroll to chat section
-      const chatSection = document.getElementById('chat');
-      if (chatSection) {
-        chatSection.scrollIntoView({ behavior: 'smooth' });
-      }
-    } else if (planName === 'Essentials') {
-      // Direct to checkout for immediate payment - UPDATED FLOW
-      console.log('Redirecting to checkout with direct=true');
-      navigate(`/checkout?plan=${planKey}&direct=true`);
-    } else if (planName === 'Growth') {
-      // Growth plan users go to calendar booking instead of payment
-      console.log('Redirecting to calendar booking for Growth plan');
-      navigate('/calendar-booking');
-    } else if (planName === 'Impact') {
-      // Impact plan users go to specialized calendar booking with discovery questions
-      console.log('Redirecting to Impact plan calendar booking');
-      navigate('/calendar-booking-impact');
-    } else {
-      // Other plans go through login/signup first
-      navigate(`/login?plan=${planKey}`);
-    }
-  };
+  // Use stable internal IDs mapped to your existing flows
+  const handlePlanSelection = (planId: string) => {
+    console.log("Plan selected:", planId);
 
-  const getExcludedFeatures = (planName: string) => {
-    switch (planName) {
-      case 'Free':
-        return [
-          'Full AI plan builder',
-          'Weekly task checklists', 
-          'Progress tracking dashboard',
-          'Email support',
-          'Task completion analytics',
-          'Automated reminders',
-          'Google Cloud Storage',
-          'Platform integrations (Facebook, Google, TikTok, Analytics, Search Console, Mailchimp)',
-          'Human support calls',
-          'Paid ads management',
-          'Dedicated account manager',
-          'Video shoots',
-          'Custom campaigns'
-        ];
-      case 'Essentials':
-        return [
-          '30-min strategy calls',
-          'Human support calls',
-          'All platform integrations (available as +€79/mo add-on)',
-          'Advanced analytics and industry reports',
-          'Paid ads campaigns management on Meta, Google, TikTok',
-          'Dedicated account manager',
-          'Video shoots',
-          'Custom campaigns',
-          'WhatsApp Business integration',
-          'Staff collaboration tools'
-        ];
-      case 'Growth':
-        return [
-          'Full human + AI service',
-          'Content creation',
-          'Dedicated account manager',
-          'Video shoots',
-          'WhatsApp Business integration',
-          'Staff collaboration tools'
-        ];
-      case 'Impact':
-        return []; // Impact has everything
-      default:
-        return [];
+    if (planId === "free") {
+      // Scroll to chat section for Free
+      const chatSection = document.getElementById("chat");
+      if (chatSection) {
+        chatSection.scrollIntoView({ behavior: "smooth" });
+      }
+    } else if (planId === "essentials") {
+      // Growth (mid-tier SaaS) – direct checkout using your existing "essentials" plan
+      console.log("Redirecting to checkout for Growth plan");
+      navigate("/checkout?plan=essentials&direct=true");
+    } else if (planId === "growth") {
+      // Pro (top-tier SaaS) – direct checkout using your existing "growth" plan
+      console.log("Redirecting to checkout for Pro plan");
+      navigate("/checkout?plan=growth&direct=true");
+    } else if (planId === "impact") {
+      // Enterprise – book a demo / discovery call
+      console.log("Redirecting to Enterprise demo booking");
+      navigate("/calendar-booking-impact");
+    } else {
+      // Fallback – go through login flow
+      navigate(`/login?plan=${planId}`);
     }
   };
 
   const plans = [
     {
+      id: "free",
       name: "Free",
+      subtitle: "Try Wasper AI with no commitment",
       price: "Free",
       period: "",
       icon: MessageSquare,
       color: "from-wasper-gold to-wasper-gold",
       borderColor: "border-wasper-gold hover:border-wasper-gold",
       features: [
-        "Chatbot access only",
-        "Basic AI conversations",
-        "Marketing persona selection"
+        "1 brand/project",
+        "10 AI chats or tasks per month",
+        "Basic marketing planner",
+        "Single user only",
       ],
-      buttonText: "Choose Free",
+      buttonText: "Try for free",
       buttonColor: "bg-wasper-gold hover:bg-wasper-gold text-wasper-dark border-wasper-gold",
-      popular: false
+      popular: false,
     },
     {
-      name: "Essentials",
-      price: "€49",
+      id: "essentials", // maps to your existing "essentials" Stripe plan
+      name: "Growth",
+      subtitle: "For small teams starting to get organised",
+      price: "€15",
       period: "/month",
       icon: Sparkles,
       color: "from-wasper-gold to-orange-500",
       borderColor: "border-orange-300 hover:border-orange-400",
+      badge: "Best for solo founders",
       features: [
-        "Full AI plan builder",
-        "Weekly task checklists",
-        "Progress tracking dashboard",
+        "Up to 3 brands/projects",
+        "Unlimited AI chat & content",
+        "AI marketing plan builder & questionnaire",
+        "AI-powered ideas & caption generation",
+        "Content calendar & task lists",
+        "Basic analytics overview",
+        "1–2 team seats",
+        "Zapier & basic integrations",
         "Email support",
-        "Task completion analytics",
-        "Automated reminders",
-        "5GB Google Cloud Storage"
       ],
-      buttonText: "Start My Plan",
-      buttonColor: "bg-gradient-to-r from-wasper-gold to-orange-500 hover:from-wasper-gold hover:to-orange-600 text-white border-orange-400",
-      popular: false
+      buttonText: "Start Growth",
+      buttonColor:
+        "bg-gradient-to-r from-wasper-gold to-orange-500 hover:from-orange-500 hover:to-wasper-gold text-wasper-dark border-orange-300",
+      popular: true,
     },
     {
-      name: "Growth",
-      price: "€399",
+      id: "growth", // maps to your existing "growth" Stripe plan
+      name: "Pro",
+      subtitle: "For in-house teams who want one marketing hub",
+      price: "€39",
       period: "/month",
       icon: TrendingUp,
       color: "from-orange-500 to-red-500",
       borderColor: "border-wasper-gold hover:border-wasper-gold",
-      badge: "Most Popular",
+      badge: "Best seller",
       features: [
-        "Everything in Essentials",
-        "30-min strategy call/month",
-        "Paid ads campaigns management on Meta, Google, TikTok",
+        "Up to 10 brands/projects",
+        "Everything in Growth",
+        "Advanced AI planning suite (campaigns & strategy)",
+        "Full Meeting AI – upload recordings for auto notes",
+        "Multi-seat team workspace",
+        "Google & Meta ads overview",
+        "WhatsApp & calendar integration (as available)",
+        "Advanced AI story & content tools",
         "Priority support",
-        "Custom strategy adjustments",
-        "25GB Google Cloud Storage"
       ],
-      buttonText: "Book Consultation",
-      buttonColor: "bg-gradient-to-r from-wasper-gold to-wasper-gold hover:from-wasper-gold hover:to-orange-400 text-wasper-dark border-wasper-gold",
-      popular: true
+      buttonText: "Start Pro",
+      buttonColor: "bg-wasper-gold hover:bg-wasper-gold/90 text-wasper-dark border-wasper-gold",
+      popular: true,
     },
     {
-      name: "Impact",
-      price: "€899",
-      period: "/month",
+      id: "impact", // maps to your existing "impact" / enterprise flows
+      name: "Enterprise",
+      subtitle: "For agencies & larger teams who need custom setup",
+      price: "Custom",
+      period: "per month",
       icon: Crown,
-      color: "from-wasper-gold to-wasper-gold",
-      borderColor: "border-wasper-gold hover:border-wasper-gold",
+      color: "from-slate-900 to-slate-700",
+      borderColor: "border-slate-400 hover:border-slate-300",
       features: [
-        "Everything in Growth",
-        "Full human + AI service",
-        "Content creation",
-        "Dedicated account manager",
-        "Video shoots",
-        "Custom campaigns",
-        "50GB Google Cloud Storage"
+        "Everything in Pro",
+        "Unlimited brands & seats (contract-based)",
+        "Custom integrations & workflows",
+        "Dedicated onboarding & success manager",
+        "SLA & priority response",
+        "Option to connect directly with Wasper Media services",
       ],
-      buttonText: "Book Discovery Call",
-      buttonColor: "bg-wasper-gold hover:bg-wasper-gold/80 text-wasper-dark border-wasper-gold",
-      popular: false
-    }
+      buttonText: "Talk to us",
+      buttonColor: "bg-transparent hover:bg-slate-900/80 text-white border border-slate-500",
+      popular: false,
+    },
   ];
 
   return (
-    <section id="pricing" className="py-24 bg-gradient-to-b from-wasper-dark to-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Section */}
-        <div className="text-center mb-20">
-          <div className="inline-block p-3 bg-wasper-gold rounded-full mb-6">
-            <TrendingUp className="w-10 h-10 text-wasper-dark" />
+    <section
+      id="pricing"
+      className="py-24 bg-gradient-to-b from-wasper-cream via-white to-wasper-cream/60 border-t border-wasper-gold/20"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-wasper-gold/10 border border-wasper-gold/30 text-xs font-medium text-wasper-dark mb-4">
+            <Sparkles className="w-4 h-4 mr-2 text-wasper-gold" />
+            Pricing for SMEs, not Silicon Valley
           </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6">
-            Your AI Marketing Assistant
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-wasper-dark mb-4">
+            One hub for all your marketing workflows
           </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-            Start with free AI chat, then upgrade to get personalized weekly task lists and strategy guidance
+          <p className="text-base sm:text-lg text-gray-600">
+            Start free, then move up only when you need more seats, more brands, and deeper automations.
           </p>
-          
-          {/* Promotional Banner */}
-          <div className="bg-gradient-to-r from-wasper-gold to-wasper-gold rounded-2xl p-6 max-w-4xl mx-auto shadow-xl border-2 border-wasper-gold">
-            <h3 className="text-2xl font-bold text-wasper-dark mb-4">
-              Choose Your Marketing Assistant Plan
-            </h3>
-            <p className="text-lg text-wasper-dark font-medium">
-              Start with free AI chat, then upgrade for weekly task management and human support
-            </p>
-          </div>
-        </div>
-        
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 max-w-7xl mx-auto">
-          {plans.map((plan, index) => {
-            const IconComponent = plan.icon;
-            return (
-              <div 
-                key={index} 
-                className={`bg-white rounded-3xl p-8 relative border-2 ${plan.borderColor} hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 ${
-                  plan.popular ? 'scale-110 shadow-2xl border-wasper-gold' : 'border-gray-200'
-                } h-full flex flex-col min-h-[600px]`}
-              >
-                {plan.badge && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                    <span className="bg-gradient-to-r from-wasper-gold via-yellow-400 to-wasper-gold text-wasper-dark px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-wasper-gold">
-                      ⭐ {plan.badge}
-                    </span>
-                  </div>
-                )}
-                
-                {/* Human+AI badge for Impact plan */}
-                {plan.name === 'Impact' && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                    <span className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-8 py-3 rounded-full text-base font-black shadow-2xl border-2 border-purple-600">
-                      Human+AI
-                    </span>
-                  </div>
-                )}
-                
-                {/* Icon & Header */}
-                <div className="text-center mb-8">
-                  <div className={`w-20 h-20 bg-gradient-to-br ${plan.color} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl transform rotate-3 hover:rotate-0 transition-transform duration-300`}>
-                    <IconComponent className="w-10 h-10 text-white" />
-                  </div>
-                  <h3 className="text-3xl font-black text-wasper-dark mb-4">{plan.name}</h3>
-                  <div className="mb-6">
-                    <span className="text-5xl font-black text-wasper-dark">{plan.price}</span>
-                    <span className="text-xl text-gray-500 font-semibold">{plan.period}</span>
-                  </div>
-                </div>
-                
-                {/* Features */}
-                <div className="bg-gray-50 rounded-2xl p-6 mb-8 flex-grow">
-                  {/* Included Features */}
-                  <ul className="space-y-4 mb-4">
-                    {plan.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-start">
-                        <div className="w-6 h-6 bg-wasper-gold rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
-                          <Check className="w-4 h-4 text-wasper-dark font-bold" />
-                        </div>
-                        <span className="text-gray-800 font-medium leading-relaxed">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  
-                  {/* Excluded Features with X marks */}
-                  {getExcludedFeatures(plan.name).length > 0 && (
-                    <ul className="space-y-3 opacity-75 border-t border-gray-200 pt-4">
-                      {getExcludedFeatures(plan.name).map((feature, featureIndex) => (
-                        <li key={featureIndex} className="flex items-start">
-                          <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-4 mt-0.5 flex-shrink-0">
-                            <X className="w-4 h-4 text-red-500 font-bold" />
-                          </div>
-                          <span className="text-gray-500 font-medium leading-relaxed">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                
-                {/* CTA Button */}
-                <div className="mt-auto">
-                  <Button 
-                    onClick={() => handlePlanSelection(plan.name)}
-                    className={`w-full py-6 font-black text-xl rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 ${plan.buttonColor} border-2`}
-                  >
-                    {plan.buttonText}
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
         </div>
 
-        {/* Trust Badges */}
-        <div className="bg-wasper-gold rounded-3xl p-8 mt-20">
-          <div className="flex flex-wrap justify-center items-center gap-12 text-wasper-dark">
-            <div className="flex items-center font-bold text-lg">
-              <Check className="w-6 h-6 text-wasper-dark mr-3" />
-              <span>No setup fees</span>
+        {/* Plans grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+          {plans.map((plan) => (
+            <div
+              key={plan.id}
+              className={`relative bg-white border ${plan.borderColor} rounded-3xl p-6 flex flex-col shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1`}
+            >
+              {/* Popular badge */}
+              {plan.badge && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="bg-wasper-gold text-wasper-dark px-4 py-1 rounded-full text-xs font-semibold shadow-md">
+                    {plan.badge}
+                  </span>
+                </div>
+              )}
+
+              {/* Icon */}
+              <div className="flex justify-center mb-4">
+                <div
+                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${plan.color} flex items-center justify-center shadow-md`}
+                >
+                  <plan.icon className="w-6 h-6 text-wasper-dark" />
+                </div>
+              </div>
+
+              {/* Title & price */}
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-semibold text-wasper-dark mb-1">{plan.name}</h3>
+                {plan.subtitle && <p className="text-xs text-gray-500 mb-3">{plan.subtitle}</p>}
+
+                {plan.price === "Free" ? (
+                  <div className="text-center">
+                    <span className="text-3xl font-bold text-wasper-dark">€0</span>
+                    <div className="text-xs text-gray-500 mt-1">no card needed</div>
+                  </div>
+                ) : plan.price === "Custom" ? (
+                  <div className="text-center">
+                    <span className="text-xl font-bold text-wasper-dark">Custom pricing</span>
+                    <div className="text-xs text-gray-500 mt-1">based on seats & setup</div>
+                  </div>
+                ) : (
+                  <div className="text-center">
+                    <div className="flex items-start justify-center gap-1 mb-1">
+                      <span className="text-3xl font-bold text-wasper-dark">{plan.price}</span>
+                      <span className="text-xs text-gray-400 font-normal mt-1">+ VAT</span>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">{plan.period}</div>
+                  </div>
+                )}
+              </div>
+
+              {/* CTA button */}
+              <div className="mb-6">
+                <Button
+                  onClick={() => handlePlanSelection(plan.id)}
+                  className={`w-full text-sm font-semibold rounded-full border ${plan.buttonColor}`}
+                >
+                  {plan.buttonText}
+                </Button>
+              </div>
+
+              {/* Features */}
+              <ul className="space-y-2 text-sm text-gray-700 flex-1">
+                {plan.features.map((feature, index) => (
+                  <li key={index} className="flex items-start">
+                    <Check className="w-4 h-4 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Note about Meeting AI in v1 */}
+              {plan.id === "growth" && (
+                <p className="mt-4 text-[11px] text-gray-400 text-center">
+                  Meeting AI features start with upload-based recordings in v1 (live call joining planned in a later
+                  version).
+                </p>
+              )}
             </div>
-            <div className="flex items-center font-bold text-lg">
-              <Check className="w-6 h-6 text-wasper-dark mr-3" />
-              <span>Cancel anytime</span>
-            </div>
-            <div className="flex items-center font-bold text-lg">
-              <Check className="w-6 h-6 text-wasper-dark mr-3" />
-              <span>GDPR compliant</span>
-            </div>
-            <div className="flex items-center font-bold text-lg">
-              <Check className="w-6 h-6 text-wasper-dark mr-3" />
-              <span>Irish business focused</span>
-            </div>
-          </div>
+          ))}
         </div>
+
+        {/* Disclaimer / extra note */}
+        <p className="mt-8 text-xs text-gray-400 text-center max-w-2xl mx-auto">
+          Wasper Media retainer clients may receive additional features such as shoot requests and account manager access.
+          Those are managed separately from your public Wasper AI subscription.
+        </p>
       </div>
     </section>
   );
